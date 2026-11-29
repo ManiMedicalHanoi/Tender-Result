@@ -249,3 +249,13 @@ Quần đảo Hoàng Sa (Đà Nẵng) và Trường Sa (Khánh Hòa) vẽ bằng
   Đà Nẵng cũ vẫn tô màu và thuộc Viet Ha cho dao / chỉ khâu.
 - Lưu gói theo dõi ở Đà Nẵng cũ mà mọi mã là ghim da ⇒ "PIC phụ trách địa bàn" = Khang (`SCOPE.ownerOf(ni, oi, kinds)`) ⇒ nhắc việc / email thứ Hai tới Khang
   (backend `crm-surgical/MMH_TenderFU.gs` v1.11 dùng cùng luật cho dòng cũ). CRM v36.7: Khang chọn được account Đà Nẵng khi lên kế hoạch đi địa bàn.
+
+## Cập nhật 29/11/2026 — Tender Map là app duy nhất của Sales cho thầu + mua sắm (v26, người dùng chốt)
+- **Gói thầu trên muasamcong** (khối đầu chi tiết cơ sở, `MSCX`, chỉ phiên email công ty): backend `tender-info` ▸ `wFac` (mmh-backend `MMH_WatchFac.gs`) —
+  chủ đầu tư khớp tên cơ sở (bảng TÊN CHUNG · ĐỐI CHIẾU; cơ sở danh mục gửi `src=csyt&code=<id>`), 3 ô số **Đang mời thầu · Kết quả 12 tháng · Kế hoạch 12 tháng**,
+  dòng **Thông tin thầu MANI** của chủ đầu tư (đang mời thầu có hàng MANI · NPP của MMH dự thầu · MANI trúng từ 01/09/2026), **gói gần đây** + **hồ sơ đã tải** (link file Drive),
+  nút **Theo dõi chủ đầu tư này** / Bỏ theo dõi (`wWatch`: đủ 3 loại tin, tự tải hồ sơ). Chưa chắc chủ đầu tư ⇒ "Chọn đúng tên chủ đầu tư" / "Không phải?" (`wName op=set`).
+  Đệm IndexedDB `msc:<cơ sở>`, đọc lại ở nền ≤ 2 phút; rê chuột vào cơ sở ⇒ đọc trước. Sales không cần mở app Theo dõi gói thầu (công cụ của quản lý / Admin).
+- **Mới cập nhật ▸ Thông báo của bạn**: hộp RH_Notify của người đăng nhập (Training Hub `rhNotifyList`, chỉ 3 app thầu: Theo dõi thầu · Thông tin thầu MANI · Theo dõi gói thầu) —
+  đúng nội dung email sáng "Cập nhật thầu" (mmh.notify) và nút Nhắc tôi của Report Hub / CRM; số trên chuông cộng thông báo chưa xem; mở ra ⇒ `rhNotifySeen`.
+- Kiểm thử: mock `tender-info` (wFac / wWatch / wName) + `rhNotifyList` / `rhNotifySeen` trong `tools/map_mock.js`; ảnh `d1m_goi_muasamcong.png`.

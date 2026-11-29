@@ -888,3 +888,32 @@ html.mob #zin, html.mob #zout{display:none}
 .scb td.r{white-space:nowrap}
 .note.empt{border-color:#F1C27D;background:#FFF8E1}
 .note.empt .eb{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+
+/* 29/11/2026 — Gói thầu trên muasamcong trong chi tiết cơ sở (MSCX, backend tender-info ▸ wFac) */
+.mscx{margin:2px 0 12px}
+.mscx .acc{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;font-size:12.5px;color:var(--t2);margin:0 0 8px}
+.mscx .acc b{color:var(--t1)}
+.mscx ul{list-style:none;margin:4px 0 6px;padding:0}
+.mscx li{padding:6px 0;border-top:1px solid var(--line);font-size:12.5px;line-height:1.45}
+.mscx li:first-child{border-top:0}
+.mscx li a{color:var(--navy);text-decoration:none;font-weight:600}
+.mscx li a:hover{text-decoration:underline}
+.mscx li .d{color:var(--t2);font-size:12px}
+.mscx li .d.mut{color:var(--t3,#8C9AAD)}
+.mscx .msb{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:0 0 10px;background:var(--sf,#fff)}
+.mscx .msb>b{display:block;font-size:12px;letter-spacing:.03em;text-transform:uppercase;color:var(--navy);margin-bottom:2px}
+.mscx .mt{display:inline-block;font-size:11px;border-radius:5px;padding:0 6px;border:1px solid var(--line2);color:var(--t2);background:var(--sf2)}
+.mscx .mt.o{border-color:#F3D19C;background:#FFF8EC;color:var(--warn)}
+.mscx .mt.k{border-color:#B7DDB9;background:#F1F8F1;color:var(--ok)}
+.mscx .mwat{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px;font-size:12.5px}
+.mscx .mcand{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.mscx .st{font-size:11.5px;border-radius:6px;padding:1px 7px;border:1px solid}
+.mscx .st.ok{border-color:#B7DDB9;background:#F1F8F1;color:var(--ok)}
+.mscx .st.bad{border-color:#F3C1BC;background:#FEF3F2;color:var(--bad)}
+.mscx .st.warn{border-color:#F3D19C;background:#FFF8EC;color:var(--warn)}
+.mscx a.pc{text-decoration:none;color:var(--t1)}
+.mscx .pc.mut{color:var(--t2);background:transparent}
+.mscx details summary{font-size:12.5px;cursor:pointer;color:var(--blue)}
+.nwi .tg{font-size:11.5px;border-radius:6px;padding:1px 7px;border:1px solid #F3D19C;background:#FFF8EC;color:var(--warn);white-space:nowrap}
+.nwi .nwh a{color:var(--navy);text-decoration:none}
+.nwi .nwh a:hover{text-decoration:underline}

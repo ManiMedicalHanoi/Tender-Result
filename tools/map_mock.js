@@ -8,6 +8,7 @@ const HV = 'AKfycbyL5FRVXl0Zr35ndE1PGJMGXzHOYzHjdsyQK7vHwIYhqe5owjSg3o1QtH-i8qGN
 const IC = 'AKfycbx8xuGaBOVgLxb8JtaH25t1pcisacigDecTMLKOVaBucuDWZ7hw2W_W4IngA1nSODg4';
 const CRM = 'AKfycbxxckrqwkfhE0fszm1XVdpYyEHU_PCKQWMKE_2wBnMTgoJCZ-1nRZ_fhOCPXXsVfEE';
 const HUB = 'AKfycbwsX4cQEoH4LNlmcNfe8qWIM9K6EiDEXy7PjhP9bHY2citL6xHn5L1unsAlQJHyL9EP';
+const TI = 'AKfycbwv3R7EACqtt3pQZfMWRQFilC4E0W7td8Z8xWxQW6P7UckqFjWFJSFxcOWBZknHplhQuQ';   // tender-info (Theo dõi gói thầu): wFac / wWatch / wName — 29/11/2026
 const ST = ['', 'Chưa tiếp cận', 'Đã giới thiệu tới chuyên môn', 'Đang xây cấu hình', 'Đã gửi báo giá', 'Đang dự thầu', '', 'Đã trúng thầu', 'Trượt thầu', 'Tạm dừng theo dõi', 'Không tham dự',
   'Giới thiệu', 'Demo', 'Đề xuất từ chuyên môn', 'Ký hợp đồng mua sắm', 'Sử dụng hàng', '', '', 'Không thành công', 'Dừng theo dõi'];   // như backend MMH_TenderFU v1.9
 /* Follow up by Account (backend MMH_FcAccount.gs) — dòng dự báo giả lập, giá NPP giả lập */
@@ -149,7 +150,12 @@ function visitsFromList(txt) {
 }
 async function install(page, opt = {}) {
   seed = 7;
-  const db = { fu: [], locs: [], vis: addLast(visitsFake()), saves: 0, failSave: opt.failSave || 0, hv: nppRows('HUNGVI'), ic: nppRows('ICARE'), tk: 'mock.tk.' + 'x'.repeat(20), calls: [], fa: faSeedRows(), faSaves: [], pw: Object.assign({}, opt.pw || {}), me: opt.me || 'mmh.product' };
+  const db = { fu: [], locs: [], vis: addLast(visitsFake()), saves: 0, failSave: opt.failSave || 0, hv: nppRows('HUNGVI'), ic: nppRows('ICARE'), tk: 'mock.tk.' + 'x'.repeat(20), calls: [], fa: faSeedRows(), faSaves: [], pw: Object.assign({}, opt.pw || {}), me: opt.me || 'mmh.product',
+    /* 29/11/2026 — hộp RH_Notify (thông báo thầu) + tender-info wFac / wWatch / wName */
+    rhn: (opt.rhn || [{ id: 'N1', at: '2026-11-29T14:12:00', app: 'Theo dõi thầu', kind: 'auto', title: 'Theo dõi thầu tự cập nhật 2 gói', text: '• BV Mắt Nghệ An ⇒ Đang dự thầu (IB2600611111)\n• BV Bạch Mai ⇒ Đã trúng thầu', url: '', by: 'Hệ thống', seen: false },
+      { id: 'N2', at: '2026-11-29T09:05:00', app: 'Thông tin thầu MANI', kind: 'book', title: 'Thông tin thầu MANI: 1 gói mời thầu có hàng MANI', text: '• BV Mắt Nghệ An · Mua sắm vật tư tiêu hao phẫu thuật mắt năm 2027', url: 'https://docs.google.com/spreadsheets/d/book', by: 'Hệ thống', seen: false },
+      { id: 'N3', at: '2026-11-28T17:40:00', app: 'event', kind: 'mention', title: 'Không phải thầu', text: '', url: '', by: 'Thuong', seen: false }]).map(n => Object.assign({}, n)),
+    rhSeen: [], facCalls: [], watchCalls: [], nameCalls: [], watch: null };
   /* dữ liệu thật để rà soát (KHÔNG đưa vào repo): bản xuất winMap của 2 NPP, danh sách khách CRM Surgical "mã|tên|loại|tỉnh|PIC" */
   const hvp = opt.hvJson || process.env.NPP_HV_JSON, icp = opt.icJson || process.env.NPP_IC_JSON, accp = opt.accTxt || process.env.CRM_ACC_TXT;
   if (hvp) db.hv = JSON.parse(fs.readFileSync(hvp, 'utf8')).rows;
@@ -191,6 +197,8 @@ async function install(page, opt = {}) {
       return reply(route, url, { ok: true, rows: [] });
     }
     if (url.pathname.includes(HUB)) {
+      if (a === 'rhNotifyList') return reply(route, url, { ok: true, items: db.rhn, unseen: db.rhn.filter(n => !n.seen).length });
+      if (a === 'rhNotifySeen') { const ids = String(p.ids || '').split(','); db.rhn.forEach(n => { if (ids.includes(n.id)) n.seen = true; }); db.rhSeen.push(...ids); return reply(route, url, { ok: true, marked: ids.length }); }
       if (a === 'rhAuthStart') return reply(route, url, /@(manimedicalhanoi\.com|mani\.inc)$/.test(p.email || '') ? { ok: true, gap: 45 } : { ok: false, error: 'Email không có trong danh sách.' });
       if (a === 'rhAuthVerify') return reply(route, url, p.code === '123456' ? { ok: true, token: db.tk, exp: Date.now() + 30 * 864e5, user: { pic: picOf(p.email), email: p.email, level: 'pic' }, hasPw: !!db.pw[(p.email || '').split('@')[0]] } : { ok: false, error: 'Mã chưa đúng.' });
       /* mật khẩu (11/11/2026): POST form — db.pw[phần trước @] = mật khẩu; mật khẩu KHÔNG được nằm trên URL */
@@ -202,6 +210,28 @@ async function install(page, opt = {}) {
         if (String(p.pw || '').length < 8) return reply(route, url, { ok: false, code: 'WEAK', error: 'Mật khẩu cần ít nhất 8 ký tự.' });
         db.pw[db.me || 'mmh.product'] = p.pw; db.pwSets = (db.pwSets || 0) + 1; return reply(route, url, { ok: true, hasPw: true, message: 'Đã lưu mật khẩu — lần sau đăng nhập bằng email + mật khẩu.' }); }
       if (a === 'rhAuthRenew') { db.renews = (db.renews || 0) + 1; return reply(route, url, p.tk === db.tk ? { ok: true, token: db.tk, exp: Date.now() + 30 * 864e5, user: { pic: 'Giang', email: 'mmh.product@manimedicalhanoi.com' }, hasPw: !!db.pw['mmh.product'] } : { ok: false, code: 'AUTH', error: 'Phiên đăng nhập đã hết hạn.' }); }
+      return reply(route, url, { ok: true });
+    }
+    if (url.pathname.includes(TI)) {   // tender-info ▸ MMH_WatchFac.gs (dữ liệu giả)
+      if (p.tk !== db.tk) return reply(route, url, { ok: false, code: 'AUTH', error: 'App Theo dõi gói thầu chỉ dành cho nhân sự MMH — đăng nhập bằng email công ty.' });
+      if (a === 'wFac') { db.facCalls.push(p);
+        if (!/Mắt Nghệ An/.test(p.name || '')) return reply(route, url, { ok: true, v: '1.0', st: 'none', inv: '', also: [] });
+        return reply(route, url, { ok: true, v: '1.0', st: 'auto', id: 'csyt|' + (p.code || ''), inv: 'Bệnh viện Mắt Nghệ An', also: [], n: { open: 1, kq: 3, kh: 2, tbmt: 2, all: 9 },
+          cols: ['type', 'no', 'name', 'date', 'price', 'win', 'winner', 'form', 'close', 'n'],
+          pkgs: [['tbmt', 'IB2600611111', 'Mua sắm vật tư tiêu hao phẫu thuật mắt năm 2027', '2026-11-25', 4200000000, '', '', 'Đấu thầu rộng rãi', '2026-12-09', 1],
+                 ['kqdt', 'IB2600512222', 'Gói thầu số 3: Dao phẫu thuật nhãn khoa', '2026-11-10', 900000000, 860000000, 'CÔNG TY TNHH HÙNG VĨ', 'Chào hàng cạnh tranh', '', 1],
+                 ['khmt', 'PL2600333333', 'Kế hoạch LCNT vật tư y tế 2027', '2026-10-30', 6000000000, '', '', '', '', 1]],
+          docs: [{ k: 'kqdt:IB2600512222', t: 'kqdt', no: 'IB2600512222', nm: 'Gói thầu số 3', done: '2026-11-11 08:00', ag: 1, f: [{ n: 'IB2600512222 - Danh sách hàng hóa', u: 'https://docs.google.com/spreadsheets/d/x', d: 'Danh sách hàng hóa', s: 'kq' }, { n: 'IB2600512222 - Danh sách nhà thầu', u: 'https://docs.google.com/spreadsheets/d/y', d: 'Danh sách nhà thầu', s: 'kq' }] }],
+          book: { url: 'https://docs.google.com/spreadsheets/d/book', cols: {
+              win: ['Số TBMT', 'Tên gói thầu', 'Nhóm sản phẩm MMH', 'Danh mục hàng hóa', 'Ký mã hiệu', 'Số lượng', 'Đơn vị tính', 'Đơn giá trúng (VND)', 'Nhà thầu trúng', 'NPP của MMH', 'Hiệu lực HĐ đến (ước tính)', 'Còn hiệu lực?', 'Trang gói', 'Ngày phê duyệt kết quả'],
+              npp: ['Số TBMT', 'Tên gói thầu', 'Tên phần/lô', 'NPP của MMH', 'Giá dự thầu (VND)', 'Kết quả', 'Nhà thầu trúng phần này', 'Lý do không đáp ứng', 'Ngày phê duyệt kết quả', 'Trang gói'],
+              open: ['Số TBMT', 'Tên gói thầu', 'Nhóm sản phẩm MMH', 'Giá gói thầu (VND)', 'Đóng thầu', 'Còn (ngày)', 'Đoạn trích HSMT / tên hàng', 'NPP của MMH đã dự', 'Trang gói'] },
+            win: [['IB2600512222', 'Gói thầu số 3: Dao phẫu thuật nhãn khoa', 'MK · Dao nhãn khoa', 'Dao mổ phaco 2.8 mm', 'MSL28SH', 500, 'cái', 98000, 'CÔNG TY TNHH HÙNG VĨ', 'Hùng Vĩ', '2027-11-10', 'Còn', 'https://muasamcong.mpi.gov.vn/x', '2026-11-10']],
+            npp: [['IB2600512222', 'Gói thầu số 3: Dao phẫu thuật nhãn khoa', 'Phần 1: Dao phaco', 'Hùng Vĩ', 49000000, 'Win', '', '', '2026-11-10', 'https://muasamcong.mpi.gov.vn/x']],
+            open: [['IB2600611111', 'Mua sắm vật tư tiêu hao phẫu thuật mắt năm 2027', 'MK · Dao nhãn khoa', 4200000000, '2026-12-09', 10, 'Dao phẫu thuật nhãn khoa 15 độ, cán nhựa…', '', 'https://muasamcong.mpi.gov.vn/y']] },
+          watch: db.watch, app: 'https://manimedicalhanoi.github.io/Tender-Result/theo-doi/' }); }
+      if (a === 'wWatch') { db.watchCalls.push(p); db.watch = p.on === '0' ? null : { id: 'W1', active: true, types: ['khmt', 'tbmt', 'kqdt'], email: true }; return reply(route, url, { ok: true, watch: db.watch }); }
+      if (a === 'wName') { db.nameCalls.push(p); return reply(route, url, { ok: true, saved: true }); }
       return reply(route, url, { ok: true });
     }
     if (url.pathname.includes(CRM)) {

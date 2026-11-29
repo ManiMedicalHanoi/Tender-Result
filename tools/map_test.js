@@ -176,6 +176,9 @@ async function pickPer(page, v) {
     res: [...document.querySelectorAll('#sb .nwi .st')].map(e => e.textContent).join('|'), days: [...document.querySelectorAll('#sb .nwd')].length }));
   ok(+nbg >= 4 && /Mới cập nhật/.test(nwx.t) && nwx.n >= 4 && nwx.fol.some(t => /chợ rẫy/i.test(t)) && /MANI trúng · Hùng Vĩ/.test(nwx.res) && /iCare đang dự thầu/.test(nwx.res) && nwx.days >= 2,
     `Mới cập nhật: chuông ${nbg} ⇒ ${nwx.n} gói mới theo ngày (${nwx.days} nhóm), kết quả ${nwx.res}; cơ sở đang theo dõi được đánh dấu (${nwx.fol.join(', ')})`);
+  const rhx = await page.evaluate(() => { const d = document.querySelector('#sb details[data-sec="nw-rh"]'); return d ? { t: d.textContent, n: d.querySelectorAll('.nwi').length, nu: d.querySelectorAll('.nwi.nu').length } : null; });
+  ok(!!rhx && rhx.n === 2 && rhx.nu === 2 && /Theo dõi thầu tự cập nhật 2 gói/.test(rhx.t) && /Thông tin thầu MANI/.test(rhx.t) && !/Không phải thầu/.test(rhx.t) && db.rhSeen.includes('N1') && db.rhSeen.includes('N2') && !db.rhSeen.includes('N3'),
+    'Mới cập nhật ▸ Thông báo của bạn: 2 thông báo thầu (RH_Notify, bỏ thông báo app khác), mở ra ⇒ đánh dấu đã xem đúng 2 mục');
   await page.screenshot({ path: path.join(OUT, 'd1g_moi_cap_nhat.png') });
   await page.click('#sb [data-nf="ok"]');
   ok(await page.$$eval('#sb .nwi .st', l => l.length > 0 && l.every(e => /MANI trúng/.test(e.textContent))), 'lọc "MANI trúng" ⇒ chỉ còn gói MANI trúng');
@@ -347,6 +350,19 @@ async function pickPer(page, v) {
   await page.evaluate(() => WINMAP.hosp('Mắt Nghệ An'));
   await page.waitForFunction(() => /S-NA-001/.test((document.getElementById('crmx') || {}).textContent || ''), null, { timeout: 10000 });
   ok(await page.$eval('#crmx', e => /Lượt gặp 12 tháng/.test(e.textContent) && /Trưởng khoa/.test(e.textContent)), 'đã đăng nhập ⇒ khối CRM Surgical: mã địa bàn, lượt gặp, người liên hệ, đơn hàng');
+  // ── Gói thầu trên muasamcong trong chi tiết cơ sở (tender-info ▸ wFac / wWatch, 29/11/2026) ──
+  await page.waitForFunction(() => /Chủ đầu tư/.test((document.getElementById('mscx') || {}).textContent || ''), null, { timeout: 10000 });
+  const msx = await page.evaluate(() => { const e = document.getElementById('mscx'); return { t: e.textContent, kq: [...e.querySelectorAll('.kpi b')].map(x => x.textContent).join('|'), files: e.querySelectorAll('a.pc').length }; });
+  ok(/Bệnh viện Mắt Nghệ An/.test(msx.t) && msx.kq === '1|3|2' && /Đang mời thầu · có hàng MANI/.test(msx.t) && /NPP của MMH dự thầu/.test(msx.t) && /MANI trúng/.test(msx.t) && msx.files === 2 && /Theo dõi chủ đầu tư này/.test(msx.t),
+    'chi tiết cơ sở ⇒ khối Gói thầu trên muasamcong: chủ đầu tư, 3 ô số (' + msx.kq + '), Thông tin thầu MANI (mời thầu · NPP dự · MANI trúng), gói gần đây + ' + msx.files + ' hồ sơ đã tải');
+  ok(db.facCalls.length >= 1 && db.facCalls[db.facCalls.length - 1].src === 'csyt' && !!db.facCalls[db.facCalls.length - 1].code, 'wFac gửi mã cơ sở danh mục (src=csyt)');
+  await page.screenshot({ path: path.join(OUT, 'd1m_goi_muasamcong.png') });
+  await page.click('#mscx [data-msc-watch="1"]');
+  await page.waitForFunction(() => /Đang theo dõi chủ đầu tư này/.test(document.getElementById('mscx').textContent), null, { timeout: 5000 });
+  ok(db.watchCalls.length === 1 && db.watchCalls[0].inv === 'Bệnh viện Mắt Nghệ An' && db.watchCalls[0].on === '1', 'bấm "Theo dõi chủ đầu tư này" ⇒ wWatch on=1 ⇒ hiện "Đang theo dõi"');
+  await page.click('#mscx [data-msc-watch="0"]');
+  await page.waitForFunction(() => /Theo dõi chủ đầu tư này/.test(document.getElementById('mscx').textContent) && !/Đang theo dõi chủ đầu tư/.test(document.getElementById('mscx').textContent), null, { timeout: 5000 });
+  ok(db.watchCalls.length === 2 && db.watchCalls[1].on === '0', 'Bỏ theo dõi ⇒ wWatch on=0');
   ok(await page.$eval('#sb .fuact', e => /Cập nhật gói: /.test(e.querySelector('.btn.pri').textContent) && !!e.querySelector('[data-fu-new]')), 'chi tiết cơ sở có 1 gói đang mở ⇒ nút to "Cập nhật gói: <giai đoạn>" + nút nhỏ "+ Gói khác"');
   await page.click('[data-fu-up]');
   await page.click('.stg button[data-st="3"]');

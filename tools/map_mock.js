@@ -252,6 +252,11 @@ async function install(page, opt = {}) {
           ['kqdt', 'IB2600433333', 'Mua thuốc generic năm 2027', '2026-11-05', 12000000000, 11800000000, 'CÔNG TY CP DƯỢC A', 'Đấu thầu rộng rãi', 'BVĐK tỉnh Nghệ An', '', '', '', ''],
           ['khmt', 'PL2600333333', 'Kế hoạch LCNT vật tư y tế 2027 (chỉ khâu, dao mổ, ghim da)', '2026-10-30', 6000000000, 0, '', '', 'Bệnh viện Mắt Nghệ An', '', 's', '', '']];
         return reply(route, url, { ok: true, v: '1.0', prov: p.prov, from: p.from, cols: ['type', 'no', 'name', 'date', 'price', 'win', 'winner', 'form', 'inv', 'close', 'rel', 'npp', 'doc'], rows: R, total: R.length, watch: false }); }
+      /* 30/11/2026 — Theo dõi 1 gói đến khi có kết quả (MMH_WatchFollow.gs) */
+      if (a === 'wFollows') return reply(route, url, { ok: true, v: '1.0', items: Object.values(db.fol || (db.fol = {})) });
+      if (a === 'wFollow') { db.folCalls = (db.folCalls || []).concat([p]); db.fol = db.fol || {};
+        if (p.on === '0') delete db.fol[p.no]; else db.fol[p.no] = { no: p.no, name: p.name, inv: p.inv, prov: p.prov, grp: p.grp, at: '2026-11-30 09:00:00', st: { mo: '', ky: '', kq: '', none: 0 } };
+        return reply(route, url, { ok: true, no: p.no, on: p.on !== '0', name: p.name, inv: p.inv, queued: 'vào hàng đợi', state: { mo: '', ky: '', kq: '', none: 0 } }); }
       if (a === 'wNotifyNow') { db.nowCalls = (db.nowCalls || []).concat([p]); return reply(route, url, { ok: true, v: '1.0', ref: 'S0123456789', label: p.prov ? 'Tỉnh ' + p.prov : 'Bệnh viện Mắt Nghệ An', n: 5, total: 5, cnt: { tb: 1, mo: 1, kq: 2, kh: 1 } }); }
       if (a === 'wDentMap') { db.dentMapCalls = (db.dentMapCalls || 0) + 1;
         const C = ['tbmt', 'buyer', 'prov', 'reg', 'pcode', 'pname', 'mfr', 'brand', 'country', 'unit', 'qty', 'price', 'ktype', 'win', 'lot', 'dec', 'month', 'mani', 'pkg'];

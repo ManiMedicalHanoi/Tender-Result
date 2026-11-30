@@ -838,11 +838,20 @@ async function pickPer(page, v) {
   await page.click('[data-pk-dl]');
   await page.waitForFunction(() => /Đã đặt tải/.test(document.getElementById('sb').textContent), null, { timeout: 5000 });
   ok((db.grabCalls || []).length === 1, 'Tải hồ sơ ⇒ wGrab');
+  /* v31: Theo dõi 1 gói đến khi có kết quả (chỉ gói mời thầu có số IB) */
+  ok(await page.$$eval('[data-pk-fol="1"]', L => L.length) === 2, 'gói mời thầu có nút "Theo dõi gói này"');
+  await page.click('[data-pk-fol="1"]');
+  await page.waitForFunction(() => /Đang theo dõi đến kết quả/.test(document.getElementById('sb').textContent), null, { timeout: 5000 });
+  ok((db.folCalls || []).length === 1 && /^IB/.test(db.folCalls[0].no) && db.folCalls[0].on === '1' && db.folCalls[0].prov === 'Nghệ An', 'Theo dõi gói này ⇒ wFollow (số TBMT, tỉnh)');
+  await page.screenshot({ path: path.join(OUT, 'pk2b_theo_doi_goi.png') });
   await page.click('[data-pk-ty="all"]');
   await page.evaluate(() => WINMAP.pkg.sel(WINMAP.provIx('Hồ Chí Minh')));
   await page.waitForSelector('[data-pk-watch="1"]', { timeout: 10000 });
   await page.click('[data-pk-watch="1"]');
   await page.waitForFunction(() => /Đang theo dõi tỉnh này/.test(document.getElementById('sb').textContent), null, { timeout: 8000 });
+  await page.evaluate(() => WINMAP.pkg.sel(-1));
+  await page.waitForFunction(() => /Gói theo dõi đến khi có kết quả/.test(document.getElementById('sb').textContent) && /Chờ mở thầu/.test(document.getElementById('sb').textContent), null, { timeout: 8000 });
+  ok(true, 'trang tổng quan Gói thầu ⇒ danh sách gói đang theo dõi + bước (Chờ mở thầu)');
   ok(db.watchCalls.some(x => x.prov === 'Hồ Chí Minh'), 'Theo dõi tỉnh ngoài địa bàn ⇒ wWatch prov');
   await page.screenshot({ path: path.join(OUT, 'pk3_theo_doi_tinh.png') });
   ok(!errs.length, 'không lỗi JS (Gói thầu)' + (errs.length ? ': ' + errs.join(' | ') : ''));

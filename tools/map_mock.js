@@ -230,8 +230,27 @@ async function install(page, opt = {}) {
             npp: [['IB2600512222', 'Gói thầu số 3: Dao phẫu thuật nhãn khoa', 'Phần 1: Dao phaco', 'Hùng Vĩ', 49000000, 'Win', '', '', '2026-11-10', 'https://muasamcong.mpi.gov.vn/x']],
             open: [['IB2600611111', 'Mua sắm vật tư tiêu hao phẫu thuật mắt năm 2027', 'MK · Dao nhãn khoa', 4200000000, '2026-12-09', 10, 'Dao phẫu thuật nhãn khoa 15 độ, cán nhựa…', '', 'https://muasamcong.mpi.gov.vn/y']] },
           watch: db.watch, app: 'https://manimedicalhanoi.github.io/Tender-Result/theo-doi/' }); }
-      if (a === 'wWatch') { db.watchCalls.push(p); db.watch = p.on === '0' ? null : { id: 'W1', active: true, types: ['khmt', 'tbmt', 'kqdt'], email: true }; return reply(route, url, { ok: true, watch: db.watch }); }
+      if (a === 'wWatch' && !p.prov) { db.watchCalls.push(p); db.watch = p.on === '0' ? null : { id: 'W1', active: true, types: ['khmt', 'tbmt', 'kqdt'], email: true }; return reply(route, url, { ok: true, watch: db.watch }); }
       if (a === 'wName') { db.nameCalls.push(p); return reply(route, url, { ok: true, saved: true }); }
+      /* 30/11/2026 — tab Gói thầu (MMH_WatchArea.gs): wAll · wArea · wProv · wGrab; wWatch {prov} = theo dõi cả tỉnh */
+      if (a === 'wAll') {
+        const provs = ['', 'Nghệ An', 'Hà Nội', 'Thanh Hóa', 'Hồ Chí Minh', 'Đà Nẵng', 'Hưng Yên', 'Thái Bình'], invs = ['Bệnh viện Mắt Nghệ An', 'Bệnh viện Bạch Mai', 'BVĐK tỉnh Thanh Hóa', 'Bệnh viện Chợ Rẫy', 'Bệnh viện Đà Nẵng', 'TTYT huyện Yên Mỹ', 'BVĐK tỉnh Thái Bình'];
+        const rows = []; let n = 0;
+        [[1, 0, 18], [2, 1, 64], [3, 2, 30], [4, 3, 52], [5, 4, 22], [6, 5, 9], [7, 6, 14]].forEach(function (x) { for (let i = 0; i < x[2]; i++) { n++; rows.push([n % 3, x[1], 20260900 + 1 + (i * 7) % 28 + (i % 3) * 100, 300000 + 13000 * i, n % 3 === 2 ? 280000 : 0, 1, x[0]]); } });
+        return reply(route, url, { ok: true, v: '2026-11-30 06:10', invs: invs, provs: provs, forms: ['', 'Đấu thầu rộng rãi'], rows: rows });
+      }
+      if (a === 'wArea') return reply(route, url, { ok: true, v: '1.0', me: db.pkMe === null ? null : (db.pkMe || { pic: 'Viet Ha', line: 'surg', lineName: 'Ngoại khoa & Nhãn khoa', area: 'Miền Bắc đến hết Đà Nẵng cũ' }),
+        provs: db.pkProvs || (db.pkProvs = []), invs: [{ inv: 'Bệnh viện Mắt Nghệ An', id: 'W1' }], feedOn: true });
+      if (a === 'wWatch' && p.prov) { db.watchCalls.push(p); db.pkProvs = (db.pkProvs || []).filter(function (x) { return x.prov !== p.prov; }); if (p.on !== '0') db.pkProvs.push({ prov: p.prov, alias: (p.alias || '').split(';'), id: 'WP1' });
+        return reply(route, url, { ok: true, watch: p.on === '0' ? null : { id: 'WP1', active: true, prov: p.prov } }); }
+      if (a === 'wProv') { db.provCalls = (db.provCalls || []).concat([p]);
+        const R = [['kqdt', 'IB2600512222', 'Gói thầu số 3: Dao phẫu thuật nhãn khoa', '2026-11-10', 900000000, 860000000, 'CÔNG TY TNHH HÙNG VĨ', 'Chào hàng cạnh tranh', 'Bệnh viện Mắt Nghệ An', '', 's', 'Hùng Vĩ', 'https://drive.google.com/drive/folders/x'],
+          ['tbmt', 'IB2600611111', 'Mua sắm vật tư tiêu hao phẫu thuật mắt năm 2027', '2026-11-25', 4200000000, 0, '', 'Đấu thầu rộng rãi', 'Bệnh viện Mắt Nghệ An', '2026-12-09', 's', '', ''],
+          ['tbmt', 'IB2600622222', 'Mua sắm vật tư nha khoa, mũi khoan, trâm nội nha', '2026-11-20', 750000000, 0, '', 'Chào hàng cạnh tranh', 'BVĐK tỉnh Nghệ An', '2026-12-04', 'd', '', ''],
+          ['kqdt', 'IB2600433333', 'Mua thuốc generic năm 2027', '2026-11-05', 12000000000, 11800000000, 'CÔNG TY CP DƯỢC A', 'Đấu thầu rộng rãi', 'BVĐK tỉnh Nghệ An', '', '', '', ''],
+          ['khmt', 'PL2600333333', 'Kế hoạch LCNT vật tư y tế 2027 (chỉ khâu, dao mổ, ghim da)', '2026-10-30', 6000000000, 0, '', '', 'Bệnh viện Mắt Nghệ An', '', 's', '', '']];
+        return reply(route, url, { ok: true, v: '1.0', prov: p.prov, from: p.from, cols: ['type', 'no', 'name', 'date', 'price', 'win', 'winner', 'form', 'inv', 'close', 'rel', 'npp', 'doc'], rows: R, total: R.length, watch: false }); }
+      if (a === 'wGrab') { db.grabCalls = (db.grabCalls || []).concat([p]); return reply(route, url, { ok: true, items: [{ no: 'x' }], skipped: [] }); }
       return reply(route, url, { ok: true });
     }
     if (url.pathname.includes(CRM)) {

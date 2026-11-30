@@ -8,7 +8,8 @@ const HV = 'AKfycbyL5FRVXl0Zr35ndE1PGJMGXzHOYzHjdsyQK7vHwIYhqe5owjSg3o1QtH-i8qGN
 const IC = 'AKfycbx8xuGaBOVgLxb8JtaH25t1pcisacigDecTMLKOVaBucuDWZ7hw2W_W4IngA1nSODg4';
 const CRM = 'AKfycbxxckrqwkfhE0fszm1XVdpYyEHU_PCKQWMKE_2wBnMTgoJCZ-1nRZ_fhOCPXXsVfEE';
 const HUB = 'AKfycbwsX4cQEoH4LNlmcNfe8qWIM9K6EiDEXy7PjhP9bHY2citL6xHn5L1unsAlQJHyL9EP';
-const TI = 'AKfycbwv3R7EACqtt3pQZfMWRQFilC4E0W7td8Z8xWxQW6P7UckqFjWFJSFxcOWBZknHplhQuQ';   // tender-info (Theo dõi gói thầu): wFac / wWatch / wName — 29/11/2026
+const TI = 'AKfycbwv3R7EACqtt3pQZfMWRQFilC4E0W7td8Z8xWxQW6P7UckqFjWFJSFxcOWBZknHplhQuQ';
+const DENTC = 'AKfycbyzmhECZZfbOZUyXOK5O70ukwTgQ9DHp70MN-HUAL0wMpOptdTTbaGcvMEmcnCrCji6';   // CRM Dental (Tender Map nhóm Nha khoa, MMH_DentMap.gs) — 30/11/2026   // tender-info (Theo dõi gói thầu): wFac / wWatch / wName — 29/11/2026
 const ST = ['', 'Chưa tiếp cận', 'Đã giới thiệu tới chuyên môn', 'Đang xây cấu hình', 'Đã gửi báo giá', 'Đang dự thầu', '', 'Đã trúng thầu', 'Trượt thầu', 'Tạm dừng theo dõi', 'Không tham dự',
   'Giới thiệu', 'Demo', 'Đề xuất từ chuyên môn', 'Ký hợp đồng mua sắm', 'Sử dụng hàng', '', '', 'Không thành công', 'Dừng theo dõi'];   // như backend MMH_TenderFU v1.9
 /* Follow up by Account (backend MMH_FcAccount.gs) — dòng dự báo giả lập, giá NPP giả lập */
@@ -197,6 +198,7 @@ async function install(page, opt = {}) {
       return reply(route, url, { ok: true, rows: [] });
     }
     if (url.pathname.includes(HUB)) {
+      if (a === 'rhNotifyNow') { db.nowHub = (db.nowHub || []).concat([p]); return reply(route, url, p.tk === db.tk ? { ok: true, queued: true, pic: 'Giang' } : { ok: false, code: 'AUTH', error: 'Cần đăng nhập.' }); }
       if (a === 'rhNotifyList') return reply(route, url, { ok: true, items: db.rhn, unseen: db.rhn.filter(n => !n.seen).length });
       if (a === 'rhNotifySeen') { const ids = String(p.ids || '').split(','); db.rhn.forEach(n => { if (ids.includes(n.id)) n.seen = true; }); db.rhSeen.push(...ids); return reply(route, url, { ok: true, marked: ids.length }); }
       if (a === 'rhAuthStart') return reply(route, url, /@(manimedicalhanoi\.com|mani\.inc)$/.test(p.email || '') ? { ok: true, gap: 45 } : { ok: false, error: 'Email không có trong danh sách.' });
@@ -250,7 +252,31 @@ async function install(page, opt = {}) {
           ['kqdt', 'IB2600433333', 'Mua thuốc generic năm 2027', '2026-11-05', 12000000000, 11800000000, 'CÔNG TY CP DƯỢC A', 'Đấu thầu rộng rãi', 'BVĐK tỉnh Nghệ An', '', '', '', ''],
           ['khmt', 'PL2600333333', 'Kế hoạch LCNT vật tư y tế 2027 (chỉ khâu, dao mổ, ghim da)', '2026-10-30', 6000000000, 0, '', '', 'Bệnh viện Mắt Nghệ An', '', 's', '', '']];
         return reply(route, url, { ok: true, v: '1.0', prov: p.prov, from: p.from, cols: ['type', 'no', 'name', 'date', 'price', 'win', 'winner', 'form', 'inv', 'close', 'rel', 'npp', 'doc'], rows: R, total: R.length, watch: false }); }
+      if (a === 'wNotifyNow') { db.nowCalls = (db.nowCalls || []).concat([p]); return reply(route, url, { ok: true, v: '1.0', ref: 'S0123456789', label: p.prov ? 'Tỉnh ' + p.prov : 'Bệnh viện Mắt Nghệ An', n: 5, total: 5, cnt: { tb: 1, mo: 1, kq: 2, kh: 1 } }); }
+      if (a === 'wDentMap') { db.dentMapCalls = (db.dentMapCalls || 0) + 1;
+        const C = ['tbmt', 'buyer', 'prov', 'reg', 'pcode', 'pname', 'mfr', 'brand', 'country', 'unit', 'qty', 'price', 'ktype', 'win', 'lot', 'dec', 'month', 'mani', 'pkg'];
+        const R = [['IB2600500001', 'Bệnh viện Răng Hàm Mặt Trung ương Hà Nội', 'Hà Nội', 'Miền Bắc', 'JIZAI', 'Trâm máy nội nha JIZAI', 'MANI', 'JIZAI', 'Nhật Bản', 'Hộp', 120, 1650000, 'NK-TRAM-MAY · Trâm máy và dụng cụ máy nội nha', 'Công ty Nam Dũng', 'PP01', '2026-10-15', 202610, 1, 'Mua vật tư nha khoa 2027'],
+          ['IB2600500001', 'Bệnh viện Răng Hàm Mặt Trung ương Hà Nội', 'Hà Nội', 'Miền Bắc', 'TR-13', 'Mũi khoan kim cương TR-13', 'Dentsply', 'Dentsply', 'Đức', 'Cái', 500, 42000, 'NK-MUI-KHOAN · Mũi khoan nha khoa', 'Công ty X', 'PP02', '2026-10-15', 202610, 0, 'Mua vật tư nha khoa 2027'],
+          ['IB2600500002', 'Bệnh viện Đa khoa tỉnh Nghệ An', 'Nghệ An', 'Miền Trung', 'K-File', 'Trâm tay K-File 25mm', 'MANI', 'MANI', 'Nhật Bản', 'Vỉ', 300, 95000, 'NK-TRAM-TAY · Trâm nội nha cầm tay', 'Công ty S.P.I', 'PP03', '2026-09-20', 202609, 1, 'Vật tư răng hàm mặt'],
+          ['IB2600500003', 'Bệnh viện Chợ Rẫy', 'Hồ Chí Minh', 'Miền Nam', 'Filtek Z350', 'Composite Filtek Z350', '3M', '3M', 'Mỹ', 'Tuýp', 200, 650000, 'NK-COMPOSITE · Composite (MMG)', 'Công ty Y', '', '2026-11-02', 202611, 0, 'Vật tư nha khoa']];
+        return reply(route, url, { ok: true, v: '1.0', cols: C, rows: R, at: '2026-11-30 08:00:00' }); }
       if (a === 'wGrab') { db.grabCalls = (db.grabCalls || []).concat([p]); return reply(route, url, { ok: true, items: [{ no: 'x' }], skipped: [] }); }
+      return reply(route, url, { ok: true });
+    }
+    if (url.pathname.includes(DENTC)) {   // CRM Dental — Tender Map nhóm Nha khoa (dữ liệu giả)
+      db.dentCalls = (db.dentCalls || []).concat([a]);
+      if (/^fu/.test(a) && p.tk !== db.tk) return reply(route, url, { ok: false, code: 'AUTH', error: 'Cần đăng nhập bằng email công ty.' });
+      db.dfu = db.dfu || [['2026-11-20 09:00:00', 'OP261120-AAA111', 1, 'Viet', '', '', 'Bệnh viện Răng Hàm Mặt Trung ương Hà Nội', 'Hà Nội', '', 'Vật tư nha khoa 2027', '', '', 'JIZAI 40; DIA-BURS 100', 140, 0, 3, ST[3], '2026-12-15', 'Đã gặp trưởng khoa nội nha', JSON.stringify([{ code: 'JIZAI', qty: 40, kind: 'jizai', name: 'JIZAI' }, { code: 'DIA-BURS', qty: 100, kind: 'diaburs', name: 'DIA-BURS' }]), 'r0', 'Working Map / CRM', '', 'Viet', '', 0]];
+      if (a === 'fuList') return reply(route, url, { ok: true, v: '1.0', team: 'dental', me: { pic: 'Giang', local: 'mmh.product', level: 'admin', admin: true }, stages: ST, cols: COLS.concat(['fcStart', 'fcDur']).slice(0, 26), rows: db.dfu });
+      if (a === 'fuSave') { db.dentSaves = (db.dentSaves || []).concat([p]);
+        const items = typeof p.items === 'string' ? JSON.parse(p.items) : (p.items || []);
+        const id = p.case || 'OP261130-' + String(100 + db.dfu.length), rev = db.dfu.filter(r => r[1] === id).length + 1;
+        const rec = ['2026-11-30 10:00:00', id, rev, 'Giang', '', p.fid || '', p.hosp, p.prov, p.addr || '', p.pkg || '', p.tbmt || '', p.ptype || '', items.map(x => x.code + ' ' + x.qty).join('; '), items.reduce((s, x) => s + (+x.qty || 0), 0), 0, +p.stage, ST[+p.stage], p.due || '', p.note || '', JSON.stringify(items), p.rid, 'Tender Map', '', p.own || '', '', 0];
+        db.dfu.push(rec); return reply(route, url, { ok: true, rec, cols: COLS.concat(['fcStart', 'fcDur']).slice(0, 26) }); }
+      if (a === 'fuVisits') return reply(route, url, db.vis);
+      if (a === 'fuCrm') return reply(route, url, { ok: true, v: '1.0', acc: null });
+      if (a === 'fuFcList') return reply(route, url, { ok: true, v: '1.0', team: 'dental', cols: [], rows: [], stages: [], prices: {}, priv: [], lists: {}, sync: {} });
+      if (a === 'fuNews') return reply(route, url, { ok: true, v: '1.0', team: 'dental', cols: [], rows: [], base: '', last: '' });
       return reply(route, url, { ok: true });
     }
     if (url.pathname.includes(CRM)) {

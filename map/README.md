@@ -266,3 +266,11 @@ Quần đảo Hoàng Sa (Đà Nẵng) và Trường Sa (Khánh Hòa) vẽ bằng
   của người xem / tìm; nút Tải hồ sơ (`wGrab`), Hồ sơ đã tải, **Theo dõi tỉnh này** (`wWatch prov`). Không chọn tỉnh ⇒ địa bàn tự nhận tin (`wArea`) + tỉnh nhiều gói nhất.
 - Tin thầu theo địa bàn (máy chủ `MMH_WatchArea.gs`): mỗi sáng gói có sản phẩm liên quan ở địa bàn của Sales + tỉnh / chủ đầu tư theo dõi thêm ⇒ nút chuông + email sáng "Cập nhật thầu".
   Link trong thông báo: `?pk=<số TBMT>&pv=<tỉnh>` ⇒ mở chế độ Gói thầu, đúng tỉnh, tô vàng đúng gói. Module `PKG` cuối `app.js` (trong IIFE).
+
+## Cập nhật 30/11/2026 — nhóm Nha khoa + "Gửi email ngay" (v30, người dùng yêu cầu)
+- Thanh trên có nút **Ngoại & Nhãn khoa | Nha khoa** (`#f-team`, `TEAMUI`, localStorage `tm_team`, đổi ⇒ tải lại; `?team=dent|surg`). Sales Nha khoa (Viet · Vinh · Phuong) lần đầu tự sang Nha khoa.
+  Nha khoa (`DENT`): Theo dõi thầu / Hoạt động / chi tiết CRM đọc **CRM Dental** (`CRM_DENT`, cùng lệnh fu…: mmh-backend `crm-dental/MMH_DentMap.gs` = cơ hội thầu ⇄ Theo dõi thầu),
+  Kết quả thầu = **KQTT nha khoa** (tender-info `wDentMap`, nhóm SP nha khoa `dentGrp`; khoá nhóm lớn vẫn là dao = Dụng cụ, chi = Vật liệu & chỉ khâu), địa bàn Viet Miền Bắc · Vinh Miền Trung · Phuong Miền Nam,
+  form Thêm gói 9 nhóm SP như Working Map (không bắt buộc mã), Gói thầu lọc liên quan nha khoa. Bộ nhớ đệm tách theo nhóm (`TSUF`). Chưa có: Follow up by Account / sổ gói mới NPP cho nha khoa.
+- **Gửi email ngay** (chi tiết cơ sở ▸ khối muasamcong, và Gói thầu ▸ tỉnh): `SENDNOW` ⇒ tender-info `wNotifyNow` (soát 12 tháng) ⇒ Training Hub `rhNotifyNow` ⇒ 1 email từ mmh.notify cho người bấm.
+  Email sau đó (mở thầu, kết quả, gói mới) = bấm Theo dõi ⇒ email sáng "Cập nhật thầu". Kiểm thử: `tools/map_test_dent.js`.

@@ -42,7 +42,7 @@ async function pickPer(page, v) {
   await page.waitForSelector('#gate:not([hidden]) #lg-email');
   await page.waitForTimeout(400);
   const gt = await page.evaluate(() => ({ paths: document.querySelectorAll('#gate-map path').length, feat: document.querySelectorAll('.gfeat li').length, body: document.body.classList.contains('gated') }));
-  ok(gt.paths >= 30 && gt.feat === 3 && gt.body, `mở app chưa đăng nhập ⇒ màn hình đăng nhập: bản đồ minh hoạ (${gt.paths} tỉnh), 3 tính năng, ô email`);
+  ok(gt.paths >= 30 && gt.feat === 4 && gt.body, `mở app chưa đăng nhập ⇒ màn hình đăng nhập: bản đồ minh hoạ (${gt.paths} tỉnh), 4 tính năng, ô email`);
   await page.screenshot({ path: path.join(OUT, 'd0_dangnhap.png') });
   ok(await page.evaluate(() => { const f = document.querySelector('#gate form[data-lgf="pw"]'); return !!f && f.querySelector('#lg-email').autocomplete === 'username' && f.querySelector('#lg-pw').autocomplete === 'current-password' && f.querySelector('#lg-pw').type === 'password' && !!document.querySelector('#gate [data-lg="send"]'); }),
     'màn hình đăng nhập: form Email + Mật khẩu (trình duyệt nhận ra để lưu / tự điền) + "Nhận mã qua email"');

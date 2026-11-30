@@ -927,6 +927,7 @@ html.mob #zin, html.mob #zout{display:none}
 .pkl li .d{color:var(--t2,#4B5563);font-size:13px;margin-top:2px}
 .pkl li.pkf{background:#FBE9B7;border-radius:8px;padding:9px 8px}
 .pkc{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:5px}
+.pkfl{margin:4px 0 0;padding-left:18px}.pkfl li{margin:0 0 4px;font-size:12.5px}
 .pkr{font-size:12px;padding:1px 7px;border-radius:10px;background:#EEF4F9;color:#2C4A5E;border:1px solid #BCD4E6}
 .pkp{display:inline-block;font-size:13px;padding:2px 9px;margin:2px 4px 2px 0;border-radius:12px;border:1px solid #BCD4E6;background:#fff;cursor:pointer}
 .pkp:hover{border-color:#5A84A6}

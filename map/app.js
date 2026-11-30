@@ -4208,7 +4208,8 @@ window.WINMAP={ act:ACT, tour:TOUR, scope:SCOPE, gate:GATE, sheet:SHEET, filters
    · không chọn tỉnh ⇒ địa bàn tự nhận tin (tender-info wArea), tỉnh theo dõi thêm, tỉnh nhiều gói nhất. Link ?pk=<số>&pv=<tỉnh> (thông báo) mở đúng gói. ═════════ */
 var PKG=(function(){
   var COL="#5A84A6", TY=["khmt","tbmt","kqdt"], TL={khmt:"Kế hoạch", tbmt:"Mời thầu", kqdt:"Kết quả"};
-  var S={ all:null, allLoading:false, allErr:"", area:null, areaLoading:false, prov:{}, provBusy:{}, type:"all", rel:"rel", q:"", n:60, focus:"", watchBusy:false };
+  var S={ all:null, allLoading:false, allErr:"", area:null, areaLoading:false, prov:{}, provBusy:{}, type:"all", rel:"rel", q:"", n:60, focus:"", watchBusy:false,
+    fol:null, folLoading:false, folBusy:{}, askFol:false };   /* v31: gói "Theo dõi đến khi có kết quả" của tôi (tender-info wFollows / wFollow) */
   try{ S.type=localStorage.getItem("tm_pk_type")||"all"; S.rel=localStorage.getItem("tm_pk_rel")||"rel"; }catch(_){}
   function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(_){} }
   function url(action, q){ return TENDER_INFO+"?action="+action+"&tk="+encodeURIComponent(FU.tk())+Object.keys(q||{}).map(function(k){ return "&"+k+"="+encodeURIComponent(q[k]==null?"":q[k]); }).join(""); }
@@ -4243,7 +4244,29 @@ var PKG=(function(){
     S.areaLoading=true;
     getJSON(url("wArea")).then(function(d){ S.areaLoading=false; if(d && d.ok){ S.area=d; if(F.view==="pk") renderSide(); } },function(){ S.areaLoading=false; });
   }
-  function ensure(){ ensureAll(); ensureArea(); }
+  /* ── v31 (30/11/2026, người dùng): THEO DÕI 1 GÓI ĐẾN KHI CÓ KẾT QUẢ — email CHỈ người tích (mmh.notify): mở thầu (NPP / đại lý MMH có dự không,
+     giá, doanh số ước tính) ⇒ kết quả (trúng / trượt + lý do, doanh số) trả lời cùng luồng thư. Máy chủ: tender-info MMH_WatchFollow.gs ── */
+  function bareNo(s){ return String(s||"").toUpperCase().replace(/\s+/g,"").replace(/-\d+$/,""); }
+  function ensureFol(force){
+    if((S.fol && !force) || S.folLoading || !auth()) return;
+    S.folLoading=true;
+    getJSON(url("wFollows")).then(function(d){ S.folLoading=false; if(d && d.ok){ S.fol={}; (d.items||[]).forEach(function(x){ S.fol[x.no]=x; }); if(F.view==="pk") renderSide(); } },function(){ S.folLoading=false; });
+  }
+  function folStep(x){ var st=(x&&x.st)||{}; return st.kq ? "Đã gửi kết quả" : st.mo ? (st.none ? "Đã gửi mở thầu · NPP MMH không dự" : "Đã gửi phân tích mở thầu · chờ kết quả") : "Chờ mở thầu"; }
+  function follow(o, on, b){
+    var no=bareNo(o.no); if(!/^IB\d{8,12}$/.test(no) || S.folBusy[no]) return;
+    S.folBusy[no]=1; if(b){ b.disabled=true; b.textContent="Đang lưu…"; }
+    var grp=[]; if(/d/.test(o.rel||"")) grp.push("Nha khoa"); if(/s/.test(o.rel||"")) grp.push("Ngoại & Nhãn khoa");
+    getJSON(url("wFollow", {no:no, on:on?1:0, name:o.name||"", inv:o.inv||"", prov:(sel>=0?NEW[sel][0]:""), grp:grp.join(", ")})).then(function(d){
+      delete S.folBusy[no];
+      if(!d || !d.ok){ toast((d&&d.error)||"Chưa lưu được — thử lại.", true); renderSide(); return; }
+      S.fol=S.fol||{};
+      if(on) S.fol[no]={no:no, name:d.name||o.name, inv:d.inv||o.inv, st:d.state||{}}; else delete S.fol[no];
+      toast(on ? "Đang theo dõi gói "+no+" — khi mở thầu và khi có kết quả, hệ thống gửi email phân tích riêng cho bạn." : "Đã bỏ theo dõi gói "+no+".");
+      renderSide();
+    },function(e){ delete S.folBusy[no]; toast("Không kết nối được máy chủ ("+e.message+").", true); renderSide(); });
+  }
+  function ensure(){ ensureAll(); ensureArea(); ensureFol(); }
   function stats(){
     STAT=NEW.map(function(){ return { n:0, v:0, val:0, qty:0, by:{}, byN:{}, hosp:{}, soon:0, list:[], q:{}, gv:{}, sh:{m:0,t:0}, k:[0,0,0] }; });
     HS={}; HSH={};
@@ -4314,6 +4337,10 @@ var PKG=(function(){
     var meta=[dd(o.date), o.no, o.price?"Giá gói "+vnd(o.price):"", t==="kqdt"&&o.win?"Trúng "+vnd(o.win):"", t==="kqdt"&&o.winner?o.winner:"", t==="tbmt"&&o.close?(lf!=null&&lf>=0?"đóng thầu "+dd(o.close)+" · còn "+lf+" ngày":"đã đóng thầu "+dd(o.close)):""].filter(String).map(esc).join(" · ");
     var act = o.doc ? '<a class="lnk" href="'+esc(o.doc.length>4?o.doc:"#")+'" target="_blank" rel="noopener">Hồ sơ đã tải</a>'
       : (t!=="khmt" && o.no ? '<button class="lnk" type="button" data-pk-dl="'+i+'">Tải hồ sơ</button>' : '');
+    var fx=S.fol && S.fol[bareNo(o.no)];
+    if(t==="tbmt" && /^IB/i.test(String(o.no||""))) act += fx
+      ? ' <span class="st ok" title="'+esc(folStep(fx))+'">Đang theo dõi đến kết quả</span> <button class="lnk" type="button" data-pk-fol="0" data-i="'+i+'">Bỏ</button>'
+      : ' <button class="btn sm pri" type="button" data-pk-fol="1" data-i="'+i+'" title="Email riêng cho bạn khi mở thầu (NPP / đại lý MMH có dự không, giá, doanh số ước tính) và khi có kết quả (trúng / trượt, lý do)">Theo dõi gói này</button>';
     return '<li'+(S.focus && String(o.no).toUpperCase()===S.focus?' class="pkf"':'')+'><div>'+tag+' <b>'+esc(o.name)+'</b></div><div class="d">'+esc(o.inv)+'</div><div class="d">'+meta+'</div>'+
       ((chips.length||act)?'<div class="pkc">'+chips.join("")+(act?' '+act:'')+'</div>':'')+'</li>';
   }
@@ -4344,10 +4371,13 @@ var PKG=(function(){
   }
   function homeSide(){
     var html="", A=S.area, me=A&&A.me;
-    html+='<div class="msb"><b>Tin thầu tự động của bạn</b>'+(me ? '<div class="d">Địa bàn <b>'+esc(me.area)+'</b> · nhóm <b>'+esc(me.lineName)+'</b>: gói có sản phẩm liên quan (kế hoạch, mời thầu, mở thầu, kết quả) tự vào <b>email sáng "Cập nhật thầu"</b> và nút chuông — không cần cài đặt.</div>'
+    html+='<div class="msb"><b>Tin thầu tự động của bạn</b>'+(me ? '<div class="d">Địa bàn <b>'+esc(me.area)+'</b> · nhóm <b>'+esc(me.lineName)+'</b>: gói có sản phẩm liên quan <b>đọc được trong HSMT / danh sách hàng hóa</b> (mời thầu, mở thầu, kết quả) tự vào <b>email sáng "Cập nhật thầu"</b> và nút chuông — không cần cài đặt.</div>'
       : '<div class="d">Theo dõi thêm tỉnh (bấm 1 tỉnh ▸ Theo dõi tỉnh này) hoặc chủ đầu tư (chi tiết 1 cơ sở ▸ Theo dõi chủ đầu tư này) để nhận tin mới mỗi sáng.</div>');
     var P=(A&&A.provs)||[];
     html+='<div class="d" style="margin-top:6px">Tỉnh theo dõi thêm: '+(P.length ? P.map(function(x){ var i=NEWIDX[nk(x.prov)]; return '<span class="pkp"'+(i!=null?' data-pv="'+i+'" role="button" tabindex="0"':'')+'>'+esc(x.prov)+(x.pending?' · đang lưu':'')+'</span>'; }).join(" ") : '<span class="cap">chưa có — bấm 1 tỉnh ▸ Theo dõi tỉnh này</span>')+'</div>';
+    var FL=S.fol?Object.keys(S.fol).map(function(k){ return S.fol[k]; }):[];
+    html+='<div class="d" style="margin-top:6px">Gói theo dõi đến khi có kết quả: '+(FL.length ? '<ul class="pkfl">'+FL.slice(0,12).map(function(x){ return '<li><b>'+esc(x.no)+'</b> · '+esc(x.inv||"")+' — '+esc(String(x.name||"").slice(0,90))+'<br><span class="cap">'+esc(folStep(x))+'</span></li>'; }).join("")+'</ul>'+(FL.length>12?'<span class="cap">+'+(FL.length-12)+' gói</span>':'')
+      : '<span class="cap">chưa có — trong danh sách gói của 1 tỉnh, bấm "Theo dõi gói này" ở gói mời thầu</span>')+'</div>';
     if(A&&A.invs&&A.invs.length) html+='<div class="d">Chủ đầu tư theo dõi: '+A.invs.slice(0,8).map(function(x){ return esc(x.inv); }).join(" · ")+(A.invs.length>8?' +'+(A.invs.length-8):'')+'</div>';
     html+='</div>';
     if(!S.all){ return html+(S.allErr?'<div class="note err">'+esc(S.allErr)+'</div>':'<div class="empty">Đang đọc danh sách gói thầu…</div>'); }
@@ -4379,7 +4409,8 @@ var PKG=(function(){
     tEl.textContent=msg; tEl.classList.toggle("err", !!err); tEl.classList.add("on"); clearTimeout(tEl._t); tEl._t=setTimeout(function(){ tEl.classList.remove("on"); }, 3200); }
   SB.addEventListener("click",function(e){
     if(F.view!=="pk") return;
-    var b=e.target.closest("[data-pk-watch],[data-pk-ty],[data-pk-rel],[data-pk-more],[data-pk-dl],[data-pk-reload],[data-pv],[data-pk-now]"); if(!b) return;
+    var b=e.target.closest("[data-pk-watch],[data-pk-ty],[data-pk-rel],[data-pk-more],[data-pk-dl],[data-pk-reload],[data-pv],[data-pk-now],[data-pk-fol]"); if(!b) return;
+    if(b.dataset.pkFol!=null){ var of=VIEW[+b.dataset.i]; if(of) follow(of, b.dataset.pkFol==="1", b); return; }
     if(b.dataset.pkNow && sel>=0){ SENDNOW.send("p:"+sel, {prov:NEW[sel][0], alias:NEW[sel][2].join(";")}, b); return; }
     if(b.dataset.pkWatch!=null){ watch(sel, b.dataset.pkWatch==="1"); return; }
     if(b.dataset.pkTy){ S.type=b.dataset.pkTy; S.n=60; lsSet("tm_pk_type",S.type); refresh(); return; }
@@ -4393,7 +4424,8 @@ var PKG=(function(){
   /* link từ thông báo / email: ?pk=<số>&pv=<tỉnh> ⇒ chế độ Gói thầu, đúng tỉnh, lọc đúng số */
   function deep(){
     try{ var u=new URLSearchParams(location.search), pk=u.get("pk"), pv=u.get("pv"); if(!pk && !pv) return;
-      F.view="pk"; S.focus=String(pk||"").toUpperCase(); S.q=pk||""; S.rel="all"; S.type="all";
+      F.view="pk"; S.focus=String(pk||"").toUpperCase(); S.q=pk||""; S.rel="all"; S.type="all"; S.askFol=u.get("fl")==="1";
+      if(S.askFol) setTimeout(function(){ toast('Bấm "Theo dõi gói này" để nhận email phân tích khi mở thầu và khi có kết quả.'); }, 2500);
       var r=pv ? provOf(pv,"") : null;
       renderFilters(); refresh();
       if(r && r.n!=null) setTimeout(function(){ selectProv(r.n); }, 600);

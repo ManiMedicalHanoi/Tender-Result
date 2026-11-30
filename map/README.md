@@ -259,3 +259,10 @@ Quần đảo Hoàng Sa (Đà Nẵng) và Trường Sa (Khánh Hòa) vẽ bằng
 - **Mới cập nhật ▸ Thông báo của bạn**: hộp RH_Notify của người đăng nhập (Training Hub `rhNotifyList`, chỉ 3 app thầu: Theo dõi thầu · Thông tin thầu MANI · Theo dõi gói thầu) —
   đúng nội dung email sáng "Cập nhật thầu" (mmh.notify) và nút Nhắc tôi của Report Hub / CRM; số trên chuông cộng thông báo chưa xem; mở ra ⇒ `rhNotifySeen`.
 - Kiểm thử: mock `tender-info` (wFac / wWatch / wName) + `rhNotifyList` / `rhNotifySeen` trong `tools/map_mock.js`; ảnh `d1m_goi_muasamcong.png`.
+
+## Cập nhật 30/11/2026 — chế độ "Gói thầu" theo tỉnh + tin thầu theo địa bàn (v28, người dùng yêu cầu)
+- Thanh chế độ: Kết quả thầu · Theo dõi thầu · **Gói thầu** · Hoạt động. Gói thầu = mọi gói trên Báo Đấu Thầu / muasamcong (kế hoạch, mời thầu, kết quả):
+  bản đồ tô theo số gói trong kỳ (tender-info `wAll`), bấm tỉnh ⇒ lịch sử gói của tỉnh (`wProv`, tên tỉnh mới + tên cũ), lọc loại tin / chỉ gói có sản phẩm liên quan nhóm SP
+  của người xem / tìm; nút Tải hồ sơ (`wGrab`), Hồ sơ đã tải, **Theo dõi tỉnh này** (`wWatch prov`). Không chọn tỉnh ⇒ địa bàn tự nhận tin (`wArea`) + tỉnh nhiều gói nhất.
+- Tin thầu theo địa bàn (máy chủ `MMH_WatchArea.gs`): mỗi sáng gói có sản phẩm liên quan ở địa bàn của Sales + tỉnh / chủ đầu tư theo dõi thêm ⇒ nút chuông + email sáng "Cập nhật thầu".
+  Link trong thông báo: `?pk=<số TBMT>&pv=<tỉnh>` ⇒ mở chế độ Gói thầu, đúng tỉnh, tô vàng đúng gói. Module `PKG` cuối `app.js` (trong IIFE).

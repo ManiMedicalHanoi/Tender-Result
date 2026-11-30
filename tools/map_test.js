@@ -114,7 +114,7 @@ async function pickPer(page, v) {
     ok(await page.evaluate(n => WINMAP.F.pk === 'fy' + (n - 1) && !document.querySelector('#sb .note.empt'), fyNow), 'bấm "Xem FY trước" ⇒ chuyển kỳ, có số liệu');
   }
   await page.evaluate(p => { WINMAP.setF({ period: p }); WINMAP.select(-1); }, pk0);
-  ok(await page.$eval('#f-view', e => /^Kết quả thầuTheo dõi thầu\d*Hoạt động$/.test(e.textContent)), 'chế độ: Kết quả thầu | Theo dõi thầu | Hoạt động');
+  ok(await page.$eval('#f-view', e => /^Kết quả thầuTheo dõi thầu\d*Gói thầuHoạt động$/.test(e.textContent)), 'chế độ: Kết quả thầu | Theo dõi thầu | Gói thầu | Hoạt động');
   ok(!(await page.$eval('#sb', e => /trùng số TBMT/.test(e.textContent))), 'không còn ghi chú kỹ thuật bỏ trùng TBMT');
   const rk = await page.$$eval('.rank li', l => ({ n: l.length, fua: l.filter(x => x.querySelector('.fua')).length, cmp: !!document.querySelector('.cmpn') }));
   ok(rk.n > 0 && rk.fua === rk.n && rk.cmp, `top bệnh viện: ${rk.n} dòng, có ▲▼ so kỳ trước + nút "+ Theo dõi"`);
@@ -815,6 +815,49 @@ async function pickPer(page, v) {
   await page.waitForFunction(() => /Mắt Nghệ An/.test(document.getElementById('sh-t').textContent), null, { timeout: 10000 });
   ok(await page.evaluate(() => WINMAP.F.view === 'fu') && await page.$eval('#sb', e => /Theo dõi thầu/.test(e.textContent)), 'link ?v=fu#Tỉnh/Cơ sở ⇒ mở Theo dõi thầu đúng cơ sở');
   ok(!errs.length, 'không lỗi JS (link thông báo)' + (errs.length ? ': ' + errs.join(' | ') : ''));
+  await ctx.close();
+
+  /* ── tab Gói thầu theo tỉnh (tender-info wAll / wArea / wProv / wWatch prov / wGrab, 30/11/2026) ── */
+  ({ ctx, page, errs, db } = await boot(b, { viewport: { width: 1440, height: 900 } }, { as: 'Viet Ha' }));
+  await page.evaluate(() => WINMAP.setF({ view: 'pk' }));
+  await page.waitForFunction(() => { const i = WINMAP.provIx('Hà Nội'); const s = WINMAP.stat(i); return s && s.n > 0; }, null, { timeout: 10000 });
+  await page.waitForFunction(() => /Tin thầu tự động của bạn/.test(document.getElementById('sb').textContent) && /Miền Bắc đến hết Đà Nẵng cũ/.test(document.getElementById('sb').textContent), null, { timeout: 10000 });
+  ok(await page.$eval('#f-view', e => /Gói thầu/.test(e.textContent)), 'nút chế độ "Gói thầu" trên thanh trên');
+  await page.screenshot({ path: path.join(OUT, 'pk1_tong_quan.png') });
+  await page.evaluate(() => WINMAP.pkg.sel(WINMAP.provIx('Nghệ An')));
+  await page.waitForFunction(() => document.querySelectorAll('#sb .pkl li').length > 0, null, { timeout: 10000 });
+  ok(await page.$eval('#sb', e => /Thuộc địa bàn của bạn/.test(e.textContent)), 'Nghệ An thuộc địa bàn Viet Ha ⇒ báo tin tự động');
+  const nRel = await page.$$eval('#sb .pkl li', L => L.length);
+  ok(nRel === 3, 'mặc định chỉ gói có SP liên quan Ngoại & Nhãn khoa (3 / 5) — được ' + nRel);
+  await page.screenshot({ path: path.join(OUT, 'pk2_tinh.png') });
+  await page.click('[data-pk-rel="all"]');
+  ok(await page.$$eval('#sb .pkl li', L => L.length) === 5, '"Mọi gói" ⇒ đủ 5 gói');
+  await page.click('[data-pk-ty="tbmt"]');
+  await page.waitForFunction(() => document.querySelectorAll('#sb .pkl li').length === 2, null, { timeout: 5000 });
+  ok(true, 'lọc Mời thầu ⇒ 2 gói');
+  await page.click('[data-pk-dl]');
+  await page.waitForFunction(() => /Đã đặt tải/.test(document.getElementById('sb').textContent), null, { timeout: 5000 });
+  ok((db.grabCalls || []).length === 1, 'Tải hồ sơ ⇒ wGrab');
+  await page.click('[data-pk-ty="all"]');
+  await page.evaluate(() => WINMAP.pkg.sel(WINMAP.provIx('Hồ Chí Minh')));
+  await page.waitForSelector('[data-pk-watch="1"]', { timeout: 10000 });
+  await page.click('[data-pk-watch="1"]');
+  await page.waitForFunction(() => /Đang theo dõi tỉnh này/.test(document.getElementById('sb').textContent), null, { timeout: 8000 });
+  ok(db.watchCalls.some(x => x.prov === 'Hồ Chí Minh'), 'Theo dõi tỉnh ngoài địa bàn ⇒ wWatch prov');
+  await page.screenshot({ path: path.join(OUT, 'pk3_theo_doi_tinh.png') });
+  ok(!errs.length, 'không lỗi JS (Gói thầu)' + (errs.length ? ': ' + errs.join(' | ') : ''));
+  await ctx.close();
+  ({ ctx, page, errs, db } = await boot(b, { viewport: { width: 1280, height: 800 } }, { as: 'Viet Ha' }, '?pk=IB2600611111&pv=' + encodeURIComponent('Nghệ An')));
+  await page.waitForFunction(() => document.querySelector('#sb .pkl li.pkf'), null, { timeout: 10000 });
+  ok(await page.$eval('#sb .pkl li.pkf', e => /IB2600611111/.test(e.textContent)), 'link thông báo ?pk=&pv= ⇒ đúng tỉnh, tô vàng đúng gói');
+  ok(!errs.length, 'không lỗi JS (link gói)' + (errs.length ? ': ' + errs.join(' | ') : ''));
+  await ctx.close();
+  ({ ctx, page, errs, db } = await boot(b, devices['iPhone 13'], { as: 'Viet Ha' }));
+  await page.evaluate(() => WINMAP.setF({ view: 'pk' }));
+  await page.evaluate(() => WINMAP.pkg.sel(WINMAP.provIx('Nghệ An')));
+  await page.waitForFunction(() => document.querySelectorAll('#sb .pkl li').length > 0, null, { timeout: 10000 });
+  await page.screenshot({ path: path.join(OUT, 'pk4_dien_thoai.png') });
+  ok(!errs.length, 'không lỗi JS (Gói thầu, điện thoại)' + (errs.length ? ': ' + errs.join(' | ') : ''));
   await ctx.close();
 
   /* ── hướng dẫn lần đầu ── */

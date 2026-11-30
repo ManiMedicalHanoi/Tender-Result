@@ -18,10 +18,19 @@ var CRM_SURG = "https://script.google.com/macros/s/AKfycbxxckrqwkfhE0fszm1XVdpYy
 var TRAINING_HUB = "https://script.google.com/macros/s/AKfycbwsX4cQEoH4LNlmcNfe8qWIM9K6EiDEXy7PjhP9bHY2citL6xHn5L1unsAlQJHyL9EP/exec";
 /* Theo dõi gói thầu (backend tender-info): gói muasamcong · hồ sơ đã tải · Thông tin thầu MANI · đăng ký theo dõi chủ đầu tư (29/11/2026, MMH_WatchFac.gs) */
 var TENDER_INFO = "https://script.google.com/macros/s/AKfycbwv3R7EACqtt3pQZfMWRQFilC4E0W7td8Z8xWxQW6P7UckqFjWFJSFxcOWBZknHplhQuQ/exec";
+/* NHÓM (30/11/2026, người dùng: Giang cần xem cả dữ liệu nhóm Nha khoa): Ngoại & Nhãn khoa = CRM Surgical + 2 NPP nhãn khoa + KQTT dao ·
+   Nha khoa = CRM Dental (cùng lệnh fu…, mmh-backend crm-dental/MMH_DentMap.gs: cơ hội thầu ⇄ Theo dõi thầu, đi địa bàn) + KQTT nha khoa (tender-info wDentMap).
+   Chọn ở thanh trên (#f-team) ⇒ lưu localStorage tm_team, tải lại trang (mọi bộ nhớ đệm tách theo nhóm). Sales Nha khoa (Viet · Vinh · Phuong) mặc định Nha khoa. */
+var CRM_DENT = "https://script.google.com/macros/s/AKfycbyzmhECZZfbOZUyXOK5O70ukwTgQ9DHp70MN-HUAL0wMpOptdTTbaGcvMEmcnCrCji6/exec";
+var DENT_PICS = ["Viet","Vinh","Phuong"];
+var TEAM_SET = (function(){ try{ var q=new URLSearchParams(location.search).get("team"); if(q==="dent"||q==="surg"){ localStorage.setItem("tm_team",q); return q; } return localStorage.getItem("tm_team")||""; }catch(_){ return ""; } })();
+var DENT = TEAM_SET==="dent", TSUF = DENT ? "_dent" : "";
+if(DENT){ CRM_SURG=CRM_DENT; NPP.KQTT={ name:"KQTT nha khoa", area:"Toàn quốc", color:"#B4532A", url:TENDER_INFO }; SRCS=["KQTT"]; NPPS=[]; }
+function setTeam(t){ try{ localStorage.setItem("tm_team", t); var u=new URL(location.href); u.searchParams.delete("team"); location.replace(u.toString()); }catch(_){ location.reload(); } }
 var FY_MIN = 64;                  // KQTT có từ 01/2023 (FY64)
 var FY_FROM = 67;                 // FY67 = 09/2025 – 08/2026 (mặc định "Từ FY67"; "Mọi năm" = từ FY64)
 var SOON_MONTHS = 6;              // "sắp hết hạn" = còn ≤ 6 tháng
-var LS_KEY = "mmh_winmap_v1";
+var LS_KEY = "mmh_winmap_v1"+TSUF;
 /* Bộ nhớ đệm dữ liệu lớn (thầu 2 NPP + KQTT, hoạt động CRM) để ở IndexedDB, KHÔNG ở localStorage: localStorage chỉ ~5 MB và DÙNG CHUNG với
    Report Hub / CRM trên cùng tên miền (hàng đợi ghi khi mất mạng của CRM nằm ở đó) — dữ liệu KQTT toàn quốc lớn có thể làm đầy, CRM không lưu được. */
 var IDB=(function(){
@@ -31,7 +40,7 @@ var IDB=(function(){
   function set(k,v){ return db().then(function(d){ return new Promise(function(res){ try{ var t=d.transaction("kv","readwrite"); t.objectStore("kv").put(v,k); t.oncomplete=function(){ res(true); }; t.onerror=function(){ res(false); }; }catch(_){ res(false); } }); }).catch(function(){ return false; }); }
   return { get:get, set:set };
 })();
-var NETDONE=false, CACHE_NPP=IDB.get(LS_KEY), CACHE_ACT=IDB.get("act");   /* đọc bộ nhớ đệm ngay từ đầu, song song với dựng bản đồ */
+var NETDONE=false, CACHE_NPP=IDB.get(LS_KEY), CACHE_ACT=IDB.get("act"+TSUF);   /* đọc bộ nhớ đệm ngay từ đầu, song song với dựng bản đồ */
 
 /* 34 tỉnh / thành (NQ 202/2025/QH15, hiệu lực 01/07/2025) ⇐ tỉnh cũ */
 var NEW = [
@@ -154,8 +163,40 @@ var GR = [
   {k:"chi_o",top:"chi", name:"Chỉ khác",       sub:"",    c:"#CA8A04", u:"sợi"},
   {k:"other",top:"khac",name:"Sản phẩm khác",  sub:"",    c:"#94A3B8", u:""}
 ];
+/* Nha khoa: giữ khoá nhóm lớn dao / chi (dùng khắp mã) nhưng đổi nghĩa — dao = Dụng cụ (trâm, mũi khoan), chi = Vật liệu & chỉ khâu. Mã nhóm theo Working Map (MMH-CRM wmap/products.js) */
+if(DENT) GR = [
+  {k:"handfile", top:"dao", name:"Trâm tay",              sub:"", c:"#0EA5E9", u:"SP"},
+  {k:"jizai",    top:"dao", name:"Trâm máy JIZAI",        sub:"", c:"#6366F1", u:"SP"},
+  {k:"rotary",   top:"dao", name:"Trâm máy khác",         sub:"", c:"#A855F7", u:"SP"},
+  {k:"obt",      top:"dao", name:"Dụng cụ trám bít ống tủy", sub:"", c:"#06B6D4", u:"SP"},
+  {k:"diaburs",  top:"dao", name:"Mũi khoan kim cương",   sub:"", c:"#2563EB", u:"SP"},
+  {k:"carbide",  top:"dao", name:"Mũi khoan carbide / phẫu thuật", sub:"", c:"#0891B2", u:"SP"},
+  {k:"suture",   top:"chi", name:"Chỉ khâu nha khoa",     sub:"", c:"#F59E0B", u:"SP"},
+  {k:"composite",top:"chi", name:"Composite",             sub:"", c:"#10B981", u:"SP"},
+  {k:"bond",     top:"chi", name:"Keo dán (Bond)",        sub:"", c:"#EC4899", u:"SP"},
+  {k:"bleach",   top:"chi", name:"Tẩy trắng",             sub:"", c:"#F97316", u:"SP"},
+  {k:"dao_o",    top:"dao", name:"Dụng cụ khác",          sub:"", c:"#94A3B8", u:"SP"},
+  {k:"chi_o",    top:"chi", name:"Vật liệu khác",         sub:"", c:"#CA8A04", u:"SP"},
+  {k:"other",    top:"khac",name:"Sản phẩm khác",         sub:"", c:"#94A3B8", u:""}
+];
 var GK={}; GR.forEach(function(g){ GK[g.k]=g; });
-var TOPS={dao:{name:"Dao nhãn khoa",u:"cái"},chi:{name:"Chỉ khâu nhãn khoa",u:"sợi"},khac:{name:"Khác",u:""}};
+var TOPS=DENT ? {dao:{name:"Dụng cụ nha khoa",u:"SP"},chi:{name:"Vật liệu & chỉ khâu nha khoa",u:"SP"},khac:{name:"Khác",u:""}}
+  : {dao:{name:"Dao nhãn khoa",u:"cái"},chi:{name:"Chỉ khâu nhãn khoa",u:"sợi"},khac:{name:"Khác",u:""}};
+/* nhóm SP nha khoa của 1 dòng KQTT: mã nhóm MMH (NK-…) do tender-info gửi + tên hàng */
+function dentGrp(t, code, name){
+  var s=String(t||"").toUpperCase(), n=(String(code||"")+" "+String(name||"")).toLowerCase();
+  if(/TRAM-TAY/.test(s)) return "handfile";
+  if(/TRAM-MAY/.test(s)) return /jizai/.test(n) ? "jizai" : "rotary";
+  if(/TRAM-BIT/.test(s)) return "obt";
+  if(/MUI-KHOAN/.test(s)) return /carbide|tungsten|thép|thep|phẫu thuật|surgical|1559/.test(n) ? "carbide" : "diaburs";
+  if(/NK-CHI/.test(s)) return "suture";
+  if(/COMPOSITE/.test(s)) return "composite";
+  if(/KEO-DAN/.test(s)) return "bond";
+  if(/TAY-TRANG/.test(s)) return "bleach";
+  if(/jizai/.test(n)) return "jizai"; if(/trâm|tram|file|reamer/.test(n)) return "handfile"; if(/khoan|bur/.test(n)) return "diaburs";
+  if(/composite/.test(n)) return "composite"; if(/bond|keo dán/.test(n)) return "bond"; if(/tẩy trắng|bleach|whiten/.test(n)) return "bleach"; if(/chỉ|suture/.test(n)) return "suture";
+  return "other";
+}
 function sutOf(code){ var m=String(code||"").toUpperCase().match(/^(\d{3,5}[A-Z]?)/); if(!m||!window.MANI_SUT) return null; return window.MANI_SUT[m[1]]||window.MANI_SUT[m[1].replace(/[A-Z]$/,"")]||null; }
 function grpOf(code){
   var s=String(code||"").trim().toUpperCase();
@@ -181,14 +222,15 @@ function normRow(r, npp){
 }
 function tbNorm(t){ return String(t||"").replace(/\s+/g,"").toUpperCase().replace(/-\d{1,2}$/,""); }
 var MANI_RE=/^M(SL|ST|SS|SP|VR|PK|CU|CD|CS|CB|RS|GL|LR|DP)\d/i;
-function isMani(it){ return /mani/i.test((it.mfr||"")+" "+(it.brand||"")) || MANI_RE.test(String(it.code||"")); }
+function isMani(it){ return !!it.mani || /mani/i.test((it.mfr||"")+" "+(it.brand||"")) || MANI_RE.test(String(it.code||"")); }
 /* hàng KQTT (cols + rows mảng) ⇒ đối tượng */
 function kqRows(){
   var d=RAW.KQTT; if(!d || !Array.isArray(d.cols) || !Array.isArray(d.rows)) return [];
   var C={}; d.cols.forEach(function(c,i){ C[c]=i; });
   return d.rows.map(function(r){ var o={}; for(var k in C) o[k]=r[C[k]]; return o; });
 }
-function kqGrp(type, code){
+function kqGrp(type, code, name){
+  if(DENT) return dentGrp(type, code, name);
   if(/^M(SL|ST|CU)/i.test(String(code||""))) return grpOf(code);
   var s=String(type||"").toLowerCase();
   return /slit/.test(s)?"slit" : /stab|straight/.test(s)?"stab" : /cres/.test(s)?"cres" : "dao_o";
@@ -237,7 +279,7 @@ function buildPackages(){
     var key="KQTT|"+(tb||"H:"+hkey(r.buyer))+"|"+hkey(r.buyer), p=map[key];
     if(!p){
       p=map[key]={ key:key, npp:"KQTT", tbmt:tb, tbmtRaw:tb?[tb]:[], hospital:r.buyer||"(chưa ghi bên mời thầu)", city:r.prov||"", address:r.loc||"",
-        tender:"", project:"", approve:"", month:0, signed:"", dur:0, bidOpen:"", items:[], results:{Win:1}, link:"", note:"",
+        tender:"", project:"", approve:"", month:0, signed:"", dur:0, bidOpen:"", items:[], results:{Win:1}, link:"", note:"", pkgName:r.pkg||"",
         kq:{ method:r.method||"", decNo:r.decNo||"", bidders:+r.bidders||0, pub:r.pub||"", exp:"" } };
       PKGS.push(p);
     }
@@ -246,13 +288,13 @@ function buildPackages(){
     if(!p.dur && +r.dur) p.dur=+r.dur;
     if(r.exp && r.exp>p.kq.exp) p.kq.exp=r.exp;
     if(!p.kq.decNo && r.decNo) p.kq.decNo=r.decNo;
-    var q=+r.qty||0, pr=+r.price||0, g=kqGrp(r.ktype, r.pcode);
-    p.items.push({ code:String(r.pcode||"").trim()||"—", offer:r.pcode, qty:q, price:pr, value:q*pr, unit:r.unit||"", result:"Win", g:g, cat:"dao",
+    var q=+r.qty||0, pr=+r.price||0, g=kqGrp(r.ktype, r.pcode, r.pname);
+    p.items.push({ code:String(r.pcode||"").trim()||"—", offer:r.pcode, qty:q, price:pr, value:q*pr, unit:r.unit||"", result:"Win", g:g, cat:DENT?GK[g].top:"dao", mani:+r.mani===1, winner:r.win||"",
       knife:String(r.ktype||"").replace(/\s*knife/i,"").replace(/^cresent$/i,"Crescent"), mfr:r.mfr||"", brand:r.brand||"", pname:r.pname||"", country:r.country||"" });
   });
   KQ_SKIP=Object.keys(skip).length;
   PKGS.forEach(function(p){
-    if(p.npp==="KQTT") p.tender = "KQTT "+(p.tbmt||"")+(p.kq.decNo?" · QĐ "+p.kq.decNo:"");
+    if(p.npp==="KQTT") p.tender = DENT && p.pkgName ? p.pkgName+(p.tbmt?" · "+p.tbmt:"") : "KQTT "+(p.tbmt||"")+(p.kq.decNo?" · QĐ "+p.kq.decNo:"");
     p.dur = p.dur || 12;
     var sk = p.npp==="KQTT" ? (p.month || monKey(p.approve)) : (p.approve ? monKey(p.approve) : (p.month || (p.signed ? monKey(p.signed) : 0)));
     p.sk = sk; p.fy = fyOf(sk); p.q = sk ? qOf(sk) : 0;
@@ -356,6 +398,10 @@ try{ var tv0=localStorage.getItem("tm_view"); if(tv0==="fu"||tv0==="act"||tv0===
    Lọc ở app (pass / FU.pass / ACT.rowsF / tìm kiếm / khung bản đồ) — dữ liệu backend không đổi. */
 var DNI=NEW.map(function(x){ return x[0]; }).indexOf("Đà Nẵng");
 var TERR=(function(){   /* ni[i] = 1 (cả tỉnh) hoặc {tỉnh cũ: 1} (một phần tỉnh mới) — người dùng chốt 05/11/2026: chia theo tỉnh cũ */
+  if(DENT){   /* Nha khoa (CLAUDE.md mmh-backend): Viet = Miền Bắc · Vinh = Miền Trung · Phuong = Miền Nam */
+    var R=function(r){ var o={}; NEW.forEach(function(x,i){ if(x[1]===r) o[i]=1; }); return o; };
+    return [{ pic:"Viet", lbl:"Miền Bắc", ni:R("B"), col:"#4F46E5" }, { pic:"Vinh", lbl:"Miền Trung", ni:R("T"), col:"#0E8C7E" }, { pic:"Phuong", lbl:"Miền Nam", ni:R("N"), col:"#D97706" }];
+  }
   var a={}, b={};
   NEW.forEach(function(x,i){ if(i<DNI) a[i]=1; else if(i>DNI) b[i]=1; });
   a[DNI]={danang:1}; b[DNI]={quangnam:1};
@@ -414,8 +460,8 @@ var SCOPE=(function(){
 })();
 try{ var qv0=new URLSearchParams(location.search).get("v"); if(qv0==="fu"||qv0==="win"||qv0==="act"||qv0==="pk") F.view=qv0; }catch(_){}   // link từ nút "Nhắc tôi" / email: ?v=fu#<Tỉnh>/<Cơ sở>
 function setType(t){ F.type=t; if(t==="all"){ F.cat="all"; F.sub=null; } else if(t==="dao"||t==="chi"){ F.cat=t; F.sub=null; } else { F.cat=GK[t].top; F.sub=t; } }
-function unitNow(){ return F.sub ? GK[F.sub].u : F.cat==="dao" ? "cái" : F.cat==="chi" ? "sợi" : "SP"; }
-function typeLabel(){ return F.sub ? GK[F.sub].name : F.cat==="dao" ? "Dao" : F.cat==="chi" ? "Chỉ khâu" : "mọi sản phẩm"; }
+function unitNow(){ return F.sub ? GK[F.sub].u : DENT ? "SP" : F.cat==="dao" ? "cái" : F.cat==="chi" ? "sợi" : "SP"; }
+function typeLabel(){ return F.sub ? GK[F.sub].name : F.cat==="dao" ? (DENT?"Dụng cụ":"Dao") : F.cat==="chi" ? (DENT?"Vật liệu":"Chỉ khâu") : "mọi sản phẩm"; }
 function fm(v){ return F.m==="q" ? nfmt(Math.round(v))+" "+unitNow() : vnd(v); }   // định dạng theo chỉ số đang chọn
 function mLabel(){ return F.m==="q" ? "Số lượng" : "Giá trị"; }
 function itOk0(it){ return (F.cat==="all" || it.cat===F.cat) && (!F.sub || it.g===F.sub); }                 // bỏ qua bộ lọc hãng
@@ -573,7 +619,7 @@ function seg(id, opts, key, cb){
   el.innerHTML=opts.map(function(o){ var on=String(F[key])===String(o[0]); return '<button type="button" data-v="'+o[0]+'" class="'+(on?"on":"")+'" aria-pressed="'+on+'">'+o[1]+'</button>'; }).join("");
   el.onclick=function(e){ var b=e.target.closest("button"); if(!b) return; F[key]=(key==="q")?+b.dataset.v:b.dataset.v; if(cb) cb(); renderFilters(); refresh(); };
 }
-var NPPL={NPP:"2 NPP",HUNGVI:"Hùng Vĩ",ICARE:"iCare",KQTT:"KQTT thị trường"};
+var NPPL={NPP:"2 NPP",HUNGVI:"Hùng Vĩ",ICARE:"iCare",KQTT:DENT?"KQTT nha khoa":"KQTT thị trường"};
 function activeFilters(){
   var a=[];
   if(F.npp!=="all") a.push(["npp","Nguồn",NPPL[F.npp]]);
@@ -613,6 +659,17 @@ function curSeg(hide){
   el.innerHTML=[["vnd","VND"],["usd","USD"]].map(function(o){ var on=CUR===o[0]; return '<button type="button" data-v="'+o[0]+'" class="'+(on?"on":"")+'" aria-pressed="'+on+'">'+o[1]+'</button>'; }).join("");
   el.onclick=function(e){ var b=e.target.closest("button"); if(!b || b.dataset.v===CUR) return; CUR=b.dataset.v; try{ localStorage.setItem("tm_cur",CUR); }catch(_){} renderFilters(); refresh(); };
 }
+/* nút chọn nhóm (30/11/2026): hiện khi đã đăng nhập; Sales Nha khoa chưa chọn lần nào ⇒ tự chuyển sang Nha khoa 1 lần */
+function TEAMUI(){
+  var el=document.getElementById("f-team"); if(!el) return;
+  var bt=document.querySelector(".brand .bt span"); if(bt) bt.textContent = DENT ? "Nha khoa · trâm, mũi khoan, vật liệu" : "Dao & chỉ khâu nhãn khoa";
+  var a=(typeof FU!=="undefined" && FU.auth) ? FU.auth() : null, pic=a && a.user ? String(a.user.pic||"") : "";
+  if(!a){ el.hidden=true; return; }
+  if(!TEAM_SET && !DENT && DENT_PICS.indexOf(pic)>=0){ setTeam("dent"); return; }
+  el.hidden=false;
+  el.innerHTML=[["surg","Ngoại & Nhãn khoa"],["dent","Nha khoa"]].map(function(o){ var on=(DENT?"dent":"surg")===o[0]; return '<button type="button" data-v="'+o[0]+'" class="'+(on?"on":"")+'" aria-pressed="'+on+'" title="'+(o[0]==="dent"?"Dữ liệu nhóm Nha khoa: CRM Dental, kết quả thầu nha khoa":"Dữ liệu nhóm Ngoại & Nhãn khoa: CRM Surgical, NPP Hùng Vĩ · iCare, KQTT dao")+'">'+o[1]+'</button>'; }).join("");
+  el.onclick=function(e){ var b=e.target.closest("button"); if(!b || b.dataset.v===(DENT?"dent":"surg")) return; setTeam(b.dataset.v); };
+}
 function renderFilters(){
   var fu=F.view==="fu", act=F.view==="act", pk=F.view==="pk", win=!fu && !act && !pk;
   document.body.classList.toggle("fu", fu); document.body.classList.toggle("act", act); document.body.classList.toggle("pk", pk);
@@ -629,11 +686,12 @@ function renderFilters(){
     title:"Chọn kỳ: tuần · tháng · quý · kỳ (FY) — mặc định kỳ hiện tại FY"+FY_NOW }); }
   seg("f-m", [["v","Giá trị"],["q","Số lượng"]], "m");
   curSeg(act);
-  seg("f-npp", [["all","Mọi nguồn"],["NPP","2 NPP"],["HUNGVI","Hùng Vĩ"],["ICARE","iCare"],["KQTT","KQTT thị trường"]], "npp");
+  seg("f-npp", DENT ? [["all","Mọi nguồn"],["KQTT","KQTT nha khoa"]] : [["all","Mọi nguồn"],["NPP","2 NPP"],["HUNGVI","Hùng Vĩ"],["ICARE","iCare"],["KQTT","KQTT thị trường"]], "npp");
+  TEAMUI();
   seg("f-brand", [["all","Mọi hãng"],["mani","MANI"],["other","Hãng khác"]], "brand");
-  var ts=document.getElementById("f-type"), opts=[["all","Mọi sản phẩm",0],["dao","Dao — tất cả",0]];
+  var ts=document.getElementById("f-type"), opts=[["all","Mọi sản phẩm",0],["dao",(DENT?"Dụng cụ":"Dao")+" — tất cả",0]];
   GR.forEach(function(g){ if(g.top==="dao") opts.push([g.k,g.name+(g.sub?" ("+g.sub+")":""),1]); });
-  opts.push(["chi","Chỉ khâu — tất cả",0]); GR.forEach(function(g){ if(g.top==="chi") opts.push([g.k,g.name,1]); });
+  opts.push(["chi",(DENT?"Vật liệu & chỉ khâu":"Chỉ khâu")+" — tất cả",0]); GR.forEach(function(g){ if(g.top==="chi") opts.push([g.k,g.name,1]); });
   ts.innerHTML=opts.map(function(o){ return '<option value="'+o[0]+'"'+(F.type===o[0]?" selected":"")+'>'+(o[2]?"  · ":"")+o[1]+'</option>'; }).join("");
   ts.onchange=function(){ setType(ts.value); renderFilters(); refresh(); };
   seg("f-res", [["win","Chỉ gói trúng"],["all","Mọi gói tham dự"]], "res");
@@ -906,7 +964,7 @@ function paintLegend(){
   var bub = sel>=0 ? '<div class="row"><svg width="18" height="18" aria-hidden="true"><circle cx="9" cy="9" r="6" fill="#fff" stroke="'+NPP.HUNGVI.color+'" stroke-width="2.5"/><circle cx="9" cy="9" r="2.6" fill="'+NPP.HUNGVI.color+'"/></svg> Bệnh viện (to = '+(F.m==="q"?"nhiều SL":"giá trị lớn")+', vòng vàng = top 10)</div>'+dotRow : '';
   if(cmOn()){
     var warn = (F.npp!=="all" && F.npp!=="KQTT") ? '<div class="row" style="color:var(--warn)">Nguồn đang lọc chỉ có NPP (= MANI). Chọn Mọi nguồn để so với hãng khác.</div>'
-      : F.cat==="chi" ? '<div class="row" style="color:var(--warn)">KQTT thị trường hiện chỉ có dao — chỉ khâu chưa so được.</div>' : '';
+      : F.cat==="chi" && !DENT ? '<div class="row" style="color:var(--warn)">KQTT thị trường hiện chỉ có dao — chỉ khâu chưa so được.</div>' : '';
     return lgWrap(L,
       '<div class="row"><span class="ramp" style="width:150px">'+[0,0.15,0.3,0.45,0.55,0.7,0.85,1].map(function(t){ return '<i style="background:'+shareCol(t)+'"></i>'; }).join("")+'</span></div>'+
       '<div class="row" style="justify-content:space-between;width:150px;margin-top:0"><span>Hãng khác</span><span>MANI</span></div>'+
@@ -1283,7 +1341,7 @@ function facInfo(h){
   var fys=Object.keys(by).map(Number).filter(Boolean).sort(function(a,b){ return b-a; }).slice(0,3);
   if(pv){ var pcs=FU.byFac(f), sg=pcs.filter(function(c){ return c.stage===14||c.stage===15; }).length, op=pcs.filter(function(c){ return c.stage>=11&&c.stage<=13; }).length;
     html+='<dt>Hợp đồng mua sắm</dt><dd>'+(sg?sg+' đã ký':'<span class="na">chưa ký</span>')+(op?' · '+op+' cơ hội đang theo dõi':'')+'</dd>'; }
-  if(!pv || fys.length) html+='<dt>Lượng trúng</dt><dd>'+(fys.length?fys.map(function(y){ var o=by[y]; return 'FY'+y+': '+[o.dao?nfmt(o.dao)+' dao':'', o.chi?nfmt(o.chi)+' chỉ khâu':''].filter(Boolean).join(' · '); }).join('<br>'):'<span class="na">chưa có gói trúng dao / chỉ khâu</span>')+'</dd>';
+  if(!pv || fys.length) html+='<dt>Lượng trúng</dt><dd>'+(fys.length?fys.map(function(y){ var o=by[y]; return 'FY'+y+': '+[o.dao?nfmt(o.dao)+(DENT?' dụng cụ':' dao'):'', o.chi?nfmt(o.chi)+(DENT?' vật liệu':' chỉ khâu'):''].filter(Boolean).join(' · '); }).join('<br>'):'<span class="na">chưa có gói trúng dao / chỉ khâu</span>')+'</dd>';
   var q = f.ll ? f.ll[1]+","+f.ll[0] : h.name+" "+NEW[h.ni][0];
   html+='<dt>Bản đồ</dt><dd><a href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q)+'" target="_blank" rel="noopener">Mở Google Maps</a>'+(f.ll?'':' <span class="na">(tìm theo tên)</span>')+'</dd>';
   return html+'</dl>';
@@ -1530,7 +1588,7 @@ function pctCls(d){ return d ? (d[0]==="+" ? "up2" : "dn2") : ""; }
 function pxTypes(R){ return GR.filter(function(g){ return g.top==="dao"; }).map(function(g){ var r=R.filter(function(x){ return x.it.g===g.k; }); return { g:g, a:agg(r.filter(function(x){ return x.m; })), b:agg(r.filter(function(x){ return !x.m; })) }; }).filter(function(x){ return x.a.q||x.b.q; }); }
 function pxBrands(R){ var by={}; R.forEach(function(x){ (by[x.b]=by[x.b]||[]).push(x); }); return Object.keys(by).map(function(b){ return [b, agg(by[b])]; }).sort(function(a,c){ return c[1].q-a[1].q; }); }
 function pxHtml(){
-  if(F.cat==="chi") return '<div class="note">So sánh giá giữa các hãng hiện chỉ có cho dao (KQTT thị trường chưa có chỉ khâu). Chọn Dao trong Bộ lọc ▸ Loại sản phẩm.</div>';
+  if(F.cat==="chi" && !DENT) return '<div class="note">So sánh giá giữa các hãng hiện chỉ có cho dao (KQTT thị trường chưa có chỉ khâu). Chọn Dao trong Bộ lọc ▸ Loại sản phẩm.</div>';
   var R=pxRows(false), html='<div class="cap">Giá trung bình có trọng số = tổng thành tiền ÷ tổng SL ('+curU()+' / cái), gói trúng trong kỳ '+esc(periodLabel())+esc(scopeTxt())+'. Chênh = MANI so với hãng khác (đỏ = MANI cao hơn). Bấm 1 loại dao để xem theo hãng.</div>';
   if(!R.length) return html+'<div class="empty">Chưa có dòng dao trúng có đơn giá trong bộ lọc.</div>';
   html+='<table class="tb2"><thead><tr><th>Loại dao</th><th class="r">MANI</th><th class="r">Hãng khác</th><th class="r">Chênh</th><th class="r">SL</th></tr></thead><tbody>'+pxTypes(R).map(function(x){ var d=pct(x.a.avg,x.b.avg);
@@ -1773,7 +1831,7 @@ var FU=(function(){
   function isPriv(f){ return isPv(f); }
   var FUCOL="#2F68B3";
   var COLS=["at","id","rev","pic","mail","fid","hosp","prov","addr","pkg","tbmt","ptype","itemsTxt","qty","value","stage","stageName","due","note","items","rid","src","ll"];
-  var LS_TK="mmh_tk", LS_MAIL="mmh_last_email", LS_DATA="tm_fu_v1", LS_OB="tm_fu_outbox_v1";
+  var LS_TK="mmh_tk", LS_MAIL="mmh_last_email", LS_DATA="tm_fu_v1"+TSUF, LS_OB="tm_fu_outbox_v1"+TSUF;
   var S={ rows:[], loaded:false, loading:false, err:"", me:null, who:"all", stf:"open", stage:0, at:"", ver:0, q:"", kind:"pub" };
   try{ S.kind=localStorage.getItem("tm_fu_kind")==="pv"?"pv":"pub"; }catch(_){}
   var CASES=null, BYF=null, OB=[], obBusy=false, obTimer=null, lg={step:"pw", email:"", busy:false, err:"", wait:0, pwTmp:""};
@@ -2379,6 +2437,11 @@ var FU=(function(){
           {k:"ghim", n:"Ghim da (Manipler)", add:"Mã ghim da", ph:"Mã ghim da, vd. AZ35WS", u:"cái", pt:"Ghim da", re:/ghim|manipler/i, c:"#0F766E"},
           {k:"hook", n:"Hook (móc mở vùng bè)", add:"Mã Hook", ph:"Mã Hook, vd. MTH-S", u:"cái", pt:"Hook", re:/hook|móc mở/i, c:"#B45309"},
           {k:"forcep", n:"Micro Forceps (kìm vi phẫu)", add:"Mã forceps", ph:"Mã forceps, vd. MSQ25A28", u:"cái", pt:"Micro Forceps", re:/forcep|kẹp vi phẫu/i, c:"#7C3AED"}];
+  /* Nha khoa (30/11/2026): nhóm sản phẩm = Working Map (tên trùng DM.KN của crm-dental MMH_DentMap.gs), mã không bắt buộc — nhập SL theo nhóm */
+  if(DENT) KD=[["diaburs","DIA-BURS","#2563EB",/dia|kim cương|khoan/i],["handfile","Trâm tay","#0EA5E9",/trâm tay|file/i],["jizai","JIZAI","#6366F1",/jizai/i],
+    ["rotary","Trâm máy khác","#A855F7",/trâm máy|rotary/i],["carbide","Carbide & Surgical burs","#0891B2",/carbide|surgical/i],["suture","Chỉ khâu nha khoa","#F59E0B",/chỉ|suture/i],
+    ["composite","Composite","#10B981",/composite/i],["bond","Bond","#EC4899",/bond/i],["bleach","Tẩy trắng","#F97316",/tẩy trắng|bleach/i]].map(function(x){
+      return {k:x[0], n:x[1], add:x[1], ph:"Mã (nếu có), vd. "+({diaburs:"TR-13",handfile:"K-File 25",jizai:"JIZAI #1",composite:"Flow V A2"}[x[0]]||"bỏ trống = cả nhóm"), u:"SP", pt:x[1], re:x[3], c:x[2]}; });
   var KDK={}; KD.forEach(function(x){ KDK[x.k]=x; CODES[x.k]=CODES[x.k]||[]; CODES[x.k].forEach(function(r){ CDESC[r[0]]=r[1]; }); });
   function kdOf(k){ return KDK[k]||KD[0]; }
   /* mô tả dưới ô mã: theo danh mục; loại chưa có danh mục mã (Hook) ⇒ để trống */
@@ -2390,7 +2453,7 @@ var FU=(function(){
     var f=o.f || (c?c.f:null);
     var kinds={}; ((L&&L.it)||[]).forEach(function(it){ kinds[it.kind||"dao"]=1; });
     if(!Object.keys(kinds).length && L && L.ptype) KD.forEach(function(x){ if(x.re.test(L.ptype)) kinds[x.k]=1; });
-    if(!Object.keys(kinds).length) kinds.dao=1;
+    if(!Object.keys(kinds).length) kinds[KD[0].k]=1;
     M={ c:c, f:f, newFac:null, prov:o.prov!=null?o.prov:-1, pkg:L?L.pkg:"", tbmt:L?L.tbmt:"", kinds:kinds,
         lines:((L&&L.it)||[]).map(function(it){ return {code:it.code, qty:it.qty||"", kind:it.kind||"dao"}; }),
         stage:c ? (c.stage<5 ? c.stage+1 : (c.stage>=11 && c.stage<14) ? c.stage+1 : c.stage) : (isPriv(f)?11:1), due:"", value:L&&L.value?L.value:"", note:"", err:"",
@@ -2450,7 +2513,7 @@ var FU=(function(){
       function(q, go){ if(go){ grab(); M.newFac={name:q, ni:M.prov>=0?M.prov:"", addr:""}; draw(); var n=document.getElementById("fm-nn"); if(n) n.focus(); return; } return '+ Thêm cơ sở mới'+(q?' "'+esc(q)+'"':'')+' (chưa có trong danh mục)'; });
   }
   /* gói có sẵn ở cùng cơ sở: cùng số TBMT, hoặc trùng loại sản phẩm mà đang theo dõi / cập nhật trong 12 tháng */
-  function kindsOf(c){ var k={}; (c.last.it||[]).forEach(function(it){ k[it.kind||"dao"]=1; }); if(!Object.keys(k).length) k.dao=1; return k; }
+  function kindsOf(c){ var k={}; (c.last.it||[]).forEach(function(it){ k[it.kind||"dao"]=1; }); if(!Object.keys(k).length) k[KD[0].k]=1; return k; }
   function tbn(v){ return String(v||"").replace(/\s+/g,"").toUpperCase(); }
   function dups(f){
     if(!f || !M) return [];
@@ -2503,7 +2566,7 @@ var FU=(function(){
     if(f){ hosp=f.name; ni=f.ni; addr=f.addr||""; fid=/^U:/.test(f.id)?"":f.id; if(f.ll) ll=f.ll[1].toFixed(5)+","+f.ll[0].toFixed(5); }
     else if(M.newFac){ hosp=M.newFac.name; ni=M.newFac.ni===""?-1:+M.newFac.ni; addr=M.newFac.addr; if(!hosp){ M.err="Nhập tên cơ sở y tế."; draw(); return; } if(!(ni>=0)){ M.err="Chọn tỉnh / thành của cơ sở."; draw(); return; } }
     else { M.err="Chọn cơ sở y tế."; draw(); return; }
-    var lines=M.lines.filter(function(l){ return l.code; }).map(function(l){ return {code:l.code, qty:+l.qty||0, kind:M.kinds[l.kind]?l.kind:Object.keys(M.kinds)[0], name:CDESC[l.code]||""}; });
+    var lines=M.lines.filter(function(l){ return l.code || (DENT && +l.qty); }).map(function(l){ var kk=M.kinds[l.kind]?l.kind:Object.keys(M.kinds)[0]; return {code:l.code || kdOf(kk).n, qty:+l.qty||0, kind:kk, name:CDESC[l.code]||""}; });
     if(!lines.length){ M.err="Chọn ít nhất 1 mã sản phẩm và số lượng ước tính."; draw(); return; }
     if(lines.some(function(l){ return !l.qty; })){ M.err="Nhập số lượng ước tính cho mọi mã."; draw(); return; }
     var pvS=M.stage>=11, ptype=KD.filter(function(x){ return M.kinds[x.k]; }).map(function(x){ return x.pt; }).join(" + ");
@@ -2659,11 +2722,11 @@ var FA=(function(){
     var t=FU.tk(); if(!t){ box(); return Promise.resolve(); }
     if(S.loading){ S.again=true; return S.lp || Promise.resolve(); }
     S.loading=true; S.again=false; S.err=""; box();
-    if(!S.loaded) IDB.get("fa").then(function(c){ if(c && c.d && !S.loaded){ apply(c.d, true); S.at=c.at; after(); } });
+    if(!S.loaded) IDB.get("fa"+TSUF).then(function(c){ if(c && c.d && !S.loaded){ apply(c.d, true); S.at=c.at; after(); } });
     function next(){ if(S.again){ S.again=false; load(); } }
     S.lp=getJSON(CRM_SURG+"?action=fuFcList&tk="+encodeURIComponent(t)).then(function(d){
       S.loading=false;
-      if(d && d.ok){ apply(d); S.at=new Date().toLocaleString("vi-VN"); IDB.set("fa", {at:S.at, d:d}); }
+      if(d && d.ok){ apply(d); S.at=new Date().toLocaleString("vi-VN"); IDB.set("fa"+TSUF, {at:S.at, d:d}); }
       else if(d && d.code==="AUTH") S.err=d.error||"Phiên đăng nhập hết hạn.";
       else S.err=(d&&d.error)||"Không đọc được dữ liệu dự báo (Follow up by Account).";
       after(); next();
@@ -3086,6 +3149,14 @@ function getJSON(url){
 }
 function loadOne(k, force){
   var fr = force ? "&fresh=1" : "";                                         /* nút Tải lại ⇒ máy chủ bỏ bản đệm 10 phút (MMH_WinMap v1.1) */
+  if(k==="KQTT" && DENT){
+    var tk0=(typeof FU!=="undefined" && FU.tk) ? FU.tk() : "";
+    if(!tk0) return Promise.reject(new Error("đăng nhập để xem kết quả thầu nha khoa"));
+    return getJSON(TENDER_INFO+"?action=wDentMap&tk="+encodeURIComponent(tk0)).then(function(d){
+      if(d && d.ok && Array.isArray(d.cols) && Array.isArray(d.rows)) return { rows:{cols:d.cols, rows:d.rows}, meta:{exported:d.at, sheet:"SP liên quan · Nha khoa", n:d.rows.length} };
+      throw new Error((d&&d.error)||"máy chủ chưa có kết quả thầu nha khoa");
+    });
+  }
   if(k==="KQTT") return getJSON(NPP.KQTT.url+"?action=kqttMap&from=202209"+fr).then(function(d){
     if(d && d.ok && Array.isArray(d.cols) && Array.isArray(d.rows)) return { rows:{cols:d.cols, rows:d.rows}, meta:{exported:d.exported, sheet:d.sheet, n:d.n} };
     throw new Error((d&&d.error)||"máy chủ chưa có bản đọc KQTT");
@@ -3174,7 +3245,7 @@ var ACT=(function(){
     S.loading=true; S.err="";
     getJSON(CRM_SURG+"?action=fuVisits&from=2025-09-01&tk="+encodeURIComponent(t)).then(function(d){
       S.loading=false;
-      if(d && d.ok){ S.d=d; S.loaded=true; S.cached=false; S.at=new Date().toLocaleString("vi-VN"); build(); FU.inval(); IDB.set("act", {at:S.at, d:d});
+      if(d && d.ok){ S.d=d; S.loaded=true; S.cached=false; S.at=new Date().toLocaleString("vi-VN"); build(); FU.inval(); IDB.set("act"+TSUF, {at:S.at, d:d});
         if(F.view!=="act" && !(document.activeElement && SB.contains(document.activeElement))) refresh(); }
       else if(d && d.code==="AUTH") S.err=d.error||"Cần đăng nhập email công ty.";
       else S.err=(d&&d.error)||"Không đọc được dữ liệu hoạt động từ CRM Surgical.";
@@ -3740,6 +3811,29 @@ var CRMX=(function(){
    Backend tender-info ▸ wFac (MMH_WatchFac.gs): chủ đầu tư khớp tên cơ sở (bảng TÊN CHUNG · ĐỐI CHIẾU) ⇒ số gói đang mời thầu / kết quả / kế hoạch 12 tháng,
    dòng Thông tin thầu MANI (MANI trúng · NPP của MMH dự · đang mời thầu có hàng MANI), gói gần đây + hồ sơ đã tải, nút đăng ký theo dõi chủ đầu tư (wWatch).
    Sales không cần mở app Theo dõi gói thầu. Chỉ phiên email công ty; đệm trên máy theo cơ sở, đọc lại ở nền ≤ 2 phút / lần. */
+/* ═════════ GỬI EMAIL NGAY (30/11/2026, người dùng: theo dõi 1 bệnh viện / TTYT / tỉnh mới ⇒ email ngay tình hình thầu gần nhất, sau đó email khi mở thầu / có kết quả)
+   tender-info wNotifyNow (soát 12 tháng: đang mời thầu · đã mở thầu · kết quả · kế hoạch ⇒ RH_Notify của người bấm) ⇒ Training Hub rhNotifyNow ⇒ workflow GitHub gửi 1 email
+   từ mmh.notify (~1–2 phút). Các email sau đó: bấm Theo dõi ⇒ tin mới / mở thầu / kết quả vào email sáng "Cập nhật thầu". ═════════ */
+var SENDNOW=(function(){
+  var busy={};
+  function q2(o){ return Object.keys(o).map(function(k){ return "&"+k+"="+encodeURIComponent(o[k]==null?"":o[k]); }).join(""); }
+  function send(key, q, btn){
+    var t=FU.tk(); if(!t){ FU.toast("Đăng nhập để gửi email."); return; }
+    if(busy[key]) return; busy[key]=1;
+    var lb=btn?btn.textContent:""; if(btn){ btn.disabled=true; btn.textContent="Đang soát dữ liệu…"; }
+    var done=function(msg){ delete busy[key]; if(btn){ btn.disabled=false; btn.textContent=lb; } if(msg) FU.toast(msg); };
+    getJSON(TENDER_INFO+"?action=wNotifyNow&tk="+encodeURIComponent(t)+q2(Object.assign({line:DENT?"dent":"surg"}, q))).then(function(r){
+      if(!r || !r.ok){ done((r&&r.error)||"Chưa soát được dữ liệu, thử lại."); return; }
+      if(btn) btn.textContent="Đang gửi email…";
+      return getJSON(TRAINING_HUB+"?action=rhNotifyNow&tk="+encodeURIComponent(t)+"&ref="+encodeURIComponent(r.ref)).then(function(m){
+        if(m && m.ok) done("Đã soát "+r.total+" gói ("+(r.cnt?r.cnt.tb+" đang mời thầu · "+r.cnt.mo+" đã mở thầu · "+r.cnt.kq+" kết quả":"")+"). Email sẽ tới hộp thư của bạn sau khoảng 1–2 phút.");
+        else done((m&&m.error)||"Chưa gửi được email, thử lại.");
+      });
+    }).catch(function(e){ done("Không kết nối được máy chủ ("+e.message+")."); });
+  }
+  return { send:send };
+})();
+
 var MSCX=(function(){
   var C={}, busy={}, AT={}, WT=null, TL={khmt:"Kế hoạch", tbmt:"Mời thầu", kqdt:"Kết quả"};
   function args(h){
@@ -3785,7 +3879,8 @@ var MSCX=(function(){
     var html='<div class="acc"><span>Chủ đầu tư <b>'+esc(d.inv)+'</b></span>'+(d.st==="auto"&&d.id?'<button class="lnk" type="button" data-msc-wrong="1">Không phải?</button>':'')+'</div>';
     html+='<div class="kpis"><div class="kpi"><b>'+(n.open||0)+'</b><span>Đang mời thầu</span></div><div class="kpi"><b>'+(n.kq||0)+'</b><span>Kết quả 12 tháng</span></div><div class="kpi"><b>'+(n.kh||0)+'</b><span>Kế hoạch 12 tháng</span></div></div>';
     html+='<div class="mwat">'+(W ? '<span class="st ok">Đang theo dõi chủ đầu tư này</span> <span class="cap">tin mới vào nút Mới cập nhật + email sáng</span> <button class="lnk" type="button" data-msc-watch="0">Bỏ theo dõi</button>'
-      : '<button class="btn sm pri" type="button" data-msc-watch="1">Theo dõi chủ đầu tư này</button> <span class="cap">nhận tin kế hoạch, mời thầu, kết quả + tự tải hồ sơ</span>')+'</div>';
+      : '<button class="btn sm pri" type="button" data-msc-watch="1">Theo dõi chủ đầu tư này</button> <span class="cap">nhận tin kế hoạch, mời thầu, kết quả + tự tải hồ sơ</span>')+
+      ' <button class="btn sm" type="button" data-msc-now="1" title="Soát dữ liệu hệ thống đang có (12 tháng) và gửi ngay 1 email tình hình thầu của cơ sở này cho bạn">Gửi email ngay</button></div>';
     html+=bookHtml(d);
     if(d.pkgs && d.pkgs.length) html+='<div class="msb"><b>Gói gần đây</b><ul>'+d.pkgs.slice(0,8).map(function(x){ return pkgRow(d, x, docs); }).join("")+'</ul>'+(d.pkgs.length>8?'<details><summary class="lnk">Xem thêm '+(d.pkgs.length-8)+' gói</summary><ul>'+d.pkgs.slice(8).map(function(x){ return pkgRow(d, x, docs); }).join("")+'</ul></details>':'')+'</div>';
     else html+='<div class="empty">Chưa có gói nào của chủ đầu tư này trong dữ liệu Báo Đấu Thầu.</div>';
@@ -3800,21 +3895,21 @@ var MSCX=(function(){
     if(busy[h.key]) return; busy[h.key]=1; AT[h.key]=Date.now();
     getJSON(url("wFac", args(h))).then(function(r){ return r; },function(e){ return {ok:false, error:"Không kết nối được máy chủ Theo dõi gói thầu ("+e.message+")."}; }).then(function(r){
       delete busy[h.key]; r=r||{ok:false};
-      if(r.ok || r.code==="AUTH" || !C[h.key] || !C[h.key].ok){ C[h.key]=r; if(r.ok) IDB.set("msc:"+h.key, r); }
+      if(r.ok || r.code==="AUTH" || !C[h.key] || !C[h.key].ok){ C[h.key]=r; if(r.ok) IDB.set("msc:"+TSUF+h.key, r); }
       paint(h);
     });
   }
   function fill(h){
     var box=document.getElementById("mscx"); if(!box) return;
     if(!FU.auth() || h.ni==null || h.ni<0){ box.innerHTML=""; return; }
-    if(!C[h.key]) IDB.get("msc:"+h.key).then(function(c){ if(c && c.ok && !C[h.key]){ c._old=1; C[h.key]=c; paint(h); } });
+    if(!C[h.key]) IDB.get("msc:"+TSUF+h.key).then(function(c){ if(c && c.ok && !C[h.key]){ c._old=1; C[h.key]=c; paint(h); } });
     if(!C[h.key] || C[h.key]._old || Date.now()-(AT[h.key]||0)>120000) fetchH(h);
     paint(h);
   }
   function setWatch(h, on, btn){
     var d=C[h.key]; if(!d || !d.inv) return; if(btn) btn.disabled=true;
     getJSON(url("wWatch", {inv:d.inv, on:on?1:0})).then(function(r){
-      if(r && r.ok){ d.watch=r.watch; IDB.set("msc:"+h.key, d); FU.toast(on?"Đã theo dõi "+d.inv+". Tin mới vào nút Mới cập nhật và email sáng.":"Đã bỏ theo dõi "+d.inv+"."); }
+      if(r && r.ok){ d.watch=r.watch; IDB.set("msc:"+TSUF+h.key, d); FU.toast(on?"Đã theo dõi "+d.inv+". Tin mới vào nút Mới cập nhật và email sáng.":"Đã bỏ theo dõi "+d.inv+"."); }
       else FU.toast((r&&r.error)||"Chưa lưu được, thử lại.");
       paint(h);
     },function(e){ FU.toast("Không kết nối được máy chủ ("+e.message+")."); paint(h); });
@@ -3826,8 +3921,9 @@ var MSCX=(function(){
       function(e){ FU.toast("Không kết nối được máy chủ ("+e.message+")."); });
   }
   document.addEventListener("click",function(e){
-    var b=e.target.closest("#mscx [data-msc-watch],#mscx [data-msc-set],#mscx [data-msc-no],#mscx [data-msc-wrong]"); if(!b || !selH) return;
+    var b=e.target.closest("#mscx [data-msc-watch],#mscx [data-msc-set],#mscx [data-msc-no],#mscx [data-msc-wrong],#mscx [data-msc-now]"); if(!b || !selH) return;
     var h=selH;
+    if(b.dataset.mscNow){ SENDNOW.send("f:"+h.key, args(h), b); return; }
     if(b.dataset.mscWatch!=null) setWatch(h, b.dataset.mscWatch==="1", b);
     else if(b.dataset.mscSet) setName(h, b.dataset.mscSet, false);
     else if(b.dataset.mscNo || b.dataset.mscWrong) setName(h, "", true);
@@ -4120,7 +4216,7 @@ var PKG=(function(){
   function span(){ return PERX.span(F.pk); }
   function d8(s){ return +String(s||"").replace(/-/g,"") || 0; }
   function dd(s){ var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(s||"")); return m ? m[3]+"/"+m[2]+"/"+m[1] : String(s||""); }
-  function line(){ var a=S.area && S.area.me; return a ? (a.line==="dent"?"d":"s") : ""; }
+  function line(){ return DENT ? "d" : "s"; }   /* 30/11/2026: theo nhóm đang xem (Nha khoa / Ngoại & Nhãn khoa) */
   function lineName(){ var a=S.area && S.area.me; return a ? a.lineName : ""; }
   /* ── dữ liệu: mọi gói (đếm theo tỉnh) ── */
   var NI=null;
@@ -4227,7 +4323,8 @@ var PKG=(function(){
     var me=S.area&&S.area.me, ina=inArea(i), w=watched(i);
     html+='<div class="mwat">'+(ina ? '<span class="st ok">Thuộc địa bàn của bạn</span> <span class="cap">tin mới có sản phẩm liên quan tự vào email sáng + nút chuông</span>'
       : w ? '<span class="st ok">Đang theo dõi tỉnh này</span> <span class="cap">tin mới vào email sáng + nút chuông</span> <button class="lnk" type="button" data-pk-watch="0">Bỏ theo dõi</button>'
-      : '<button class="btn sm pri" type="button" data-pk-watch="1"'+(S.watchBusy?' disabled':'')+'>'+(S.watchBusy?'Đang lưu…':'Theo dõi tỉnh này')+'</button> <span class="cap">nhận tin thầu có sản phẩm liên quan của '+esc(NEW[i][0])+' mỗi sáng</span>')+'</div>';
+      : '<button class="btn sm pri" type="button" data-pk-watch="1"'+(S.watchBusy?' disabled':'')+'>'+(S.watchBusy?'Đang lưu…':'Theo dõi tỉnh này')+'</button> <span class="cap">nhận tin thầu có sản phẩm liên quan của '+esc(NEW[i][0])+' mỗi sáng</span>')+
+      ' <button class="btn sm" type="button" data-pk-now="1" title="Soát dữ liệu hệ thống đang có (12 tháng) và gửi ngay 1 email tình hình thầu của tỉnh này cho bạn">Gửi email ngay</button></div>';
     if(!d){ loadProv(i); return html+'<div class="empty">Đang đọc lịch sử gói thầu của '+esc(NEW[i][0])+'…</div>'; }
     if(!d.ok) return html+'<div class="note err">'+esc(d.error)+' <button class="lnk" type="button" data-pk-reload="1">Thử lại</button></div>';
     var L=provRows(d), cnt={all:L.length, khmt:0, tbmt:0, kqdt:0}, rel=0;
@@ -4282,7 +4379,8 @@ var PKG=(function(){
     tEl.textContent=msg; tEl.classList.toggle("err", !!err); tEl.classList.add("on"); clearTimeout(tEl._t); tEl._t=setTimeout(function(){ tEl.classList.remove("on"); }, 3200); }
   SB.addEventListener("click",function(e){
     if(F.view!=="pk") return;
-    var b=e.target.closest("[data-pk-watch],[data-pk-ty],[data-pk-rel],[data-pk-more],[data-pk-dl],[data-pk-reload],[data-pv]"); if(!b) return;
+    var b=e.target.closest("[data-pk-watch],[data-pk-ty],[data-pk-rel],[data-pk-more],[data-pk-dl],[data-pk-reload],[data-pv],[data-pk-now]"); if(!b) return;
+    if(b.dataset.pkNow && sel>=0){ SENDNOW.send("p:"+sel, {prov:NEW[sel][0], alias:NEW[sel][2].join(";")}, b); return; }
     if(b.dataset.pkWatch!=null){ watch(sel, b.dataset.pkWatch==="1"); return; }
     if(b.dataset.pkTy){ S.type=b.dataset.pkTy; S.n=60; lsSet("tm_pk_type",S.type); refresh(); return; }
     if(b.dataset.pkRel){ S.rel=b.dataset.pkRel; S.n=60; lsSet("tm_pk_rel",S.rel); renderSide(); return; }

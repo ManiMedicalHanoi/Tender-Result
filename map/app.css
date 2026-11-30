@@ -569,7 +569,7 @@ body.gated{overflow:hidden}
 .gfeat b{display:block;color:var(--t1);font-size:14px}
 .gfeat span{display:block;color:var(--t2);font-size:12.5px;line-height:1.45}
 .gi{width:10px;height:10px;border-radius:3px;margin-top:5px;flex:none}
-.gi.a{background:var(--hv)} .gi.b{background:#7C3AED} .gi.c{background:#0E7490}
+.gi.a{background:var(--hv)} .gi.b{background:#7C3AED} .gi.c{background:#0E7490} .gi.d{background:#5A84A6}
 .lgbox.lgg{margin:0 0 10px;background:var(--sf2);border-color:var(--line2)}
 .lgbox.lgg .row .inp{font-size:15px}
 .gnote{margin:0;color:var(--t3);font-size:12px;line-height:1.5}

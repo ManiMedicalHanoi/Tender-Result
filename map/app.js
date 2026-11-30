@@ -2639,6 +2639,10 @@ var FA=(function(){
     o.inc=/^Có/.test(o.inFc||""); var pv=provOf(o.prov,""); o.ni=pv?pv.n:-1; o.hk=hkey(o.hosp);
     o.g = o.kenh==="Tư nhân" ? "tn" : (o.stage==="Đang dự thầu" && String(o.grp).charAt(0)!=="①") ? "bid" : String(o.grp).charAt(0);
     if(!GN[o.g]) o.g="③";
+    /* 30/11/2026 (người dùng: "không đếm từ back end kế hoạch Hùng Vĩ nữa"): giai đoạn điền sẵn từ file kế hoạch FY68 của NPP
+       (src "file FY68", Sales chưa tự chọn — 'stage' không có trong man) KHÔNG tính là giai đoạn theo dõi ⇒ coi như chưa có giai đoạn.
+       Gói NPP đang dự thầu (theo file thầu NPP) vẫn giữ. */
+    if(o.stage && o.stage!=="Đang dự thầu" && /file FY68/.test(o.src||"") && (","+(o.man||"")+",").indexOf(",stage,")<0){ o.stSeed=o.stage; o.stage=""; }
     return o;
   }
   function index(){ S.ver=(S.ver||0)+1; R=S.rows.map(obj); BYK={}; R.forEach(function(r){ (BYK[r.ni+"|"+r.hk]=BYK[r.ni+"|"+r.hk]||[]).push(r); }); }
@@ -2753,7 +2757,7 @@ var FA=(function(){
         return '<tr class="'+(r.inc?"":"off")+'" data-fa-edit="'+esc(r.id)+'" role="button" tabindex="0" title="'+esc((r.inFc||"")+(r.note?" · "+r.note:""))+'">'+
           '<td class="g" title="'+esc(GN[r.g])+'"><i class="fadot" style="background:'+GC[r.g]+'"></i>'+esc(GS[r.g])+'</td><td><b>'+esc(r.code)+'</b>'+(r.npp?'<small>'+esc(r.npp)+'</small>':'')+'</td>'+
           '<td class="r">'+(per?nfmt(Math.round(per*10)/10):"—")+'</td><td class="r">'+(r.n||"—")+'<small>'+esc(fmtStart(r.start))+'</small></td>'+
-          '<td class="r">'+(r.inc?vnd(r.valFy):'<span class="na">—</span>')+'</td><td>'+esc(r.stage||"—")+'</td></tr>'; }).join("");
+          '<td class="r">'+(r.inc?vnd(r.valFy):'<span class="na">—</span>')+'</td><td>'+(r.stage?esc(r.stage):r.stSeed?'<span class="na" title="Theo file kế hoạch FY68 của NPP — chưa tính. Bấm để chọn giai đoạn.">'+esc(r.stSeed)+' (file KH)</span>':'—')+'</td></tr>'; }).join("");
   }
   /* ── hộp sửa / thêm ── */
   function dlg(){

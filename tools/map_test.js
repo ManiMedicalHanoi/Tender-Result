@@ -840,7 +840,7 @@ async function pickPer(page, v) {
   await page.waitForFunction(() => document.querySelectorAll('#sb .pkl li').length > 0, null, { timeout: 10000 });
   ok(await page.$eval('#sb', e => /Thuộc địa bàn của bạn/.test(e.textContent)), 'Nghệ An thuộc địa bàn Viet Ha ⇒ báo tin tự động');
   const nRel = await page.$$eval('#sb .pkl li', L => L.length);
-  ok(nRel === 3, 'mặc định chỉ gói có SP liên quan Ngoại & Nhãn khoa (3 / 5) — được ' + nRel);
+  ok(nRel === 5, 'mặc định: mọi gói (5) — được ' + nRel); await page.click('[data-pk-rel="rel"]'); ok(await page.$$eval('#sb .pkl li', L => L.length) === 3, 'Danh mục HSMT khớp SP MMH ⇒ 3 / 5');
   await page.screenshot({ path: path.join(OUT, 'pk2_tinh.png') });
   await page.click('[data-pk-rel="all"]');
   ok(await page.$$eval('#sb .pkl li', L => L.length) === 5, '"Mọi gói" ⇒ đủ 5 gói');

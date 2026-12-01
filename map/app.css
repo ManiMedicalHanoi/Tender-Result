@@ -934,3 +934,8 @@ html.mob #zin, html.mob #zout{display:none}
 .mscx .pkl li{border-top:0;font-size:13px}
 .pkx .kpis{margin:0 0 10px}
 body.pk .fabox,body.pk #xp{display:none!important}
+
+/* v32: giai đoạn hệ thống tự cập nhật + tìm chủ đầu tư để theo dõi (tab Gói thầu) */
+.stg button.auto{opacity:.55;cursor:not-allowed}.stg button .au{display:block;font-size:10.5px;color:var(--t3);font-weight:400}
+.pkiv{margin-top:8px}.pkiv .search{width:100%}.pkivl{list-style:none;margin:6px 0 0;padding:0}.pkivl li{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line);font-size:12.5px}
+.pkivl li span{flex:1;min-width:0}

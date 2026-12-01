@@ -299,13 +299,15 @@ async function pickPer(page, v) {
   await page.fill('[data-ln="code"][data-i="1"]', '1406');
   await page.fill('[data-ln="qty"][data-i="1"]', '120');
   await page.fill('#fm-note', 'Gặp trưởng khoa, giới thiệu MSL-SH. Khoa dùng dao Alcon, quan tâm giá.');
-  ok(!(await page.$('#fm-tb')), 'gói mới ở giai đoạn "Chưa tiếp cận": không hỏi số TBMT (v21)');
-  await page.click('.stg button[data-st="5"]');
-  ok(!!(await page.$('#fm-tb')) && /\*/.test(await page.$eval('label[for="fm-tb"]', e => e.textContent)), 'chọn "Đang dự thầu" (đã nộp hồ sơ) ⇒ hiện ô số TBMT, bắt buộc');
-  await page.click('[data-fm="save"]');
-  ok(/TBMT/.test(await page.$eval('#fu-b .er', e => e.textContent)) && !(await page.$eval('#fudlg', e => e.hidden)), 'Đang dự thầu mà chưa nhập TBMT ⇒ nhắc, chưa lưu');
-  await page.click('.stg button[data-st="1"]');
-  ok(await page.$eval('#fm-note', e => e.value) === 'Gặp trưởng khoa, giới thiệu MSL-SH. Khoa dùng dao Alcon, quan tâm giá.' && !(await page.$('#fm-tb')), 'đổi giai đoạn giữ nguyên nội dung đã nhập, ô TBMT ẩn lại');
+  /* v32 (01/12/2026): Đang dự thầu / Đã trúng / Trượt do hệ thống tự cập nhật — Sales không chọn được; có số TBMT IB… thì chọn được Đang dự thầu */
+  ok(!!(await page.$('#fm-tb')) && !/\*/.test(await page.$eval('label[for="fm-tb"]', e => e.textContent)), 'gói mới: ô số TBMT không bắt buộc (nhập để hệ thống tự khớp)');
+  ok(await page.$$eval('.stg button.auto', L => L.map(b => b.dataset.st).join(',')) === '5,7,8' && await page.$eval('.stg button[data-st="7"]', b => b.disabled), 'Đang dự thầu · Đã trúng · Trượt: khoá, ghi "tự động"');
+  await page.fill('#fm-tb', 'IB2600611111');
+  await page.waitForFunction(() => !document.querySelector('.stg button[data-st="5"]').disabled);
+  ok(await page.$eval('.stg button[data-st="8"]', b => b.disabled), 'nhập số TBMT ⇒ chọn được Đang dự thầu; Trúng / Trượt vẫn khoá');
+  await page.fill('#fm-tb', '');
+  await page.waitForFunction(() => document.querySelector('.stg button[data-st="5"]').disabled);
+  ok(await page.$eval('#fm-note', e => e.value) === 'Gặp trưởng khoa, giới thiệu MSL-SH. Khoa dùng dao Alcon, quan tâm giá.', 'đổi số TBMT giữ nguyên nội dung đã nhập');
   await page.screenshot({ path: path.join(OUT, 'd5_form.png') });
   await page.click('[data-fm="save"]');
   await page.waitForFunction(() => document.getElementById('fudlg').hidden);
@@ -824,6 +826,16 @@ async function pickPer(page, v) {
   await page.waitForFunction(() => /Tin thầu tự động của bạn/.test(document.getElementById('sb').textContent) && /Miền Bắc đến hết Đà Nẵng cũ/.test(document.getElementById('sb').textContent), null, { timeout: 10000 });
   ok(await page.$eval('#f-view', e => /Gói thầu/.test(e.textContent)), 'nút chế độ "Gói thầu" trên thanh trên');
   await page.screenshot({ path: path.join(OUT, 'pk1_tong_quan.png') });
+  /* v32: tìm chủ đầu tư ⇒ Theo dõi ⇒ lưu (wWatch inv) + gửi ngay email (wNotifyNow inv ⇒ rhNotifyNow) */
+  await page.fill('#pk-iv', 'Bạch Mai');
+  await page.waitForSelector('#sb [data-pk-iv]', { timeout: 5000 });
+  await page.click('#sb [data-pk-iv]');
+  await page.waitForFunction(() => /Đang theo dõi/.test(document.querySelector('#sb .pkivl').textContent), null, { timeout: 8000 });
+  await page.waitForFunction(() => true);
+  await page.waitForTimeout(800);
+  ok(db.watchCalls.some(x => x.inv === 'Bệnh viện Bạch Mai' && x.on === '1') && (db.nowCalls || []).some(x => x.inv === 'Bệnh viện Bạch Mai') && (db.nowHub || []).length >= 1,
+    'tìm chủ đầu tư ▸ Theo dõi ⇒ lưu theo dõi + gửi ngay email các gói của chủ đầu tư đó');
+  await page.screenshot({ path: path.join(OUT, 'pk1b_tim_cdt.png') });
   await page.evaluate(() => WINMAP.pkg.sel(WINMAP.provIx('Nghệ An')));
   await page.waitForFunction(() => document.querySelectorAll('#sb .pkl li').length > 0, null, { timeout: 10000 });
   ok(await page.$eval('#sb', e => /Thuộc địa bàn của bạn/.test(e.textContent)), 'Nghệ An thuộc địa bàn Viet Ha ⇒ báo tin tự động');

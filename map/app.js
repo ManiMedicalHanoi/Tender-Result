@@ -2841,7 +2841,9 @@ var FA=(function(){
     return DL;
   }
   function close(){ if(DL) DL.hidden=true; E=null; }
-  function opts(list, cur, blank){ return (blank?'<option value="">'+blank+'</option>':'')+(list||[]).map(function(x){ return '<option'+(x===cur?" selected":"")+'>'+esc(x)+'</option>'; }).join(""); }
+  /* v34 (02/12/2026): giai đoạn / tiến độ từ TBMT trở đi do hệ thống tự chuyển ⇒ ô chọn khoá (trừ giá trị đang có) — khớp máy chủ fuFcSave AUTO_STAGE */
+  var FA_AUTO={ "Đang dự thầu":1, "Đã trúng thầu":1, "Trượt thầu":1, "Đã ra HSMT":1, "Đang chấm thầu":1, "Đã có KQLCNT":1 };
+  function opts(list, cur, blank){ return (blank?'<option value="">'+blank+'</option>':'')+(list||[]).map(function(x){ var au=FA_AUTO[x] && x!==cur; return '<option value="'+esc(x)+'"'+(x===cur?" selected":"")+(au?" disabled":"")+'>'+esc(x)+(au?" · tự động":"")+'</option>'; }).join(""); }
   function mi(s){ var m=/^(\d{1,2})\/(\d{4})$/.exec(s||""); return m ? (+m[2])*12+(+m[1]-1) : 0; }
   function monthVal(s){ var m=/^(\d{1,2})\/(\d{4})$/.exec(s||""); return m ? m[2]+"-"+String(m[1]).padStart(2,"0") : ""; }
   function open(id, h){

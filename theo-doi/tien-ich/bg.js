@@ -43,6 +43,63 @@ async function agentAlive() {
   return false;
 }
 
+/* Lấy file qua Agent từ PHẦN CHẠY NỀN (v1.3, 02/12/2026).
+   Trước đây trang muasamcong tự gọi http://localhost:1234 ⇒ Chrome / Edge mới chặn trang web gọi vào máy ("truy cập mạng cục bộ",
+   hộp hỏi quyền không hiện ở cửa sổ thu nhỏ) ⇒ "Failed to fetch". Phần chạy nền của tiện ích được phép gọi localhost (host_permissions);
+   Agent chỉ nhận yêu cầu từ muasamcong ⇒ quy tắc declarativeNetRequest đặt Origin / Referer = muasamcong cho yêu cầu của tiện ích (tabId -1). */
+const MSC = 'https://muasamcong.mof.gov.vn';
+let RULE = false;
+async function agentRule() {
+  if (RULE) return true;
+  try {
+    await chrome.declarativeNetRequest.updateSessionRules({ removeRuleIds: [9001], addRules: [{ id: 9001, priority: 1,
+      action: { type: 'modifyHeaders', requestHeaders: [{ header: 'origin', operation: 'set', value: MSC }, { header: 'referer', operation: 'set', value: MSC + '/' }] },
+      condition: { regexFilter: '^https?://(localhost|127\\.0\\.0\\.1):1234/', tabIds: [chrome.tabs.TAB_ID_NONE] } }] });
+    RULE = true;
+  } catch (e) { say('! Không đặt được quy tắc Origin cho Agent: ' + e.message); }
+  return RULE;
+}
+function bufB64(buf) {
+  const u = new Uint8Array(buf); let s = '';
+  for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+async function agentParse(r) {
+  const ct = r.headers.get('content-type') || '', cd = r.headers.get('content-disposition') || '';
+  const buf = await r.arrayBuffer();
+  if (/json/i.test(ct) || new Uint8Array(buf.slice(0, 1))[0] === 123) {
+    try {
+      const j = JSON.parse(new TextDecoder().decode(buf)), res = j && typeof j.result === 'object' ? j.result : {};
+      for (const k of ['data', 'content', 'file', 'base64', 'fileContent']) { const v = (j || {})[k] || res[k]; if (typeof v === 'string' && v.length > 100) return { b64: v.replace(/^data:[^,]*,/, ''), type: '' }; }
+      return { err: 'Agent trả lời: ' + JSON.stringify(j).slice(0, 160) };
+    } catch (e) {}
+  }
+  if (buf.byteLength < 100) return { err: 'Agent trả về dữ liệu rỗng' };
+  let name = ''; try { name = decodeURIComponent((cd.match(/filename\*?=(?:UTF-8'')?"?([^";]+)/i) || [])[1] || ''); } catch (e) {}
+  return { b64: bufB64(buf), type: ct.split(';')[0], name };
+}
+async function agentGet(fid) {
+  await agentRule();
+  let last = '';
+  for (const h of ['http://127.0.0.1:1234', 'http://localhost:1234']) {
+    const ac = new AbortController(), to = setTimeout(() => ac.abort(), 180000);
+    try {
+      const r = await fetch(h + '/api/download/file/browser/public?fileId=' + encodeURIComponent(fid), { credentials: 'omit', signal: ac.signal });
+      if (!r.ok) { last = 'Agent trả lỗi HTTP ' + r.status; continue; }
+      const a = await agentParse(r);
+      if (a.b64) return a;
+      last = a.err;
+    } catch (e) { last = 'Agent không trả lời (' + e.message + ')'; }
+    finally { clearTimeout(to); }
+  }
+  if (TAB) {   // dự phòng: để chính trang muasamcong gọi (Chrome cũ / máy đã cho phép truy cập mạng cục bộ)
+    const a = await P('agent', fid).catch(e => ({ err: e.message }));
+    if (a && a.b64) return a;
+    if (a && a.err && !/Failed to fetch|không trả lời/i.test(last)) last += ' · trang: ' + a.err;
+  }
+  return { err: last || 'không có dữ liệu' };
+}
+
 /* ───────── cửa sổ tải ───────── */
 let WIN = null, TAB = null, KEEP = null;
 function tabDone(tabId, ms) {
@@ -171,7 +228,7 @@ async function attachments(c, sec, prefix) {
     if (r.file && r.file.b64) { await addFile(c, Object.assign({ name: orig }, r.file), sec, type); continue; }
     const lk = await leak(t0); if (lk) { await addFile(c, Object.assign({ name: orig }, lk), sec, type); continue; }
     if (c.agent && r.fid) {
-      const a = await P('agent', r.fid).catch(e => ({ err: e.message }));
+      const a = await agentGet(r.fid);
       if (a && a.b64) { await addFile(c, { name: orig, b64: a.b64, type: a.type }, sec, type); continue; }
       say('  ! Agent: ' + ((a && a.err) || 'không có dữ liệu') + ' — ' + orig);
     }
@@ -289,7 +346,7 @@ async function doJob(job, agent) {
           const b = await P('bbmt') || {};
           if (b.file && b.file.b64) await addFile(c, Object.assign({ name: 'x.pdf' }, b.file), 'mo', 'Biên bản mở thầu');
           else if (b.fid) {
-            const a = agent ? await P('agent', b.fid).catch(e => ({ err: e.message })) : null;
+            const a = agent ? await agentGet(b.fid) : null;
             if (a && a.b64) await addFile(c, { name: 'x.pdf', b64: a.b64 }, 'mo', 'Biên bản mở thầu');
             else { c.agentFiles.push({ name: 'Biên bản mở thầu.pdf', fileId: b.fid, tab: 'mo', type: 'Biên bản mở thầu' }); c.docs.push({ sec: 'mo', docType: 'Biên bản mở thầu', name: 'Biên bản mở thầu.pdf', agent: true }); }
           }
@@ -327,7 +384,7 @@ async function agentBacklog(T0) {
     for (const f of it.files || []) {
       if (Date.now() - T0 > MAX_MIN * 60e3) return n;
       set({ job: it.no + ' · ' + f.name });
-      const a = await P('agent', f.fileId).catch(e => ({ err: e.message }));
+      const a = await agentGet(f.fileId);
       if (a && a.b64) {
         const mime = MIME[extOf(f.name)] || a.type || 'application/octet-stream';
         const r = await api('botAgentPut', { hit: it.hit, orig: f.name, name: f.name, mime, b64: a.b64 });

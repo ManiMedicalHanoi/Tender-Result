@@ -717,7 +717,7 @@ button.kgp.on{background:var(--pale);border-color:var(--blue);color:var(--blue);
    Đăng nhập: phiên email công ty (localStorage.mmh_tk — dùng chung Report Hub / CRM / Tender Map). */
 var API = "https://script.google.com/macros/s/AKfycbwv3R7EACqtt3pQZfMWRQFilC4E0W7td8Z8xWxQW6P7UckqFjWFJSFxcOWBZknHplhQuQ/exec";
 var TRAINING_HUB = "https://script.google.com/macros/s/AKfycbwsX4cQEoH4LNlmcNfe8qWIM9K6EiDEXy7PjhP9bHY2citL6xHn5L1unsAlQJHyL9EP/exec";
-var VER = "3.4";
+var VER = "3.5";
 var TYPES = { khmt: "Kế hoạch LCNT", tbmt: "Thông báo mời thầu", kqdt: "Kết quả LCNT" };
 var TSHORT = { khmt: "KH LCNT", tbmt: "TBMT", kqdt: "Kết quả" };
 var STC = { "Chờ tải": "wait", "Đang tải": "work", "Đã tải": "done", "Lỗi": "err", "Không có file": "nofile", "Không tải": "off" };
@@ -2195,7 +2195,7 @@ function openBot(renew){
 function ghPaint(msg){
   var b = $("gh-box"), a = auth(); if (!b || !a) return;
   call(TRAINING_HUB, { action: "wtKickSetup", tk: a.tk }).then(function(d){
-    var L = (d && d.last) || {}, st = d && d.has ? '<b style="color:var(--ok)">Đã có token</b>' : '<b style="color:var(--bad)">Chưa có token</b> — bot chỉ chạy khi có người bấm chạy tay';
+    var L = (d && d.last) || {}, st = d && d.has && d.own !== false ? '<b style="color:var(--ok)">Đã có token</b>' : d && d.has ? '<b style="color:var(--bad)">Chưa có token cho kho mmh-backend</b> — đang dùng tạm token MMH Daily, GitHub từ chối (403)' : '<b style="color:var(--bad)">Chưa có token</b> — bot chỉ chạy khi có người bấm chạy tay';
     b.innerHTML = '<span class="lb">Tự đánh thức bot (token GitHub)</span><div class="hint" style="margin:0 0 6px">' + st + (L.at ? ' · lần kiểm cuối ' + esc(L.at.slice(5, 16)) + ': ' + esc(L.kick === 204 ? "đã gọi bot" : (L.skip || "")) : "") + (msg ? '<br>' + esc(msg) : "") + '</div>' +
       '<div style="display:flex;gap:6px"><input class="inp" id="gh-tok" type="password" autocomplete="off" placeholder="Dán token GitHub (Actions: Read and write · kho mmh-backend)"><button class="btn sm" id="gh-save">Lưu</button></div>' +
       '<div class="hint">GitHub ▸ Settings ▸ Developer settings ▸ Fine-grained tokens ▸ Generate: Repository access = <b>mmh-backend</b>, Permissions ▸ <b>Actions: Read and write</b>.</div>';

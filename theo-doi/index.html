@@ -717,7 +717,7 @@ button.kgp.on{background:var(--pale);border-color:var(--blue);color:var(--blue);
    Đăng nhập: phiên email công ty (localStorage.mmh_tk — dùng chung Report Hub / CRM / Tender Map). */
 var API = "https://script.google.com/macros/s/AKfycbwv3R7EACqtt3pQZfMWRQFilC4E0W7td8Z8xWxQW6P7UckqFjWFJSFxcOWBZknHplhQuQ/exec";
 var TRAINING_HUB = "https://script.google.com/macros/s/AKfycbwsX4cQEoH4LNlmcNfe8qWIM9K6EiDEXy7PjhP9bHY2citL6xHn5L1unsAlQJHyL9EP/exec";
-var VER = "3.3";
+var VER = "3.4";
 var TYPES = { khmt: "Kế hoạch LCNT", tbmt: "Thông báo mời thầu", kqdt: "Kết quả LCNT" };
 var TSHORT = { khmt: "KH LCNT", tbmt: "TBMT", kqdt: "Kết quả" };
 var STC = { "Chờ tải": "wait", "Đang tải": "work", "Đã tải": "done", "Lỗi": "err", "Không có file": "nofile", "Không tải": "off" };
@@ -765,6 +765,8 @@ function call(url, params, post){
                : fetch(url + "?" + qs(params), { redirect: "follow", credentials: "omit", signal: ctl ? ctl.signal : undefined });
   return p.then(function(r){ clearTimeout(to); if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }, function(e){ clearTimeout(to); throw new Error(e.name === "AbortError" ? "máy chủ trả lời quá lâu" : e.message); });
 }
+/* v3.4 (02/12/2026): Admin theo boot HOẶC theo phiên đăng nhập (Training Hub ghi admin vào phiên) — boot sau thao tác theo dõi có lúc thiếu me ⇒ trước đây mất nút Cài đặt bot */
+function amAdmin(){ var B = S.boot || {}, a = auth(); return !!((B.me && B.me.admin) || (a && a.user && a.user.admin)); }
 function auth(){ try { var o = JSON.parse(localStorage.getItem("mmh_tk") || "null"); if (!o || !o.tk || !o.user) return null; if (o.exp && Date.now() > o.exp) return null; return o; } catch (_) { return null; } }
 function api(action, params, post){
   var a = auth(); if (!a) return Promise.reject(new Error("Chưa đăng nhập"));
@@ -1834,7 +1836,7 @@ function procWarn(B, c){
   if (old.length && (c.bs == null || c.bs > 15)) {
     var mx = Math.max.apply(null, old.map(waitMin));
     W.push({ lv: "bad", t: "<b>" + old.length + " gói chờ " + minTxt(mx) + " mà chưa được tải.</b> Bot máy chủ " + (c.bs == null ? "chưa chạy lần nào" : "chạy lần cuối " + c.ago(c.bs)) + " — bình thường bot nhận gói trong 5 phút.",
-      x: KICK ? '<div class="pwk' + (KICK.bad ? " bad" : KICK.good ? " ok" : "") + '">' + esc(KICK.msg) + (KICK.adm && me.admin ? ' <button class="lnk" data-a="bot">Mở Cài đặt bot</button>' : "") + '</div>' : "",
+      x: KICK ? '<div class="pwk' + (KICK.bad ? " bad" : KICK.good ? " ok" : "") + '">' + esc(KICK.msg) + (KICK.adm && amAdmin() ? ' <button class="lnk" data-a="bot">Mở Cài đặt bot</button>' : "") + '</div>' : "",
       b: '<button class="btn sm pri" data-a="kick"' + (KICK && KICK.busy ? " disabled" : "") + '>Đánh thức bot</button><button class="btn sm" data-skipall="' + esc(c.wait.map(function(x){ return x.key; }).join(",")) + '">' + (S.skipAll ? "Bấm lần nữa để bỏ " + c.wait.length + " gói" : "Dừng: bỏ " + c.wait.length + " gói khỏi hàng đợi") + '</button>' });
   }
   // ② gói "Đang tải" quá lâu
@@ -1886,7 +1888,7 @@ function openAgSetup(){
     '<li><a class="btn sm pri" href="' + AGW_ZIP + '" download>Tải bộ cài (Windows)</a></li>' +
     '<li>Mở thư mục Tải xuống ▸ chuột phải file <b>MMH_May_tai_Agent.zip</b> ▸ <b>Extract All / Giải nén tất cả</b>.</li>' +
     '<li>Trong thư mục vừa giải nén, bấm đúp <b>Cai dat may tai Agent.bat</b>. Windows hỏi "Windows protected your PC" ⇒ <b>More info ▸ Run anyway</b>. Lần đầu tự cài Python + trình duyệt ẩn (khoảng 5 phút).</li>' +
-    '<li>Cửa sổ đen hỏi <b>khoá bot</b> ⇒ dán khoá ở ' + ((S.boot || {}).me && S.boot.me.admin ? '<button class="lnk" data-a="bot">Cài đặt bot</button> (nút sao chép khoá)' : 'tên tài khoản ▸ Cài đặt bot (Admin)') + ' ⇒ Enter. Hỏi token GitHub ⇒ có thể bấm Enter bỏ qua.</li>' +
+    '<li>Cửa sổ đen hỏi <b>khoá bot</b> ⇒ dán khoá ở ' + (amAdmin() ? '<button class="lnk" data-a="bot">Cài đặt bot</button> (nút sao chép khoá)' : 'tên tài khoản ▸ Cài đặt bot (Admin)') + ' ⇒ Enter. Hỏi token GitHub ⇒ có thể bấm Enter bỏ qua.</li>' +
     '<li>Thấy chữ <b>XONG</b> ⇒ quay lại app, bấm <b>Kiểm tra lại</b> bên dưới. Chrome / Edge hỏi cho trang truy cập thiết bị trong mạng cục bộ ⇒ bấm <b>Cho phép</b>.</li></ol>' +
     '<div class="agst" id="agst">' + (LW.ok ? '<span class="dot on"></span>Đã thấy máy tải trên máy này' + (LW.agent ? " · VNeGP Agent đang chạy" : " · VNeGP Agent CHƯA chạy") : a.on ? '<span class="dot on"></span>Máy tải đang bật trên máy ' + esc(a.name || "khác") : '<span class="dot"></span>Chưa thấy máy tải trên máy này') + '</div></div>' +
     '<div class="ft"><button class="btn" data-a="agcheck">Kiểm tra lại</button><button class="btn pri" data-f="close">Đóng</button></div>';
@@ -2099,7 +2101,7 @@ function openAcct(){
     '<input class="inp" id="a-pw" type="password" autocomplete="new-password" placeholder="Mật khẩu mới (ít nhất 8 ký tự)" style="width:100%;margin-bottom:8px"><input class="inp" id="a-pw2" type="password" autocomplete="new-password" placeholder="Nhập lại mật khẩu mới" style="width:100%">' +
     '<div class="hint">Dùng chung cho Report Hub, CRM, Tender Map. Quên mật khẩu ⇒ đăng xuất, đăng nhập lại bằng mã email rồi đặt mật khẩu mới.</div>' +
     '<div style="display:flex;gap:8px;margin-top:8px;align-items:center"><span class="msg" id="a-msg" style="color:var(--bad);font-size:12.5px;margin-right:auto"></span><button class="btn pri sm" type="submit">Lưu mật khẩu</button></div></form>' +
-    '<div class="acl"><button class="btn sm" data-a="install">Cài app lên máy này</button><button class="btn sm" data-a="names">Đối chiếu tên với CRM</button>' + (B.me && B.me.admin ? '<button class="btn sm" data-a="bot">Cài đặt bot</button>' : "") + '<button class="btn sm dng" data-a="out">Đăng xuất</button></div></div>' +
+    '<div class="acl"><button class="btn sm" data-a="install">Cài app lên máy này</button><button class="btn sm" data-a="names">Đối chiếu tên với CRM</button>' + (amAdmin() ? '<button class="btn sm" data-a="bot">Cài đặt bot</button>' : "") + '<button class="btn sm dng" data-a="out">Đăng xuất</button></div></div>' +
     '<div class="ft"><button class="btn" data-f="close">Đóng</button></div>';
   $("ov").classList.add("show");
   $("f-acpw").onsubmit = function(e){

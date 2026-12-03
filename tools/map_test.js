@@ -8,6 +8,7 @@ const BASE = process.env.BASE || 'http://localhost:8771';
 const OUT = process.argv[2] || path.join(__dirname, '.shots');
 fs.mkdirSync(OUT, { recursive: true });
 let fails = 0;
+const EXP_ALL = process.env.EXP_ALL || '172 tr', EXP_THAU = process.env.EXP_THAU || '117 tr';
 const ok = (c, m) => { console.log((c ? '✅ ' : '❌ ') + m); if (!c) fails++; };
 
 async function boot(b, ctxOpt, mopt, urlTail) {
@@ -124,19 +125,23 @@ async function pickPer(page, v) {
   await page.waitForFunction(() => window.WINMAP && WINMAP.fa && WINMAP.fa._S.loaded && !document.getElementById('fabox').hidden, null, { timeout: 8000 });
   await page.evaluate(() => { if (document.querySelector('#fabox.min')) document.querySelector('#fabox [data-fa="min"]').click(); });
   await page.click('#fabox [data-fa-ch="all"]');
-  const fa1 = await page.evaluate(() => { const b = document.getElementById('fabox'); return { v: b.querySelector('.fav b').textContent, q: [...b.querySelectorAll('.faq b')].map(e => e.textContent), g: b.querySelector('.fag').textContent, inMap: !!b.closest('.mapcard') }; });
-  ok(fa1.inMap && fa1.v === '414 tr' && fa1.q.join('|') === '3.367|1.100|600' && /Existing/.test(fa1.g) && /Tư nhân/.test(fa1.g),
-    `Doanh số ước tính (trong khung bản đồ): Tất cả ${fa1.v} · dao / chỉ / ghim ${fa1.q.join(' / ')} · ${fa1.g}`);
+  // v36: 3 con số — Khả thi · đã trúng · Đang dự thầu · Kỳ vọng theo cập nhật Sales, bảng theo nhóm sản phẩm
+  const fa3n = () => page.evaluate(() => { const b = document.getElementById('fabox'); return [...b.querySelectorAll('.fa3 b')].map(e => e.textContent).join('|'); });
+  const fa1 = await page.evaluate(() => { const b = document.getElementById('fabox'); return { v: [...b.querySelectorAll('.fa3 b')].map(e => e.textContent).join('|'), nw: (b.querySelector('.fa3 .w small') || {}).textContent || '', t: [...b.querySelectorAll('.fa3t tbody tr')].map(r => r.textContent).join(' / '), inMap: !!b.closest('.mapcard') }; });
+  console.log('   fabox Tất cả:', JSON.stringify(fa1));
+  ok(fa1.inMap && fa1.v === '212 tr|0 đ|' + EXP_ALL && /trúng mới FY68: 112 tr/.test(fa1.nw) && /Dao/.test(fa1.t) && /Chỉ khâu/.test(fa1.t) && /Ghim da/.test(fa1.t),
+    `Doanh số ước tính (trong khung bản đồ): đã trúng · dự thầu · kỳ vọng ${fa1.v} · ${fa1.nw} · theo nhóm ${fa1.t}`);
   await page.click('#fabox [data-fa-ch="tn"]');
-  const fa2 = await page.$eval('#fabox .fav b', e => e.textContent);
+  const fa2 = await fa3n();
   await page.click('#fabox [data-fa-ch="thau"]');
-  const fa3 = await page.$eval('#fabox .fav b', e => e.textContent);
+  const fa3 = await fa3n();
   await page.evaluate(() => WINMAP.select(WINMAP.provIx('Nghệ An'))); await page.waitForTimeout(500);
-  const fa4 = await page.$eval('#fabox .fav', e => e.textContent);
-  ok(fa2 === '55 tr' && fa3 === '359 tr' && /^130 tr/.test(fa4) && /Nghệ An/.test(fa4), `kênh Tư nhân ${fa2} · Kênh thầu ${fa3} · chọn tỉnh ⇒ ${fa4}`);
+  const fa4 = (await page.$eval('#fabox .fav', e => e.textContent)) + ' · ' + await fa3n();
+  console.log('   fabox:', fa2, '·', fa3, '·', fa4);
+  ok(fa2 === '0 đ|0 đ|55 tr' && fa3 === '212 tr|0 đ|' + EXP_THAU && /Nghệ An/.test(fa4) && /100 tr\|0 đ\|/.test(fa4), `kênh Tư nhân ${fa2} · Kênh thầu ${fa3} · chọn tỉnh ⇒ ${fa4}`);
   await page.evaluate(() => WINMAP.hosp('Mắt Nghệ An')); await page.waitForTimeout(500);
-  const fr = await page.evaluate(() => ({ h: [...document.querySelectorAll('#sb h3')].map(e => e.textContent).filter(t => /Dự báo doanh số/.test(t))[0] || '', n: document.querySelectorAll('#sb .fat tr[data-fa-edit]').length, off: document.querySelectorAll('#sb .fat tr.off').length }));
-  ok(/Dự báo doanh số FY68 · 130 tr/.test(fr.h) && fr.n === 3 && fr.off === 1, `chi tiết cơ sở: mục "${fr.h.replace(/\s+/g, ' ')}" · ${fr.n} mã (${fr.off} chưa tính: ③ chưa có SL)`);
+  const fr = await page.evaluate(() => ({ h: ([...document.querySelectorAll('#sb h3')].map(e => e.textContent).filter(t => /Doanh số ước tính/.test(t))[0] || '') + ' · ' + [...document.querySelectorAll('#sb .fa3 b')].map(e => e.textContent).join('|'), n: document.querySelectorAll('#sb .fat tr[data-fa-edit]').length, off: document.querySelectorAll('#sb .fat tr.off').length }));
+  ok(/Doanh số ước tính FY68 .* · 100 tr\|0 đ\|0 đ$/.test(fr.h) && fr.n === 3 && fr.off === 1, `chi tiết cơ sở: mục "${fr.h.replace(/\s+/g, ' ')}" · ${fr.n} mã (${fr.off} chưa tính: ③ chưa có SL)`);
   await page.click('#sb details.faoff > summary');                        // dòng chưa điền gom vào 1 dòng thu gọn (v21)
   await page.click('#sb .fat tr.off');
   await page.waitForSelector('#fa-dlg:not([hidden]) #fa-qty');
@@ -151,8 +156,8 @@ async function pickPer(page, v) {
     throw e;
   }
   const sv = db.faSaves[db.faSaves.length - 1] || {};
-  const fa5 = await page.$eval('#fabox .fav b', e => e.textContent);
-  ok(/SL \/ tháng 20/.test(est) && /8 tháng/.test(est) && sv.qty === '240' && sv.start === '2027-01' && sv.stage === 'Đã gửi báo giá' && fa5 === '144 tr',
+  const fa5 = await fa3n();
+  ok(/SL \/ tháng 20/.test(est) && /8 tháng/.test(est) && sv.qty === '240' && sv.start === '2027-01' && sv.stage === 'Đã gửi báo giá' && fa5 === '100 tr|0 đ|44 tr',
     `sửa dòng ③: SL 240, bắt đầu 01/2027 ⇒ ước tính "${est}" · lưu sheet (giai đoạn ${sv.stage}) · tỉnh ${fa5}`);
   await page.click('#sb [data-fa-add]'); await page.waitForSelector('#fa-dlg:not([hidden]) #fa-code');
   await page.fill('#fa-code', 'msl28sh'); await page.fill('#fa-qty', '120'); await page.fill('#fa-start', '2026-12'); await page.click('#fa-dlg [data-fd="save"]');
@@ -162,12 +167,12 @@ async function pickPer(page, v) {
   await page.evaluate(() => { WINMAP.select(-1); });
   // ── đơn vị tiền VND ⇄ USD (tỷ giá cố định 26.400) ──
   await page.click('#fabox [data-fa-ch="all"]');
-  const vd = await page.$eval('#fabox .fav b', e => e.textContent);
+  const vd = await page.$eval('#fabox .fa3 b', e => e.textContent);
   await page.click('#f-cur [data-v="usd"]');
-  const ud = await page.evaluate(() => ({ v: document.querySelector('#fabox .fav b').textContent, kpi: [...document.querySelectorAll('#sb .kpi b')].map(e => e.textContent).filter(t => /\$/.test(t)).length, ls: localStorage.getItem('tm_cur') }));
-  ok(/^\$[\d.]+K$/.test(ud.v) && ud.kpi > 0 && ud.ls === 'usd', `VND ⇄ USD: ${vd} ⇒ ${ud.v} (doanh số ước tính + ô số bảng bên), nhớ lựa chọn`);
+  const ud = await page.evaluate(() => ({ v: document.querySelector('#fabox .fa3 b').textContent, kpi: [...document.querySelectorAll('#sb .kpi b')].map(e => e.textContent).filter(t => /\$/.test(t)).length, ls: localStorage.getItem('tm_cur') }));
+  ok(/^\$[\d.,]+K?$/.test(ud.v) && ud.kpi > 0 && ud.ls === 'usd', `VND ⇄ USD: ${vd} ⇒ ${ud.v} (doanh số ước tính + ô số bảng bên), nhớ lựa chọn`);
   await page.click('#f-cur [data-v="vnd"]');
-  ok(await page.$eval('#fabox .fav b', e => e.textContent) === vd, 'chuyển lại VND ⇒ số cũ');
+  ok(await page.$eval('#fabox .fa3 b', e => e.textContent) === vd, 'chuyển lại VND ⇒ số cũ');
   // ── Mới cập nhật (fuNews + gói theo dõi có kết quả + Sales 7 ngày) ──
   const nbg = await page.$eval('#news .n', e => e.hidden ? '' : e.textContent);
   await page.click('#news');

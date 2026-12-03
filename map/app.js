@@ -2833,7 +2833,7 @@ var FA=(function(){
     var mob=MQ.matches, min = S.min==null ? mob : S.min;
     BOX.classList.toggle("min", min);
     /* v37 (03/12/2026, người dùng): doanh số ước tính chuyển ra khung riêng PHÍA TRÊN bản đồ (#rvbar) — thẻ trên bản đồ chỉ còn độ phủ */
-    if(min){ BOX.innerHTML='<button class="fapill" type="button" data-fa="min" title="Mở tỷ lệ độ phủ"><span>'+esc(cv.short)+' <b>'+Math.round(cv.main*100)+'%</b></span><i>▾</i></button>'; return; }
+    if(min){ BOX.innerHTML='<button class="fapill" type="button" data-fa="min" title="Mở chi tiết"><span>'+(cv.pill || esc(cv.short)+' <b>'+Math.round(cv.main*100)+'%</b>')+'</span><i>▾</i></button>'; return; }
     BOX.innerHTML='<button class="fax" type="button" data-fa="min" title="Thu gọn" aria-label="Thu gọn">–</button>'+COV.html(cv);
   }
   /* ── khung DOANH SỐ ƯỚC TÍNH phía trên bản đồ (không đè bản đồ): 3 số + bảng theo nhóm sản phẩm ── */
@@ -3126,22 +3126,23 @@ var COV=(function(){
   var NPPN={HUNGVI:"Hùng Vĩ", ICARE:"iCare"};
   function n(o){ return Object.keys(o).length; }
   function inT(t, ni, oi){ if(ni==null || ni<0) return false; var v=t.ni[ni]; return !!v && (v===1 || !oi || !!v[oi]); }
+  /* v38 (03/12/2026, người dùng: "tỉnh đã trúng không cần lắm — hiển thị số lượng và thị phần, gọn"):
+     Kết quả thầu ⇒ SỐ LƯỢNG TRÚNG THẦU theo nhóm lớn (dao cái · chỉ sợi) + THỊ PHẦN MANI theo số lượng; cùng kỳ, nguồn, địa bàn, tỉnh đang chọn */
   function win(){
-    var pic=SCOPE.pic(), L=[];
-    if(!pic || pic===TERR[0].pic) L.push({npp:"HUNGVI", t:TERR[0]});
-    if(!pic || pic===TERR[1].pic) L.push({npp:"ICARE", t:TERR[1]});
-    var pT={}, pW={}, hM={}, hW={};
-    L.forEach(function(x){ Object.keys(x.t.ni).forEach(function(i){ if(sel<0 || +i===sel) pT[i]=1; }); });
+    var T={};
     PKGS.forEach(function(p){
-      if(p.res!=="Win" || !p.h || (sel>=0 && p.ni!==sel)) return;
-      L.forEach(function(x){ if(!inT(x.t, p.ni, p.oi)) return;
-        if(p.npp==="KQTT") hM[p.h.key]=1;
-        else if(p.npp===x.npp){ hM[p.h.key]=1; if(inPeriod(p)){ hW[p.h.key]=1; pW[p.ni]=1; } } });
+      if(p.res!=="Win" || p.ni<0 || (sel>=0 && p.ni!==sel) || !pass(p,false,{nb:1})) return;
+      p.items.forEach(function(it){ if(it.result!=="Win" || !itOk0(it)) return; var g=GK[it.g], k=g ? g.top : "khac"; if(k==="khac") return;
+        var q=+it.qty||0, v=+it.value||0, m=isMani(it), x=T[k]=T[k]||{q:0, mq:0, v:0, mv:0};
+        x.q+=q; x.v+=v; if(m){ x.mq+=q; x.mv+=v; } });
     });
-    var per=periodLabel(), who=L.map(function(x){ return NPPN[x.npp]; }).join(" + ");
-    var it=[]; if(sel<0) it.push({a:n(pW), b:n(pT), l:"tỉnh đã có gói trúng", sh:"Tỉnh đã trúng", t:"Số tỉnh "+who+" có ít nhất 1 gói trúng trong kỳ / số tỉnh NPP phụ trách"});
-    it.push({a:n(hW), b:n(hM), l:"bệnh viện đã trúng", sh:"BV đã trúng", t:"Số bệnh viện "+who+" trúng trong kỳ / số bệnh viện có mua dao, chỉ khâu qua thầu (KQTT toàn quốc, mọi năm) trong địa bàn"});
-    return { h:"Đã trúng thầu ở đâu", sub:who+" · "+per+" · trên tổng số "+(sel<0?"tỉnh phụ trách / ":"")+"bệnh viện có mua qua thầu", it:it };
+    var ks=["dao","chi"].filter(function(k){ return T[k] && T[k].q>0; }); if(!ks.length) return null;
+    var place = sel>=0 ? NEW[sel][0] : (SCOPE.pic() ? "địa bàn "+SCOPE.pic() : "toàn quốc");
+    var it=ks.map(function(k){ var x=T[k], nm=TOPS[k].name.replace(/ nhãn khoa$/,"");
+      return {a:x.mq, b:x.q, sh:1, nm:nm, u:TOPS[k].u, vs:x.v?x.mv/x.v:0,
+        t:nm+": trúng "+nfmt(x.q)+" "+TOPS[k].u+", MANI "+nfmt(x.mq)+" ("+Math.round(x.q?x.mq/x.q*100:0)+"% số lượng · "+Math.round(x.v?x.mv/x.v*100:0)+"% giá trị "+vnd(x.mv)+" / "+vnd(x.v)+")"}; });
+    return { h:"Số lượng trúng thầu · thị phần MANI", sub:periodLabel()+" · "+place+" · "+srcLabel(), it:it, kind:"sh",
+      pill:"Thị phần MANI "+it.map(function(x){ return esc(x.nm.split(" ")[0].toLowerCase())+' <b>'+Math.round(x.b?x.a/x.b*100:0)+'%</b>'; }).join(" · ") };
   }
   function fu(){
     var d=FU.covData(); if(!d) return null;
@@ -3161,13 +3162,15 @@ var COV=(function(){
     var a=0, b=0; (o.tot ? [ {a:o.tot[0], b:o.tot[1]} ] : o.it.slice(0,1)).forEach(function(x){ a+=x.a; b+=x.b; });
     o.main = b ? a/b : 0; o.short = o.tot ? o.totSh : o.it[0].sh; return o;
   }
-  function donut(v){
-    v=Math.max(0, Math.min(1, v||0)); var c=2*Math.PI*17, col = v>=0.7 ? "#1E7B4F" : v>=0.4 ? "#3A5CAA" : v>=0.2 ? "#C77700" : "#B42318";
+  function donut(v, sh){
+    v=Math.max(0, Math.min(1, v||0)); var c=2*Math.PI*17, col = sh ? shareCol(Math.max(v,0.55)) : v>=0.7 ? "#1E7B4F" : v>=0.4 ? "#3A5CAA" : v>=0.2 ? "#C77700" : "#B42318";
     return '<svg class="dn" viewBox="0 0 44 44" width="44" height="44" aria-hidden="true"><circle cx="22" cy="22" r="17" fill="none" stroke="#E6EAEF" stroke-width="6"/>'+
       (v>0 ? '<circle cx="22" cy="22" r="17" fill="none" stroke="'+col+'" stroke-width="6" stroke-linecap="'+(v<1?"round":"butt")+'" stroke-dasharray="'+(c*v).toFixed(1)+' '+c.toFixed(1)+'" transform="rotate(-90 22 22)"/>' : '')+
-      '<text x="22" y="25.5" text-anchor="middle">'+Math.round(v*100)+'%</text></svg>';
+      '<text x="22" y="25.5" text-anchor="middle"'+(v>=0.995?' style="font-size:9px"':'')+'>'+Math.round(v*100)+'%</text></svg>';
   }
   function html(o){
+    if(o.kind==="sh") return '<div class="cov sh"><div class="fah"><b>'+esc(o.h)+'</b></div><div class="cvs">'+esc(o.sub)+'</div><div class="cvr">'+o.it.map(function(x){
+      return '<div class="cvi" title="'+esc(x.t)+'">'+donut(x.b ? x.a/x.b : 0, 1)+'<div><b>'+nfmt(x.b)+'<span> '+esc(x.u)+'</span></b><span>'+esc(x.nm)+' · MANI '+nfmt(x.a)+'</span></div></div>'; }).join("")+'</div></div>';
     return '<div class="cov"><div class="fah"><b>'+esc(o.h)+'</b></div><div class="cvs">'+esc(o.sub)+(o.tot?' · tổng <b>'+o.tot[0]+'/'+o.tot[1]+'</b> khách phụ trách':'')+'</div><div class="cvr">'+o.it.map(function(x){
       return '<div class="cvi" title="'+esc(x.t)+'">'+donut(x.b ? x.a/x.b : 0)+'<div><b>'+nfmt(x.a)+'<span>/'+nfmt(x.b)+'</span></b><span>'+esc(x.l)+'</span></div></div>'; }).join("")+'</div></div>';
   }
@@ -4232,6 +4235,18 @@ var GATE=(function(){
     if(!on) return;
     var f=document.getElementById("gate-f"); if(!f) return;
     var ae=document.activeElement, keep=ae && f.contains(ae) ? ae.id : "";
+    /* v38 (03/12/2026, người dùng: trình duyệt không lưu mật khẩu, không thấy nút Đăng nhập): KHÔNG vẽ lại khung khi chỉ đổi trạng thái
+       (đang đăng nhập / báo lỗi) — vẽ lại thay ô mật khẩu bằng ô mới ⇒ trình duyệt / app mất dấu ô người dùng vừa gõ, không hỏi lưu mật khẩu.
+       Cùng bước (pw / code) ⇒ chỉ sửa nút + dòng lỗi tại chỗ. */
+    var st=FU.lgStep(), cur=f.querySelector("form[data-lgf]");
+    if(cur && f.dataset.st===st){
+      var tmp=document.createElement("div"); tmp.innerHTML=FU.loginHtml("gate");
+      var nb=tmp.querySelector("form[data-lgf] button[type=submit]"), ob=cur.querySelector("button[type=submit]");
+      if(nb && ob){ ob.disabled=nb.disabled; ob.textContent=nb.textContent; }
+      var ne=tmp.querySelector(".lgerr"), oe=f.querySelector(".lgerr"); if(ne && oe) oe.textContent=ne.textContent;
+      return;
+    }
+    f.dataset.st=st;
     f.innerHTML=FU.loginHtml("gate");
     if(keep){ var k2=document.getElementById(keep); if(k2){ k2.focus(); return; } }
     var em=document.getElementById("lg-email"), nx = FU.lgStep()==="code" ? document.getElementById("lg-code") : (em && em.value ? document.getElementById("lg-pw") : em);
@@ -4241,6 +4256,9 @@ var GATE=(function(){
   function hide(){ if(!on) return; on=false; el.hidden=true; document.body.classList.remove("gated"); }
   function check(){ if(FU.auth()) hide(); else show(); }
   el.addEventListener("click",function(e){ var b=e.target.closest("[data-lg]"); if(!b) return; e.preventDefault(); FU.lgAct(b.dataset.lg, b); });
+  /* điện thoại: bấm vào ô nhập ⇒ cuộn để thấy cả nút Đăng nhập phía trên bàn phím */
+  el.addEventListener("focusin",function(e){ if(!MQ.matches || !e.target.matches || !e.target.matches("#gate-f input")) return;
+    setTimeout(function(){ var b=document.querySelector("#gate-f form button[type=submit]"); if(b) b.scrollIntoView({block:"nearest", behavior:"smooth"}); }, 350); });
   FU.onLogin(function(){ hide(); ACT.ensure(); FA.ensure(); NEWS.load(); SCOPE.apply(); TOUR.auto(); });
   return { show:show, hide:hide, check:check, paint:paint, art:art, on:function(){ return on; } };
 })();

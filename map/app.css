@@ -582,6 +582,11 @@ body.gated{overflow:hidden}
   .gbrand{margin-bottom:12px}
   .gform h1{font-size:18px;margin-bottom:10px}
   .gfeat{gap:7px;margin-bottom:14px}
+  /* v38: điện thoại — khung đăng nhập ngay dưới tên app (trước danh sách tính năng), bản đồ minh hoạ thấp hơn */
+  .gform{display:flex;flex-direction:column}
+  .gbrand{order:0} #gate-f{order:1} .gform h1{order:2;margin-top:6px} .gfeat{order:3} .gnote{order:4}
+  .gart{height:22vh;min-height:150px}
+  .lgbox.lgg .lgsub{width:100%;min-height:46px;font-size:16px;margin-top:10px}
   .psg{order:-1}
 }
 

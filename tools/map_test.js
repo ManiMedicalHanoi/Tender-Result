@@ -101,7 +101,7 @@ async function pickPer(page, v) {
     `Kết quả thầu mặc định kỳ hiện tại (${pd.lb.trim()}), bộ chọn ${ptw}, chọn "Mọi năm" trong tab Kỳ`);
   const cv1 = await page.evaluate(() => ({ h: (document.querySelector('#fabox .cov .fah') || {}).textContent || '', n: document.querySelectorAll('#fabox .cov .cvi').length,
     t: [...document.querySelectorAll('#fabox .cov .cvi b')].map(e => e.textContent), dn: document.querySelectorAll('#fabox .cov svg.dn').length }));
-  ok(/Đã trúng thầu ở đâu/.test(cv1.h) && cv1.n === 2 && cv1.dn === 2 && cv1.t.every(t => /^\d+\/\d+$/.test(t.replace(/\./g, ''))), `độ phủ trúng thầu (biểu đồ tròn trong thẻ bản đồ): tỉnh ${cv1.t[0]} · bệnh viện ${cv1.t[1]}`);
+  ok(/Số lượng trúng thầu · thị phần MANI/.test(cv1.h) && cv1.n >= 1 && cv1.dn === cv1.n && cv1.t.every(t => /^[\d.]+ (cái|sợi)$/.test(t)), `số lượng trúng thầu + thị phần MANI (thay "tỉnh đã trúng"): ${cv1.t.join(' · ')}`);
   const bars = await page.$$eval('.mon .c', e => e.length);
   ok(bars >= 36, `Mọi năm: biểu đồ tháng ${bars} cột (từ 2023)`);
   /* kỳ hiện tại chưa có gói ở 1 tỉnh (đầu FY, KQTT cập nhật chậm) ⇒ nói rõ + nút xem kỳ trước (rà soát 11/11/2026) */

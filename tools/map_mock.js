@@ -258,6 +258,13 @@ async function install(page, opt = {}) {
         if (p.on === '0') delete db.fol[p.no]; else db.fol[p.no] = { no: p.no, name: p.name, inv: p.inv, prov: p.prov, grp: p.grp, at: '2026-11-30 09:00:00', st: { mo: '', ky: '', kq: '', none: 0 } };
         return reply(route, url, { ok: true, no: p.no, on: p.on !== '0', name: p.name, inv: p.inv, queued: 'vào hàng đợi', state: { mo: '', ky: '', kq: '', none: 0 } }); }
       if (a === 'wNotifyNow') { db.nowCalls = (db.nowCalls || []).concat([p]); return reply(route, url, { ok: true, v: '1.0', ref: 'S0123456789', label: p.prov ? 'Tỉnh ' + p.prov : 'Bệnh viện Mắt Nghệ An', n: 5, total: 5, cnt: { tb: 1, mo: 1, kq: 2, kh: 1 } }); }
+      if (a === 'wMkShare') { /* 03/12/2026: thị phần MANI từ kho Thị trường thầu (dữ liệu giả: tháng × tỉnh × nhóm SP) */
+        const ym = []; const d0 = new Date(); for (let i = 0; i < 14; i++) { const x = new Date(d0.getFullYear(), d0.getMonth() - i, 1); ym.push(x.getFullYear() * 100 + x.getMonth() + 1); }
+        const rows = []; ['Hà Nội', 'Nghệ An', 'Hồ Chí Minh', 'Cần Thơ', 'Đà Nẵng'].forEach((pv, j) => ym.forEach((m, i) => {
+          rows.push([m, pv, 'Nhãn khoa', 'Dao nhãn khoa – Slit', 400 + 37 * i + 90 * j, 120 + 11 * i + 25 * j, (400 + 37 * i) * 52000, (120 + 11 * i) * 61000]);
+          rows.push([m, pv, 'Nhãn khoa', 'Chỉ khâu nhãn khoa – Nylon', 300 + 20 * i, 45 + 3 * j, (300 + 20 * i) * 30000, (45 + 3 * j) * 34000]);
+          rows.push([m, pv, 'Nha khoa', 'Trâm tay', 900, 200, 900 * 9000, 200 * 9000]); }));
+        return reply(route, url, { ok: true, cols: ['ym', 'prov', 'spec', 'grp', 'q', 'mq', 'v', 'mv'], rows, at: '2026-12-03 10:00:00' }); }
       if (a === 'wDentMap') { db.dentMapCalls = (db.dentMapCalls || 0) + 1;
         const C = ['tbmt', 'buyer', 'prov', 'reg', 'pcode', 'pname', 'mfr', 'brand', 'country', 'unit', 'qty', 'price', 'ktype', 'win', 'lot', 'dec', 'month', 'mani', 'pkg'];
         const R = [['IB2600500001', 'Bệnh viện Răng Hàm Mặt Trung ương Hà Nội', 'Hà Nội', 'Miền Bắc', 'JIZAI', 'Trâm máy nội nha JIZAI', 'MANI', 'JIZAI', 'Nhật Bản', 'Hộp', 120, 1650000, 'NK-TRAM-MAY · Trâm máy và dụng cụ máy nội nha', 'Công ty Nam Dũng', 'PP01', '2026-10-15', 202610, 1, 'Mua vật tư nha khoa 2027'],

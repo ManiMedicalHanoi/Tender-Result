@@ -3127,22 +3127,44 @@ var COV=(function(){
   function n(o){ return Object.keys(o).length; }
   function inT(t, ni, oi){ if(ni==null || ni<0) return false; var v=t.ni[ni]; return !!v && (v===1 || !oi || !!v[oi]); }
   /* v38 (03/12/2026, người dùng: "tỉnh đã trúng không cần lắm — hiển thị số lượng và thị phần, gọn"):
-     Kết quả thầu ⇒ SỐ LƯỢNG TRÚNG THẦU theo nhóm lớn (dao cái · chỉ sợi) + THỊ PHẦN MANI theo số lượng; cùng kỳ, nguồn, địa bàn, tỉnh đang chọn */
+     Kết quả thầu ⇒ SỐ LƯỢNG TRÚNG THẦU theo nhóm lớn (dao cái · chỉ sợi) + THỊ PHẦN MANI theo số lượng; cùng kỳ, địa bàn, tỉnh đang chọn.
+     v39 (người dùng: "thị phần sai, sao cứ 100%"): số liệu lấy từ kho Thị trường thầu · MMH (tender-info wMkShare — KQTT muasamcong MỌI HÃNG,
+     dao + chỉ khâu) thay vì "Data xử lý" (chỉ dao, chưa có FY68) + file NPP (chỉ hàng MANI) ⇒ trước đây luôn 100%. */
+  var MS={d:null, busy:false, at:0, err:""};
+  try{ var ms0=JSON.parse(localStorage.getItem("tm_mks1")||"null"); if(ms0 && ms0.rows) MS.d=ms0; }catch(_){}
+  function msLoad(){
+    if(MS.busy || !FU.tk() || (MS.at && Date.now()-MS.at<30*60000)) return;
+    MS.busy=true;
+    getJSON(TENDER_INFO+"?action=wMkShare&tk="+encodeURIComponent(FU.tk())).then(function(d){
+      MS.busy=false; MS.at=Date.now();
+      if(d && d.ok && d.rows){ MS.d=d; MS.err=""; try{ localStorage.setItem("tm_mks1", JSON.stringify(d)); }catch(_){} }
+      else MS.err=(d&&d.error)||"Chưa đọc được kho thị trường.";
+      if(typeof FA!=="undefined" && FA.box) FA.box();
+    }, function(e){ MS.busy=false; MS.at=Date.now(); MS.err=e.message||"lỗi mạng"; if(typeof FA!=="undefined" && FA.box) FA.box(); });
+  }
+  function msTop(spec, grp){
+    if(DENT){ if(!/nha khoa/i.test(spec)) return ""; return /trâm|khoan|dụng cụ|bít/i.test(grp) ? "dao" : "chi"; }
+    if(/nha khoa/i.test(spec)) return "";
+    return /^dao/i.test(grp) ? "dao" : /^chỉ/i.test(grp) ? "chi" : "";
+  }
+  function msNi(pv){ var k=nk(pv); return (k in NEWIDX) ? NEWIDX[k] : (k in OLD2NEW) ? OLD2NEW[k] : -1; }
   function win(){
-    var T={};
-    PKGS.forEach(function(p){
-      if(p.res!=="Win" || p.ni<0 || (sel>=0 && p.ni!==sel) || !pass(p,false,{nb:1})) return;
-      p.items.forEach(function(it){ if(it.result!=="Win" || !itOk0(it)) return; var g=GK[it.g], k=g ? g.top : "khac"; if(k==="khac") return;
-        var q=+it.qty||0, v=+it.value||0, m=isMani(it), x=T[k]=T[k]||{q:0, mq:0, v:0, mv:0};
-        x.q+=q; x.v+=v; if(m){ x.mq+=q; x.mv+=v; } });
+    msLoad();
+    var d=MS.d, T={}, place = sel>=0 ? NEW[sel][0] : (SCOPE.pic() ? "địa bàn "+SCOPE.pic() : "toàn quốc");
+    if(!d) return { h:"Số lượng trúng thầu · thị phần MANI", sub:MS.busy?"Đang đọc kho thị trường thầu…":(MS.err||"Chưa có số liệu"), it:[], kind:"sh", pill:"Thị phần MANI…" };
+    var C={}; d.cols.forEach(function(c,i){ C[c]=i; });
+    d.rows.forEach(function(r){
+      var ym=+r[C.ym], top=msTop(r[C.spec]||"", r[C.grp]||""); if(!top || (F.cat!=="all" && F.cat!==top)) return;
+      var y=Math.floor(ym/100), mo=ym%100, pk={ sk:ym, fy:fyOf(ym), q:qOf(ym), approve:y+"-"+String(mo).padStart(2,"0")+"-15" };
+      if(!inPeriod(pk)) return;
+      var ni=msNi(r[C.prov]); if(ni<0 || (sel>=0 && ni!==sel) || !SCOPE.inProv(ni, "")) return;
+      var x=T[top]=T[top]||{q:0, mq:0, v:0, mv:0}; x.q+=+r[C.q]||0; x.mq+=+r[C.mq]||0; x.v+=+r[C.v]||0; x.mv+=+r[C.mv]||0;
     });
-    var ks=["dao","chi"].filter(function(k){ return T[k] && T[k].q>0; }); if(!ks.length) return null;
-    var place = sel>=0 ? NEW[sel][0] : (SCOPE.pic() ? "địa bàn "+SCOPE.pic() : "toàn quốc");
+    var ks=["dao","chi"].filter(function(k){ return T[k] && T[k].q>0; });
     var it=ks.map(function(k){ var x=T[k], nm=TOPS[k].name.replace(/ nhãn khoa$/,"");
-      return {a:x.mq, b:x.q, sh:1, nm:nm, u:TOPS[k].u, vs:x.v?x.mv/x.v:0,
-        t:nm+": trúng "+nfmt(x.q)+" "+TOPS[k].u+", MANI "+nfmt(x.mq)+" ("+Math.round(x.q?x.mq/x.q*100:0)+"% số lượng · "+Math.round(x.v?x.mv/x.v*100:0)+"% giá trị "+vnd(x.mv)+" / "+vnd(x.v)+")"}; });
-    return { h:"Số lượng trúng thầu · thị phần MANI", sub:periodLabel()+" · "+place+" · "+srcLabel(), it:it, kind:"sh",
-      pill:"Thị phần MANI "+it.map(function(x){ return esc(x.nm.split(" ")[0].toLowerCase())+' <b>'+Math.round(x.b?x.a/x.b*100:0)+'%</b>'; }).join(" · ") };
+      return {a:x.mq, b:x.q, sh:1, nm:nm, u:TOPS[k].u, t:nm+": trúng "+nfmt(x.q)+" "+TOPS[k].u+", MANI "+nfmt(x.mq)+" ("+Math.round(x.q?x.mq/x.q*100:0)+"% số lượng · "+Math.round(x.v?x.mv/x.v*100:0)+"% giá trị "+vnd(x.mv)+" / "+vnd(x.v)+")"}; });
+    return { h:"Số lượng trúng thầu · thị phần MANI", sub:periodLabel()+" · "+place+" · KQTT muasamcong mọi hãng"+(it.length?"":" — chưa có kết quả trong kỳ"), it:it, kind:"sh",
+      pill: it.length ? "Thị phần MANI "+it.map(function(x){ return esc(x.nm.split(" ")[0].toLowerCase())+' <b>'+Math.round(x.b?x.a/x.b*100:0)+'%</b>'; }).join(" · ") : "Thị phần MANI —" };
   }
   function fu(){
     var d=FU.covData(); if(!d) return null;
@@ -3160,7 +3182,7 @@ var COV=(function(){
   function get(){
     var o = F.view==="act" ? act() : F.view==="fu" ? fu() : (PKGS.length ? win() : null); if(!o) return null;
     var a=0, b=0; (o.tot ? [ {a:o.tot[0], b:o.tot[1]} ] : o.it.slice(0,1)).forEach(function(x){ a+=x.a; b+=x.b; });
-    o.main = b ? a/b : 0; o.short = o.tot ? o.totSh : o.it[0].sh; return o;
+    o.main = b ? a/b : 0; o.short = o.tot ? o.totSh : (o.it[0] ? o.it[0].sh : ""); return o;
   }
   function donut(v, sh){
     v=Math.max(0, Math.min(1, v||0)); var c=2*Math.PI*17, col = sh ? shareCol(Math.max(v,0.55)) : v>=0.7 ? "#1E7B4F" : v>=0.4 ? "#3A5CAA" : v>=0.2 ? "#C77700" : "#B42318";

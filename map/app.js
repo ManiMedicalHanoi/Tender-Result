@@ -844,6 +844,9 @@ function computeStats(){
     if(p.res==="Win" && (!x.last || (p.approve||String(p.sk)) > (x.last.approve||String(x.last.sk)))) x.last=p;
     if(p.status==="ok"||p.status==="warn") x.act++; if(p.status==="warn") x.soon++;
   });
+  /* v40 (03/12/2026): thị phần MANI theo tỉnh = kho Thị trường thầu (mọi hãng, dao + chỉ khâu) — số cũ chỉ có hàng MANI của file NPP ⇒ ~100% */
+  var PS=(typeof COV!=="undefined" && COV.provShare) ? COV.provShare() : null;
+  if(PS) STAT.forEach(function(x,i){ x.sh=PS[i]||{m:0,t:0}; });
   Object.keys(HS).forEach(function(k){ var x=HS[k]; x.dao=0; x.chi=0; GR.forEach(function(g){ var q=x.q[g.k]||0; if(g.top==="dao") x.dao+=q; else if(g.top==="chi") x.chi+=q; }); });
 }
 function tabVal(x,t){ return x.v; }
@@ -3139,7 +3142,7 @@ var COV=(function(){
       MS.busy=false; MS.at=Date.now();
       if(d && d.ok && d.rows){ MS.d=d; MS.err=""; try{ localStorage.setItem("tm_mks1", JSON.stringify(d)); }catch(_){} }
       else MS.err=(d&&d.error)||"Chưa đọc được kho thị trường.";
-      if(typeof FA!=="undefined" && FA.box) FA.box();
+      if(typeof refresh==="function") refresh();
     }, function(e){ MS.busy=false; MS.at=Date.now(); MS.err=e.message||"lỗi mạng"; if(typeof FA!=="undefined" && FA.box) FA.box(); });
   }
   function msTop(spec, grp){
@@ -3148,6 +3151,20 @@ var COV=(function(){
     return /^dao/i.test(grp) ? "dao" : /^chỉ/i.test(grp) ? "chi" : "";
   }
   function msNi(pv){ var k=nk(pv); return (k in NEWIDX) ? NEWIDX[k] : (k in OLD2NEW) ? OLD2NEW[k] : -1; }
+  /* thị phần MANI theo tỉnh (STAT[i].sh) — cùng nguồn kho thị trường: mọi chỗ hiện "Thị phần MANI" (bản đồ màu, tỉnh, miền ở Hiệu quả NPP, Excel)
+     đều đọc STAT ⇒ thay số cũ (Data xử lý + file NPP, luôn ~100%). Chưa đọc được kho ⇒ null (giữ cách cũ). Lọc nhóm con (Slit, Nylon…) theo tên nhóm. */
+  function msSubOk(grp){ if(!F.sub) return true; var g=GK[F.sub]; if(!g) return true; var w=g.name.replace(/^(Dao|Chỉ)\s+/i,"").split(/\s+/)[0]; return new RegExp(w,"i").test(grp); }
+  function provShare(){
+    msLoad(); var d=MS.d; if(!d) return null;
+    var C={}, out=[]; d.cols.forEach(function(c,i){ C[c]=i; });
+    d.rows.forEach(function(r){
+      var ym=+r[C.ym], top=msTop(r[C.spec]||"", r[C.grp]||""); if(!top || (F.cat!=="all" && F.cat!==top) || !msSubOk(r[C.grp]||"")) return;
+      var y=Math.floor(ym/100), mo=ym%100; if(!inPeriod({ sk:ym, fy:fyOf(ym), q:qOf(ym), approve:y+"-"+String(mo).padStart(2,"0")+"-15" })) return;
+      var ni=msNi(r[C.prov]); if(ni<0 || !SCOPE.inProv(ni, "")) return;
+      var x=out[ni]=out[ni]||{m:0,t:0}; if(F.m==="q"){ x.t+=+r[C.q]||0; x.m+=+r[C.mq]||0; } else { x.t+=+r[C.v]||0; x.m+=+r[C.mv]||0; }
+    });
+    return out;
+  }
   function win(){
     msLoad();
     var d=MS.d, T={}, place = sel>=0 ? NEW[sel][0] : (SCOPE.pic() ? "địa bàn "+SCOPE.pic() : "toàn quốc");
@@ -3196,7 +3213,7 @@ var COV=(function(){
     return '<div class="cov"><div class="fah"><b>'+esc(o.h)+'</b></div><div class="cvs">'+esc(o.sub)+(o.tot?' · tổng <b>'+o.tot[0]+'/'+o.tot[1]+'</b> khách phụ trách':'')+'</div><div class="cvr">'+o.it.map(function(x){
       return '<div class="cvi" title="'+esc(x.t)+'">'+donut(x.b ? x.a/x.b : 0)+'<div><b>'+nfmt(x.a)+'<span>/'+nfmt(x.b)+'</span></b><span>'+esc(x.l)+'</span></div></div>'; }).join("")+'</div></div>';
   }
-  return { get:get, html:html, donut:donut };
+  return { get:get, html:html, donut:donut, provShare:provShare };
 })();
 
 /* ═════════ SO SÁNH THEO SALES (rà soát 11/11/2026 — quản lý xem hoạt động + hiệu quả từng Sales theo địa bàn phụ trách) ═════════

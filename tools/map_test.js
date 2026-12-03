@@ -365,6 +365,14 @@ async function pickPer(page, v) {
   await page.click('#mscx [data-msc-watch="0"]');
   await page.waitForFunction(() => /Theo dõi chủ đầu tư này/.test(document.getElementById('mscx').textContent) && !/Đang theo dõi chủ đầu tư/.test(document.getElementById('mscx').textContent), null, { timeout: 5000 });
   ok(db.watchCalls.length === 2 && db.watchCalls[1].on === '0', 'Bỏ theo dõi ⇒ wWatch on=0');
+  // v35 (03/12/2026): nút Theo dõi trên tiêu đề cơ sở (tìm bệnh viện ⇒ bấm ngay)
+  ok(await page.$eval('#sh-t', e => !!e.querySelector('#hwq [data-hw="1"]')), 'tiêu đề cơ sở có nút "Theo dõi"');
+  await page.click('#hwq [data-hw="1"]');
+  await page.waitForFunction(() => /Đang theo dõi/.test((document.getElementById('hwq') || {}).textContent || ''), null, { timeout: 5000 });
+  ok(db.watchCalls.length === 3 && db.watchCalls[2].on === '1' && /Đang theo dõi chủ đầu tư này/.test(await page.$eval('#mscx', e => e.textContent)), 'bấm "Theo dõi" trên tiêu đề ⇒ wWatch on=1, tiêu đề + khối muasamcong cùng hiện Đang theo dõi');
+  await page.click('#hwq [data-hw="0"]');
+  await page.waitForFunction(() => /^Theo dõi$/.test(((document.querySelector('#hwq [data-hw]') || {}).textContent || '').trim()), null, { timeout: 5000 });
+  ok(db.watchCalls.length === 4 && db.watchCalls[3].on === '0', 'bấm lại ⇒ bỏ theo dõi');
   ok(await page.$eval('#sb .fuact', e => /Cập nhật gói: /.test(e.querySelector('.btn.pri').textContent) && !!e.querySelector('[data-fu-new]')), 'chi tiết cơ sở có 1 gói đang mở ⇒ nút to "Cập nhật gói: <giai đoạn>" + nút nhỏ "+ Gói khác"');
   await page.click('[data-fu-up]');
   await page.click('.stg button[data-st="3"]');

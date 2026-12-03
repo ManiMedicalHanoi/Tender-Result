@@ -1367,6 +1367,7 @@ function renderHosp(){
   var h=selH, x=HS[h.key]||{q:{},gv:{},list:[],n:0,v:0}, t=document.getElementById("sh-t"), s=document.getElementById("sh-s");
   var fu=F.view==="fu", rk={}; if(!fu) rankList().slice(0,10).forEach(function(y,i){ rk[y.h.key]=i+1; });
   t.innerHTML='<button class="sbk" data-up="1" title="Về '+esc(NEW[h.ni][0])+'">‹</button>'+(rk[h.key]?'<span class="gold">#'+rk[h.key]+'</span> ':'')+esc(h.name);
+  if(h.ni!=null && h.ni>=0) t.innerHTML+=' <span class="hwq" id="hwq">'+MSCX.watchBtn(h)+'</span>';   /* v35 (03/12/2026, người dùng: "search bệnh viện sao không có nút Theo dõi") */
   var ad=addrFmt(h.address||oldName(h.oi)); if(ad.length>70) ad=ad.slice(0,68).replace(/[\s,·-]+\S*$/,"")+"…";   /* địa chỉ NPP đôi khi dính cả tên gói */
   s.textContent=ad+" · "+NEW[h.ni][0]; s.title=addrFmt(h.address||"");
   var html = fu ? FU.hospHtml(h) : "";
@@ -3892,7 +3893,32 @@ var MSCX=(function(){
     else html+='<div class="empty">Chưa có gói nào của chủ đầu tư này trong dữ liệu Báo Đấu Thầu.</div>';
     return html+'<div class="cap">'+(d.book&&d.book.url?'<a href="'+esc(d.book.url)+'" target="_blank" rel="noopener">Mở Thông tin thầu MANI</a> · ':'')+'<a href="'+esc((d.app||"")+"#inv="+encodeURIComponent(d.inv))+'" target="_blank" rel="noopener">Công cụ Theo dõi gói thầu</a></div>';
   }
+  /* v35: nút Theo dõi trên tiêu đề cơ sở — luôn hiện (chưa đăng nhập ⇒ mời đăng nhập; chưa khớp tên chủ đầu tư ⇒ chỉ chỗ chọn / theo dõi theo tên cơ sở) */
+  function watchBtn(h){
+    var d=C[h.key];
+    if(d && d.ok && d.watch) return '<button class="btn sm hwq-on" type="button" data-hw="0" title="Đang theo dõi '+esc(d.inv||h.name)+' — bấm để bỏ theo dõi">✓ Đang theo dõi</button>';
+    return '<button class="btn sm pri" type="button" data-hw="1" title="Nhận tin kế hoạch, mời thầu, mở thầu, kết quả của cơ sở này vào nút Mới cập nhật + email sáng; tự tải hồ sơ">Theo dõi</button>';
+  }
+  function hdr(h){ var w=document.getElementById("hwq"); if(w && selH===h) w.innerHTML=watchBtn(h); }
+  function quickWatch(h, btn){
+    if(!FU.auth()){ FU.toast("Đăng nhập email công ty để theo dõi cơ sở này."); var bx=document.getElementById("mscx"); if(bx){ bx.innerHTML=FU.loginHtml(true); bx.scrollIntoView({behavior:"smooth",block:"center"}); } return; }
+    var d=C[h.key];
+    if(btn && btn.dataset.hw==="0"){ setWatch(h, false, btn); return; }
+    if(!d || d._old && !d.inv){ if(btn){ btn.disabled=true; btn.textContent="Đang tìm chủ đầu tư…"; } PEND[h.key]=1; fetchH(h); return; }
+    if(d.ok && d.inv){ setWatch(h, true, btn); return; }
+    if(d.ok && d.st==="ask" && d.cands && d.cands.length){ FU.toast("Chọn đúng tên chủ đầu tư trên muasamcong ở khung bên dưới — chọn xong là theo dõi."); WANT[h.key]=1;
+      var b2=document.getElementById("mscx"); if(b2) b2.scrollIntoView({behavior:"smooth",block:"center"}); return; }
+    /* chưa khớp được tên chủ đầu tư ⇒ theo dõi theo đúng tên cơ sở (tin có tên chủ đầu tư trùng tên này sẽ vào) */
+    if(btn) btn.disabled=true;
+    getJSON(url("wWatch", {inv:h.name, on:1})).then(function(r){
+      if(r && r.ok){ C[h.key]=Object.assign({}, d||{ok:true}, {watch:r.watch, inv:(d&&d.inv)||""}); FU.toast("Đã theo dõi theo tên \""+h.name+"\" (chưa khớp được tên chủ đầu tư trên muasamcong)."); }
+      else FU.toast((r&&r.error)||"Chưa lưu được, thử lại.");
+      paint(h);
+    },function(e){ FU.toast("Không kết nối được máy chủ ("+e.message+")."); paint(h); });
+  }
+  var PEND={}, WANT={};
   function paint(h){
+    hdr(h);
     var b=document.getElementById("mscx"); if(!b || selH!==h) return;
     var d=C[h.key];
     b.innerHTML='<h3>Gói thầu trên muasamcong'+(d && d._old && busy[h.key]?' <span class="cap" style="text-transform:none;letter-spacing:0">· đang cập nhật</span>':'')+'</h3>'+(d ? body(d, h) : '<div class="empty">Đang đọc gói thầu của cơ sở…</div>');
@@ -3903,6 +3929,7 @@ var MSCX=(function(){
       delete busy[h.key]; r=r||{ok:false};
       if(r.ok || r.code==="AUTH" || !C[h.key] || !C[h.key].ok){ C[h.key]=r; if(r.ok) IDB.set("msc:"+TSUF+h.key, r); }
       paint(h);
+      if(PEND[h.key]){ delete PEND[h.key]; if(selH===h) quickWatch(h, document.querySelector("#hwq [data-hw]")); }
     });
   }
   function fill(h){
@@ -3924,7 +3951,7 @@ var MSCX=(function(){
   function setName(h, inv, no){
     var a=args(h); if(!a.code) return;
     var q={op:"set", src:a.src, code:a.code, name:a.name, prov:a.prov}; if(no) q.st="no"; else q.inv=inv;
-    getJSON(url("wName", q)).then(function(r){ if(r && r.ok){ FU.toast(no?"Đã ghi nhận: không phải chủ đầu tư này.":"Đã xác nhận chủ đầu tư."); AT[h.key]=0; fetchH(h); } else FU.toast((r&&r.error)||"Chưa lưu được."); },
+    getJSON(url("wName", q)).then(function(r){ if(r && r.ok){ FU.toast(no?"Đã ghi nhận: không phải chủ đầu tư này.":"Đã xác nhận chủ đầu tư."); AT[h.key]=0; if(WANT[h.key] && !no){ delete WANT[h.key]; PEND[h.key]=1; } fetchH(h); } else FU.toast((r&&r.error)||"Chưa lưu được."); },
       function(e){ FU.toast("Không kết nối được máy chủ ("+e.message+")."); });
   }
   document.addEventListener("click",function(e){
@@ -3936,7 +3963,8 @@ var MSCX=(function(){
     else if(b.dataset.mscNo || b.dataset.mscWrong) setName(h, "", true);
   });
   function warm(h){ if(!FU.auth() || !h || h.ni==null || h.ni<0 || C[h.key] || busy[h.key]) return; clearTimeout(WT); WT=setTimeout(function(){ fetchH(h); }, 450); }
-  return { fill:fill, warm:warm, _C:C };
+  document.addEventListener("click",function(e){ var b=e.target.closest("#hwq [data-hw]"); if(!b || !selH) return; e.stopPropagation(); quickWatch(selH, b); });
+  return { fill:fill, warm:warm, watchBtn:watchBtn, _C:C };
 })();
 
 /* ═════════ XUẤT: Excel (SheetJS từ cdnjs, tải khi cần) · ảnh PNG bản đồ ═════════ */

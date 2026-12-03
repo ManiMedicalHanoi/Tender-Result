@@ -2491,12 +2491,12 @@ var FU=(function(){
     html+=ZPH;   /* v36: vùng trạng thái thầu + hành động Sales đặt ngay dưới cơ sở (ghép ở cuối draw) */
     /* 11/11/2026 (người dùng): số TBMT chỉ hỏi khi gói đã nộp hồ sơ (Đang dự thầu) — bắt buộc — hoặc đã có kết quả (không bắt buộc); các giai đoạn trước không hiện */
     var tbOn=!pv && TBST[M.stage];
-    html+= pv ? '<div><label class="l" for="fm-pkg">Nội dung mua sắm <span class="opt">(không bắt buộc)</span></label><input class="inp" id="fm-pkg" placeholder="vd. Dao Slit + chỉ Nylon cho phòng mổ Phaco" value="'+esc(M.pkg)+'"></div>'
-      : '<div class="'+(tbOn?"two":"")+'"><div><label class="l" for="fm-pkg">Tên gói thầu / nội dung <span class="opt">(không bắt buộc)</span></label><input class="inp" id="fm-pkg" placeholder="vd. Vật tư tiêu hao nhãn khoa 2027" value="'+esc(M.pkg)+'"></div>'+
-      (tbOn?'<div><label class="l" for="fm-tb">Số TBMT <span class="opt">(nếu có)</span></label><input class="inp" id="fm-tb" placeholder="IB…" value="'+esc(M.tbmt)+'"></div>':'')+'</div>'+
-      (tbOn?'<div class="hint" style="margin-top:-4px">Có số TBMT thì nhập để hệ thống tự khớp gói, tự chuyển Đang dự thầu / Đã trúng / Trượt và báo kết quả cho bạn.</div>':'');
+    /* v36 (03/12/2026, người dùng): tên gói thầu + số TBMT do HỆ THỐNG lấy từ muasamcong (khớp gói) — Sales không nhập tay; chỉ cơ sở tư nhân ghi nội dung mua sắm */
+    if(pv) html+='<div><label class="l" for="fm-pkg">Nội dung mua sắm <span class="opt">(không bắt buộc)</span></label><input class="inp" id="fm-pkg" placeholder="vd. Dao Slit + chỉ Nylon cho phòng mổ Phaco" value="'+esc(M.pkg)+'"></div>';
     html+='<div><label class="l">Loại sản phẩm</label><div class="kd">'+KD.map(function(x){ return '<button type="button" data-kind="'+x.k+'" class="'+(M.kinds[x.k]?"on":"")+'">'+x.n+'</button>'; }).join("")+'</div></div>';
-    html+='<div class="lines"><label class="l">Mã sản phẩm · SL ước tính</label>'+M.lines.map(function(ln,i){
+    var lockL=!pv && c && AUTOST[c.stage];
+    if(lockL) html+='<div class="lines"><label class="l">Sản phẩm · SL theo hồ sơ thầu <span class="opt">(hệ thống cập nhật)</span></label><div class="fzc">'+M.lines.filter(function(l){ return l.code; }).map(function(l){ return '<b>'+esc(l.code)+'</b> × '+esc(String(l.qty||"?")); }).join(' · ')+'</div></div>';
+    else html+='<div class="lines"><label class="l">'+(pv?'Mã sản phẩm · SL ước tính':'Doanh số kỳ vọng — mã sản phẩm · SL ước tính')+'</label>'+(pv?'':'<div class="hint" style="margin:-2px 0 6px">Ước tính trước khi ra thầu. Khi gói ra thầu, hệ thống thay bằng mã + SL theo hồ sơ (dao, chỉ khâu… tương ứng).</div>')+M.lines.map(function(ln,i){
       var kd=M.kinds[ln.kind]?ln.kind:Object.keys(M.kinds)[0];
       return '<div class="ln"><input class="inp" data-ln="code" data-i="'+i+'" list="dl-'+kd+'" placeholder="'+esc(kdOf(kd).ph)+'" value="'+esc(ln.code)+'">'+
         '<input class="inp" data-ln="qty" data-i="'+i+'" inputmode="numeric" placeholder="SL ('+kdOf(kd).u+')" value="'+esc(ln.qty)+'">'+
@@ -2506,7 +2506,7 @@ var FU=(function(){
     if(pv && M.stage<11) M.stage=11; else if(!pv && M.stage>=11) M.stage=1;
     /* v32 (01/12/2026, người dùng): Đang dự thầu · Đã trúng · Trượt do HỆ THỐNG tự cập nhật khi có TBMT / mở thầu / kết quả — Sales chỉ cập nhật các bước trước */
     function stBtn(k, lock){
-      var au=lock || (!pv && AUTOST[k] && !(c && c.stage===k) && !(k===5 && /^IB\d{8,}/i.test(String(M.tbmt||"").replace(/\s+/g,""))));
+      var au=lock || (!pv && AUTOST[k] && !(c && c.stage===k));
       return '<button type="button" data-st="'+k+'" class="'+(M.stage===k?"on":"")+(c&&k<c.stage&&isOpen(k)?" done":"")+(au?" auto":"")+'"'+(au?' disabled title="'+(lock?'Gói đang ở bước hệ thống tự cập nhật':'Hệ thống tự cập nhật khi có thông báo mời thầu / mở thầu / kết quả')+'"':'')+'><span class="n">'+(k>10?k-10:k)+'</span>'+esc(ST[k])+(au&&!lock?'<span class="au">tự động</span>':'')+'</button>'; }
     var hz=html; html="";
     if(pv) html+='<div><label class="l">Giai đoạn · mua sắm cơ sở tư nhân'+(c?' <span style="font-weight:400;color:var(--t3)">· hiện tại: '+esc(ST[c.stage])+'</span>':'')+'</label><div class="stg">'+PRIV.map(function(k){ return stBtn(k); }).join("")+'</div></div>';
@@ -2517,8 +2517,9 @@ var FU=(function(){
       var ctx=W0.length ? W0.slice(0,3).map(function(w){ return (w.mani?'MANI':esc(w.brands.slice(0,2).join(", ")))+' · '+esc(itemsTxt(w.its))+' · hết hạn <b>'+d2(w.end)+'</b>'+(w.auto?' <span class="atag" title="'+esc(AUTO_TIP)+'">Tự theo dõi</span>':''); }).join('<br>') : '';
       html+='<div class="fz"><div class="fzh"><b>① Trạng thái thầu</b><span>hệ thống tự cập nhật từ mời thầu, biên bản mở thầu, kết quả</span></div>'+
         (ctx?'<div class="fzc">Hợp đồng hiện tại: '+ctx+'</div>':'')+
+        '<div class="fzc">'+(M.tbmt ? 'Gói thầu: <b>'+esc(M.pkg||"")+'</b> · '+esc(M.tbmt) : 'Gói thầu mới: <i>hệ thống tự gắn tên gói + số TBMT khi muasamcong có kế hoạch / mời thầu ở bệnh viện này</i>')+'</div>'+
         '<div class="stg">'+TEND.filter(function(k){ return AUTOST[k]; }).map(function(k){ return stBtn(k); }).join("")+'</div>'+
-        (aNow?'':'<div class="hint">Có số TBMT (IB…) thì nhập ở ô Số TBMT để hệ thống khớp gói và tự chuyển trạng thái.</div>')+'</div>';
+        '</div>';
       html+='<div class="fz"><div class="fzh"><b>② Hành động của Sales</b>'+(c?'<span>bước gần nhất: '+esc(ST[c.stage])+'</span>':'')+'</div>'+
         (aNow ? '<div class="hint">Gói đang ở bước <b>'+esc(ST[c.stage])+'</b> — trạng thái do hệ thống cập nhật, không chọn lại bước. Bạn vẫn ghi thêm tình hình ở ô bên dưới.</div>'
               : '<div class="stg">'+TEND.filter(function(k){ return !AUTOST[k]; }).map(function(k){ return stBtn(k); }).join("")+'</div>')+'</div>';

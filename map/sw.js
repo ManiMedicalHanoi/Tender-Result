@@ -4,7 +4,7 @@
    Ảnh biểu tượng: bản lưu trước rồi tải mới. Dữ liệu Apps Script (khác tên miền) KHÔNG qua đây — trang tự nhớ bản đọc gần nhất (IndexedDB).
    Phát hành bản mới = tăng ?v= trong index.html (+ CORE dưới đây) và V. Gỡ khẩn cấp: thay toàn bộ file bằng
    self.addEventListener('install',()=>self.skipWaiting());self.addEventListener('activate',e=>e.waitUntil(self.registration.unregister())); */
-const V = 'tr-map-v36';
+const V = 'tr-map-v37';
 const CORE = ['./', './index.html', './app.css?v=33', './app.js?v=33', './vn-geo.js?v=33', './vn-dist.js?v=33', './products.js?v=33', './csyt.js?v=33', './codes.js?v=33', './manifest.webmanifest', './app/icon-192.png'];
 self.addEventListener('install', e => {
   self.skipWaiting();

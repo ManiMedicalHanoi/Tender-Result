@@ -721,7 +721,7 @@ button.kgp.on{background:var(--pale);border-color:var(--blue);color:var(--blue);
    Đăng nhập: phiên email công ty (localStorage.mmh_tk — dùng chung Report Hub / CRM / Tender Map). */
 var API = "https://script.google.com/macros/s/AKfycbwv3R7EACqtt3pQZfMWRQFilC4E0W7td8Z8xWxQW6P7UckqFjWFJSFxcOWBZknHplhQuQ/exec";
 var TRAINING_HUB = "https://script.google.com/macros/s/AKfycbwsX4cQEoH4LNlmcNfe8qWIM9K6EiDEXy7PjhP9bHY2citL6xHn5L1unsAlQJHyL9EP/exec";
-var VER = "3.6";
+var VER = "3.7";
 var TYPES = { khmt: "Kế hoạch LCNT", tbmt: "Thông báo mời thầu", kqdt: "Kết quả LCNT" };
 var TSHORT = { khmt: "KH LCNT", tbmt: "TBMT", kqdt: "Kết quả" };
 var STC = { "Chờ tải": "wait", "Đang tải": "work", "Đã tải": "done", "Lỗi": "err", "Không có file": "nofile", "Không tải": "off" };
@@ -2965,7 +2965,7 @@ function t57Wire(){
 /* ── v3.6 (03/12/2026) ĐỘ PHỦ DỮ LIỆU: nhìn nhanh hệ thống đã tải được gì, gói nào của bệnh viện / TTYT chưa vào hàng tải (backend wCover, MMH_WatchCover.gs) ── */
 var COV = { d: null, busy: false, err: "", from: "", more: 0, at: 0 };
 var COV_T = { khmt: "Kế hoạch LCNT", tbmt: "Mời thầu (TBMT)", kqdt: "Kết quả LCNT" };
-var COV_G = [["mmh", "Địa bàn MMH"], ["vt", "Gói vật tư, dụng cụ"], ["khac", "Gói khác (thuốc, máy, xây dựng…)"]];
+var COV_G = [["mmh", "Địa bàn MMH (trừ hóa chất, dịch vụ…)"], ["vt", "Gói vật tư, dụng cụ"], ["khac", "Không thuộc luật tự tải"]];
 function covLoad(fresh){
   if (COV.busy) return; if (COV.d && !fresh) return;
   COV.busy = true; COV.err = "";
@@ -2978,7 +2978,7 @@ function covP(a, b){ return b ? Math.round(100 * a / b) + "%" : "—"; }
 function covDmy(s){ s = String(s || ""); return s.length >= 10 ? s.slice(8, 10) + "/" + s.slice(5, 7) + "/" + s.slice(0, 4) : (s || "—"); }
 function covBar(parts){ var t = parts.reduce(function(a, b){ return a + b[0]; }, 0) || 1;
   return '<div class="t57bar">' + parts.map(function(p){ return p[0] ? '<i style="width:' + (100 * p[0] / t).toFixed(2) + '%;background:' + p[1] + '" title="' + esc(p[2] + ": " + p[0]) + '"></i>' : ""; }).join("") + '</div>'; }
-var COV_C = { done: "#2E7D5B", wait: "#5A84A6", nofile: "#B7C4D1", err: "#A8433F", none: "#E0A23B", fresh: "#DCE6EF", agent: "#5A84A6" };
+var COV_C = { done: "#2E7D5B", wait: "#5A84A6", nofile: "#B7C4D1", err: "#A8433F", none: "#E0A23B", old: "#F3D9A4", fresh: "#DCE6EF", agent: "#5A84A6", skip: "#EEF1F4" };
 function covView(){
   covLoad();
   var d = COV.d;
@@ -2990,30 +2990,30 @@ function covView(){
   if (COV.err) return h + '<div class="err">' + esc(COV.err) + '</div></div></div>';
   if (!d) return h + '<div class="empty"><span class="spin"></span>Đang tính thống kê (có thể mất 20–40 giây)…</div></div></div>';
   // ① tóm tắt
-  var T = { n: 0, done: 0, wait: 0, none: 0, fresh: 0, nofile: 0, err: 0, off: 0 }, TM = { n: 0, none: 0 };
-  Object.keys(d.pkg || {}).forEach(function(t){ COV_G.forEach(function(g){ var P = d.pkg[t][g[0]] || {}; ["n", "done", "nofile", "err", "off", "none", "fresh"].forEach(function(k){ T[k] += P[k] || 0; }); T.wait += (P.wait || 0) + (P.work || 0); if (g[0] !== "khac") { TM.n += P.n || 0; TM.none += P.none || 0; } }); });
+  var T = { n: 0, done: 0, wait: 0, none: 0, old: 0, fresh: 0, nofile: 0, err: 0, off: 0 }, TM = { n: 0, none: 0, old: 0 };
+  Object.keys(d.pkg || {}).forEach(function(t){ COV_G.forEach(function(g){ var P = d.pkg[t][g[0]] || {}; ["n", "done", "nofile", "err", "off", "none", "old", "fresh"].forEach(function(k){ T[k] += P[k] || 0; }); T.wait += (P.wait || 0) + (P.work || 0); if (g[0] !== "khac") { TM.n += P.n || 0; TM.none += P.none || 0; TM.old += P.old || 0; } }); });
   var gapAll = 0; Object.keys(d.src || {}).forEach(function(t){ gapAll = Math.max(gapAll, (d.src[t].gaps || []).length); });
   var H = d.hsmt || {};
   h += '<div class="t57g">' +
     '<div class="t57k"><b>' + covN(T.n) + '</b><span>tin thầu của cơ sở y tế từ ' + covDmy(d.from) + '</span></div>' +
     '<div class="t57k"><b>' + covN(T.done) + '</b><span>gói đã tải hồ sơ · ' + covN(T.wait) + ' đang chờ tải</span></div>' +
-    '<div class="t57k' + (d.missN ? " hl" : "") + '"><b>' + covN(d.missN || 0) + '</b><span>gói địa bàn MMH / vật tư chưa vào hàng tải (' + covP(TM.none, TM.n) + ')</span></div>' +
+    '<div class="t57k' + (d.missN ? " hl" : "") + '"><b>' + covN(d.missN || 0) + '</b><span>gói lẽ ra phải tải mà chưa vào hàng tải (từ khi bật tự tải 19–20/11) · ' + covN(TM.old) + ' gói tồn đọng trước đó</span></div>' +
     '<div class="t57k"><b>' + covN(H.pkgsRead || 0) + ' / ' + covN(H.pkgs || 0) + '</b><span>gói có HSMT đã đọc được chữ</span></div>' +
-    '<div class="t57k' + (gapAll ? " hl" : "") + '"><b>' + (gapAll ? gapAll + " ngày" : "Đủ") + '</b><span>' + (gapAll ? "ngày làm việc 30 ngày qua không có tin (nghi thiếu email nguồn)" : "nguồn tin 30 ngày qua không thiếu ngày nào") + '</span></div></div>';
+    '<div class="t57k' + (gapAll ? " hl" : "") + '"><b>' + (gapAll ? gapAll + " ngày" : "Đủ") + '</b><span>' + (gapAll ? "ngày T2–T6 trong 30 ngày qua không có tin (nghi thiếu email nguồn)" : "nguồn tin 30 ngày qua không thiếu ngày nào") + '</span></div></div>';
   // ② nguồn
-  h += '<div class="t57sec"><h4>1. Nguồn tin (email Báo Đấu Thầu)</h4><div class="gtw"><table class="gt t57t"><thead><tr><th>Loại tin</th><th class="n">Tổng tin</th><th>Tin mới nhất</th><th>Ngày làm việc không có tin (30 ngày)</th></tr></thead><tbody>' +
+  h += '<div class="t57sec"><h4>1. Nguồn tin (email Báo Đấu Thầu)</h4><div class="gtw"><table class="gt t57t"><thead><tr><th>Loại tin</th><th class="n">Tổng tin</th><th>Tin mới nhất</th><th>Ngày T2–T6 không có tin (30 ngày)</th></tr></thead><tbody>' +
     ["khmt", "tbmt", "kqdt"].map(function(t){ var s = (d.src || {})[t] || {}, g = s.gaps || [];
       return '<tr><td><b>' + COV_T[t] + '</b></td><td class="n">' + covN(s.rows) + '</td><td>' + covDmy(s.max) + '</td><td>' + (g.length ? '<span class="covw">' + g.map(covDmy).join(", ") + '</span>' : '<span class="covok">Không thiếu ngày nào</span>') + '</td></tr>'; }).join("") +
     '</tbody></table></div></div>';
   // ③ gói theo loại tin × nhóm
   h += '<div class="t57sec"><h4>2. Gói thầu đã vào hàng tải chưa</h4><div class="t57lg" style="padding:0 0 8px">' +
-    [["done", "Đã tải"], ["wait", "Chờ / đang tải"], ["nofile", "Trang gói không có file"], ["err", "Lỗi"], ["none", "Chưa vào hàng tải"], ["fresh", "Tin mới ≤ 2 ngày (chưa tới lượt)"]].map(function(x){ return '<span><i style="background:' + COV_C[x[0]] + '"></i>' + x[1] + '</span>'; }).join("") + '</div>' +
-    '<div class="gtw"><table class="gt t57t cov2"><thead><tr><th>Loại tin · nhóm</th><th class="n">Gói</th><th class="bc">Tỷ lệ</th><th class="n">Đã tải</th><th class="n">Chờ</th><th class="n">Không file</th><th class="n">Lỗi</th><th class="n">Không tải</th><th class="n">Chưa vào hàng</th></tr></thead><tbody>' +
+    [["done", "Đã tải"], ["wait", "Chờ / đang tải"], ["nofile", "Trang gói không có file"], ["err", "Lỗi"], ["none", "Sót (chưa vào hàng tải)"], ["old", "Tồn đọng trước khi bật tự tải"], ["fresh", "Tin mới ≤ 2 ngày"]].map(function(x){ return '<span><i style="background:' + COV_C[x[0]] + '"></i>' + x[1] + '</span>'; }).join("") + '</div>' +
+    '<div class="gtw"><table class="gt t57t cov2"><thead><tr><th>Loại tin · nhóm</th><th class="n">Gói</th><th class="bc">Tỷ lệ</th><th class="n">Đã tải</th><th class="n">Chờ</th><th class="n">Không file</th><th class="n">Lỗi</th><th class="n">Không tải</th><th class="n">Sót</th><th class="n">Tồn đọng</th></tr></thead><tbody>' +
     ["khmt", "tbmt", "kqdt"].map(function(t){ return COV_G.map(function(g, i){ var P = ((d.pkg || {})[t] || {})[g[0]] || {}, w = (P.wait || 0) + (P.work || 0);
       return '<tr' + (i === 0 ? ' class="covt"' : "") + '><td>' + (i === 0 ? '<b>' + COV_T[t] + '</b><br>' : "") + '<small>' + g[1] + '</small></td><td class="n">' + covN(P.n) + '</td><td>' +
-        covBar([[P.done || 0, COV_C.done, "Đã tải"], [w, COV_C.wait, "Chờ"], [P.nofile || 0, COV_C.nofile, "Không file"], [P.err || 0, COV_C.err, "Lỗi"], [P.none || 0, COV_C.none, "Chưa vào hàng"], [P.fresh || 0, COV_C.fresh, "Tin mới"]]) +
-        '</td><td class="n">' + covN(P.done) + '</td><td class="n">' + covN(w) + '</td><td class="n">' + covN(P.nofile) + '</td><td class="n">' + covN(P.err) + '</td><td class="n">' + covN(P.off) + '</td><td class="n' + (g[0] !== "khac" && P.none ? " covw" : "") + '">' + covN(P.none) + '</td></tr>'; }).join(""); }).join("") +
-    '</tbody></table></div><div class="note" style="padding:8px 0 0">Gói khác (thuốc, máy, xây dựng…) không tự tải — đúng thiết kế. "Không tải" = gói đã được đánh dấu bỏ qua.</div></div>';
+        covBar([[P.done || 0, COV_C.done, "Đã tải"], [w, COV_C.wait, "Chờ"], [P.nofile || 0, COV_C.nofile, "Không file"], [P.err || 0, COV_C.err, "Lỗi"], [g[0] === "khac" ? 0 : P.none || 0, COV_C.none, "Sót"], [P.old || 0, COV_C.old, "Tồn đọng"], [P.fresh || 0, COV_C.fresh, "Tin mới"], [g[0] === "khac" ? P.none || 0 : 0, COV_C.skip, "Không thuộc luật tự tải"]]) +
+        '</td><td class="n">' + covN(P.done) + '</td><td class="n">' + covN(w) + '</td><td class="n">' + covN(P.nofile) + '</td><td class="n">' + covN(P.err) + '</td><td class="n">' + covN(P.off) + '</td><td class="n' + (g[0] !== "khac" && P.none ? " covw" : "") + '">' + (g[0] === "khac" ? "—" : covN(P.none)) + '</td><td class="n">' + (g[0] === "khac" ? "—" : covN(P.old)) + '</td></tr>'; }).join(""); }).join("") +
+    '</tbody></table></div><div class="note" style="padding:8px 0 0">Luật tự tải: Địa bàn MMH (BV mắt, Răng Hàm Mặt, khách CRM, BV có KQTT dao) — mời thầu + kết quả, trừ gói hóa chất, thuốc, dịch vụ, sửa chữa, xây dựng; gói vật tư, dụng cụ của mọi chủ đầu tư — cả kế hoạch. Gói không thuộc luật này không tự tải (không tính là sót), muốn có thì bấm Tải ngay ở tab Theo dõi. "Không tải" = gói đã được đánh dấu bỏ qua.</div></div>';
   // ④ loại tài liệu
   h += '<div class="t57sec"><h4>3. Loại tài liệu của các gói đã tải</h4><div class="gtw"><table class="gt t57t"><thead><tr><th>Tài liệu</th><th class="n">Gói</th><th class="bc">Tỷ lệ</th><th class="n">Đã có</th><th class="n">Cần máy Agent</th><th class="n">Chưa có</th></tr></thead><tbody>' +
     ["khmt", "tbmt", "kqdt"].map(function(t){ var D = (d.docs || {})[t] || {}; return Object.keys(D).map(function(k, i){ var o = D[k];
@@ -3023,11 +3023,11 @@ function covView(){
     'Biên bản mở thầu chỉ tính gói đã qua ngày mở thầu. HSMT: ' + covN(H.files) + ' file · đọc được chữ ' + covN(H.read) + ' · chờ đọc ' + covN(H.wait) + ' · lỗi ' + covN(H.err) + '.</div></div>';
   // ⑤ gói sót
   var M = d.miss || [];
-  h += '<div class="t57sec"><h4>4. Gói địa bàn MMH / vật tư chưa vào hàng tải (' + covN(d.missN || 0) + ')</h4>' + (M.length ? '<div class="gtw"><table class="gt t57t"><thead><tr><th>Ngày</th><th>Loại</th><th class="wt">Chủ đầu tư · gói</th><th>Nhóm</th><th></th></tr></thead><tbody>' +
+  h += '<div class="t57sec"><h4>4. Gói lẽ ra phải tải mà chưa vào hàng tải (' + covN(d.missN || 0) + ')</h4>' + (M.length ? '<div class="gtw"><table class="gt t57t"><thead><tr><th>Ngày</th><th>Loại</th><th class="wt">Chủ đầu tư · gói</th><th>Nhóm</th><th></th></tr></thead><tbody>' +
     M.slice(0, COV.more ? 60 : 15).map(function(m){ var no = m[1];
       return '<tr><td>' + covDmy(m[2]) + '</td><td>' + COV_T[m[0]] + '</td><td><b>' + esc(m[3]) + '</b><small>' + esc(no) + ' · ' + esc(m[4]) + '</small></td><td>' + esc(m[5]) + '</td><td>' + (/^(IB|PL)\d/.test(no) ? '<button class="btn sm" data-covq="' + esc(no) + '">Tải ngay</button>' : "") + '</td></tr>'; }).join("") +
     '</tbody></table></div>' + (M.length > 15 ? '<button class="btn sm" data-cov="more" style="margin-top:8px">' + (COV.more ? "Thu gọn" : "Xem thêm " + (M.length - 15) + " gói") + '</button>' : "") +
-    ((d.missN || 0) > M.length ? '<div class="note" style="padding:6px 0 0">Hiện ' + M.length + ' gói mới nhất.</div>' : "") : '<div class="empty covok">Không sót gói nào — mọi gói địa bàn MMH và gói vật tư đã vào hàng tải.</div>') + '</div>';
+    ((d.missN || 0) > M.length ? '<div class="note" style="padding:6px 0 0">Hiện ' + M.length + ' gói mới nhất.</div>' : "") : '<div class="empty covok">Không sót gói nào — mọi gói thuộc luật tự tải đã vào hàng tải.</div>') + '</div>';
   h += '<div class="note" style="padding:0 16px 14px">Tính lúc ' + esc(String(d.at || "").slice(0, 16)) + (d.cached ? " (bản lưu)" : "") + ' · ' + covN(Object.keys(d.other || {}).reduce(function(a, t){ return a + (d.other[t] || 0); }, 0)) + ' tin của chủ đầu tư không phải cơ sở y tế không tính.</div></div></div>';
   return h;
 }

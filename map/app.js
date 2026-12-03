@@ -1988,6 +1988,7 @@ var FU=(function(){
       UM=document.createElement("div"); UM.className="umenu"; UM.setAttribute("role","menu");
       UM.innerHTML='<div class="umh"><b>'+esc(n)+'</b><span>'+esc(a.user.email||"")+'</span></div>'+
         '<button type="button" role="menuitem" data-um="pw">'+(hasPw()?"Đổi mật khẩu":"Đặt mật khẩu đăng nhập")+'</button>'+
+        (typeof PUSH!=="undefined" && PUSH.can() ? '<button type="button" role="menuitem" data-um="push">'+(PUSH.on()?"Tắt thông báo thầu trên máy này":"Bật thông báo thầu trên máy này")+'</button>' : '')+
         '<button type="button" role="menuitem" data-um="out">Đăng xuất</button>';
       document.body.appendChild(UM);
       UM.style.top=(r.bottom+6)+"px"; UM.style.left=Math.max(8, Math.min(window.innerWidth-UM.offsetWidth-8, r.right-UM.offsetWidth))+"px";
@@ -1995,6 +1996,7 @@ var FU=(function(){
       UM.addEventListener("click",function(ev){
         var x=ev.target.closest("[data-um]"); if(!x) return; ev.stopPropagation();
         if(x.dataset.um==="pw"){ umClose(); PWD.open(); return; }
+        if(x.dataset.um==="push"){ umClose(); if(PUSH.on()) PUSH.off(); else PUSH.enable(); return; }
         if(x.dataset.um==="out"){ x.dataset.um="out2"; x.classList.add("warn"); x.textContent="Bấm lần nữa để đăng xuất (Report Hub / CRM trên máy này cũng đăng xuất)"; return; }
         if(x.dataset.um==="out2"){
           umClose(); try{ localStorage.removeItem(LS_TK); }catch(_){}
@@ -3019,6 +3021,67 @@ var FA=(function(){
    Nguồn: backend crm-surgical ▸ fuNews (sổ TENDER MAP · GÓI MỚI — mỗi lượt đồng bộ mỗi giờ ghi gói lần đầu thấy / gói NPP đổi kết quả) + gói theo dõi đã khớp
    kết quả thầu (FU.results) + lần cập nhật của Sales 7 ngày. Nút chuông ở thanh trên: số = mục mới từ lần mở trước + gói theo dõi có kết quả chưa ghi.
    Bảng bên chế độ riêng (‹ để đóng); link thông báo ?new=1 mở thẳng. */
+/* ═════════ THÔNG BÁO ĐẨY (03/12/2026, người dùng: "cập nhật thông báo ra ngoài màn hình") ═════════
+   Tin thầu của tài khoản (gói / chủ đầu tư / tỉnh đang theo dõi, tự theo dõi HĐ hết hạn) + cập nhật trạng thái gói NPP của MANI đang dự thầu
+   = đúng các dòng "Thông báo của bạn" (RH_Notify) ⇒ Training Hub v3.62 (RH_TenderPush.gs) gửi Web Push 5 phút / lần, 06:30–21:30 (ngoài giờ gộp sáng hôm sau).
+   Bật: Mới cập nhật ▸ thẻ "Thông báo trên máy này" hoặc menu tên ▸ Bật thông báo thầu. iPhone / iPad: phải mở bằng app đã cài (Thêm vào MH chính). */
+var PUSH=(function(){
+  var VAPID="BI6HyiX5a_bjysyRhpTXX02o0AWqCxtMVGcr3LKhxJUvRStnbGEM_-PYlSwUYMpcnlr8xWxh_MbhZcZ6_5Btnlw", LS="tm_push", S={busy:false, msg:""};
+  function ios(){ return /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1); }
+  function standalone(){ return (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone===true; }
+  function supported(){ return "serviceWorker" in navigator && "PushManager" in window && "Notification" in window && window.isSecureContext; }
+  function can(){ return !!FU.auth() && (supported() || ios()); }
+  function on(){ try{ return localStorage.getItem(LS)==="1" && window.Notification && Notification.permission==="granted"; }catch(_){ return false; } }
+  function key(){ var b=VAPID.replace(/-/g,"+").replace(/_/g,"/"), pad="=".repeat((4-b.length%4)%4), raw=atob(b+pad), a=new Uint8Array(raw.length); for(var i=0;i<raw.length;i++) a[i]=raw.charCodeAt(i); return a; }
+  function reg(){ return navigator.serviceWorker.register("sw.js").then(function(){ return navigator.serviceWorker.ready; }); }
+  function send(sub, op){ return FU.hub("rhPush",{tk:FU.tk(), sub:JSON.stringify(sub), op:op, app:"tender"}); }
+  function toast(m){ var t=document.createElement("div"); t.className="tmtoast"; t.setAttribute("role","status"); t.textContent=m; document.body.appendChild(t); setTimeout(function(){ t.classList.add("out"); }, 4200); setTimeout(function(){ t.remove(); }, 4800); }
+  function done(m){ S.busy=false; S.msg=m||""; if(m) toast(m); if(typeof NEWS!=="undefined" && NEWS.on()) renderSide(); }
+  function enable(){
+    if(S.busy) return;
+    if(!supported()){ done(ios() && !standalone() ? "iPhone / iPad: bấm Chia sẻ ▸ Thêm vào MH chính, mở Tender Map từ biểu tượng đó rồi bật thông báo." : "Trình duyệt này không hỗ trợ thông báo — dùng Chrome / Edge / Safari bản mới."); return; }
+    S.busy=true; if(typeof NEWS!=="undefined" && NEWS.on()) renderSide();
+    Notification.requestPermission().then(function(p){
+      if(p!=="granted"){ done("Chưa được cho phép hiện thông báo — mở cài đặt trang (biểu tượng ổ khoá cạnh địa chỉ) ▸ Thông báo ▸ Cho phép, rồi bật lại."); return; }
+      return reg().then(function(r){ return r.pushManager.getSubscription().then(function(o){ return o || r.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:key()}); }); })
+        .then(function(sub){ return send(sub,"on"); })
+        .then(function(d){ if(d && d.ok){ try{ localStorage.setItem(LS,"1"); }catch(_){} done("Đã bật thông báo thầu trên máy này."); } else done((d&&d.error)||"Chưa bật được thông báo."); });
+    }).catch(function(e){ done("Chưa bật được thông báo ("+(e&&e.message||e)+")."); });
+  }
+  function off(){
+    try{ localStorage.removeItem(LS); }catch(_){}
+    if(!supported()){ done(""); return; }
+    navigator.serviceWorker.getRegistration().then(function(r){ return r && r.pushManager.getSubscription(); })
+      .then(function(sub){ if(sub){ send(sub,"off").catch(function(){}); return sub.unsubscribe(); } })
+      .then(function(){ done("Đã tắt thông báo thầu trên máy này."); }, function(){ done("Đã tắt thông báo thầu trên máy này."); });
+  }
+  /* đăng ký còn trên máy ⇒ báo lại máy chủ 1 lần / phiên (đổi người đăng nhập, máy chủ đã gỡ, đăng ký mới của trình duyệt) */
+  function resync(){
+    if(!on() || !supported() || !FU.tk()) return;
+    try{ if(sessionStorage.getItem("tm_push_sync")===FU.tk()) return; }catch(_){}
+    reg().then(function(r){ return r.pushManager.getSubscription().then(function(o){ return o || r.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:key()}); }); })
+      .then(function(sub){ return send(sub,"on"); }).then(function(d){ if(d && d.ok) try{ sessionStorage.setItem("tm_push_sync", FU.tk()); }catch(_){} }, function(){});
+  }
+  function card(){
+    if(!can()) return "";
+    var o=on(), ip=ios() && !standalone();
+    return '<div class="pshc'+(o?" on":"")+'"><div><b>Thông báo trên máy này</b><span>'+(o?"Đang bật · tin thầu bạn theo dõi và gói NPP của MANI đang dự thầu hiện ra màn hình (06:30–21:30)."
+      : ip ? "iPhone / iPad: Chia sẻ ▸ Thêm vào MH chính, mở Tender Map từ biểu tượng đó rồi bật."
+      : "Báo ra màn hình khi gói bạn theo dõi có tin mới, gói NPP của MANI đang dự thầu đổi trạng thái.")+'</span></div>'+
+      '<button type="button" class="btn'+(o?"":" pri")+'" data-push="'+(o?"off":"on")+'"'+(S.busy?" disabled":"")+'>'+(S.busy?"Đang bật…":o?"Tắt":"Bật")+'</button></div>';
+  }
+  /* lời mời 1 lần / máy sau khi đăng nhập (không dùng confirm) */
+  function nudge(){
+    try{ if(on() || localStorage.getItem("tm_push_ask") || !can() || (window.Notification && Notification.permission==="denied") || document.getElementById("pshn") || (typeof GATE!=="undefined" && GATE.on())) return; }catch(_){ return; }
+    var d=document.createElement("div"); d.id="pshn"; d.className="pshn"; d.setAttribute("role","dialog"); d.setAttribute("aria-label","Bật thông báo thầu");
+    d.innerHTML='<b>Bật thông báo thầu trên máy này?</b><span>Gói bạn theo dõi có tin mới, gói NPP của MANI đang dự thầu đổi trạng thái ⇒ báo ra màn hình như tin nhắn.</span>'+
+      '<div><button type="button" class="btn pri" data-pn="on">Bật</button><button type="button" class="btn" data-pn="later">Để sau</button></div>';
+    document.body.appendChild(d);
+    d.addEventListener("click",function(e){ var b=e.target.closest("[data-pn]"); if(!b) return; try{ localStorage.setItem("tm_push_ask", String(Date.now())); }catch(_){} d.remove(); if(b.dataset.pn==="on") enable(); });
+  }
+  document.addEventListener("click",function(e){ var b=e.target.closest("[data-push]"); if(!b) return; if(b.dataset.push==="on") enable(); else off(); });
+  return { can:can, on:on, enable:enable, off:off, resync:resync, card:card, nudge:nudge };
+})();
 var NEWS=(function(){
   var S={ cols:[], rows:[], loaded:false, loading:false, err:"", base:"", last:"", on:false, f:"all", rh:[], rhLoading:false };
   /* 29/11/2026: thông báo thầu của chính người đăng nhập (hộp RH_Notify — cùng nội dung email sáng "Cập nhật thầu" + nút Nhắc tôi của Report Hub / CRM) */
@@ -3077,7 +3140,7 @@ var NEWS=(function(){
     var t=document.getElementById("sh-t"), s=document.getElementById("sh-s"), sn=S.prev!=null?S.prev:seen();
     t.innerHTML='<button class="sbk" data-nx="1" title="Đóng mục Mới cập nhật">‹</button>Mới cập nhật';
     s.textContent=(SCOPE.pic()?"Địa bàn "+SCOPE.pic()+" · ":"")+"45 ngày gần nhất"+(S.last?" · dữ liệu thầu đồng bộ lúc "+S.last.slice(11,16)+" "+d2(S.last.slice(0,10)):"");
-    var html=S.err?'<div class="note err">'+esc(S.err)+'</div>':'';
+    var html=(typeof PUSH!=="undefined" ? PUSH.card() : '')+(S.err?'<div class="note err">'+esc(S.err)+'</div>':'');
     /* ⓪ thông báo thầu của bạn (RH_Notify) — đúng nội dung email sáng "Cập nhật thầu" */
     if(S.rh.length){
       var nw=S.rhNew||[], KL={area:"Gói thầu đang theo dõi",snap:"Gửi email ngay",early:"Báo trước",stage:"Đổi nhóm khách hàng",auto:"Tự cập nhật",result:"Có kết quả",remind:"Nhắc mốc",news:"Gói mới",week:"Tổng hợp tuần",book:"Thông tin thầu MANI","new":"Tin mới",digest:"Gói đã tải"};
@@ -4324,7 +4387,7 @@ var GATE=(function(){
   /* điện thoại: bấm vào ô nhập ⇒ cuộn để thấy cả nút Đăng nhập phía trên bàn phím */
   el.addEventListener("focusin",function(e){ if(!MQ.matches || !e.target.matches || !e.target.matches("#gate-f input")) return;
     setTimeout(function(){ var b=document.querySelector("#gate-f form button[type=submit]"); if(b) b.scrollIntoView({block:"nearest", behavior:"smooth"}); }, 350); });
-  FU.onLogin(function(){ hide(); ACT.ensure(); FA.ensure(); NEWS.load(); SCOPE.apply(); TOUR.auto(); });
+  FU.onLogin(function(){ hide(); ACT.ensure(); FA.ensure(); NEWS.load(); SCOPE.apply(); TOUR.auto(); PUSH.resync(); setTimeout(PUSH.nudge, 6000); });
   return { show:show, hide:hide, check:check, paint:paint, art:art, on:function(){ return on; } };
 })();
 /* ô tìm cơ sở y tế (Ctrl/⌘ + K) */
@@ -4342,7 +4405,7 @@ FA.ensure();
 if(FU.auth()) NEWS.load(); NEWS.badge();
 load().then(function(){
   var hp=decodeURIComponent(location.hash.slice(1)).split("/"), h=hp[0], nwq=false;
-  try{ nwq=new URLSearchParams(location.search).get("new")==="1"; }catch(_){}
+  try{ nwq=new URLSearchParams(location.search).get("new")==="1" || new URLSearchParams(location.search).get("nt")==="1";   /* ?nt=1 = bấm thông báo đẩy nhiều tin */ }catch(_){}
   if(h && nk(h) in NEWIDX){
     var i=NEWIDX[nk(h)], hh=hp[1]&&HOSP.filter(function(x){ return x.ni===i && nk(x.name)===nk(hp[1]); })[0];
     if(!hh && hp[1]){ var ff=(FBYP[i]||[]).filter(function(x){ return nk(x.name)===nk(hp[1]); })[0]; if(ff) hh=hospOf(ff); }
@@ -4358,6 +4421,7 @@ load().then(function(){
   var ua=navigator.userAgent, ios=/iphone|ipad|ipod/i.test(ua) || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
   var inApp=/FBAN|FBAV|Zalo|Instagram|Line\/|; wv\)/i.test(ua);
   if("serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(function(){});
+  setTimeout(function(){ if(typeof PUSH!=="undefined" && FU.auth()){ PUSH.resync(); PUSH.nudge(); } }, 6000);   /* thông báo đẩy: báo lại máy chủ + lời mời 1 lần */
   if(standalone) return;
   btn.hidden=false;
   window.addEventListener("beforeinstallprompt",function(e){ e.preventDefault(); ev=e; btn.hidden=false; });

@@ -4,7 +4,7 @@
    Ảnh biểu tượng: bản lưu trước rồi tải mới. Dữ liệu Apps Script (khác tên miền) KHÔNG qua đây — trang tự nhớ bản đọc gần nhất (IndexedDB).
    Phát hành bản mới = tăng ?v= trong index.html (+ CORE dưới đây) và V. Gỡ khẩn cấp: thay toàn bộ file bằng
    self.addEventListener('install',()=>self.skipWaiting());self.addEventListener('activate',e=>e.waitUntil(self.registration.unregister())); */
-const V = 'tr-map-v41';
+const V = 'tr-map-v42';
 const CORE = ['./', './index.html', './app.css?v=33', './app.js?v=33', './vn-geo.js?v=33', './vn-dist.js?v=33', './products.js?v=33', './csyt.js?v=33', './codes.js?v=33', './manifest.webmanifest', './app/icon-192.png'];
 self.addEventListener('install', e => {
   self.skipWaiting();
@@ -39,4 +39,21 @@ self.addEventListener('fetch', e => {
        .catch(() => fallback().then(hit => { if (!done) { done = true; clearTimeout(t); res(hit || Response.error()); } }));
   }));
   e.waitUntil(net.catch(() => {}));
+});
+
+/* 03/12/2026 — thông báo đẩy tin thầu (Training Hub RH_TenderPush.gs ⇒ workflow rh-push.yml): hiện ra màn hình; bấm ⇒ mở đúng gói / hồ sơ */
+self.addEventListener('push', e => {
+  let d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) { d = { title: 'Tender Map', body: e.data ? e.data.text() : '' }; }
+  const title = d.title || 'Tender Map · tin thầu mới';
+  e.waitUntil(self.registration.showNotification(title, { body: d.body || '', tag: d.tag || 'mmh-tender', renotify: true,
+    icon: './app/icon-192.png', badge: './app/icon-192.png', data: { url: d.url || './?nt=1' } }));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const url = new URL((e.notification.data && e.notification.data.url) || './?nt=1', self.registration.scope).href;
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(L => {
+    const same = url.indexOf(self.registration.scope) === 0;
+    for (const c of L) if (same && c.url.indexOf(self.registration.scope) === 0 && 'focus' in c) { c.navigate(url).catch(() => {}); return c.focus(); }
+    return self.clients.openWindow(url);
+  }));
 });

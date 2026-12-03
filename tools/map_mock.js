@@ -199,6 +199,7 @@ async function install(page, opt = {}) {
     }
     if (url.pathname.includes(HUB)) {
       if (a === 'rhNotifyNow') { db.nowHub = (db.nowHub || []).concat([p]); return reply(route, url, p.tk === db.tk ? { ok: true, queued: true, pic: 'Giang' } : { ok: false, code: 'AUTH', error: 'Cần đăng nhập.' }); }
+      if (a === 'rhPush') { db.pushCalls = (db.pushCalls || []).concat([{ op: p.op, app: p.app, sub: p.sub ? JSON.parse(p.sub).endpoint : '' }]); return reply(route, url, { ok: true, on: p.op !== 'off', n: 1 }); }
       if (a === 'rhNotifyList') return reply(route, url, { ok: true, items: db.rhn, unseen: db.rhn.filter(n => !n.seen).length });
       if (a === 'rhNotifySeen') { const ids = String(p.ids || '').split(','); db.rhn.forEach(n => { if (ids.includes(n.id)) n.seen = true; }); db.rhSeen.push(...ids); return reply(route, url, { ok: true, marked: ids.length }); }
       if (a === 'rhAuthStart') return reply(route, url, /@(manimedicalhanoi\.com|mani\.inc)$/.test(p.email || '') ? { ok: true, gap: 45 } : { ok: false, error: 'Email không có trong danh sách.' });

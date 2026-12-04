@@ -274,3 +274,14 @@ Quần đảo Hoàng Sa (Đà Nẵng) và Trường Sa (Khánh Hòa) vẽ bằng
   form Thêm gói 9 nhóm SP như Working Map (không bắt buộc mã), Gói thầu lọc liên quan nha khoa. Bộ nhớ đệm tách theo nhóm (`TSUF`). Chưa có: Follow up by Account / sổ gói mới NPP cho nha khoa.
 - **Gửi email ngay** (chi tiết cơ sở ▸ khối muasamcong, và Gói thầu ▸ tỉnh): `SENDNOW` ⇒ tender-info `wNotifyNow` (soát 12 tháng) ⇒ Training Hub `rhNotifyNow` ⇒ 1 email từ mmh.notify cho người bấm.
   Email sau đó (mở thầu, kết quả, gói mới) = bấm Theo dõi ⇒ email sáng "Cập nhật thầu". Kiểm thử: `tools/map_test_dent.js`.
+
+## Cập nhật 04/12/2026 — chi tiết cơ sở thống nhất + gói thầu theo từng bước (v47, người dùng yêu cầu)
+- Nút chế độ trên cùng (Kết quả thầu · Theo dõi thầu · Gói thầu · Hoạt động) CHỈ đổi bản đồ / số liệu thống kê; bấm / tìm 1 cơ sở ⇒ chi tiết GIỐNG NHAU ở mọi chế độ,
+  đổi chế độ không bỏ cơ sở đang xem (chỉ chi tiết khách CRM của chế độ Hoạt động là riêng). Thứ tự: sao tiềm năng (tiêu đề) ⇒ **Đang cung cấp** (ai đang trúng, SL, thị phần hãng, sao từng sản phẩm — V43)
+  ⇒ **Gói thầu đang diễn ra** ⇒ **Lịch sử trúng thầu** (hợp đồng MANI / hãng khác, thị phần hãng, các lần trúng) ⇒ Theo dõi thầu của Sales ⇒ CRM ⇒ Doanh số ước tính ⇒ thông tin cơ sở.
+- **Gói thầu đang diễn ra** (`MSCX` ▸ `pipeHtml` / `card`): mỗi gói 1 thẻ, thanh 4 bước Kế hoạch ⇒ Hồ sơ mời thầu ⇒ Mở thầu ⇒ Kết quả, thông tin cộng dồn: mặt hàng MANI trong HSMT + SL + giá kế hoạch,
+  **cấu hình** (mở · MANI đáp ứng x/y mặt hàng + mã / lệch + lý do / mô tả chung — tender-info `pkg_eval.py`), tình trạng HSMT (chưa tải · chờ máy Agent · chưa đọc), **MANI tham dự** (file thầu NPP: mã chào × SL;
+  Thông tin thầu MANI), **mở thầu** (số nhà thầu, hạng giá NPP từng phần, % so giá thấp nhất, mức khả năng trúng — `wPipe`), **kết quả** (nhà thầu trúng, NPP trúng / trượt + lý do, mặt hàng MANI trúng);
+  doanh số: ước tính nếu trúng (HSMT / mở thầu: mã NPP chào hoặc mã MANI đáp ứng × SL × giá MANI → NPP) · theo kết quả. Xếp: có SP MANI trước, kết quả ⇒ mở thầu ⇒ mời thầu ⇒ kế hoạch;
+  gói chưa thấy SP MANI và gói cũ gom vào mục thu gọn. Nguồn: tender-info `wFac ▸ pipe` (MMH_WatchPipe.gs, đệm 3 phút) + `wPipe`.
+- Kiểm thử: `NODE_PATH=$(npm root -g) node tools/map_test_v47.js [thư mục ảnh]` (mock `wFac.pipe`, `wPipe` trong `tools/map_mock.js`).

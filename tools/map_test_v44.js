@@ -9,7 +9,7 @@ const OUT = process.argv[2] || path.join(__dirname, '.shots');
 fs.mkdirSync(OUT, { recursive: true });
 let fails = 0;
 const ok = (c, m) => { console.log((c ? '✅ ' : '❌ ') + m); if (!c) fails++; };
-const fuRow = (id, hosp, prov, stage, name) => ['2026-11-28 09:00:00', id, 1, 'Viet Ha', '', '', hosp, prov, '', 'Gói dao ' + id, '', 'dao', 'MSL28SH 500', 500, 0, stage, name, '', '', JSON.stringify([{ code: 'MSL28SH', qty: 500, kind: 'dao' }]), 'r' + id, 'Tender Map', '', 'Viet Ha'];
+const fuRow = (id, hosp, prov, stage, name, tb) => ['2026-11-28 09:00:00', id, 1, 'Viet Ha', '', '', hosp, prov, '', 'Gói dao ' + id, tb || '', 'dao', 'MSL28SH 500', 500, 0, stage, name, '', '', JSON.stringify([{ code: 'MSL28SH', qty: 500, kind: 'dao' }]), 'r' + id, 'Tender Map', '', 'Viet Ha'];
 
 (async () => {
   const b = await chromium.launch();
@@ -18,7 +18,7 @@ const fuRow = (id, hosp, prov, stage, name) => ['2026-11-28 09:00:00', id, 1, 'V
   const page = await ctx.newPage(), errs = [];
   page.on('pageerror', e => errs.push(e.message));
   const m = await mock.install(page, {});
-  m.db.fu.push(fuRow('T1', 'Bệnh viện Mắt Nghệ An', 'Nghệ An', 7, 'Đã trúng thầu'), fuRow('T2', 'Bệnh viện Bạch Mai', 'Hà Nội', 8, 'Trượt thầu'), fuRow('T3', 'Bệnh viện Mắt Hà Nội', 'Hà Nội', 4, 'Đã gửi báo giá'));
+  m.db.fu.push(fuRow('T1', 'Bệnh viện Mắt Nghệ An', 'Nghệ An', 7, 'Đã trúng thầu'), fuRow('T2', 'Bệnh viện Bạch Mai', 'Hà Nội', 8, 'Trượt thầu'), fuRow('T3', 'Bệnh viện Mắt Hà Nội', 'Hà Nội', 4, 'Đã gửi báo giá'), fuRow('T4', 'Bệnh viện Mắt Hà Nội', 'Hà Nội', 5, 'Đang dự thầu', 'IB2600099001'), fuRow('T5', 'Bệnh viện Bạch Mai', 'Hà Nội', 5, 'Đang dự thầu', 'IB2600099002'));
   await page.addInitScript(o => { try { localStorage.setItem('mmh_tk', JSON.stringify({ tk: o.tk, exp: Date.now() + 864e5, user: { pic: 'Giang', email: 'mmh.product@manimedicalhanoi.com' } })); } catch (e) {} }, { tk: m.db.tk });
   await page.goto(BASE + '/map/index.html');
   await page.waitForFunction(() => window.WINMAP && WINMAP.pkgs().length > 0 && document.getElementById('load').style.display === 'none', null, { timeout: 20000 });
@@ -39,11 +39,18 @@ const fuRow = (id, hosp, prov, stage, name) => ['2026-11-28 09:00:00', id, 1, 'V
   await page.reload();
   await page.waitForFunction(() => window.WINMAP && WINMAP.pkgs().length > 0 && document.getElementById('load').style.display === 'none', null, { timeout: 20000 });
   await page.waitForSelector('#sb [data-stc="7"]', { timeout: 15000 });
+  await page.waitForTimeout(1500);
+  const st0 = await page.evaluate(() => (document.querySelector('#sb .fust') || {}).innerText || '');
+  ok(/Đã báo giá/.test(st0) && /Đang dự thầu/.test(st0) && /Biên bản mở thầu đã đọc: 2\/2/.test(st0) && /Khả thi cao 1/.test(st0) && /Khó trúng/.test(st0), 'Đang theo dõi: doanh số theo bước + khả thi theo biên bản mở thầu');
+  console.log(st0);
+  await page.screenshot({ path: path.join(OUT, 'v46_steps.png') });
   for (const [k, nm] of [[7, 'Đã trúng'], [8, 'Trượt']]) {
     await page.click('#sb [data-stc="' + k + '"]');
     await page.waitForTimeout(400);
     const r = await page.evaluate(() => ({ n: document.querySelectorAll('#sb .fpg .fuc').length, h: (document.querySelector('#sb h3') || {}).textContent, chip: (document.querySelector('#sb [data-stc].on b') || {}).textContent }));
     ok(r.n >= 1 && +r.chip === r.n, nm + ': nút ' + r.chip + ' ⇒ danh sách ' + r.n + ' gói (' + r.h + ')');
+    const rs = await page.evaluate(() => (document.querySelector('#sb .fust') || {}).innerText || '');
+    ok(/Dao/.test(rs) && /500 cái/.test(rs) && (k === 8 || /Ước tính FY/.test(rs)), nm + ': thống kê theo loại SP + doanh số' + (k === 7 ? ' + ước tính FY' : ''));
     await page.screenshot({ path: path.join(OUT, 'v44_fu' + k + '.png') });
   }
   /* ③ v45 — Hoạt động: chi tiết khách ⇒ Doanh số + Lịch sử thầu lên đầu, sao tiềm năng; Khách hàng đã tiếp cận xếp theo sao */

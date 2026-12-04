@@ -9,7 +9,7 @@
   --t1:#0F2537; --t2:#55667D; --t3:#5F6E84;      /* --t3 ≥ 4,5:1 trên nền trắng / xanh nhạt */
   --hv:#3A5CAA; --ic:#0E8C7E;           /* Hùng Vĩ · iCare */
   --ok:#2E7D32; --warn:#C77700; --bad:#B42318; --mute:#98A2B3;
-  --sea1:#EAF2FB; --sea2:#DCE8F5; --land:#E9EEF4; --landline:#FFFFFF;
+  --sea1:#F6F7F9; --sea2:#EDF0F4; --land:#E3E7ED;   /* v43: nền biển xám rất nhạt — không chọi với vàng mật ong */ --landline:#FFFFFF;
   --r:12px;
 }
 *{box-sizing:border-box}
@@ -364,8 +364,8 @@ table.pr td.r,table.pr th.r{text-align:right}
 .tag2{display:inline-block;font-size:10.5px;font-weight:700;border-radius:4px;padding:0 5px;border:1px solid;vertical-align:1px}
 .tag2.m{color:var(--navy);border-color:var(--lb);background:var(--pale)}
 .tag2.o{color:#9A3412;border-color:#F5C9AE;background:#FFF5EE}
-.ms{display:flex;height:10px;border-radius:5px;overflow:hidden;background:#EBC3AE}
-.ms i{display:block;height:100%;background:#1F4E8C}
+.ms{display:flex;height:10px;border-radius:5px;overflow:hidden;background:#E3E7ED}
+.ms i{display:block;height:100%;background:#E2A834}
 .shp{display:flex;align-items:center;gap:10px;font-size:13px;margin:4px 0 10px}
 .shp .ms{flex:1}
 /* tab phân tích trong bảng bên */
@@ -984,7 +984,8 @@ body:not(.rvon) .wrap>.mapcard{grid-row:1/3}
 .rvt{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 .rvt th{text-align:left;font-size:11.5px;font-weight:600;color:var(--t2);padding:4px 8px;border-bottom:2px solid var(--line2);vertical-align:bottom}
 .rvt th small{display:block;font-weight:400;color:var(--t3);font-size:10.5px}
-.rvt th.w{border-bottom-color:#1E7B4F} .rvt th.b{border-bottom-color:#B45309} .rvt th.e{border-bottom-color:#3A5CAA}
+.rvt th.w{border-bottom-color:#C98D1C} .rvt th.b{border-bottom-color:#EEC25C} .rvt th.e{border-bottom-color:#F5D78C} .rvt th.n{border-bottom-color:#C9D2DD}
+.rvt td.nn{color:var(--t2);font-weight:500}
 .rvt td{padding:5px 8px;border-bottom:1px solid var(--line);color:var(--t1)}
 .rvt .r{text-align:right;white-space:nowrap}
 .rvt td.r{font-weight:600;color:var(--navy)}

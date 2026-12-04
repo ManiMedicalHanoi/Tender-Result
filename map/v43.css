@@ -220,3 +220,6 @@ body.v43on{overflow:hidden}
 .mscx ul.v47old li .d{color:var(--t2);font-size:12px}
 .v47inv{border-top:1px solid var(--line);padding-top:8px;margin-top:4px}
 @media (max-width:720px){ .v47r{grid-template-columns:96px 1fr} }
+/* v47b — Theo dõi cả tỉnh (mọi chế độ) */
+.pkwb{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--sf,#fff);font-size:12.5px}
+.pkwb .cap{color:var(--t2);font-size:12px}

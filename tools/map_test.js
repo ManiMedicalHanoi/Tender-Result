@@ -562,7 +562,7 @@ async function pickPer(page, v) {
     const k = [...document.querySelectorAll('#sb .kpis .kpi b')].map(b => b.textContent);
     return { lab: L.filter(t => /^\d+\/\d+$/.test(t)).length, all: L.length, k, un: document.querySelectorAll('details[data-sec="cov-un"] .it').length, prov: document.querySelectorAll('details[data-sec="cov-prov"] .r').length,
       leg: /được chăm sóc/.test(document.getElementById('legend').textContent), title: document.getElementById('sh-t').textContent }; });
-  ok(cv.lab > 0 && cv.lab === cv.all && cv.k.length === 4 && cv.prov > 0 && cv.leg && /Cơ sở trúng thầu đã gặp/.test(cv.title),
+  ok(cv.lab > 0 && cv.lab === cv.all && cv.k.length === 4 && cv.prov > 0 && cv.leg && /Khách hàng đã tiếp cận/.test(cv.title),
     `Độ phủ (MANI đã trúng): ${cv.lab} tỉnh hiện "đã chăm sóc / tổng", ô số ${cv.k.join(' · ')}, ${cv.prov} tỉnh trong bảng, ${cv.un} cơ sở chưa chăm sóc`);
   const tot1 = +cv.k[0];
   await page.click('.chips button[data-cov="all"]');

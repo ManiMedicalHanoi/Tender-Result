@@ -46,6 +46,22 @@ const fuRow = (id, hosp, prov, stage, name) => ['2026-11-28 09:00:00', id, 1, 'V
     ok(r.n >= 1 && +r.chip === r.n, nm + ': nút ' + r.chip + ' ⇒ danh sách ' + r.n + ' gói (' + r.h + ')');
     await page.screenshot({ path: path.join(OUT, 'v44_fu' + k + '.png') });
   }
+  /* ③ v45 — Hoạt động: chi tiết khách ⇒ Doanh số + Lịch sử thầu lên đầu, sao tiềm năng; Khách hàng đã tiếp cận xếp theo sao */
+  await page.evaluate(() => { WINMAP.view('act'); WINMAP.act.openCode('S-001'); });
+  await page.waitForFunction(() => /Bệnh viện Mắt Nghệ An/.test(document.getElementById('sh-t').textContent), null, { timeout: 8000 });
+  await page.waitForTimeout(1500); await page.evaluate(() => WINMAP.act.openCode('S-001')); await page.waitForTimeout(500);
+  const ac = await page.evaluate(() => { const t = document.getElementById('sb').innerText; return { st: !!document.querySelector('#sh-t .v43st'), th: t.search(/Lịch sử thầu/i), ds: t.search(/DOANH SỐ ƯỚC TÍNH|Doanh số ước tính/i), log: t.search(/Lịch sử chăm sóc/i), info: t.search(/Thông tin & vị trí/i) }; });
+  ok(ac.st, 'chi tiết khách: sao tiềm năng cạnh tên');
+  ok(ac.th >= 0 && ac.ds >= 0 && ac.ds < ac.log && ac.th < ac.log && ac.th < ac.info, 'Doanh số ước tính + Lịch sử thầu nằm trên cùng (' + JSON.stringify(ac) + ')');
+  await page.screenshot({ path: path.join(OUT, 'v45_khach.png') });
+  await page.evaluate(() => { WINMAP.select(-1); WINMAP.act.ensure(); });
+  await page.click('.vsw button[data-cov="mani"]'); await page.waitForTimeout(500);
+  const cv = await page.evaluate(() => ({ b: document.querySelector('.vsw button[data-cov="mani"]').textContent, t: document.getElementById('sh-t').textContent,
+    s: [...document.querySelectorAll('details[data-sec="cov-un"] .it, details[data-sec="cov-ok"] .it')].map(e => { const x = e.querySelector('.v43st i'); return x ? x.textContent.length : 0; }) }));
+  const srt = arr => arr.every((v, i) => !i || arr[i - 1] >= v);
+  ok(/Khách hàng đã tiếp cận/.test(cv.b) && /Khách hàng đã tiếp cận/.test(cv.t), 'đổi tên: Khách hàng đã tiếp cận');
+  ok(cv.s.some(v => v > 0), 'danh sách có sao tiềm năng: ' + cv.s.join(','));
+  await page.screenshot({ path: path.join(OUT, 'v45_tiepcan.png') });
   ok(!errs.length, 'không lỗi JS' + (errs.length ? ': ' + errs.join(' | ') : ''));
   await b.close();
   console.log(fails ? fails + ' lỗi' : 'Tất cả đạt'); process.exit(fails ? 1 : 0);

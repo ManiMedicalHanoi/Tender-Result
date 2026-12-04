@@ -132,7 +132,7 @@ Trang tĩnh (GitHub Pages): `https://manimedicalhanoi.github.io/Tender-Result/ma
   Máy chủ: Training Hub v3.43 (`rhAuthPw` / `rhAuthPwSet` / `rhAuthRenew`, mật khẩu băm + khoá bí mật, sai 5 lần khoá 15 phút; gửi bằng POST, không nằm trên URL).
 - **Điện thoại**: thẻ tỷ lệ / doanh số nằm đầu bảng trượt (không nổi trên bản đồ); bỏ nút +/− (phóng to bằng 2 ngón tay), giữ ⌂.
 - **Chữ dễ hiểu** thay "độ phủ": Kết quả thầu = **Đã trúng thầu ở đâu** (tỉnh đã có gói trúng · bệnh viện đã trúng), Theo dõi thầu = **Đang theo dõi ở đâu**,
-  Hoạt động = **Khách đã gặp trong kỳ** (khách công lập · khách tư nhân, trên tổng khách phụ trách); nút Hoạt động "Cơ sở trúng thầu: đã gặp chưa".
+  Hoạt động = **Khách đã gặp trong kỳ** (khách công lập · khách tư nhân, trên tổng khách phụ trách); nút Hoạt động "Khách hàng đã tiếp cận" (v45: xếp theo sao tiềm năng 5 ⇒ 1).
 - **Chống nhập trùng**: thêm gói ở cơ sở đã có gói cùng loại sản phẩm đang theo dõi (hoặc cùng số TBMT) ⇒ báo ngay, nút **Cập nhật gói này** (mang theo ghi chú đang gõ)
   hoặc tick "Đây là gói khác"; cập nhật giống hệt lần trước ⇒ không lưu lại. 2 máy cùng nhập ⇒ máy chủ báo trùng (crm-surgical MMH_TenderFU v1.10) ⇒ bảng xử lý
   **Gộp vào gói có sẵn** · Vẫn tạo gói mới · Bỏ (thay hộp confirm).

@@ -5321,37 +5321,44 @@ var V43=(function(){
     var hi=H.filter(function(x){ return x.star>=4; }), u=hi.filter(function(x){ return x.u; }).length, r=hi.filter(function(x){ return x.rc; }).length, no=hi.filter(function(x){ return !x.u && !x.rc; }).length;
     return '<div class="v43card"><div class="v43ct">Khách hàng 4–5 sao · '+hi.length+' BV</div><div class="v43tiles m"><button type="button" data-v43lv="45"><b class="g">'+u+'</b><span>đã cập nhật</span></button><button type="button" data-v43lv="45"><b class="b">'+r+'</b><span>đã tiếp cận ≤ '+REACH_D+' ngày</span></button><button type="button" class="rd" data-v43lv="45" data-v43no="1"><b>'+no+'</b><span>chưa cập nhật, chưa tiếp cận</span></button></div></div>';
   }
-  /* v49 (04/12/2026, người dùng: "nhìn nhanh top khách 5 sao + số lượng thị trường ⇒ biết đang chăm sóc đúng khách tiềm năng chưa")
-     Top khách theo QUY MÔ thị trường / năm (SL × đơn giá trúng TB, kho Bệnh viện × sản phẩm), kèm SL từng nhóm SP, hãng đang giữ, phần MANI,
-     hạn HĐ, lần gặp gần nhất (CRM) + đã cập nhật Tender Map; dòng tổng: % giá trị thị trường đã được chăm sóc ≤ REACH_D ngày. */
+  /* v50 (04/12/2026, người dùng: "nhìn nhanh top khách 5 sao + số lượng thị trường" — bản v49 gộp dao + chỉ + 4–5 sao thành 1 giá trị ⇒ khó hiểu)
+     Thẻ "Khách hàng tiềm năng lớn nhất": chọn 1 nhóm sản phẩm + 5 sao hoặc 4 sao (không gộp) ⇒ bệnh viện xếp theo SỐ LƯỢNG mua mỗi năm (cùng đơn vị),
+     hãng đang dùng (tỷ lệ), hợp đồng hết, lần Sales gặp gần nhất (CRM). 1 câu tóm tắt: đã gặp bao nhiêu bệnh viện, chiếm bao nhiêu % số lượng. */
   function gOf(k){ if(typeof DENT!=="undefined" && DENT && typeof TOPS!=="undefined" && TOPS[k]) return [TOPS[k].name, TOPS[k].u]; var G=(COV.G5||[]).filter(function(x){ return x[0]===k; })[0]; return G ? [G[1].replace(/\s+nhãn khoa$/i,"").replace(/^Ghim da Manipler$/,"Ghim da"), G[2]] : [k, ""]; }
-  function topRows(H, lv){
-    return H.filter(function(x){ return lv==="5" ? x.star===5 : x.star>=4; }).map(function(x){
-      var q={}, val=0, qa=0, qm=0, hold={};
-      x.rows.forEach(function(o){ var n=o.need||o.q12||o.qAct||0; q[o.g]=(q[o.g]||0)+n; val+=n*(o.up||0); qa+=o.qAct||0; qm+=o.qMani||0;
-        (o.brands&&o.brands.length?o.brands:o.holder?[[o.holder,n]]:[]).forEach(function(b){ if(!/^mani$/i.test(b[0])) hold[b[0]]=(hold[b[0]]||0)+(+b[1]||0); }); });
-      var hs=Object.keys(hold).sort(function(a,b){ return hold[b]-hold[a]; });
-      return { x:x, q:q, val:val, qa:qa, qm:qm, hold:hs.slice(0,2), days:x.r ? daysBetween(x.r.d, NOW) : null };
-    }).sort(function(a,b){ return b.val-a.val || (b.x.star-a.x.star); });
+  function topRows(H, lv, g){
+    var out=[];
+    H.forEach(function(x){
+      var R=x.rows.filter(function(o){ return o.g===g && o.star===+lv; }); if(!R.length) return;
+      var q=0, br={}, end="", left=null;
+      R.forEach(function(o){ q+=o.need||o.q12||o.qAct||0; (o.brands&&o.brands.length?o.brands:o.holder?[[o.holder,o.qAct||1]]:[]).forEach(function(b){ br[b[0]]=(br[b[0]]||0)+(+b[1]||0); });
+        if(o.left!=null && (left==null || o.left<left)){ left=o.left; end=o.end; } });
+      var bt=Object.keys(br).reduce(function(a,k){ return a+br[k]; },0), bs=Object.keys(br).sort(function(a,c){ return br[c]-br[a]; }).slice(0,2).map(function(k){ return [k, bt?Math.round(br[k]/bt*100):0]; });
+      out.push({ x:x, q:q, br:bs, end:end, left:left, days:x.r ? daysBetween(x.r.d, NOW) : null });
+    });
+    return out.sort(function(a,c){ return c.q-a.q; });
   }
   function topHtml(H, full){
-    var lv=P.top||"5", L=topRows(H, lv), tv=L.reduce(function(a,y){ return a+y.val; },0)||1, cv=L.filter(function(y){ return y.x.rc; }).reduce(function(a,y){ return a+y.val; },0),
-      nc=L.filter(function(y){ return y.x.rc; }).length, n=full ? L.length : Math.min(L.length, 10), cum=0;
-    var seg='<div class="seg v49seg">'+[["5","5 sao"],["45","4–5 sao"]].map(function(t){ return '<button type="button" data-v43top="'+t[0]+'" class="'+(lv===t[0]?"on":"")+'">'+t[1]+'</button>'; }).join("")+'</div>';
-    var head='<div class="v43ct">'+(full?'<button class="lnk" type="button" data-v43back="1">‹ Quay lại</button>&nbsp;':'')+'Top khách '+(lv==="5"?'5 sao':'4–5 sao')+' · quy mô thị trường'+seg+'</div>';
-    if(!L.length) return '<div class="v43card v49">'+head+'<div class="empty">Chưa có khách '+(lv==="5"?'5 sao':'4–5 sao')+' trong phạm vi đang xem.</div></div>';
-    var sum='<div class="v49sum"><div><b>'+L.length+'</b><span>bệnh viện</span></div><div><b>'+vnd(tv)+'</b><span>thị trường / năm</span></div>'+
-      '<div><b class="'+(cv/tv>=0.7?'g':'rd')+'">'+pct(cv,tv)+'%</b><span>giá trị thị trường đã gặp ≤ '+REACH_D+' ngày ('+nc+'/'+L.length+' BV)</span></div></div>';
-    var rows=L.slice(0,n).map(function(y,i){ var x=y.x; cum+=y.val;
-      var qs=Object.keys(y.q).filter(function(g){ return y.q[g]; }).map(function(g){ var u=gOf(g); return '<span class="v49q">'+esc(u[0])+' <b>'+Math.round(y.q[g]).toLocaleString("vi-VN")+'</b> '+esc(u[1])+'</span>'; }).join("");
-      var care=x.r ? '<span class="'+(x.rc?'g':'rd')+'">'+mEndD(x.r.d)+' · '+y.days+' ngày</span>' : '<span class="rd">Chưa gặp</span>';
-      return '<tr data-v43h="'+x.ni+'|'+esc(x.name)+'" class="v49r"><td class="n">'+(i+1)+'</td><td><b>'+esc(short(x.name))+'</b> '+stars(x.star,11)+'<div class="mt">'+esc(NEW[x.ni][0])+(P.pic?'':' · '+esc(x.pic||''))+'</div></td>'+
-        '<td>'+(qs||'<span class="z">—</span>')+'</td><td class="r"><b>'+(y.val?vnd(y.val):'—')+'</b><div class="mt">'+pct(cum,tv)+'% lũy kế</div></td>'+
-        '<td>'+(y.hold.length?esc(y.hold.join(", ")):'<span class="z">—</span>')+'<div class="mt">MANI '+(y.qa?pct(y.qm,y.qa)+'%':'—')+(x.end?' · HĐ đến '+mEnd(x.end):'')+'</div></td>'+
-        '<td>'+care+'<div class="mt">'+(x.u?'<span class="g">Đã cập nhật</span>':'<span class="rd">Chưa cập nhật</span>')+'</div></td></tr>'; }).join("");
-    return '<div class="v43card v49">'+head+sum+'<div class="v43scroll"><table class="v43tb v49tb"><thead><tr><th>#</th><th>Bệnh viện</th><th>Số lượng thị trường / năm</th><th class="r">Giá trị / năm</th><th>Hãng đang giữ</th><th>Chăm sóc</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
-      (!full && L.length>n ? '<button class="lnk v43more" type="button" data-v43topall="1">Xem cả '+L.length+' bệnh viện</button>' : '')+
-      '<div class="v43cap">Xếp theo giá trị thị trường / năm (SL nhu cầu × đơn giá trúng thầu trung bình) · Chăm sóc = lượt gặp khách hoàn thành gần nhất trên CRM</div></div>';
+    var lv=P.top==="4"?"4":"5", cnt={};
+    H.forEach(function(x){ x.rows.forEach(function(o){ if(o.star===+lv) (cnt[o.g]=cnt[o.g]||{})[x.ni+"|"+x.name]=1; }); });
+    var gs=(COV.G5||[]).map(function(x){ return x[0]; }).concat(Object.keys(cnt)).filter(function(k,i,A){ return A.indexOf(k)===i && cnt[k]; });
+    var g=gs.indexOf(P.tg)>=0 ? P.tg : gs.slice().sort(function(a,c){ return Object.keys(cnt[c]).length-Object.keys(cnt[a]).length; })[0];
+    var star='<div class="seg v49seg">'+[["5","Khách 5 sao"],["4","Khách 4 sao"]].map(function(t){ return '<button type="button" data-v43top="'+t[0]+'" class="'+(lv===t[0]?"on":"")+'">'+t[1]+'</button>'; }).join("")+'</div>';
+    var head='<div class="v43ct">'+(full?'<button class="lnk" type="button" data-v43back="1">‹ Quay lại</button>&nbsp;':'')+'Khách hàng tiềm năng lớn nhất'+star+'</div>'+
+      '<div class="v50sub">'+(lv==="5"?'5 sao = đang mời thầu hoặc hợp đồng hết hạn trong 3 tháng':'4 sao = hợp đồng hết hạn sau 3–6 tháng')+'</div>';
+    if(!g) return '<div class="v43card v49">'+head+'<div class="empty">Chưa có khách '+lv+' sao trong phạm vi đang xem.</div></div>';
+    var tabs='<div class="v50tabs">'+gs.map(function(k){ return '<button type="button" data-v43tg="'+esc(k)+'" class="'+(k===g?"on":"")+'">'+esc(gOf(k)[0])+' <span>'+Object.keys(cnt[k]).length+'</span></button>'; }).join("")+'</div>';
+    var L=topRows(H, lv, g), u=gOf(g)[1], fq=function(v){ return Math.round(v).toLocaleString("vi-VN"); },
+      tq=L.reduce(function(a,y){ return a+y.q; },0), met=L.filter(function(y){ return y.x.rc; }), mq=met.reduce(function(a,y){ return a+y.q; },0), n=full ? L.length : Math.min(L.length, 10);
+    var sum='<p class="v50sum"><b>'+L.length+' bệnh viện</b> mua khoảng <b>'+fq(tq)+' '+esc(u)+' '+esc(gOf(g)[0].toLowerCase())+'</b> mỗi năm. '+
+      'Sales đã gặp <b class="'+(mq>=tq*0.7?'g':'rd')+'">'+met.length+' bệnh viện</b> trong '+REACH_D+' ngày qua'+(tq?' — chiếm <b class="'+(mq>=tq*0.7?'g':'rd')+'">'+pct(mq,tq)+'%</b> số lượng.':'.')+'</p>';
+    var rows=L.slice(0,n).map(function(y,i){ var x=y.x;
+      var care=x.r ? '<span class="'+(x.rc?'g':'rd')+'">'+mEndD(x.r.d)+'</span><div class="mt">'+y.days+' ngày trước</div>' : '<span class="rd">Chưa gặp</span>';
+      return '<tr data-v43h="'+x.ni+'|'+esc(x.name)+'" class="v49r"><td class="n">'+(i+1)+'</td><td><b>'+esc(short(x.name))+'</b><div class="mt">'+esc(NEW[x.ni][0])+(P.pic?'':' · '+esc(x.pic||''))+'</div></td>'+
+        '<td class="r"><b>'+fq(y.q)+'</b> '+esc(u)+'</td>'+
+        '<td>'+(y.br.length?y.br.map(function(b){ return '<span class="'+(/^mani$/i.test(b[0])?'v50m':'')+'">'+esc(b[0])+(b[1]?' '+b[1]+'%':'')+'</span>'; }).join(' · '):'<span class="z">—</span>')+'</td>'+
+        '<td>'+(y.end?mEnd(y.end):'<span class="z">—</span>')+'</td><td>'+care+'</td></tr>'; }).join("");
+    return '<div class="v43card v49">'+head+tabs+sum+'<div class="v43scroll"><table class="v43tb v49tb"><thead><tr><th>#</th><th>Bệnh viện</th><th class="r">Mua mỗi năm</th><th>Đang dùng hãng</th><th>Hợp đồng hết</th><th>Sales gặp gần nhất</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+      (!full && L.length>n ? '<button class="lnk v43more" type="button" data-v43topall="1">Xem cả '+L.length+' bệnh viện</button>' : '')+'</div>';
   }
   function mEndD(iso){ var p=String(iso||"").split("-"); return p.length===3 ? p[2]+"/"+p[1] : iso; }
   function openPage(){
@@ -5392,7 +5399,7 @@ var V43=(function(){
   var _sp=selectProv;
   selectProv=function(i, how){ if(!D || !D.keep) D=null; else D.keep=false; return _sp.apply(this, arguments); };
   document.addEventListener("click", function(e){
-    var b=e.target.closest("[data-v43g],[data-v43tab],[data-v43sort],[data-v43x],[data-v43h],[data-v43more],[data-v43pt],[data-v43crm],[data-v43close],[data-v43pic],[data-v43lv],[data-v43top],[data-v43topall],[data-v43back],[data-v43att],[data-v43prov],#v43-btn");
+    var b=e.target.closest("[data-v43g],[data-v43tab],[data-v43sort],[data-v43x],[data-v43h],[data-v43more],[data-v43pt],[data-v43crm],[data-v43close],[data-v43pic],[data-v43lv],[data-v43top],[data-v43tg],[data-v43topall],[data-v43back],[data-v43att],[data-v43prov],#v43-btn");
     if(!b) return;
     if(b.id==="v43-btn"){ openPage(); return; }
     e.preventDefault(); e.stopPropagation();
@@ -5408,7 +5415,8 @@ var V43=(function(){
     if(ds.v43close){ closePage(); return; }
     if(ds.v43pic!=null){ if(P.on){ P.pic=ds.v43pic; P.n=8; page(); } return; }
     if(ds.v43lv){ lvList(ds.v43lv, !!ds.v43no); return; }
-    if(ds.v43top){ P.top=ds.v43top; page(); return; }
+    if(ds.v43top){ P.top=ds.v43top; var bx3=document.querySelector('#v43p .v49'); if(bx3){ bx3.outerHTML=topHtml(hospAgg(P.pic), !!bx3.querySelector('[data-v43back]')); } else page(); return; }
+    if(ds.v43tg){ P.tg=ds.v43tg; var bx2=document.querySelector('#v43p .v49'); if(bx2){ var full=!!bx2.querySelector('[data-v43back]'); bx2.outerHTML=topHtml(hospAgg(P.pic), full); } return; }
     if(ds.v43topall){ var bx=document.querySelector('#v43p .v43pb'); if(bx){ bx.innerHTML=topHtml(hospAgg(P.pic), true); bx.scrollTop=0; } return; }
     if(ds.v43back){ page(); return; }
     if(ds.v43att){ P.n+=20; page(); return; }

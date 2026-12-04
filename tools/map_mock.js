@@ -265,9 +265,23 @@ async function install(page, opt = {}) {
           rows.push([m, pv, 'Nhãn khoa', 'Dao nhãn khoa – Slit', 400 + 37 * i + 90 * j, 120 + 11 * i + 25 * j, (400 + 37 * i) * 52000, (120 + 11 * i) * 61000]);
           rows.push([m, pv, 'Nhãn khoa', 'Chỉ khâu nhãn khoa – Nylon', 300 + 20 * i, 45 + 3 * j, (300 + 20 * i) * 30000, (45 + 3 * j) * 34000]);
           rows.push([m, pv, 'Nha khoa', 'Trâm tay', 900, 200, 900 * 9000, 200 * 9000]); }));
-        const hrows = []; [['Nghệ An', 'Bệnh viện Mắt Nghệ An', 0.25], ['Hồ Chí Minh', 'Bệnh viện Chợ Rẫy', 0.6], ['Hà Nội', 'Bệnh viện Bạch Mai', 0.1]].forEach(([pv, nm, sh]) => ym.forEach(m => {
+        const hrows = []; [['Nghệ An', 'Bệnh viện Mắt Nghệ An', 0.25], ['Hồ Chí Minh', 'Bệnh viện Chợ Rẫy', 0.6], ['Hà Nội', 'Bệnh viện Bạch Mai', 0.1], ['Hà Nội', 'Bệnh viện Mắt Hà Nội', 0], ['Cần Thơ', 'Bệnh viện Mắt Cần Thơ', 0.4]].forEach(([pv, nm, sh]) => ym.forEach(m => {
           hrows.push([m, pv, 'Nhãn khoa', 'Dao nhãn khoa – Slit', 100, Math.round(100 * sh), nm, '']); hrows.push([m, pv, 'Nhãn khoa', 'Chỉ khâu nhãn khoa – Nylon', 50, Math.round(50 * sh / 2), nm, '']); }));
         return reply(route, url, { ok: true, cols: ['ym', 'prov', 'spec', 'grp', 'q', 'mq', 'v', 'mv'], rows, hcols: ['ym', 'prov', 'spec', 'grp', 'q', 'mq', 'name', 'src'].length ? ['ym', 'prov', 'spec', 'grp', 'q', 'mq', 'name', 'src'] : [], hrows, at: '2026-12-03 10:00:00' }); }
+      if (a === 'wMkFac') { db.mkfCalls = (db.mkfCalls || 0) + 1;  /* 04/12/2026 (v43): Bệnh viện × sản phẩm — dữ liệu giả */
+        const C = ['id', 'name', 'prov', 'pic', 'spec', 'grp', 'st', 'pr', 'need', 'other', 'end', 'left', 'holder', 'winner', 'fu', 'rev', 'type', 'last', 'lastB', 'qLast', 'qAct', 'qMani', 'q12', 'dur', 'bid', 'win', 'lose', 'open', 'pend', 'sig', 'brands', 'up'];
+        const mk = (id, nm, pv, pic, grp, st, pr, need, other, end, left, holder, winner, qAct, qMani, brands, up, extra) => Object.assign([id, nm, pv, pic, 'Nhãn khoa', grp, st, pr, need, other, end, left, holder, winner, '', 0, 'Bệnh viện', '2026-03-10', 'IB2600100' + id.slice(-3), qAct, qAct, qMani, qAct, 12, 2, 1, 1, '', '', '', brands, up], extra || {});
+        const R = [
+          mk('BV001', 'Bệnh viện Mắt Nghệ An', 'Nghệ An', 'Viet Ha', 'Dao nhãn khoa – Slit', 'A', '2 · Cao', 2400, 1800, '2027-04-30', 4, 'Alcon', 'CÔNG TY TNHH HÙNG VĨ', 2400, 600, [['Alcon', 1300], ['MANI', 600], ['BD', 500]], 98000),
+          mk('BV001', 'Bệnh viện Mắt Nghệ An', 'Nghệ An', 'Viet Ha', 'Chỉ khâu nhãn khoa – Nylon', 'M', '1 · Rất cao', 1200, 1200, '2026-12-31', 0, 'Alcon', 'CÔNG TY B', 1200, 0, [['Alcon', 800], ['Ethicon', 400]], 34000, { 27: 'IB2600611111' }),
+          mk('BV002', 'Bệnh viện Bạch Mai', 'Hà Nội', 'Viet Ha', 'Dao nhãn khoa – Slit', 'E', '1 · Rất cao', 5000, 5000, '2026-10-31', -1, 'Alcon', 'CÔNG TY C', 0, 0, [['Alcon', 3000], ['Kai', 2000]], 92000),
+          mk('BV002', 'Bệnh viện Bạch Mai', 'Hà Nội', 'Viet Ha', 'Ghim da (kìm đính da)', 'B', '5 · Chờ kết quả', 800, 800, '', '', '3M', 'CÔNG TY D', 0, 0, [['3M', 800]], 210000, { 28: 'IB2600700001' }),
+          mk('BV003', 'Bệnh viện Chợ Rẫy', 'Hồ Chí Minh', 'Khang', 'Dao nhãn khoa – Slit', 'A', '3 · Trung bình', 3600, 1400, '2027-09-30', 9, 'MANI', 'CÔNG TY TNHH Y TẾ ICARE', 3600, 2200, [['MANI', 2200], ['Alcon', 1400]], 95000),
+          mk('BV003', 'Bệnh viện Chợ Rẫy', 'Hồ Chí Minh', 'Khang', 'Kìm vi phẫu', 'D', '4 · Thấp', 60, 60, '2028-01-31', 13, 'Geuder', 'CÔNG TY E', 60, 0, [['Geuder', 40], ['Vortex', 20]], 4200000),
+          mk('BV004', 'Bệnh viện Mắt Cần Thơ', 'Cần Thơ', 'Khang', 'Chỉ khâu nhãn khoa – Nylon', 'C', '2 · Cao', 900, 900, '2027-03-31', 4, 'Alcon', 'CÔNG TY F', 900, 0, [['Alcon', 900]], 36000),
+          mk('BV005', 'Bệnh viện Đà Nẵng', 'Đà Nẵng', 'Viet Ha', 'Dao nhãn khoa – Slit', 'A', '6 · Cần xác minh hiệu lực', 1500, 900, '', '', 'BD', 'CÔNG TY G', 1500, 600, [['BD', 900], ['MANI', 600]], 88000),
+          mk('BV006', 'Bệnh viện Mắt Hà Nội', 'Hà Nội', 'Viet Ha', 'Móc mở vùng bè', 'K', '1 · Rất cao', 40, 40, '', '', '', '', 0, 0, [], 0)];
+        return reply(route, url, { ok: true, cols: C, rows: R, at: '2026-12-04 08:00:00', spec: p.spec || 'surg' }); }
       if (a === 'wDentMap') { db.dentMapCalls = (db.dentMapCalls || 0) + 1;
         const C = ['tbmt', 'buyer', 'prov', 'reg', 'pcode', 'pname', 'mfr', 'brand', 'country', 'unit', 'qty', 'price', 'ktype', 'win', 'lot', 'dec', 'month', 'mani', 'pkg'];
         const R = [['IB2600500001', 'Bệnh viện Răng Hàm Mặt Trung ương Hà Nội', 'Hà Nội', 'Miền Bắc', 'JIZAI', 'Trâm máy nội nha JIZAI', 'MANI', 'JIZAI', 'Nhật Bản', 'Hộp', 120, 1650000, 'NK-TRAM-MAY · Trâm máy và dụng cụ máy nội nha', 'Công ty Nam Dũng', 'PP01', '2026-10-15', 202610, 1, 'Mua vật tư nha khoa 2027'],

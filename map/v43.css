@@ -194,3 +194,29 @@ body.v43on{overflow:hidden}
 .fust{margin-bottom:4px}
 .fust tr.sub td{font-size:12px;color:var(--t2);background:var(--bg2,#F7F9FB);padding:4px 8px}
 .fust tr.tot td{border-top:1px solid var(--line2)}
+
+/* ═════ v47 (04/12/2026) — chi tiết cơ sở thống nhất: gói thầu đang diễn ra theo 4 bước ═════ */
+.v47st{margin-left:2px}
+.v47st .v43st{font-size:13px}
+.v47h{margin-top:14px}
+.v47sec{margin-top:4px}
+.mscx .v47c{border:1px solid var(--line);border-radius:12px;padding:9px 11px 10px;margin:0 0 10px;background:var(--sf,#fff)}
+.mscx .v47c.mute{background:var(--sf2,#F7F9FB)}
+.mscx .v47t{font-size:13px;line-height:1.4}
+.mscx .v47t a{color:var(--navy);font-weight:600;text-decoration:none}
+.mscx .v47t a:hover{text-decoration:underline}
+.mscx .mt.t{border-color:#C9D6EC;background:#F2F6FC;color:var(--blue,#3A5CAA)}
+.mscx .mt.p{border-color:var(--line2);background:var(--sf2);color:var(--t2)}
+.mscx .st.info{border-color:#C9D6EC;background:#F2F6FC;color:var(--blue,#3A5CAA)}
+.v47step{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:7px 0 6px}
+.v47step i{height:5px;border-radius:3px;background:#E6EAEF}
+.v47step i.d{background:var(--blue,#3A5CAA)}
+.v47step i.c{background:var(--hn5,#C77700)}
+.v47r{display:grid;grid-template-columns:118px 1fr;gap:2px 10px;padding:5px 0;border-top:1px dashed var(--line);font-size:12.5px;line-height:1.45}
+.v47r .k{color:var(--t2);font-size:12px}
+.mscx .v47r .cap{color:var(--t2);font-size:12px}
+.v47more{margin:2px 0 10px}
+.v47more>summary{font-size:12.5px;cursor:pointer;color:var(--blue,#3A5CAA);margin-bottom:6px}
+.mscx ul.v47old li .d{color:var(--t2);font-size:12px}
+.v47inv{border-top:1px solid var(--line);padding-top:8px;margin-top:4px}
+@media (max-width:720px){ .v47r{grid-template-columns:96px 1fr} }

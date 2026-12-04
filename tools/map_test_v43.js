@@ -55,7 +55,7 @@ async function boot(b, ctxOpt, mopt) {
     await page.click('#sb .v43r:has-text("Mắt Nghệ An")');
     await page.waitForSelector('#sb .v43h');
     const h = await page.evaluate(() => ({ t: document.getElementById('sh-t').textContent, sec: [...document.querySelectorAll('#sb .v43h .v43sec')].map(x => x.textContent), bb: document.querySelectorAll('#sb .v43h .v43bb i').length, acc: (document.querySelector('#sb .v43acc') || {}).textContent }));
-    ok(/Mắt Nghệ An/.test(h.t) && h.sec.some(s => /Ai đang trúng/.test(s)) && h.sec.some(s => /Tiếp cận của Sales/.test(s)) && h.bb >= 2, 'chi tiết bệnh viện: ' + h.sec.join(' · ') + ' · thị phần theo hãng ' + h.bb + ' khúc');
+    ok(/Mắt Nghệ An/.test(h.t) && h.sec.some(s => /ai đang trúng/i.test(s)) && h.sec.some(s => /Tiếp cận của Sales/.test(s)) && h.bb >= 2, 'chi tiết bệnh viện: ' + h.sec.join(' · ') + ' · thị phần theo hãng ' + h.bb + ' khúc');
     ok(/cập nhật/.test(h.acc || '') && /tiếp cận/i.test(h.acc || ''), 'tiếp cận của Sales: ' + (h.acc || '').replace(/\s+/g, ' '));
     ok(!/chưa động tới/i.test(await page.$eval('#sb', e => e.textContent)), 'không dùng chữ "chưa động tới"');
     await page.screenshot({ path: path.join(OUT, 'v43_d3_hosp.png') });

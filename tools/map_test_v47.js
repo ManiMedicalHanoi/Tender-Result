@@ -27,7 +27,7 @@ async function run(mobile) {
   const snap = () => page.evaluate(() => {
     const sb = document.getElementById('sb'), cards = [...sb.querySelectorAll('#mscx .v47c')].map(c => c.querySelector('.v47t').innerText.trim().slice(0, 40));
     const heads = [...sb.querySelectorAll('h3, .v43sec')].map(x => x.innerText.trim().split('\n')[0]);
-    return { cards, heads, txt: sb.innerText };
+    return { cards, heads, txt: sb.textContent };
   });
   const a = await snap();
   ok(a.cards.length >= 4, 'thẻ gói đang diễn ra: ' + a.cards.join(' | '));
@@ -35,7 +35,7 @@ async function run(mobile) {
   ok(/^Kết quả/.test(a.cards[0]) && rk.every((x, i) => !i || x >= rk[i - 1]) && rk.indexOf(1) >= 0 && rk.indexOf(3) >= 0, 'thứ tự: kết quả ⇒ mở thầu ⇒ mời thầu ⇒ kế hoạch');
   ok(/Cấu hình mở · MANI đáp ứng/.test(a.txt) && /Lệch MANI 1 mặt hàng/.test(a.txt), 'đánh giá cấu hình HSMT (mở / lệch)');
   ok(/Hùng Vĩ · phần PP1: hạng 2\/4/.test(a.txt) && /Cạnh tranh/.test(a.txt), 'mở thầu: hạng giá NPP + đánh giá sơ bộ (wPipe)');
-  ok(/Doanh số MMH/.test(a.txt) && /Doanh số ước tính/.test(a.txt), 'doanh số: ước tính (HSMT) + theo kết quả');
+  ok(/Doanh số MMH/.test(a.txt) && /Doanh số (ước tính|dự kiến)/.test(a.txt), 'doanh số: ước tính / dự kiến + chắc chắn theo kết quả');
   ok(/1 gói khác đang diễn ra/.test(a.txt), 'gói chưa thấy SP MANI gom vào mục thu gọn');
   const iG = a.heads.findIndex(h => /Gói thầu đang diễn ra/i.test(h)), iH = a.heads.findIndex(h => /Lịch sử trúng thầu/i.test(h)), iC = a.heads.findIndex(h => /Đang cung cấp/i.test(h));
   ok(iC >= 0 && iC < iG && iG < iH, 'thứ tự khối: Đang cung cấp ⇒ Gói thầu đang diễn ra ⇒ Lịch sử trúng thầu (' + a.heads.slice(0, 10).join(' · ') + ')');

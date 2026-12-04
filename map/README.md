@@ -285,3 +285,6 @@ Quần đảo Hoàng Sa (Đà Nẵng) và Trường Sa (Khánh Hòa) vẽ bằng
   doanh số: ước tính nếu trúng (HSMT / mở thầu: mã NPP chào hoặc mã MANI đáp ứng × SL × giá MANI → NPP) · theo kết quả. Xếp: có SP MANI trước, kết quả ⇒ mở thầu ⇒ mời thầu ⇒ kế hoạch;
   gói chưa thấy SP MANI và gói cũ gom vào mục thu gọn. Nguồn: tender-info `wFac ▸ pipe` (MMH_WatchPipe.gs, đệm 3 phút) + `wPipe`.
 - Kiểm thử: `NODE_PATH=$(npm root -g) node tools/map_test_v47.js [thư mục ảnh]` (mock `wFac.pipe`, `wPipe` trong `tools/map_mock.js`).
+- **v48 (05/12/2026, người dùng: "theo dõi một lúc theo tỉnh — mọi bệnh viện trong tỉnh — tổng hợp gửi về theo lịch")**: bấm 1 tỉnh ở MỌI chế độ ⇒ khối **Theo dõi cả tỉnh** (`PKG.watchBar`, trước chỉ ở chế độ Gói thầu)
+  ⇒ tender-info `wWatch {prov}`: mọi bệnh viện / TTYT / sở y tế ghi tên tỉnh mới hoặc cũ ⇒ tin thầu có sản phẩm liên quan vào email sáng "Cập nhật thầu" (T2–T7) + nút chuông; "Gửi email ngay" = tình hình 12 tháng của tỉnh.
+  Tỉnh thuộc địa bàn của Sales đã tự theo dõi. Kiểm thử: `tools/map_test_v47b.js`.

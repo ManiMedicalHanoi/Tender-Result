@@ -1496,6 +1496,7 @@ function renderSide(){
   if(typeof NEWS!=="undefined" && NEWS.on()) return NEWS.side();     /* mục Mới cập nhật */
   if(selH && selH.acc && F.view!=="act"){ selH=null; crumbSet(); }        /* v47: đổi chế độ KHÔNG bỏ cơ sở đang xem (chi tiết cơ sở giống nhau mọi chế độ); chỉ chi tiết khách CRM (Hoạt động) mới bỏ */
   if(selH && sel===selH.ni) return renderHosp();
+  if(F.view!=="pk" && sel>=0 && typeof PKG!=="undefined") setTimeout(function(){ if(selH || sel<0 || F.view==="pk" || SB.querySelector(".pkwb")) return; var wb=PKG.watchBar(sel); if(wb) SB.insertAdjacentHTML("afterbegin", wb); }, 0);   /* v47b: Theo dõi cả tỉnh ở mọi chế độ */
   if(F.view==="fu") return FU.side();
   if(F.view==="act") return ACT.side();
   if(F.view==="pk") return PKG.side();
@@ -4761,7 +4762,7 @@ var PKG=(function(){
   function ensureArea(force){
     if((S.area && !force) || S.areaLoading || !auth()) return;
     S.areaLoading=true;
-    getJSON(url("wArea")).then(function(d){ S.areaLoading=false; if(d && d.ok){ S.area=d; if(F.view==="pk") renderSide(); } },function(){ S.areaLoading=false; });
+    getJSON(url("wArea")).then(function(d){ S.areaLoading=false; if(d && d.ok){ S.area=d; if(F.view==="pk" || (sel>=0 && !selH)) renderSide(); } },function(){ S.areaLoading=false; });
   }
   /* ── v31 (30/11/2026, người dùng): THEO DÕI 1 GÓI ĐẾN KHI CÓ KẾT QUẢ — email CHỈ người tích (mmh.notify): mở thầu (NPP / đại lý MMH có dự không,
      giá, doanh số ước tính) ⇒ kết quả (trúng / trượt + lý do, doanh số) trả lời cùng luồng thư. Máy chủ: tender-info MMH_WatchFollow.gs ── */
@@ -4892,7 +4893,7 @@ var PKG=(function(){
     var me=S.area&&S.area.me, ina=inArea(i), w=watched(i);
     html+='<div class="mwat">'+(ina ? '<span class="st ok">Thuộc địa bàn của bạn</span> <span class="cap">tin mới có sản phẩm liên quan tự vào email sáng + nút chuông</span>'
       : w ? '<span class="st ok">Đang theo dõi tỉnh này</span> <span class="cap">tin mới vào email sáng + nút chuông</span> <button class="lnk" type="button" data-pk-watch="0">Bỏ theo dõi</button>'
-      : '<button class="btn sm pri" type="button" data-pk-watch="1"'+(S.watchBusy?' disabled':'')+'>'+(S.watchBusy?'Đang lưu…':'Theo dõi tỉnh này')+'</button> <span class="cap">nhận tin thầu có sản phẩm liên quan của '+esc(NEW[i][0])+' mỗi sáng</span>')+
+      : '<button class="btn sm pri" type="button" data-pk-watch="1"'+(S.watchBusy?' disabled':'')+'>'+(S.watchBusy?'Đang lưu…':'Theo dõi cả tỉnh')+'</button> <span class="cap">mọi bệnh viện, TTYT của '+esc(NEW[i][0])+' — tin thầu có sản phẩm liên quan gửi về email sáng</span>')+
       ' <button class="btn sm" type="button" data-pk-now="1" title="Soát dữ liệu hệ thống đang có (12 tháng) và gửi ngay 1 email tình hình thầu của tỉnh này cho bạn">Gửi email ngay</button></div>';
     if(!d){ loadProv(i); return html+'<div class="empty">Đang đọc lịch sử gói thầu của '+esc(NEW[i][0])+'…</div>'; }
     if(!d.ok) return html+'<div class="note err">'+esc(d.error)+' <button class="lnk" type="button" data-pk-reload="1">Thử lại</button></div>';
@@ -4978,7 +4979,25 @@ var PKG=(function(){
       if(r && r.n!=null) setTimeout(function(){ selectProv(r.n); }, 600);
     }catch(_){}
   }
-  return { stats:stats, legend:legend, tipP:tipP, side:side, ensure:ensure, col:COL, deep:deep, sel:function(i){ selectProv(i); }, sum:function(){ return [periodLabel(), S.type==="all"?"mọi loại tin":TL[S.type]]; } };
+  /* v47b (05/12/2026, người dùng: "theo dõi một lúc theo tỉnh — mọi bệnh viện trong tỉnh — và tổng hợp gửi về theo lịch"): khối Theo dõi cả tỉnh
+     hiện ở MỌI chế độ khi chọn 1 tỉnh (trước chỉ chế độ Gói thầu). Máy chủ: wWatch {prov} ⇒ mọi chủ đầu tư (bệnh viện, TTYT, sở y tế) ghi tên tỉnh mới / cũ
+     ⇒ tin thầu có sản phẩm liên quan vào email sáng "Cập nhật thầu" (T2–T7) + nút chuông. */
+  function watchBar(i){
+    if(i==null || i<0 || !FU.auth()) return "";
+    ensureArea();
+    var ina=inArea(i), w=watched(i), nm=NEW[i][0];
+    return '<div class="mwat pkwb">'+(ina ? '<span class="st ok">'+esc(nm)+' thuộc địa bàn của bạn</span> <span class="cap">mọi bệnh viện trong tỉnh đã tự theo dõi — tin mới vào email sáng + nút chuông</span>'
+      : w ? '<span class="st ok">Đang theo dõi cả tỉnh '+esc(nm)+'</span> <span class="cap">mọi bệnh viện, TTYT trong tỉnh · tin mới vào email sáng (T2–T7) + nút chuông</span> <button class="lnk" type="button" data-pkw="0">Bỏ theo dõi</button>'
+      : '<button class="btn sm pri" type="button" data-pkw="1"'+(S.watchBusy?' disabled':'')+'>'+(S.watchBusy?'Đang lưu…':'Theo dõi cả tỉnh '+esc(nm))+'</button> <span class="cap">mọi bệnh viện, TTYT trong tỉnh — tin thầu có sản phẩm liên quan gửi về email sáng</span>')+
+      ' <button class="btn sm" type="button" data-pkw-now="1" title="Soát dữ liệu hệ thống đang có (12 tháng) và gửi ngay 1 email tình hình thầu của tỉnh này cho bạn">Gửi email ngay</button></div>';
+  }
+  document.addEventListener("click",function(e){
+    var b=e.target.closest("[data-pkw],[data-pkw-now]"); if(!b || sel<0) return;
+    e.preventDefault();
+    if(b.dataset.pkwNow){ SENDNOW.send("p:"+sel, {prov:NEW[sel][0], alias:NEW[sel][2].join(";")}, b); return; }
+    watch(sel, b.dataset.pkw==="1");
+  });
+  return { watchBar:watchBar, stats:stats, legend:legend, tipP:tipP, side:side, ensure:ensure, col:COL, deep:deep, sel:function(i){ selectProv(i); }, sum:function(){ return [periodLabel(), S.type==="all"?"mọi loại tin":TL[S.type]]; } };
 })();
 if(F.view==="pk"){ renderFilters(); refresh(); }
 PKG.deep();

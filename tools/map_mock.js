@@ -259,6 +259,11 @@ async function install(page, opt = {}) {
         if (p.on === '0') delete db.fol[p.no]; else db.fol[p.no] = { no: p.no, name: p.name, inv: p.inv, prov: p.prov, grp: p.grp, at: '2026-11-30 09:00:00', st: { mo: '', ky: '', kq: '', none: 0 } };
         return reply(route, url, { ok: true, no: p.no, on: p.on !== '0', name: p.name, inv: p.inv, queued: 'vào hàng đợi', state: { mo: '', ky: '', kq: '', none: 0 } }); }
       if (a === 'wNotifyNow') { db.nowCalls = (db.nowCalls || []).concat([p]); return reply(route, url, { ok: true, v: '1.0', ref: 'S0123456789', label: p.prov ? 'Tỉnh ' + p.prov : 'Bệnh viện Mắt Nghệ An', n: 5, total: 5, cnt: { tb: 1, mo: 1, kq: 2, kh: 1 } }); }
+      if (a === 'wMeet') { /* 04/12/2026: số liệu thầu kỳ họp — N (NPP dự) + bid (biên bản mở thầu: hạng giá NPP) */
+        return reply(route, url, { ok: true, cols: { N: ['b', 'pic', 'npp', 'lot', 'res', 'usd', 'appr', 'inv', 'prov', 'winner', 'why', 'bid', 'grp', 'close', 'spec'] },
+          N: [['IB2600099001', 'Viet Ha', 'Hùng Vĩ', 'PP1', 'P', 1200, '', 'Bệnh viện Mắt Hà Nội', 'Hà Nội', '', '', 90000000, 'Dao nhãn khoa', '2026-11-20', 'Nhãn khoa'],
+              ['IB2600099002', 'Viet Ha', 'Hùng Vĩ', 'PP1', 'P', 800, '', 'Bệnh viện Bạch Mai', 'Hà Nội', '', '', 50000000, 'Dao nhãn khoa', '2026-11-22', 'Nhãn khoa']],
+          bid: { IB2600099001: { n: 3, lots: { PP1: { n: 3, min: 90000000, npp: [['Hùng Vĩ', 1, 90000000]] } } }, IB2600099002: { n: 4, lots: { PP1: { n: 4, min: 40000000, npp: [['Hùng Vĩ', 3, 50000000]] } } } }, W: [], O: [], P: [] }); }
       if (a === 'wMkShare') { /* 03/12/2026: thị phần MANI từ kho Thị trường thầu (dữ liệu giả: tháng × tỉnh × nhóm SP) */
         const ym = []; const d0 = new Date(); for (let i = 0; i < 14; i++) { const x = new Date(d0.getFullYear(), d0.getMonth() - i, 1); ym.push(x.getFullYear() * 100 + x.getMonth() + 1); }
         const rows = []; ['Hà Nội', 'Nghệ An', 'Hồ Chí Minh', 'Cần Thơ', 'Đà Nẵng'].forEach((pv, j) => ym.forEach((m, i) => {

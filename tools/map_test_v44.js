@@ -1,0 +1,52 @@
+/* Kiểm thử Tender Map v44 (04/12/2026): ① khối tóm tắt — chọn sản phẩm, hãng / chủ đầu tư dẫn đầu theo KQTT mọi hãng (không còn MANI 100%)
+   ② Theo dõi thầu — bấm nút "Đã trúng" / "Trượt thầu" ra đúng danh sách.
+   Chạy:  python3 -m http.server 8771 (ở gốc repo)  rồi  NODE_PATH=$(npm root -g) node tools/map_test_v44.js [thư mục ảnh] */
+const { chromium } = require('playwright');
+const path = require('path'), fs = require('fs');
+const mock = require('./map_mock');
+const BASE = process.env.BASE || 'http://localhost:8771';
+const OUT = process.argv[2] || path.join(__dirname, '.shots');
+fs.mkdirSync(OUT, { recursive: true });
+let fails = 0;
+const ok = (c, m) => { console.log((c ? '✅ ' : '❌ ') + m); if (!c) fails++; };
+const fuRow = (id, hosp, prov, stage, name) => ['2026-11-28 09:00:00', id, 1, 'Viet Ha', '', '', hosp, prov, '', 'Gói dao ' + id, '', 'dao', 'MSL28SH 500', 500, 0, stage, name, '', '', JSON.stringify([{ code: 'MSL28SH', qty: 500, kind: 'dao' }]), 'r' + id, 'Tender Map', '', 'Viet Ha'];
+
+(async () => {
+  const b = await chromium.launch();
+  const ctx = await b.newContext({ serviceWorkers: 'block', viewport: { width: 1440, height: 900 } });
+  await ctx.addInitScript(() => { try { localStorage.setItem('tm_tour_v1', '1'); } catch (e) {} });
+  const page = await ctx.newPage(), errs = [];
+  page.on('pageerror', e => errs.push(e.message));
+  const m = await mock.install(page, {});
+  m.db.fu.push(fuRow('T1', 'Bệnh viện Mắt Nghệ An', 'Nghệ An', 7, 'Đã trúng thầu'), fuRow('T2', 'Bệnh viện Bạch Mai', 'Hà Nội', 8, 'Trượt thầu'), fuRow('T3', 'Bệnh viện Mắt Hà Nội', 'Hà Nội', 4, 'Đã gửi báo giá'));
+  await page.addInitScript(o => { try { localStorage.setItem('mmh_tk', JSON.stringify({ tk: o.tk, exp: Date.now() + 864e5, user: { pic: 'Giang', email: 'mmh.product@manimedicalhanoi.com' } })); } catch (e) {} }, { tk: m.db.tk });
+  await page.goto(BASE + '/map/index.html');
+  await page.waitForFunction(() => window.WINMAP && WINMAP.pkgs().length > 0 && document.getElementById('load').style.display === 'none', null, { timeout: 20000 });
+  await page.waitForSelector('#sb .facts .psg button', { timeout: 15000 });
+  const t1 = await page.evaluate(() => ({ g: [...document.querySelectorAll('#sb .psg button')].map(x => x.textContent), txt: document.querySelector('#sb .facts').innerText }));
+  ok(t1.g.length >= 2 && /Dao/.test(t1.g[0]), 'nút chọn sản phẩm: ' + t1.g.join(' · '));
+  ok(/Hãng dẫn đầu/.test(t1.txt) && /Alcon/.test(t1.txt) && !/MANI 100%/.test(t1.txt), 'hãng dẫn đầu theo KQTT mọi hãng (không còn MANI 100%)');
+  ok(/Chủ đầu tư dẫn đầu/.test(t1.txt), 'có chủ đầu tư dẫn đầu');
+  await page.locator('#sb .facts').screenshot({ path: path.join(OUT, 'v44_dao.png') });
+  await page.click('#sb .psg button[data-psg="chi"]');
+  await page.waitForTimeout(400);
+  const t2 = await page.evaluate(() => document.querySelector('#sb .facts').innerText);
+  ok(/Ethicon/.test(t2) && /sợi/.test(t2), 'đổi sang Chỉ khâu ⇒ hãng Ethicon, đơn vị sợi');
+  await page.locator('#sb .facts').screenshot({ path: path.join(OUT, 'v44_chi.png') });
+  console.log(t2);
+  /* ② Theo dõi thầu */
+  await page.evaluate(() => { localStorage.setItem('tm_view', 'fu'); });
+  await page.reload();
+  await page.waitForFunction(() => window.WINMAP && WINMAP.pkgs().length > 0 && document.getElementById('load').style.display === 'none', null, { timeout: 20000 });
+  await page.waitForSelector('#sb [data-stc="7"]', { timeout: 15000 });
+  for (const [k, nm] of [[7, 'Đã trúng'], [8, 'Trượt']]) {
+    await page.click('#sb [data-stc="' + k + '"]');
+    await page.waitForTimeout(400);
+    const r = await page.evaluate(() => ({ n: document.querySelectorAll('#sb .fpg .fuc').length, h: (document.querySelector('#sb h3') || {}).textContent, chip: (document.querySelector('#sb [data-stc].on b') || {}).textContent }));
+    ok(r.n >= 1 && +r.chip === r.n, nm + ': nút ' + r.chip + ' ⇒ danh sách ' + r.n + ' gói (' + r.h + ')');
+    await page.screenshot({ path: path.join(OUT, 'v44_fu' + k + '.png') });
+  }
+  ok(!errs.length, 'không lỗi JS' + (errs.length ? ': ' + errs.join(' | ') : ''));
+  await b.close();
+  console.log(fails ? fails + ' lỗi' : 'Tất cả đạt'); process.exit(fails ? 1 : 0);
+})();

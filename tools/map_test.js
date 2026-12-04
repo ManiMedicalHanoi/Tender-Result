@@ -216,7 +216,7 @@ async function pickPer(page, v) {
   const zi = await page.evaluate(() => ({ min: document.getElementById('legend').classList.contains('min'), fd: document.querySelectorAll('.fd').length, hm: document.querySelectorAll('.hm').length }));
   ok(zi.min && zi.fd > 0, `Nghệ An: chú giải thu gọn, ${zi.hm} bệnh viện có gói + ${zi.fd} chấm xám cơ sở công lập`);
   const ps = await page.$eval('.facts', e => e.innerText.replace(/\s+/g, ' '));
-  ok(/Cơ sở y tế \d+ BV công lập · \d+ TTYT/.test(ps) && /Thầu dao \d+ cơ sở trúng dao · KQTT \d{2}\/\d{4} – \d{2}\/\d{4}/.test(ps) && /Dẫn đầu .+ · \d+ gói · [\d.]+ dao/.test(ps) && /Hãng dẫn đầu \S+ (<1|\d+)%/.test(ps),
+  ok(/Cơ sở y tế \d+ BV công lập · \d+ TTYT/.test(ps) && /Thầu dao \d+ chủ đầu tư có kết quả · [\d.]+ cái trúng · MANI \d+%/.test(ps) && /Chủ đầu tư dẫn đầu .+ · [\d.]+ cái/.test(ps) && /Hãng dẫn đầu 1\. \S+ (<1|\d+)%/.test(ps),
     'tóm tắt tỉnh (dòng điểm chính, không còn đoạn văn): ' + ps.slice(0, 260));
   ok(await page.evaluate(() => { const k = document.querySelector('#sb .kpis'), f = document.querySelector('#sb .facts'); return !!k && !!f && (k.compareDocumentPosition(f) & Node.DOCUMENT_POSITION_FOLLOWING) && !document.querySelector('.psum'); }), 'bảng bên tỉnh: ô số ở trên cùng, rồi dòng điểm chính');
   const bm = await page.$$eval('.hcard .bm', e => e.map(x => x.textContent));

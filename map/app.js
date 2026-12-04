@@ -1435,28 +1435,46 @@ function renderHosp(){
    ① số cơ sở theo danh mục (bệnh viện công lập, TTYT, PKĐK khu vực, tư nhân) ② thầu DAO mọi thời gian có dữ liệu (KQTT thị trường + 2 NPP, bỏ trùng TBMT):
    số cơ sở có gói trúng dao, cơ sở nhiều gói nhất (số gói, số dao) ③ hãng chiếm tỉ trọng lớn nhất theo SỐ LƯỢNG dao trúng trong kỳ đang lọc (bỏ qua bộ lọc nguồn / hãng). */
 function monTxt(k){ return k ? "tháng "+(k%100)+"/"+Math.floor(k/100) : "—"; }
+var PSG={g:(function(){ try{ return localStorage.getItem("tm_psg")||""; }catch(_){ return ""; } })()};
+document.addEventListener("click",function(e){ var b=e.target.closest("[data-psg]"); if(!b) return; PSG.g=b.dataset.psg; try{ localStorage.setItem("tm_psg",PSG.g); }catch(_){} if(typeof refresh==="function") refresh(); });
 function psumHtml(){
   var inP=function(ni, oi){ return ni!=null && ni>=0 && SCOPE.inProv(ni, oi) && (sel<0 || (ni===sel)); };
   var nb=0, nt=0, nk2=0, npv=0;
   FAC.forEach(function(f){ if(!inP(f.ni, f.oi) || (sel>=0 && selOld && f.oi && f.oi!==selOld)) return; if(isPv(f)) npv++; else if(f.t==="bv") nb++; else if(f.t==="ttyt") nt++; else if(f.t==="pkkv") nk2++; });
   var fr=function(k,v){ return '<div class="fr"><span class="fk">'+k+'</span><span class="fv">'+v+'</span></div>'; };
   var html='<div class="facts">'+fr("Cơ sở y tế", '<b>'+nfmt(nb)+'</b> BV công lập · <b>'+nfmt(nt)+'</b> TTYT'+(nk2?' · '+nfmt(nk2)+' PKĐK KV':'')+(npv?' · <b>'+nfmt(npv)+'</b> tư nhân':''));
-  if(!PKGS.length) return html+fr("Thầu dao", '<span class="na">Đang đọc dữ liệu thầu…</span>')+'</div>';
-  var a0=0, a1=0, fac={}, pk={}, q={}, by={}, tq=0;
-  PKGS.forEach(function(p){
-    if(p.npp==="KQTT" && p.sk){ if(!a0||p.sk<a0) a0=p.sk; if(p.sk>a1) a1=p.sk; }
-    if(p.res!=="Win" || !p.h || !inP(p.ni, p.oi) || (sel>=0 && selOld && p.oi!==selOld)) return;
-    var kq=0, inK=inPeriod(p);
-    p.items.forEach(function(it){ if(it.result!=="Win" || it.cat!=="dao") return; var v=+it.qty||0; kq+=v; if(inK){ var b=brandOf(it); by[b]=(by[b]||0)+v; tq+=v; } });
-    if(!kq) return; var k=p.h.key; fac[k]=p.h; pk[k]=(pk[k]||0)+1; q[k]=(q[k]||0)+kq;
-  });
-  var keys=Object.keys(fac).sort(function(a,b){ return pk[b]-pk[a] || q[b]-q[a]; }), top=keys[0], mt=function(k){ return k ? String(k%100).padStart(2,"0")+"/"+Math.floor(k/100) : "—"; };
-  html+=fr("Thầu dao", '<b>'+keys.length+'</b> cơ sở trúng dao · KQTT '+mt(a0)+' – '+mt(a1));
-  if(keys.length) html+=fr("Dẫn đầu", '<button class="lnk" type="button" data-h="'+esc(top)+'">'+esc(fac[top].name)+'</button> · <b>'+pk[top]+'</b> gói · <b>'+nfmt(q[top])+'</b> dao');
-  var bs=Object.keys(by).sort(function(a,b){ return by[b]-by[a]; });
-  if(tq){ var pc=function(b){ var v=by[b]/tq*100; return v<1?"<1%":Math.round(v)+"%"; }, b0=bs[0];
-    html+=fr("Hãng dẫn đầu", '<b>'+esc(b0)+' '+pc(b0)+'</b>'+(b0!=="MANI" ? (by.MANI ? ' · MANI '+pc("MANI") : ' · MANI chưa trúng') : (bs[1] ? ' · '+esc(bs[1])+' '+pc(bs[1]) : ''))+' <span class="na">· SL dao trúng, '+esc(periodLabel())+'</span>');
-  } else html+=fr("Hãng dẫn đầu", '<span class="na">Kỳ '+esc(periodLabel())+' chưa có dao trúng</span>');
+  /* v44 (04/12/2026, người dùng: "hãng dẫn đầu đang MANI 100% — sai; hãng / chủ đầu tư dẫn đầu phải theo sản phẩm, có nút chọn sản phẩm"):
+     trước đây đọc gói 2 NPP + Data xử lý (FY68 chỉ có hàng MANI ⇒ 100%), chỉ dao. Nay cùng nguồn với khung "Số lượng trúng thầu · thị phần MANI":
+     kho Thị trường thầu · MMH (wMkShare: rows tổng · hrows theo bệnh viện · brows theo hãng), KQTT muasamcong mọi hãng, theo SỐ LƯỢNG, kỳ + địa bàn + tỉnh đang xem. */
+  var d=COV.ms(), GL=DENT ? [["dao",TOPS.dao.name,TOPS.dao.u],["chi",TOPS.chi.name,TOPS.chi.u]] : COV.G5.map(function(g){ return [g[0], g[1].replace(/ nhãn khoa$/,""), g[2]]; });
+  if(!d) return html+fr("Thầu", '<span class="na">Đang đọc kho thị trường thầu…</span>')+'</div>';
+  var okP=function(r, C){ var ym=+r[C.ym], y=Math.floor(ym/100), mo=ym%100; if(!inPeriod({ sk:ym, fy:fyOf(ym), q:qOf(ym), approve:y+"-"+String(mo).padStart(2,"0")+"-15" })) return -1;
+    var ni=COV.msNi(r[C.prov]); return (ni<0 || (sel>=0 && ni!==sel) || !SCOPE.inProv(ni, "")) ? -1 : ni; };
+  var ix=function(cols){ var C={}; (cols||[]).forEach(function(c,i){ C[c]=i; }); return C; }, C1=ix(d.cols), CH=ix(d.hcols), CB=ix(d.bcols);
+  var T={}; d.rows.forEach(function(r){ var g=COV.msTop5(r[C1.spec]||"", r[C1.grp]||""); if(!g || okP(r, C1)<0) return; var x=T[g]=T[g]||{q:0,mq:0}; x.q+=+r[C1.q]||0; x.mq+=+r[C1.mq]||0; });
+  var have=GL.filter(function(g){ return T[g[0]] && T[g[0]].q>0; });
+  if(!have.length) return html+fr("Thầu", '<span class="na">Kỳ '+esc(periodLabel())+' chưa có kết quả trúng thầu</span>')+'</div>';
+  var pg=PSG.g; if(!have.some(function(g){ return g[0]===pg; })) pg=(F.cat!=="all" && have.some(function(g){ return g[0]===F.cat; })) ? F.cat : have[0][0];
+  var G=GL.filter(function(g){ return g[0]===pg; })[0], u=G[2], tot=T[pg];
+  html+='<div class="psg" role="tablist" aria-label="Xem theo sản phẩm">'+have.map(function(g){ return '<button type="button" data-psg="'+g[0]+'" class="'+(g[0]===pg?"on":"")+'" aria-pressed="'+(g[0]===pg)+'">'+esc(g[1])+'</button>'; }).join("")+'</div>';
+  var pc=function(v){ var x=tot.q?v/tot.q*100:0; return x<1&&x>0?"<1%":Math.round(x)+"%"; };
+  /* chủ đầu tư (bệnh viện) dẫn đầu theo số lượng */
+  var H={}; (d.hrows||[]).forEach(function(r){ if(COV.msTop5(r[CH.spec]||"", r[CH.grp]||"")!==pg) return; var ni=okP(r, CH); if(ni<0) return;
+    var k=ni+"|"+r[CH.name], x=H[k]=H[k]||{ni:ni, nm:r[CH.name], src:r[CH.src], q:0, mq:0}; x.q+=+r[CH.q]||0; x.mq+=+r[CH.mq]||0; });
+  var hs=Object.keys(H).map(function(k){ return H[k]; }).sort(function(a,b){ return b.q-a.q; });
+  html+=fr("Thầu "+esc(G[1].toLowerCase()), '<b>'+nfmt(hs.length)+'</b> chủ đầu tư có kết quả · <b>'+nfmt(tot.q)+'</b> '+u+' trúng · MANI <b>'+pc(tot.mq)+'</b>');
+  if(hs.length){
+    html+=fr("Chủ đầu tư dẫn đầu", hs.slice(0,3).map(function(x){ var h=COV.hospOf(x.ni, x.nm) || (x.src ? COV.hospOf(x.ni, x.src) : null);
+      return (h ? '<button class="lnk" type="button" data-h="'+esc(h.key)+'">'+esc(x.nm)+'</button>' : esc(x.nm))+' · <b>'+nfmt(x.q)+'</b> '+u+' ('+pc(x.q)+(x.mq?', MANI '+Math.round(x.mq/x.q*100)+'%':'')+')'; }).join('<br>'));
+  }
+  /* hãng dẫn đầu theo số lượng */
+  if(!d.brows) html+=fr("Hãng dẫn đầu", '<span class="na">Máy chủ đang cập nhật số liệu theo hãng — mở lại sau ít phút</span>');
+  else {
+    var B={}; d.brows.forEach(function(r){ if(COV.msTop5(r[CB.spec]||"", r[CB.grp]||"")!==pg || okP(r, CB)<0) return; var b=r[CB.brand]||"Chưa rõ hãng"; B[b]=(B[b]||0)+(+r[CB.q]||0); });
+    var bs=Object.keys(B).sort(function(a,b){ return B[b]-B[a]; }), ri=bs.indexOf("MANI");
+    html+=fr("Hãng dẫn đầu", bs.slice(0,3).map(function(b,i){ return (i+1)+'. <b>'+esc(b)+'</b> '+pc(B[b])+' · '+nfmt(B[b])+' '+u; }).join('<br>')+
+      (ri>2 ? '<br>MANI hạng '+(ri+1)+' · '+pc(B.MANI) : ri<0 ? '<br>MANI chưa trúng' : '')+'<br><span class="na">'+esc(periodLabel())+' · KQTT muasamcong mọi hãng · theo số lượng</span>');
+  }
   return html+'</div>';
 }
 function renderSide(){
@@ -2409,7 +2427,8 @@ var FU=(function(){
     sub.textContent = "Gói thầu / mua sắm đang theo dõi theo địa bàn"+(S.at?" · đọc lúc "+S.at:"");
     if(!a){ SB.innerHTML=loginHtml(false)+'<div class="note">Mỗi lần cập nhật được lưu thành 1 dòng mới (giữ đủ lịch sử từng giai đoạn) trong sheet ẩn "FOLLOW UP TENDER" của file CRM Surgical.</div>'; return; }
     var all=items(), inProv=function(c){ return sel<0 || c.f.ni===sel; };
-    var base=all.filter(function(c){ return pass(c,true) && inProv(c); }), list=base.filter(function(c){ return pass(c); });
+    /* v44 (04/12/2026): đã chọn 1 nút giai đoạn ⇒ không lọc thêm Đang theo dõi / Thành công (trước: Đã trúng 7, Trượt 17 mà danh sách trống) */
+    var base=all.filter(function(c){ return pass(c,true,{nf:S.stage?1:0}) && inProv(c); }), list=base.filter(function(c){ return pass(c); });
     var html='<div class="stbar in">'+barHtml()+'</div>'+(S.err?'<div class="note err">'+esc(S.err)+'</div>':'')+(S.loading&&!S.loaded?'<div class="note">Đang đọc dữ liệu theo dõi thầu…</div>':'');
     var fac={}, dao=0, chi=0, oth=0, wk=0, t7=Date.now()-7*864e5;
     list.forEach(function(c){ fac[c.f.id]=1; dao+=qtyOf(c,"dao"); chi+=qtyOf(c,"chi"); oth+=qtyOf(c,"ghim")+qtyOf(c,"hook")+qtyOf(c,"forcep"); });

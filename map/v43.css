@@ -261,3 +261,21 @@ body.v43on{overflow:hidden}
 .v51rev b{font-size:14px}
 .v51rev.won b{color:#1E6B3A}.v51rev.lost b{color:#A8433F}.v51rev.est b{color:var(--navy)}
 @media (max-width:720px){ .v51tabs button{font-size:11px;padding:5px 2px;gap:3px} .v51tabs button i{width:14px;height:14px} }
+/* v52 (05/12/2026): tầng Thị trường còn lại + Gói thầu theo giai đoạn */
+.v43rev i.r,.v43rt i.r{background:#E7E6E6;outline:1px solid #D3D7DC;outline-offset:-1px}
+.v43rt.r5{grid-template-columns:repeat(5,1fr)}
+.v43rt.r5.sm{grid-template-columns:repeat(3,1fr)}
+.rvt th.rr{color:var(--t3)}
+.v52wk{border-top:1px dashed var(--line);padding-top:8px;margin-top:8px;line-height:1.55}
+.v52st{display:flex;align-items:stretch;gap:6px}
+.v52st .ar{align-self:center;color:var(--t3);font-size:18px}
+.v52st button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:1px solid var(--line);border-top:3px solid var(--sky);background:var(--sf);border-radius:10px;padding:9px 10px;text-align:left;cursor:pointer;font:inherit;color:inherit}
+.v52st button:hover{border-color:var(--sky)}
+.v52st button.kh{border-top-color:#9AA9BA}.v52st button.tb{border-top-color:var(--hn3)}.v52st button.mo{border-top-color:var(--hn4)}.v52st button.kq{border-top-color:var(--hn6)}
+.v52st em{font-style:normal;font-size:11px;color:var(--t3)}
+.v52st button>b{font-size:24px;line-height:1.1;font-variant-numeric:tabular-nums}
+.v52st button>span{font-size:13px;font-weight:600}
+.v52st small{font-size:11.5px;color:var(--t2);line-height:1.35}
+a.v43r{text-decoration:none;color:inherit}
+@media (max-width:720px){ .v52st{display:grid;grid-template-columns:1fr 1fr;gap:8px} .v52st .ar{display:none} .v43rt.r5{grid-template-columns:repeat(2,1fr)} }
+.v52st small b{font-size:inherit;color:var(--t1)}

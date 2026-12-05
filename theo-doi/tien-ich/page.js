@@ -21,7 +21,7 @@
     if (typeof b !== 'string' || (!W.allF && b.indexOf('caseKHKQ') < 0)) return b;
     try { const j = JSON.parse(b); (Array.isArray(j) ? j : [j]).forEach(q => (q.query || []).forEach(x => { x.filters = W.allF ? [] : (x.filters || []).filter(f => f.fieldName !== 'caseKHKQ'); })); return JSON.stringify(j); } catch (e) { return b; }
   };
-  W.setAll = v => { W.allF = !!v; return { ok: 1 }; };
+  W.setAll = v => { W.allF = !!v; W.srch = []; return { ok: 1 }; };
 
   window.fetch = function (input, init) {
     const u = typeof input === 'string' ? input : (input && input.url) || String(input || '');

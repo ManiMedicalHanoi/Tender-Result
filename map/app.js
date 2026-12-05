@@ -3151,7 +3151,7 @@ var FA=(function(){
    kết quả thầu (FU.results) + lần cập nhật của Sales 7 ngày. Nút chuông ở thanh trên: số = mục mới từ lần mở trước + gói theo dõi có kết quả chưa ghi.
    Bảng bên chế độ riêng (‹ để đóng); link thông báo ?new=1 mở thẳng. */
 /* ═════════ THÔNG BÁO ĐẨY (03/12/2026, người dùng: "cập nhật thông báo ra ngoài màn hình") ═════════
-   Tin thầu của tài khoản (gói / chủ đầu tư / tỉnh đang theo dõi, tự theo dõi HĐ hết hạn) + cập nhật trạng thái gói NPP của MANI đang dự thầu
+   Tin thầu của tài khoản (gói / chủ đầu tư / tỉnh đang theo dõi, tự theo dõi HĐ hết hạn) + cập nhật trạng thái MỌI gói Theo dõi thầu có số TBMT (v55: theo hồ sơ đã tải, không chỉ gói NPP của MANI dự)
    = đúng các dòng "Thông báo của bạn" (RH_Notify) ⇒ Training Hub v3.62 (RH_TenderPush.gs) gửi Web Push 5 phút / lần, 06:30–21:30 (ngoài giờ gộp sáng hôm sau).
    Bật: Mới cập nhật ▸ thẻ "Thông báo trên máy này" hoặc menu tên ▸ Bật thông báo thầu. iPhone / iPad: phải mở bằng app đã cài (Thêm vào MH chính). */
 var PUSH=(function(){
@@ -3194,16 +3194,16 @@ var PUSH=(function(){
   function card(){
     if(!can()) return "";
     var o=on(), ip=ios() && !standalone();
-    return '<div class="pshc'+(o?" on":"")+'"><div><b>Thông báo trên máy này</b><span>'+(o?"Đang bật · tin thầu bạn theo dõi và gói NPP của MANI đang dự thầu hiện ra màn hình (06:30–21:30)."
+    return '<div class="pshc'+(o?" on":"")+'"><div><b>Thông báo trên máy này</b><span>'+(o?"Đang bật · tin thầu bạn theo dõi và mọi gói đang theo dõi (có số TBMT) đổi trạng thái — đóng thầu, mở thầu, kết quả — hiện ra màn hình (06:30–21:30)."
       : ip ? "iPhone / iPad: Chia sẻ ▸ Thêm vào MH chính, mở Tender Map từ biểu tượng đó rồi bật."
-      : "Báo ra màn hình khi gói bạn theo dõi có tin mới, gói NPP của MANI đang dự thầu đổi trạng thái.")+'</span></div>'+
+      : "Báo ra màn hình khi gói bạn theo dõi có tin mới hoặc đổi trạng thái: đóng thầu, mở thầu, kết quả.")+'</span></div>'+
       '<button type="button" class="btn'+(o?"":" pri")+'" data-push="'+(o?"off":"on")+'"'+(S.busy?" disabled":"")+'>'+(S.busy?"Đang bật…":o?"Tắt":"Bật")+'</button></div>';
   }
   /* lời mời 1 lần / máy sau khi đăng nhập (không dùng confirm) */
   function nudge(){
     try{ if(on() || localStorage.getItem("tm_push_ask") || !can() || (window.Notification && Notification.permission==="denied") || document.getElementById("pshn") || (typeof GATE!=="undefined" && GATE.on())) return; }catch(_){ return; }
     var d=document.createElement("div"); d.id="pshn"; d.className="pshn"; d.setAttribute("role","dialog"); d.setAttribute("aria-label","Bật thông báo thầu");
-    d.innerHTML='<b>Bật thông báo thầu trên máy này?</b><span>Gói bạn theo dõi có tin mới, gói NPP của MANI đang dự thầu đổi trạng thái ⇒ báo ra màn hình như tin nhắn.</span>'+
+    d.innerHTML='<b>Bật thông báo thầu trên máy này?</b><span>Gói bạn theo dõi có tin mới hoặc đổi trạng thái (đóng thầu, mở thầu, kết quả) ⇒ báo ra màn hình như tin nhắn.</span>'+
       '<div><button type="button" class="btn pri" data-pn="on">Bật</button><button type="button" class="btn" data-pn="later">Để sau</button></div>';
     document.body.appendChild(d);
     d.addEventListener("click",function(e){ var b=e.target.closest("[data-pn]"); if(!b) return; try{ localStorage.setItem("tm_push_ask", String(Date.now())); }catch(_){} d.remove(); if(b.dataset.pn==="on") enable(); });

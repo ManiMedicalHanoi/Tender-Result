@@ -276,6 +276,16 @@ async function install(page, opt = {}) {
           ['khmt', 'PL2600333333', 'Kế hoạch LCNT vật tư y tế 2027 (chỉ khâu, dao mổ, ghim da)', '2026-10-30', 6000000000, 0, '', '', 'Bệnh viện Mắt Nghệ An', '', 's', '', '']];
         return reply(route, url, { ok: true, v: '1.0', prov: p.prov, from: p.from, cols: ['type', 'no', 'name', 'date', 'price', 'win', 'winner', 'form', 'inv', 'close', 'rel', 'npp', 'doc'], rows: R, total: R.length, watch: false }); }
       /* 30/11/2026 — Theo dõi 1 gói đến khi có kết quả (MMH_WatchFollow.gs) */
+      if (a === 'wSum') { db.sumCalls = (db.sumCalls || []).concat([p]); if (p.tk !== db.tk) return reply(route, url, { ok: false, code: 'AUTH', error: 'Cần đăng nhập.' });
+        const T = (k) => ({ won: 9000 * k, nw: 2000 * k, bid: 5000 * k, exp: 7000 * k, no: 3000 * k, mkt: 60000 * k, rest: 36000 * k,
+          g: { 'MK-DAO': { won: 6000 * k, bid: 3000 * k, exp: 4000 * k, no: 2000 * k, mkt: 35000 * k }, 'MK-CHI': { won: 3000 * k, bid: 2000 * k, exp: 3000 * k, no: 1000 * k, mkt: 25000 * k } } });
+        const L = (n, st, pic) => Array.from({ length: n }, (_, i) => ['IB26000' + (10 + i), 'Bệnh viện Mắt mẫu ' + (i + 1), 'Nghệ An', pic || (i % 2 ? 'Viet Ha' : 'Khang'), '2026-11-' + String(10 + i).padStart(2, '0'), 'Ghi chú ' + (i + 1), 'MK-DAO', st || '', 1000 * i]);
+        return reply(route, url, { ok: true, v: '1.0', line: p.line, fy: 'FY68', revAt: '05/12/2026 07:17', rate: 26000,
+          rev: { tot: T(2), pics: { 'Viet Ha': T(1), Khang: T(1) }, week: { n: 4, exp: 12000, q: { 'MK-DAO': 600, 'MK-CHI': 240 }, nHosp: 3 }, weekPics: { 'Viet Ha': { n: 2, exp: 6000, q: { 'MK-DAO': 300 }, nHosp: 2 } },
+            gname: { 'MK-DAO': 'Dao nhãn khoa', 'MK-CHI': 'Chỉ khâu nhãn khoa' }, unit: { 'MK-CHI': 'sợi' } },
+          stages: { line: p.line, from: '2026-09-01', cols: ['b', 'inv', 'prov', 'pic', 'date', 'note', 'grp', 'st', 'usd'],
+            kh: { n: 7, by: { 'Viet Ha': 4, Khang: 3 }, usd: 0, list: L(7) }, tb: { n: 5, by: { 'Viet Ha': 3, Khang: 2 }, usd: 0, list: L(5) },
+            mo: { n: 3, by: { 'Viet Ha': 2, Khang: 1 }, usd: 21000, list: L(3) }, kq: { n: 12, by: { 'Viet Ha': 7, Khang: 5 }, usd: 0, win: 5, lose: 2, oth: 5, list: L(12, 'win') } } }); }
       if (a === 'wFollows') return reply(route, url, { ok: true, v: '1.0', items: Object.values(db.fol || (db.fol = {})) });
       if (a === 'wFollow') { db.folCalls = (db.folCalls || []).concat([p]); db.fol = db.fol || {};
         if (p.on === '0') delete db.fol[p.no]; else db.fol[p.no] = { no: p.no, name: p.name, inv: p.inv, prov: p.prov, grp: p.grp, at: '2026-11-30 09:00:00', st: { mo: '', ky: '', kq: '', none: 0 } };

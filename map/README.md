@@ -303,3 +303,25 @@ Quần đảo Hoàng Sa (Đà Nẵng) và Trường Sa (Khánh Hòa) vẽ bằng
 - **Link hồ sơ theo bước**: mỗi tab Kế hoạch · Mời thầu · Mở thầu · Kết quả của gói có dòng *Tài liệu* (file đã tải + Trang gói ↗), chấm xanh trên tab có tài liệu, dải *Hồ sơ* dưới thẻ mở nhanh KHLCNT · HSMT · biên bản · kết quả; gói cũ hơn cũng có link.
   Backend tender-info `MMH_WatchPipe.gs` v1.1 gửi phần `s` + trang gói `pg`; chưa có ⇒ đoán theo tên tài liệu.
 - Kiểm thử: `PHOTO=<jpg> TILE=<png> NODE_PATH=$(npm root -g) node tools/map_test_v52.js [thư mục ảnh]`.
+
+## Cập nhật 05/12/2026 — v53: gọn thanh trên · doanh số 1 dòng · tab chi tiết cơ sở · Tiềm năng & hoạt động
+
+- Giá trị / Số lượng và VND / USD chuyển vào **Bộ lọc** (khác mặc định thì hiện nhãn dưới thanh trên).
+- Khung **Doanh số ước tính** mặc định 1 dòng số tổng (Chắc chắn · Đang dự thầu · Kỳ vọng · Chưa cập nhật), bấm ▾ mở bảng, "Thu gọn ▴" (nhớ `tm_rv_min`).
+- Chi tiết cơ sở chia **tab**: Gói thầu · Lịch sử trúng thầu · Sales & doanh số · Thông tin (nhớ trong phiên `tm_dtab`). Lịch sử trúng thầu có link hồ sơ đã tải (nối theo số TBMT).
+- Thẻ tóm tắt che chấm bệnh viện ⇒ bản đồ tự dịch cho chấm nằm ở phần trống.
+- Danh sách Khách đã tiếp cận / khách ở tỉnh: nút **Xếp theo** Sao tiềm năng · Dung lượng lớn ⇒ nhỏ (`tm_act_srt`).
+- **Hoạt động ▸ Tiềm năng & hoạt động** (`POT`, mặc định): bản đồ tô theo dung lượng thị trường / năm (nhu cầu × giá trúng TB), số trên tỉnh = % dung lượng Sales đã gặp trong kỳ;
+  bảng bên: 4 số chính, **Hoạt động Sales vào nhóm khách hàng nào** (theo sao hoặc tình trạng thầu: so tỉ trọng dung lượng ⇄ tỉ trọng lượt, cả lượt vào khách ngoài kho thầu),
+  tỉnh xếp theo phần chưa tiếp cận, bệnh viện lớn chưa gặp. Theo kỳ / PIC / loại lượt ở thanh trên.
+
+## Cập nhật 05/12/2026 — v54: thị phần theo mọi gói còn hiệu lực · sao theo sản phẩm · địa bàn khác cùng tỉnh
+
+- **Thị phần + Đang hiệu lực** = cộng MỌI gói còn hiệu lực theo số lượng từng hãng (backend `MMH_WatchMkFac.gs` v1.1: `brA` · `qA` · `qAM` · `aEst` · `aEnd` · `nA`;
+  gói chưa có ngày hết hạn ⇒ ngày phê duyệt + thời gian thực hiện, chưa rõ thì 12 tháng — dấu `~`). Không có gói còn hiệu lực ⇒ gói gần nhất.
+- **Sao theo từng sản phẩm** (`HSUM.prodH`): "Chỉ ★★★★★ 1.792 · Dao ★★ 4" ở tiêu đề cơ sở, thẻ tóm tắt và mọi danh sách; Tiềm năng & hoạt động có bộ chọn sản phẩm (`tm_pot_pg`).
+- **Địa bàn khác cùng tỉnh** (`#hnear`, máy tính góc trên-phải bản đồ; điện thoại cuối thẻ): theo nhóm SP, xếp sao ⇒ HĐ sắp hết ⇒ nhu cầu; bấm để mở.
+- Bấm **Theo dõi** khi tên chủ đầu tư chưa chắc ⇒ mở tab Gói thầu, tô vàng danh sách tên để chọn (cơ sở không có mã danh mục: chọn tên = theo dõi thẳng tên đó).
+- Tab Kết quả: "MANI trúng" chỉ khi hàng MANI; hàng hãng khác do NPP của MMH trúng ghi riêng kèm tên mặt hàng + hãng; doanh số MMH chỉ cộng hàng MANI (backend `MMH_WatchPipe` v1.2).
+- Dao nhãn khoa chỉ nhận đơn giá / cái > 40.000 đ và < 300.000 đ (backend `wtqStrict_` + kho thị trường `build.mjs`).
+- Kiểm thử: `tools/map_test_v53.js`, `tools/map_test_v54.js`.

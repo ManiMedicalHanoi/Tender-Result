@@ -69,7 +69,7 @@ async function run(b, mobile) {
     await page.evaluate(() => { localStorage.setItem('tm_act_cov', 'all'); WINMAP.setF({ view: 'act' }); }); await page.waitForTimeout(800);
     await page.evaluate(() => { const b = [...document.querySelectorAll('#sb [data-cov]')].find(x => /đã tiếp cận/.test(x.textContent)); if (b) b.click(); }); await page.waitForTimeout(500);
     await page.evaluate(() => { const b = document.querySelector('#sb [data-cov="all"]'); if (b) b.click(); }); await page.waitForTimeout(600);
-    const cq = await page.evaluate(() => [...document.querySelectorAll('#sb .capq')].slice(0, 4).map(x => x.closest('.it,li').querySelector('.a,.nm').innerText));
+    const cq = await page.evaluate(() => [...document.querySelectorAll('#sb .v54ps')].slice(0, 4).map(x => x.closest('.it,li').querySelector('.a,.nm').innerText));
     console.log('    ' + cq.join(' | '));
     ok(cq.length > 0, 'Hoạt động: dung lượng thị trường cạnh tên + sao (' + cq.length + ' dòng)');
     await page.locator('#sb').screenshot({ path: path.join(OUT, 'v52_act.png') });

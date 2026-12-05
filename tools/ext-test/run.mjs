@@ -8,7 +8,7 @@ import path from 'node:path';
 
 const EXT = path.resolve('theo-doi/tien-ich'), OUT = path.resolve('ext-out');
 fs.mkdirSync(OUT, { recursive: true });
-const NOS = (process.env.NO || 'IB2500491794 PL2500276110').split(/[ ,]+/).filter(Boolean);
+const NOS = (process.env.NO || 'IB2500491794 PL2500276110 IB2600537766').split(/[ ,]+/).filter(Boolean);
 const say = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
 const jobs = NOS.map((no, i) => ({ key: 'k' + i, type: /^PL/.test(no) ? 'khmt' : 'kqdt', no, investor: '', name: no, info: {} }));
 const R = { files: [], done: [], agentPut: [], hello: 0 };

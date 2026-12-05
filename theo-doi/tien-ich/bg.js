@@ -274,13 +274,25 @@ async function ensureValues(url, re, tabs) {
 /* gõ số ⇒ chờ kết quả tìm kiếm (trang có thể chuyển trang) ⇒ { hit, url } | { none } */
 const Pq = (fn, ...a) => P(fn, ...a).catch(() => null);    // lệnh bị cắt vì trang đang chuyển ⇒ null, hỏi lại
 async function search(no, plan) {
-  await nav(HOME);
+  const r = await search1(no, plan);
+  if (!r.none || plan) return r;
+  // v1.5: không thấy ⇒ tìm lại bỏ mọi bộ lọc (gói kết quả nhập ngoài hệ thống)
+  say('  · ' + no + ' không thấy ⇒ tìm lại bỏ mọi bộ lọc');
+  await nav(HOME); await Pq('setAll', true);
+  try {
+    const r2 = await search1(no, plan, true);
+    if (r2.none) say('  · bỏ mọi bộ lọc vẫn không thấy (' + JSON.stringify(await Pq('srchDbg')).slice(0, 900) + ')');
+    return r2;
+  } finally { await Pq('setAll', false); }
+}
+async function search1(no, plan, all) {
+  if (!all) await nav(HOME);
   const pr = await P('prepSearch', plan);
   if (!pr || pr.err) throw new Error((pr && pr.err) || 'Trang chủ muasamcong chưa sẵn sàng');
   for (let i = 0; i < 3; i++) {
     await sleep(1500 + i * 2500);
     for (let k = 0; k < 2; k++) {
-      const t = await Pq('typeSearch', no, k === 1);
+      const t = await Pq('typeSearch', no, k === 1, !!all);
       if (!t || !t.ok) { if (k === 0 && t && t.err) throw new Error(t.err); continue; }
       const T = Date.now();
       while (Date.now() - T < (k ? 15000 : 20000)) {
@@ -291,7 +303,7 @@ async function search(no, plan) {
       }
     }
     say('  · tìm ' + no + ' chưa ra (' + JSON.stringify(await Pq('srchDbg')).slice(0, 300) + ')');
-    await nav(HOME); await Pq('prepSearch', plan);
+    await nav(HOME); if (all) await Pq('setAll', true); await Pq('prepSearch', plan);
   }
   throw new Error('Trang tìm kiếm muasamcong không phản hồi (thử 3 lần)');
 }
@@ -361,6 +373,12 @@ async function doJob(job, agent) {
       await attachments(c, 'kq', '');
       await excels(c, 'kq');
     }
+  }
+  // v1.5: trang "kết quả nhập ngoài hệ thống" chỉ có 1 trang = kết quả ⇒ tài liệu phần TBMT là của kết quả
+  if (/type=es-bide-contractor-input-result-other/.test(pk.url)) {
+    const kqT = t => /^Quyết định phê duyệt/.test(t) ? 'Quyết định phê duyệt KQLCNT' : t;
+    [c.files, c.agentFiles, c.docs].forEach(L => (L || []).forEach(x => { if (x.sec === 'tbmt' || x.tab === 'tbmt') { if (x.sec) x.sec = 'kq'; if (x.tab) x.tab = 'kq'; if (x.type) x.type = kqT(x.type); if (x.docType) x.docType = kqT(x.docType); } }));
+    if (!Object.keys(info.kqFields || {}).length) info.kqFields = info.fields;
   }
   let up = 0;
   for (const f of c.files) {

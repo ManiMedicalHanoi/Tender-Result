@@ -15,10 +15,15 @@
   const isSearch = u => /search/i.test(u) && /token=/.test(u);
   /* v1.4 (05/12/2026, như bot GitHub từ 21/11/2026): ô tìm kiếm trang chủ tự gắn bộ lọc caseKHKQ ≠ 1 ⇒ gói đăng kế hoạch + kết quả cùng lúc
      (Chỉ định thầu rút gọn, Chào giá trực tuyến rút gọn, Mua sắm trực tiếp…) không bao giờ hiện ⇒ "Không tìm thấy số". Bỏ bộ lọc này, giữ nguyên mã reCAPTCHA. */
+  /* v1.5 (05/12/2026): gói kết quả nhập ngoài hệ thống (chỉ định thầu / mua sắm trực tiếp không qua mạng) không thuộc loại "thông báo mời thầu"
+     ⇒ không thấy ⇒ bg.js tìm lại với W.allF = bỏ MỌI bộ lọc (bot GitHub làm như vậy, đã thử IB2600537766). */
   const dropK = b => {
-    if (typeof b !== 'string' || b.indexOf('caseKHKQ') < 0) return b;
-    try { const j = JSON.parse(b); (Array.isArray(j) ? j : [j]).forEach(q => (q.query || []).forEach(x => { x.filters = (x.filters || []).filter(f => f.fieldName !== 'caseKHKQ'); })); return JSON.stringify(j); } catch (e) { return b; }
+    if (typeof b !== 'string' || (!W.allF && b.indexOf('caseKHKQ') < 0)) return b;
+    try { const j = JSON.parse(b); (Array.isArray(j) ? j : [j]).forEach(q => (q.query || []).forEach(x => { x.filters = W.allF ? [] : (x.filters || []).filter(f => f.fieldName !== 'caseKHKQ'); })); return JSON.stringify(j); } catch (e) { return b; }
   };
+  // trang tìm kiếm chuyển sang trang kết quả (render=index) rồi mới gọi tìm ⇒ giữ cờ qua lần tải trang bằng sessionStorage
+  try { W.allF = sessionStorage.getItem('mmh_allF') === '1'; } catch (e) {}
+  W.setAll = v => { W.allF = !!v; W.srch = []; try { v ? sessionStorage.setItem('mmh_allF', '1') : sessionStorage.removeItem('mmh_allF'); } catch (e) {} return { ok: 1 }; };
 
   window.fetch = function (input, init) {
     const u = typeof input === 'string' ? input : (input && input.url) || String(input || '');
@@ -150,7 +155,8 @@
     return { ok: 1 };
   };
   const box = () => [...document.querySelectorAll('input[placeholder*="KHLCNT"]')].find(vis) || [...document.querySelectorAll('input[placeholder*="IB000202"]')].find(vis);
-  W.typeSearch = (no, btn) => {
+  W.typeSearch = (no, btn, all) => {
+    if (all !== undefined && !!all !== !!W.allF) W.setAll(all);
     const b = box(); if (!b) return { err: 'Không thấy ô tìm kiếm', info: W.info() };
     if (btn) {
       const wrap = b.closest('form') || (b.parentElement && b.parentElement.parentElement);
@@ -166,15 +172,16 @@
     const res = W.srch.filter(x => x.body.indexOf(no) >= 0 || x.u.indexOf(no) >= 0 || JSON.stringify((x.j || {}).page || {}).indexOf(no) >= 0).pop();
     if (!res) return null;
     const items = ((res.j || {}).page || {}).content || [];
-    const hit = items.find(x => String(x.notifyNo || x.planNo || '').toUpperCase().startsWith(no)) || items[0];
+    const RANK = ['es-notify-contractor', 'es-bide-contractor-input-result-other'], rk = x => { const i = RANK.indexOf(x.type); return i < 0 ? 9 : i; };
+    const hit = items.filter(x => String(x.notifyNo || x.planNo || '').toUpperCase().startsWith(no)).sort((a, b) => rk(a) - rk(b))[0] || (/^PL/.test(no) ? items[0] : null);
     if (!hit) return { none: true };
-    const a = document.querySelector('a[href*="render=detail"]');
+    const a = document.querySelector('a[href*="render=detail"][href*="&id=' + hit.id + '&"]') || document.querySelector('a[href*="render=detail"]');
     if (!a) return { hit, wait: 1 };
     let url = a.getAttribute('href');
     if (url && url.startsWith('/')) url = location.origin + url;
     return { hit, url };
   };
-  W.srchDbg = () => ({ n: W.srch.length, last: W.srch.slice(-3).map(x => x.u.slice(0, 120) + ' | ' + x.body.slice(0, 120)), info: W.info() });
+  W.srchDbg = () => ({ n: W.srch.length, allF: !!W.allF, last: W.srch.slice(-3).map(x => x.u.slice(0, 80) + ' | ' + x.body.slice(0, 400) + ' ⇒ ' + JSON.stringify(((x.j || {}).page || {}).totalElements)), info: W.info() });
 
   W.clickTab = async text => {
     const t = [...document.querySelectorAll('a,button,li,span,div,[role=tab]')].filter(e => vis(e) && txt(e) === text).pop();

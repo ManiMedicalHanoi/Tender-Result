@@ -6,7 +6,7 @@ on:
     paths: ['theo-doi/tien-ich/**', 'tools/ext-test/**', '.github/workflows/ext-test.yml']
   workflow_dispatch:
     inputs:
-      no: { description: 'Số TBMT / KHLCNT (cách nhau dấu cách)', required: false, default: 'IB2500491794 PL2500276110' }
+      no: { description: 'Số TBMT / KHLCNT (cách nhau dấu cách)', required: false, default: 'IB2500491794 PL2500276110 IB2600537766' }
 jobs:
   test:
     runs-on: ubuntu-latest

@@ -240,7 +240,9 @@ async function install(page, opt = {}) {
               kq: { no: 'IB2600512222-00', date: '2026-11-10', price: 900000000, win: 860000000, winner: 'CÔNG TY TNHH HÙNG VĨ' },
               lines: [{ g: 'Dao phẫu thuật nhãn khoa', it: 'Dao mổ phaco 2.8 mm', s: 'Dao mổ phaco 2.8mm', ev: { v: 'ok', c: ['MSL28AB', 'MSL28SH'], q: 500, u: 'cái', pu: 120000, b: ['dao rạch', '2.8 mm'] } }],
               npp: [{ npp: 'Hùng Vĩ', lot: 'Phần 1: Dao phaco', bid: 49000000, res: 'Win', winner: '', why: '', usd: 1900 }],
-              win: [{ grp: 'Dao nhãn khoa', code: 'MSL28SH', item: 'Dao mổ phaco 2.8 mm', qty: 500, unit: 'cái', price: 98000, who: 'Hùng Vĩ', end: '2027-11-10', usd: 1900 }], docs: [{ n: 'Danh sách hàng hóa', u: 'https://docs.google.com/spreadsheets/d/x' }], ev: { n: 1, ok: 1 } },
+              win: [{ grp: 'Dao nhãn khoa', code: 'MSL28SH', item: 'Dao mổ phaco 2.8 mm', qty: 500, unit: 'cái', price: 98000, who: 'Hùng Vĩ', end: '2027-11-10', usd: 1900 }],
+              docs: [{ n: 'Danh sách hàng hóa', u: 'https://docs.google.com/spreadsheets/d/x', s: 'kq' }, { n: 'Quyết định phê duyệt KQLCNT', u: 'https://drive.google.com/file/d/qd', s: 'kq' }, { n: 'HSMT - Chương V Yêu cầu kỹ thuật', u: 'https://drive.google.com/file/d/hsmt', s: 'tbmt' }, { n: 'Thông báo mời thầu', u: 'https://drive.google.com/file/d/tb', s: 'tbmt' }, { n: 'Biên bản mở thầu', u: 'https://drive.google.com/file/d/bb', s: 'mo' }],
+              pg: { tbmt: 'https://muasamcong.mpi.gov.vn/web/guest/contractor-selection?render=detail-v2&no=IB2600512222', kqdt: 'https://muasamcong.mpi.gov.vn/kq' }, ev: { n: 1, ok: 1 } },
             { b: 'IB2600599999', name: 'Mua chỉ khâu phẫu thuật mắt', date: '2026-11-18', stage: 'mo', rel: true, hs: 'read',
               tb: { no: 'IB2600599999-00', name: 'Mua chỉ khâu phẫu thuật mắt', date: '2026-11-18', price: 650000000, close: '2026-12-01' },
               lines: [{ g: 'Chỉ khâu nhãn khoa', it: 'Nylon 10/0 kim spatula 3/8', ev: { v: 'ok', c: ['1406', '2002'], q: 800, u: 'sợi', pu: 145000 } }, { g: 'Chỉ khâu nhãn khoa', it: 'Polyester 5/0 hai kim 6,5 mm', ev: { v: 'no', w: 'HSMT nêu polyester, 5-0, kim 6.5 mm — không mã MANI nào khớp đủ', q: 200, u: 'sợi' } }],
@@ -252,7 +254,7 @@ async function install(page, opt = {}) {
             { b: 'IB2600655555', name: 'Mua vật tư y tế tiêu hao đợt 2', date: '2026-12-01', stage: 'tb', rel: false, hs: 'agent', ag: 2,
               tb: { no: 'IB2600655555-00', date: '2026-12-01', price: 2100000000, close: '2026-12-10' }, lines: [], npp: [], win: [] },
             { b: 'PL2600333333', name: 'Kế hoạch LCNT vật tư y tế 2027', date: '2026-10-30', stage: 'kh', rel: true, hs: 'read',
-              kh: { no: 'PL2600333333', date: '2026-10-30', price: 6000000000 }, lines: [{ g: 'Ghim da (Manipler)', it: 'Kìm đính da 35 ghim', k: 'Quyết định phê duyệt KHLCNT', ev: { v: 'ok', c: ['AZ35WS'], q: 300, u: 'cái' } }], npp: [], win: [] }] }); }
+              kh: { no: 'PL2600333333', date: '2026-10-30', price: 6000000000 }, docs: [{ n: 'PL2600333333 - Quyết định phê duyệt KHLCNT', u: 'https://drive.google.com/file/d/kh' }], lines: [{ g: 'Ghim da (Manipler)', it: 'Kìm đính da 35 ghim', k: 'Quyết định phê duyệt KHLCNT', ev: { v: 'ok', c: ['AZ35WS'], q: 300, u: 'cái' } }], npp: [], win: [] }] }); }
       if (a === 'wPipe') { db.pipeCalls = (db.pipeCalls || []).concat([p]);
         return reply(route, url, { ok: true, bid: { IB2600599999: { n: 4, lots: { PP1: { n: 4, min: 80000000, npp: [['Hùng Vĩ', 2, 88000000]], top: [['CÔNG TY TNHH ABC', 80000000], ['CÔNG TY TNHH HÙNG VĨ', 88000000], ['CÔNG TY CP XYZ', 95000000]] } } } } }); }
       if (a === 'wWatch' && !p.prov) { db.watchCalls.push(p); db.watch = p.on === '0' ? null : { id: 'W1', active: true, types: ['khmt', 'tbmt', 'kqdt'], email: true }; return reply(route, url, { ok: true, watch: db.watch }); }

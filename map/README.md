@@ -333,3 +333,15 @@ Quần đảo Hoàng Sa (Đà Nẵng) và Trường Sa (Khánh Hòa) vẽ bằng
 - Thẻ "Thông báo trên máy này" + lời mời bật thông báo đổi chữ theo phạm vi mới.
 - Tiện ích "MMH Tải hồ sơ thầu" v1.4 (`theo-doi/tien-ich/page.js`): bỏ bộ lọc `caseKHKQ` khi tìm theo số, như bot GitHub ⇒ tìm được gói Chỉ định thầu rút gọn / Chào giá trực tuyến rút gọn /
   Mua sắm trực tiếp (trước báo "Không tìm thấy số … trên muasamcong"). Người đã cài: tải zip mới ▸ chrome://extensions ▸ nút tải lại.
+
+## Cập nhật 05/12/2026 — v56: tiến trình 8 bước theo dòng hàng · trang Xếp hạng bệnh viện (người dùng yêu cầu)
+- **Chi tiết bệnh viện ▸ tab đầu "Tiến trình"**: mỗi dòng hàng (dao · chỉ · ghim · hook · kìm; nha khoa theo nhóm SP) 1 thẻ — 8 bước:
+  Sales (Giới thiệu · Xây danh mục · Báo giá) ⇒ hệ thống tự cập nhật (Kế hoạch LCNT · Hồ sơ mời thầu · Mở thầu · Kết quả) ⇒ **Duy trì** (sau trúng thầu: phản hồi sử dụng, nhu cầu thêm).
+  Thẻ có sao + nhu cầu / năm + HĐ đến + MANI %, kỳ vọng Sales (SL · giá trị), cảnh báo "Có kết quả — Sales chưa cập nhật sau kết quả", nút Cập nhật đúng dòng hàng.
+  Sales cập nhật bước 1–3 sau kết quả gói trước ⇒ tính là chu kỳ mới (gói cũ chỉ ghi "gói trước … đã có kết quả").
+- **Biểu tượng dữ liệu từng bước** (thẻ gói thầu + Tiến trình): ✓ đã có / đã đọc · đồng hồ cát = hệ thống đang tải / đang đọc · màn hình = cần máy có VNeGP Agent · vòng nét đứt = chưa tới bước. Rê chuột xem lý do.
+- Thẻ gói: **Tổng hợp theo loại SP** đọc trong QĐ KHLCNT / HSMT (vd. Dao 4.000 cái · Chỉ 600 sợi, giá KH) — không cần mã; gói NPP của MMH dự: bảng **So với HSMT** (SL HSMT · SL NPP chào · giá dự thầu, % giá KH).
+- **Trang Xếp hạng BV** (nút "Xếp hạng BV"): chọn dòng hàng · tỉnh (gõ tìm) / toàn quốc · mức sao · "Chỉ BV chưa cập nhật" · cách xếp (sao + nhu cầu · nhu cầu · hạn HĐ);
+  thẻ số: số BV, đã có bước Sales, đã nhập kỳ vọng, nhu cầu / năm, có kết quả chưa cập nhật; **Doanh số kỳ vọng do Sales nhập** theo 5 dòng hàng (SL · BV · giá trị) + chỉ chỗ nhập; bảng top BV (bấm ⇒ mở BV ở tab Tiến trình).
+- Form Theo dõi thầu: bước 6 **Duy trì sau trúng thầu** (backend crm-surgical / crm-dental 05/12/2026) — chỉ chọn được khi gói đã trúng; ô SL đổi thành "Nhu cầu thêm".
+- Kiểm thử: `tools/map_test_v56.js` (bài cũ v44 / v47 còn 2 lỗi có sẵn từ trước — đổi tên mục, thứ tự khối).

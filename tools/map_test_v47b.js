@@ -11,6 +11,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '✅ ' : '❌ ') + m); if
   const ctx = await b.newContext(Object.assign({ serviceWorkers: 'block' }, devices['Pixel 7']));
   await ctx.addInitScript(() => { try { localStorage.setItem('tm_tour_v1', '1'); localStorage.setItem('tm_view', 'fu'); } catch (e) {} });
   const page = await ctx.newPage(), errs = []; page.on('pageerror', e => errs.push(e.message));
+  await page.addInitScript(() => { try { if (!sessionStorage.getItem('tm_dtab')) sessionStorage.setItem('tm_dtab', 'goi'); } catch (e) {} });   /* v56: tab mặc định Tiến trình — bài kiểm cũ xem tab Gói thầu */
   const m = await mock.install(page, {});
   m.db.pkMe = null;
   await page.addInitScript(o => { localStorage.setItem('mmh_tk', JSON.stringify({ tk: o.tk, exp: Date.now() + 864e5, user: { pic: 'Giang', email: 'mmh.product@manimedicalhanoi.com' } })); }, { tk: m.db.tk });

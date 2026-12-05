@@ -18,6 +18,8 @@ VNeGP Client Agent đang chạy ⇒ trang muasamcong gọi Agent lấy luôn fil
 
 **v1.4 (05/12/2026)**: `page.js` bỏ bộ lọc `caseKHKQ` trong yêu cầu tìm kiếm (giống bot GitHub từ 21/11/2026) — trước đây tiện ích không tìm thấy gói Chỉ định thầu rút gọn / Chào giá trực tuyến rút gọn / Mua sắm trực tiếp (đăng kế hoạch + kết quả cùng lúc).
 
+**v1.5 (05/12/2026)**: không thấy số ⇒ tìm lại bỏ MỌI bộ lọc (gói kết quả nhập ngoài hệ thống: chỉ định thầu / mua sắm trực tiếp không qua mạng, loại `es-bide-contractor-input-result-other`); kết quả lẫn hợp đồng ⇒ ưu tiên thông báo, mở đúng link theo `id`.
+
 **v1.3 (02/12/2026)**: file cần Agent lấy từ PHẦN CHẠY NỀN (`agentGet` trong `bg.js`) — Chrome / Edge mới chặn trang web gọi `localhost`
 ("truy cập mạng cục bộ") ⇒ trước đây báo "Agent không trả lời (Failed to fetch)". Agent chỉ nhận Origin muasamcong ⇒ quy tắc
 declarativeNetRequest (quyền `declarativeNetRequestWithHostAccess`) đặt Origin / Referer cho yêu cầu của tiện ích; trang gọi Agent chỉ còn dự phòng.

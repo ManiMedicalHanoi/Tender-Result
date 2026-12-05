@@ -274,7 +274,15 @@ async function ensureValues(url, re, tabs) {
 /* gõ số ⇒ chờ kết quả tìm kiếm (trang có thể chuyển trang) ⇒ { hit, url } | { none } */
 const Pq = (fn, ...a) => P(fn, ...a).catch(() => null);    // lệnh bị cắt vì trang đang chuyển ⇒ null, hỏi lại
 async function search(no, plan) {
-  await nav(HOME);
+  const r = await search1(no, plan);
+  if (!r.none || plan) return r;
+  // v1.5: không thấy ⇒ tìm lại bỏ mọi bộ lọc (gói kết quả nhập ngoài hệ thống)
+  say('  · ' + no + ' không thấy ⇒ tìm lại bỏ mọi bộ lọc');
+  await nav(HOME); await Pq('setAll', true);
+  try { return await search1(no, plan, true); } finally { await Pq('setAll', false); }
+}
+async function search1(no, plan, all) {
+  if (!all) await nav(HOME);
   const pr = await P('prepSearch', plan);
   if (!pr || pr.err) throw new Error((pr && pr.err) || 'Trang chủ muasamcong chưa sẵn sàng');
   for (let i = 0; i < 3; i++) {
@@ -291,7 +299,7 @@ async function search(no, plan) {
       }
     }
     say('  · tìm ' + no + ' chưa ra (' + JSON.stringify(await Pq('srchDbg')).slice(0, 300) + ')');
-    await nav(HOME); await Pq('prepSearch', plan);
+    await nav(HOME); if (all) await Pq('setAll', true); await Pq('prepSearch', plan);
   }
   throw new Error('Trang tìm kiếm muasamcong không phản hồi (thử 3 lần)');
 }

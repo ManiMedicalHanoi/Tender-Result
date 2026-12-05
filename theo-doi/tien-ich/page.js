@@ -15,10 +15,13 @@
   const isSearch = u => /search/i.test(u) && /token=/.test(u);
   /* v1.4 (05/12/2026, như bot GitHub từ 21/11/2026): ô tìm kiếm trang chủ tự gắn bộ lọc caseKHKQ ≠ 1 ⇒ gói đăng kế hoạch + kết quả cùng lúc
      (Chỉ định thầu rút gọn, Chào giá trực tuyến rút gọn, Mua sắm trực tiếp…) không bao giờ hiện ⇒ "Không tìm thấy số". Bỏ bộ lọc này, giữ nguyên mã reCAPTCHA. */
+  /* v1.5 (05/12/2026): gói kết quả nhập ngoài hệ thống (chỉ định thầu / mua sắm trực tiếp không qua mạng) không thuộc loại "thông báo mời thầu"
+     ⇒ không thấy ⇒ bg.js tìm lại với W.allF = bỏ MỌI bộ lọc (bot GitHub làm như vậy, đã thử IB2600537766). */
   const dropK = b => {
-    if (typeof b !== 'string' || b.indexOf('caseKHKQ') < 0) return b;
-    try { const j = JSON.parse(b); (Array.isArray(j) ? j : [j]).forEach(q => (q.query || []).forEach(x => { x.filters = (x.filters || []).filter(f => f.fieldName !== 'caseKHKQ'); })); return JSON.stringify(j); } catch (e) { return b; }
+    if (typeof b !== 'string' || (!W.allF && b.indexOf('caseKHKQ') < 0)) return b;
+    try { const j = JSON.parse(b); (Array.isArray(j) ? j : [j]).forEach(q => (q.query || []).forEach(x => { x.filters = W.allF ? [] : (x.filters || []).filter(f => f.fieldName !== 'caseKHKQ'); })); return JSON.stringify(j); } catch (e) { return b; }
   };
+  W.setAll = v => { W.allF = !!v; return { ok: 1 }; };
 
   window.fetch = function (input, init) {
     const u = typeof input === 'string' ? input : (input && input.url) || String(input || '');
@@ -166,9 +169,10 @@
     const res = W.srch.filter(x => x.body.indexOf(no) >= 0 || x.u.indexOf(no) >= 0 || JSON.stringify((x.j || {}).page || {}).indexOf(no) >= 0).pop();
     if (!res) return null;
     const items = ((res.j || {}).page || {}).content || [];
-    const hit = items.find(x => String(x.notifyNo || x.planNo || '').toUpperCase().startsWith(no)) || items[0];
+    const RANK = ['es-notify-contractor', 'es-bide-contractor-input-result-other'], rk = x => { const i = RANK.indexOf(x.type); return i < 0 ? 9 : i; };
+    const hit = items.filter(x => String(x.notifyNo || x.planNo || '').toUpperCase().startsWith(no)).sort((a, b) => rk(a) - rk(b))[0] || (/^PL/.test(no) ? items[0] : null);
     if (!hit) return { none: true };
-    const a = document.querySelector('a[href*="render=detail"]');
+    const a = document.querySelector('a[href*="render=detail"][href*="&id=' + hit.id + '&"]') || document.querySelector('a[href*="render=detail"]');
     if (!a) return { hit, wait: 1 };
     let url = a.getAttribute('href');
     if (url && url.startsWith('/')) url = location.origin + url;

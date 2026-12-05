@@ -11,9 +11,11 @@ let fails = 0;
 const EXP_ALL = process.env.EXP_ALL || '172 tr', EXP_THAU = process.env.EXP_THAU || '117 tr';
 const ok = (c, m) => { console.log((c ? '✅ ' : '❌ ') + m); if (!c) fails++; };
 
+/* v53: chi tiết cơ sở chia tab ⇒ trước khi bấm phần tử trong bảng bên, mở đúng tab chứa nó */
+async function showTab(page, sel) { await page.evaluate(s => { const e = document.querySelector(s), p = e && e.closest('.v53pane'); if (p && !p.classList.contains('on')) { const b = document.querySelector('#sb .v53tabs [data-dtab="' + p.dataset.dtab + '"]'); if (b) b.click(); } }, sel); }
 async function boot(b, ctxOpt, mopt, urlTail) {
   const ctx = await b.newContext(Object.assign({ serviceWorkers: 'block' }, ctxOpt));
-  if (!(mopt && mopt.tour)) await ctx.addInitScript(() => { try { localStorage.setItem('tm_tour_v1', '1'); } catch (e) {} });   // không tự mở hướng dẫn lần đầu
+  if (!(mopt && mopt.tour)) await ctx.addInitScript(() => { try { localStorage.setItem('tm_tour_v1', '1'); if (localStorage.getItem('tm_rv_min') == null) localStorage.setItem('tm_rv_min', '0'); } catch (e) {} });   // không tự mở hướng dẫn lần đầu
   const page = await ctx.newPage(), errs = [];
   if (process.env.THROTTLE) { const cdp = await ctx.newCDPSession(page); await cdp.send('Emulation.setCPUThrottlingRate', { rate: +process.env.THROTTLE }); }   // giả lập máy CI chậm
   page.on('pageerror', e => errs.push(e.message));
@@ -142,7 +144,7 @@ async function pickPer(page, v) {
   await page.evaluate(() => WINMAP.hosp('Mắt Nghệ An')); await page.waitForTimeout(500);
   const fr = await page.evaluate(() => ({ h: ([...document.querySelectorAll('#sb h3')].map(e => e.textContent).filter(t => /Doanh số ước tính/.test(t))[0] || '') + ' · ' + [...document.querySelectorAll('#sb .fa3 b')].map(e => e.textContent).join('|'), n: document.querySelectorAll('#sb .fat tr[data-fa-edit]').length, off: document.querySelectorAll('#sb .fat tr.off').length }));
   ok(/Doanh số ước tính FY68 .* · 100 tr\|0 đ\|0 đ$/.test(fr.h) && fr.n === 3 && fr.off === 1, `chi tiết cơ sở: mục "${fr.h.replace(/\s+/g, ' ')}" · ${fr.n} mã (${fr.off} chưa tính: ③ chưa có SL)`);
-  await page.click('#sb details.faoff > summary');                        // dòng chưa điền gom vào 1 dòng thu gọn (v21)
+  await showTab(page, '#sb details.faoff > summary'); await page.click('#sb details.faoff > summary');                        // dòng chưa điền gom vào 1 dòng thu gọn (v21)
   await page.click('#sb .fat tr.off');
   await page.waitForSelector('#fa-dlg:not([hidden]) #fa-qty');
   await page.fill('#fa-qty', '240'); await page.fill('#fa-start', '2027-01'); await page.selectOption('#fa-st', 'Đã gửi báo giá');
@@ -168,10 +170,10 @@ async function pickPer(page, v) {
   // ── đơn vị tiền VND ⇄ USD (tỷ giá cố định 26.400) ──
   await page.click('#rvbar [data-rv-ch="all"]');
   const vd = await page.$eval('#rvbar tr.tot td.r', e => e.textContent);
-  await page.click('#f-cur [data-v="usd"]');
+  await page.click('#f-more'); await page.click('#f-cur [data-v="usd"]'); await page.click('#fdrw-ok');   /* v53: VND / USD nằm trong Bộ lọc */
   const ud = await page.evaluate(() => ({ v: document.querySelector('#rvbar tr.tot td.r').textContent, kpi: [...document.querySelectorAll('#sb .kpi b')].map(e => e.textContent).filter(t => /\$/.test(t)).length, ls: localStorage.getItem('tm_cur') }));
   ok(/^\$[\d.,]+K?$/.test(ud.v) && ud.kpi > 0 && ud.ls === 'usd', `VND ⇄ USD: ${vd} ⇒ ${ud.v} (doanh số ước tính + ô số bảng bên), nhớ lựa chọn`);
-  await page.click('#f-cur [data-v="vnd"]');
+  await page.click('#f-more'); await page.click('#f-cur [data-v="vnd"]'); await page.click('#fdrw-ok');
   ok(await page.$eval('#rvbar tr.tot td.r', e => e.textContent) === vd, 'chuyển lại VND ⇒ số cũ');
   // ── Mới cập nhật (fuNews + gói theo dõi có kết quả + Sales 7 ngày) ──
   const nbg = await page.$eval('#news .n', e => e.hidden ? '' : e.textContent);
@@ -226,7 +228,7 @@ async function pickPer(page, v) {
   ok(!(await page.$eval('#legend', e => e.classList.contains('min'))), 'bấm "Chú giải" ⇒ mở lại');
   await page.click('#lg-t');                                         // thu gọn lại để không che chấm
   await page.click('.fd', { force: true });
-  await page.waitForSelector('.finfo');
+  await page.waitForSelector('.finfo', { state: 'attached' });
   ok(!(await page.$eval('#sb', e => /chưa có số giường/.test(e.textContent))), 'chấm xám ⇒ mở chi tiết cơ sở, không hiện "Quy mô" khi chưa có số liệu');
   // gói ngoài kỳ lọc ⇒ gợi ý "Xem Mọi năm"
   const oop = await page.evaluate(() => {
@@ -245,7 +247,7 @@ async function pickPer(page, v) {
   ok(/Mắt Nghệ An/i.test(first), `tìm "bv mat nghe an" ⇒ ${first}`);
   await page.screenshot({ path: path.join(OUT, 'd2_tim.png') });
   await page.keyboard.press('Enter');
-  await page.waitForSelector('.finfo');
+  await page.waitForSelector('.finfo', { state: 'attached' });
   const sh = await page.$eval('#sh-t', e => e.textContent);
   ok(/Mắt Nghệ An/.test(sh), 'mở chi tiết cơ sở: ' + sh);
   ok(await page.$('.hist .ev') !== null, 'có lịch sử trúng thầu');
@@ -266,11 +268,11 @@ async function pickPer(page, v) {
   const si = sg.findIndex(t => /^Bệnh Viện Mắt Sài Gòn/.test(t) && /Tư nhân/.test(t));
   ok(si >= 0, 'tìm "benh vien mat sai gon" ⇒ Bệnh Viện Mắt Sài Gòn gắn nhãn Tư nhân');
   await (await page.$$('#qsr .it'))[Math.max(si, 0)].click();
-  await page.waitForSelector('.finfo');
+  await page.waitForSelector('.finfo', { state: 'attached' });
   const pvx = await page.$eval('#sb', e => ({ rb: !!e.querySelector('.ribbon.pv'), own: /Công \/ tưTư nhân mua sắm theo hợp đồng mua sắm/.test(e.textContent), fu: /Theo dõi mua sắm · hợp đồng mua sắm/.test(e.textContent), btn: /\+ Thêm cơ hội mua sắm/.test(e.textContent), noTender: !/Chưa có gói trúng thầu/.test(e.textContent) }));
   ok(pvx.rb && pvx.own && pvx.fu && pvx.btn && pvx.noTender, 'Bệnh Viện Mắt Sài Gòn = tư nhân: "mua sắm theo hợp đồng mua sắm", mục Theo dõi mua sắm, nút + Thêm cơ hội mua sắm ' + JSON.stringify(pvx));
   await page.screenshot({ path: path.join(OUT, 'd3b_tunhan.png') });
-  await page.click('#sb [data-fu-new]');
+  await showTab(page, '#sb [data-fu-new]'); await page.click('#sb [data-fu-new]');
   await page.waitForSelector('#fm-pkg');
   const pst = await page.$$eval('.stg button', b => b.map(x => x.textContent));
   ok(/Giới thiệu/.test(pst[0]) && /Ký hợp đồng mua sắm/.test(pst.join('|')) && !(await page.$('#fm-tb')), 'thêm cơ hội ở bệnh viện tư ⇒ giai đoạn mua sắm (… Ký hợp đồng mua sắm → Sử dụng hàng), không có ô TBMT');
@@ -379,7 +381,7 @@ async function pickPer(page, v) {
   await page.waitForFunction(() => /^Theo dõi$/.test(((document.querySelector('#hwq [data-hw]') || {}).textContent || '').trim()), null, { timeout: 5000 });
   ok(db.watchCalls.length === 4 && db.watchCalls[3].on === '0', 'bấm lại ⇒ bỏ theo dõi');
   ok(await page.$eval('#sb .fuact', e => /Cập nhật gói: /.test(e.querySelector('.btn.pri').textContent) && !!e.querySelector('[data-fu-new]')), 'chi tiết cơ sở có 1 gói đang mở ⇒ nút to "Cập nhật gói: <giai đoạn>" + nút nhỏ "+ Gói khác"');
-  await page.click('[data-fu-up]');
+  await showTab(page, '[data-fu-up]'); await page.click('[data-fu-up]');
   await page.click('.stg button[data-st="3"]');
   await page.fill('#fm-note', 'Khoa đã chốt cấu hình theo MSL28SH, chờ báo giá.');
   await page.click('[data-fm="save"]');
@@ -402,7 +404,7 @@ async function pickPer(page, v) {
   ok(wn.n > 0 && wn.box > 0 && wn.badge === String(wn.n), `cảnh báo: ${wn.n} hợp đồng MANI sắp hết hiệu lực chưa cập nhật theo dõi — khối cảnh báo + số trên nút Theo dõi thầu`);
   await page.screenshot({ path: path.join(OUT, 'd7b_canhbao.png') });
   if (await page.$('#sb .wbox [data-fu-warn]')) {
-    await page.click('#sb .wbox [data-fu-warn]');
+    await showTab(page, '#sb .wbox [data-fu-warn]'); await page.click('#sb .wbox [data-fu-warn]');
     await page.waitForSelector('#fm-pkg');
     ok(/^Thầu lại/.test(await page.$eval('#fm-pkg', e => e.value)), 'bấm "+ Theo dõi thầu lại" trong cảnh báo ⇒ hộp theo dõi điền sẵn');
     await page.click('[data-fm="cancel"]');
@@ -422,7 +424,7 @@ async function pickPer(page, v) {
     ok(true, 'gói theo dõi có TBMT trùng KQTT ⇒ hiện "Đã có kết quả"');
     await page.screenshot({ path: path.join(OUT, 'd8_khop_kqtt.png') });
     await page.waitForFunction(() => !/đang lưu/.test(document.getElementById('sb').textContent), null, { timeout: 10000 });
-    await page.click('[data-fu-res]');
+    await showTab(page, '[data-fu-res]'); await page.click('[data-fu-res]');
     const st = await page.$eval('.stg button.on', e => +e.dataset.st);
     ok(st === (kq.mani ? 7 : 8) && /Kết quả:/.test(await page.$eval('#fm-note', e => e.value)), 'Ghi kết quả ⇒ chọn sẵn giai đoạn ' + st + ' + ghi chú hãng / giá trúng');
     await page.click('[data-fm="cancel"]');
@@ -712,7 +714,7 @@ async function pickPer(page, v) {
   await page.waitForSelector('#qsr .it');
   await page.screenshot({ path: path.join(OUT, 'm2_tim.png') });
   await page.keyboard.press('Enter');
-  await page.waitForSelector('.finfo');
+  await page.waitForSelector('.finfo', { state: 'attached' });
   await page.waitForTimeout(700);
   ok(await page.evaluate(() => WINMAP.sheet.state()) === 'half', 'chọn cơ sở ⇒ bảng chi tiết nửa dưới, bản đồ nửa trên');
   await page.screenshot({ path: path.join(OUT, 'm3_benhvien.png'), fullPage: false });

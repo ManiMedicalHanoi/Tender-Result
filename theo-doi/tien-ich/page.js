@@ -179,7 +179,7 @@
     if (url && url.startsWith('/')) url = location.origin + url;
     return { hit, url };
   };
-  W.srchDbg = () => ({ n: W.srch.length, last: W.srch.slice(-3).map(x => x.u.slice(0, 120) + ' | ' + x.body.slice(0, 120)), info: W.info() });
+  W.srchDbg = () => ({ n: W.srch.length, allF: !!W.allF, last: W.srch.slice(-3).map(x => x.u.slice(0, 80) + ' | ' + x.body.slice(0, 400) + ' ⇒ ' + JSON.stringify(((x.j || {}).page || {}).totalElements)), info: W.info() });
 
   W.clickTab = async text => {
     const t = [...document.querySelectorAll('a,button,li,span,div,[role=tab]')].filter(e => vis(e) && txt(e) === text).pop();

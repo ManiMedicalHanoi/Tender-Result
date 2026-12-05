@@ -279,7 +279,11 @@ async function search(no, plan) {
   // v1.5: không thấy ⇒ tìm lại bỏ mọi bộ lọc (gói kết quả nhập ngoài hệ thống)
   say('  · ' + no + ' không thấy ⇒ tìm lại bỏ mọi bộ lọc');
   await nav(HOME); await Pq('setAll', true);
-  try { return await search1(no, plan, true); } finally { await Pq('setAll', false); }
+  try {
+    const r2 = await search1(no, plan, true);
+    if (r2.none) say('  · bỏ mọi bộ lọc vẫn không thấy (' + JSON.stringify(await Pq('srchDbg')).slice(0, 900) + ')');
+    return r2;
+  } finally { await Pq('setAll', false); }
 }
 async function search1(no, plan, all) {
   if (!all) await nav(HOME);

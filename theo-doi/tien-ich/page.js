@@ -21,7 +21,9 @@
     if (typeof b !== 'string' || (!W.allF && b.indexOf('caseKHKQ') < 0)) return b;
     try { const j = JSON.parse(b); (Array.isArray(j) ? j : [j]).forEach(q => (q.query || []).forEach(x => { x.filters = W.allF ? [] : (x.filters || []).filter(f => f.fieldName !== 'caseKHKQ'); })); return JSON.stringify(j); } catch (e) { return b; }
   };
-  W.setAll = v => { W.allF = !!v; W.srch = []; return { ok: 1 }; };
+  // trang tìm kiếm chuyển sang trang kết quả (render=index) rồi mới gọi tìm ⇒ giữ cờ qua lần tải trang bằng sessionStorage
+  try { W.allF = sessionStorage.getItem('mmh_allF') === '1'; } catch (e) {}
+  W.setAll = v => { W.allF = !!v; W.srch = []; try { v ? sessionStorage.setItem('mmh_allF', '1') : sessionStorage.removeItem('mmh_allF'); } catch (e) {} return { ok: 1 }; };
 
   window.fetch = function (input, init) {
     const u = typeof input === 'string' ? input : (input && input.url) || String(input || '');
@@ -154,7 +156,7 @@
   };
   const box = () => [...document.querySelectorAll('input[placeholder*="KHLCNT"]')].find(vis) || [...document.querySelectorAll('input[placeholder*="IB000202"]')].find(vis);
   W.typeSearch = (no, btn, all) => {
-    if (all !== undefined && !!all !== !!W.allF) { W.allF = !!all; W.srch = []; }
+    if (all !== undefined && !!all !== !!W.allF) W.setAll(all);
     const b = box(); if (!b) return { err: 'Không thấy ô tìm kiếm', info: W.info() };
     if (btn) {
       const wrap = b.closest('form') || (b.parentElement && b.parentElement.parentElement);

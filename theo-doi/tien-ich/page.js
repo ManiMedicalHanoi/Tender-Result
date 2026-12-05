@@ -153,7 +153,8 @@
     return { ok: 1 };
   };
   const box = () => [...document.querySelectorAll('input[placeholder*="KHLCNT"]')].find(vis) || [...document.querySelectorAll('input[placeholder*="IB000202"]')].find(vis);
-  W.typeSearch = (no, btn) => {
+  W.typeSearch = (no, btn, all) => {
+    if (all !== undefined && !!all !== !!W.allF) { W.allF = !!all; W.srch = []; }
     const b = box(); if (!b) return { err: 'Không thấy ô tìm kiếm', info: W.info() };
     if (btn) {
       const wrap = b.closest('form') || (b.parentElement && b.parentElement.parentElement);

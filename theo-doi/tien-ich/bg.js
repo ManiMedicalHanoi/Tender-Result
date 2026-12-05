@@ -288,7 +288,7 @@ async function search1(no, plan, all) {
   for (let i = 0; i < 3; i++) {
     await sleep(1500 + i * 2500);
     for (let k = 0; k < 2; k++) {
-      const t = await Pq('typeSearch', no, k === 1);
+      const t = await Pq('typeSearch', no, k === 1, !!all);
       if (!t || !t.ok) { if (k === 0 && t && t.err) throw new Error(t.err); continue; }
       const T = Date.now();
       while (Date.now() - T < (k ? 15000 : 20000)) {
@@ -369,6 +369,12 @@ async function doJob(job, agent) {
       await attachments(c, 'kq', '');
       await excels(c, 'kq');
     }
+  }
+  // v1.5: trang "kết quả nhập ngoài hệ thống" chỉ có 1 trang = kết quả ⇒ tài liệu phần TBMT là của kết quả
+  if (/type=es-bide-contractor-input-result-other/.test(pk.url)) {
+    const kqT = t => /^Quyết định phê duyệt/.test(t) ? 'Quyết định phê duyệt KQLCNT' : t;
+    [c.files, c.agentFiles, c.docs].forEach(L => (L || []).forEach(x => { if (x.sec === 'tbmt' || x.tab === 'tbmt') { if (x.sec) x.sec = 'kq'; if (x.tab) x.tab = 'kq'; if (x.type) x.type = kqT(x.type); if (x.docType) x.docType = kqT(x.docType); } }));
+    if (!Object.keys(info.kqFields || {}).length) info.kqFields = info.fields;
   }
   let up = 0;
   for (const f of c.files) {

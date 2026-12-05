@@ -325,3 +325,11 @@ Quần đảo Hoàng Sa (Đà Nẵng) và Trường Sa (Khánh Hòa) vẽ bằng
 - Tab Kết quả: "MANI trúng" chỉ khi hàng MANI; hàng hãng khác do NPP của MMH trúng ghi riêng kèm tên mặt hàng + hãng; doanh số MMH chỉ cộng hàng MANI (backend `MMH_WatchPipe` v1.2).
 - Dao nhãn khoa chỉ nhận đơn giá / cái > 40.000 đ và < 300.000 đ (backend `wtqStrict_` + kho thị trường `build.mjs`).
 - Kiểm thử: `tools/map_test_v53.js`, `tools/map_test_v54.js`.
+
+## Cập nhật 05/12/2026 — v55: mọi gói theo dõi đổi trạng thái theo hồ sơ đã tải (người dùng yêu cầu)
+- Trước: Theo dõi thầu chỉ tự đổi bước với gói có NPP của MMH dự (file Thông tin thầu MANI / file NPP). Nay mọi gói có số TBMT đổi bước theo hồ sơ bot đã tải
+  (mmh-backend `tender-info/MMH_WatchTau.gs` ▸ `botTau`, `MMH_TenderAuto.gs` v1.2, Training Hub `fkTauAll_` mỗi giờ): đã đóng thầu (chờ biên bản) · mở thầu có tên NPP ⇒ 5 + hạng giá ·
+  không có tên NPP ⇒ 10 Không tham dự · kết quả ⇒ 7 / 8 / 10 (+ nhà thầu trúng, giá trúng). Phần hồ sơ còn thiếu tự được đặt tải. Mỗi lần đổi ⇒ chuông "Thông báo của bạn" + thông báo đẩy.
+- Thẻ "Thông báo trên máy này" + lời mời bật thông báo đổi chữ theo phạm vi mới.
+- Tiện ích "MMH Tải hồ sơ thầu" v1.4 (`theo-doi/tien-ich/page.js`): bỏ bộ lọc `caseKHKQ` khi tìm theo số, như bot GitHub ⇒ tìm được gói Chỉ định thầu rút gọn / Chào giá trực tuyến rút gọn /
+  Mua sắm trực tiếp (trước báo "Không tìm thấy số … trên muasamcong"). Người đã cài: tải zip mới ▸ chrome://extensions ▸ nút tải lại.

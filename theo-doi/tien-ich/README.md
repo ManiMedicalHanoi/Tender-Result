@@ -16,6 +16,8 @@ VNeGP Client Agent đang chạy ⇒ trang muasamcong gọi Agent lấy luôn fil
 `cd theo-doi/tien-ich && rm -f ../MMH_Tai_ho_so_thau.zip && zip -qr ../MMH_Tai_ho_so_thau.zip . -x README.md`
 (người dùng tải zip mới ▸ chrome://extensions ▸ nút tải lại của tiện ích). Thử với muasamcong thật: workflow *Thử tiện ích tải hồ sơ thầu*.
 
+**v1.4 (05/12/2026)**: `page.js` bỏ bộ lọc `caseKHKQ` trong yêu cầu tìm kiếm (giống bot GitHub từ 21/11/2026) — trước đây tiện ích không tìm thấy gói Chỉ định thầu rút gọn / Chào giá trực tuyến rút gọn / Mua sắm trực tiếp (đăng kế hoạch + kết quả cùng lúc).
+
 **v1.3 (02/12/2026)**: file cần Agent lấy từ PHẦN CHẠY NỀN (`agentGet` trong `bg.js`) — Chrome / Edge mới chặn trang web gọi `localhost`
 ("truy cập mạng cục bộ") ⇒ trước đây báo "Agent không trả lời (Failed to fetch)". Agent chỉ nhận Origin muasamcong ⇒ quy tắc
 declarativeNetRequest (quyền `declarativeNetRequestWithHostAccess`) đặt Origin / Referer cho yêu cầu của tiện ích; trang gọi Agent chỉ còn dự phòng.

@@ -13,6 +13,12 @@
   const AG = /^https?:\/\/(localhost|127\.0\.0\.1):1234\//i;
   const fidOf = u => (String(u).match(/fileId=([\w-]+)/) || [])[1];
   const isSearch = u => /search/i.test(u) && /token=/.test(u);
+  /* v1.4 (05/12/2026, như bot GitHub từ 21/11/2026): ô tìm kiếm trang chủ tự gắn bộ lọc caseKHKQ ≠ 1 ⇒ gói đăng kế hoạch + kết quả cùng lúc
+     (Chỉ định thầu rút gọn, Chào giá trực tuyến rút gọn, Mua sắm trực tiếp…) không bao giờ hiện ⇒ "Không tìm thấy số". Bỏ bộ lọc này, giữ nguyên mã reCAPTCHA. */
+  const dropK = b => {
+    if (typeof b !== 'string' || b.indexOf('caseKHKQ') < 0) return b;
+    try { const j = JSON.parse(b); (Array.isArray(j) ? j : [j]).forEach(q => (q.query || []).forEach(x => { x.filters = (x.filters || []).filter(f => f.fieldName !== 'caseKHKQ'); })); return JSON.stringify(j); } catch (e) { return b; }
+  };
 
   window.fetch = function (input, init) {
     const u = typeof input === 'string' ? input : (input && input.url) || String(input || '');
@@ -20,6 +26,7 @@
       const f = fidOf(u); if (f) W.cap.push(f);
       return Promise.resolve(new Response('{}', { status: 200, headers: { 'Content-Type': 'application/json' } }));
     }
+    if (isSearch(u) && init && typeof init.body === 'string') { init = Object.assign({}, init, { body: dropK(init.body) }); arguments[1] = init; }
     const p = oFetch.apply(this, arguments);
     if (isSearch(u)) {
       const body = init && init.body ? String(init.body) : '';
@@ -41,6 +48,7 @@
     const u = this.__mmhU || '';
     if (AG.test(u)) return XS.call(this);
     if (isSearch(u)) {
+      if (typeof body === 'string') { body = dropK(body); arguments[0] = body; }
       const b = body ? String(body) : '';
       this.addEventListener('load', () => { try { W.srch.push({ u, body: b, j: JSON.parse(this.responseText), t: Date.now() }); } catch (e) {} });
     }

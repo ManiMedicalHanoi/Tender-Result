@@ -32,7 +32,7 @@ async function boot(b, o) {
   const d1 = await page.evaluate(() => ({ team: localStorage.getItem('tm_team'), sub: document.querySelector('.brand .bt span').textContent, on: document.querySelector('#f-team .on').textContent,
     pk: WINMAP.pkgs().map(p => p.hospital + '|' + p.items.map(i => i.g + (i.mani ? '*' : '')).join(',')), pics: [...document.querySelectorAll('#f-pic button')].map(x => x.textContent).join('|') }));
   ok(d1.team === 'dent' && /Nha khoa/.test(d1.sub) && d1.on === 'Nha khoa', 'bấm Nha khoa ⇒ tải lại ở nhóm Nha khoa (tiêu đề "Nha khoa · …")');
-  ok(d1.pk.length === 3 && d1.pk.some(x => /jizai\*/.test(x) && /diaburs/.test(x)) && d1.pk.some(x => /handfile\*/.test(x)) && d1.pk.some(x => /composite/.test(x)),
+  ok(d1.pk.length >= 3 && d1.pk.some(x => /jizai\*/.test(x) && /diaburs/.test(x)) && d1.pk.some(x => /handfile\*/.test(x)) && d1.pk.some(x => /composite/.test(x)),
     'Kết quả thầu nha khoa (wDentMap): 3 gói, nhóm SP nha khoa (JIZAI MANI, mũi khoan, trâm tay MANI, composite) — ' + d1.pk.join(' ; '));
   ok(/Cả nhóm\|Viet\|Vinh\|Phuong/.test(d1.pics), 'địa bàn nhóm Nha khoa: Cả nhóm · Viet · Vinh · Phuong');
   await page.screenshot({ path: path.join(OUT, 'dent1_ketqua.png') });

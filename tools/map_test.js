@@ -117,7 +117,7 @@ async function pickPer(page, v) {
     ok(await page.evaluate(n => WINMAP.F.pk === 'fy' + (n - 1) && !document.querySelector('#sb .note.empt'), fyNow), 'bấm "Xem FY trước" ⇒ chuyển kỳ, có số liệu');
   }
   await page.evaluate(p => { WINMAP.setF({ period: p }); WINMAP.select(-1); }, pk0);
-  ok(await page.$eval('#f-view', e => /^Kết quả thầuTheo dõi thầu\d*Gói thầuHoạt động$/.test(e.textContent)), 'chế độ: Kết quả thầu | Theo dõi thầu | Gói thầu | Hoạt động');
+  ok(await page.$eval('#f-view', e => /^Thị trường thầu(Thị trường)?Cơ hội đang theo dõi(Cơ hội)?\d*Hoạt động Sales(Hoạt động)?$/.test(e.textContent.replace(/(Thị trường thầu)Thị trường/,'$1'))), 'chế độ (v58): Thị trường thầu | Cơ hội đang theo dõi | Hoạt động Sales');
   ok(!(await page.$eval('#sb', e => /trùng số TBMT/.test(e.textContent))), 'không còn ghi chú kỹ thuật bỏ trùng TBMT');
   const rk = await page.$$eval('.rank li', l => ({ n: l.length, fua: l.filter(x => x.querySelector('.fua')).length, cmp: !!document.querySelector('.cmpn') }));
   ok(rk.n > 0 && rk.fua === rk.n && rk.cmp, `top bệnh viện: ${rk.n} dòng, có ▲▼ so kỳ trước + nút "+ Theo dõi"`);

@@ -315,13 +315,30 @@ async function install(page, opt = {}) {
           mk('BV004', 'Bệnh viện Mắt Cần Thơ', 'Cần Thơ', 'Khang', 'Chỉ khâu nhãn khoa – Nylon', 'C', '2 · Cao', 900, 900, '2027-03-31', 4, 'Alcon', 'CÔNG TY F', 900, 0, [['Alcon', 900]], 36000),
           mk('BV005', 'Bệnh viện Đà Nẵng', 'Đà Nẵng', 'Viet Ha', 'Dao nhãn khoa – Slit', 'A', '6 · Cần xác minh hiệu lực', 1500, 900, '', '', 'BD', 'CÔNG TY G', 1500, 600, [['BD', 900], ['MANI', 600]], 88000),
           mk('BV006', 'Bệnh viện Mắt Hà Nội', 'Hà Nội', 'Viet Ha', 'Móc mở vùng bè', 'K', '1 · Rất cao', 40, 40, '', '', '', '', 0, 0, [], 0)];
+        if (p.spec === 'dent') {   /* v58 (06/12/2026): kho Bệnh viện × sản phẩm nhóm Nha khoa — dữ liệu giả */
+          const dk = (id, nm, pv, pic, grp, st, pr, need, end, left, holder, qAct, qMani, brands) => mk(id, nm, pv, pic, grp, st, pr, need, need, end, left, holder, 'CÔNG TY X', qAct, qMani, brands, 50000).map((v, i) => i === 4 ? 'Nha khoa' : v);
+          const D = [
+            dk('NK001', 'Bệnh viện Răng Hàm Mặt Trung ương Hà Nội', 'Hà Nội', 'Viet', 'Trâm nội nha cầm tay', 'E', '1 · Rất cao', 3000, '2026-11-30', -1, 'Dentsply', 0, 0, [['Dentsply', 3000]]),
+            dk('NK001', 'Bệnh viện Răng Hàm Mặt Trung ương Hà Nội', 'Hà Nội', 'Viet', 'Mũi khoan nha khoa', 'A', '2 · Cao', 5000, '2027-03-31', 4, 'Dentsply', 5000, 800, [['Dentsply', 4200], ['MANI', 800]]),
+            dk('NK002', 'Bệnh viện Đa khoa tỉnh Nghệ An', 'Nghệ An', 'Vinh', 'Trâm nội nha cầm tay', 'A', '3 · Trung bình', 900, '2027-09-30', 9, 'MANI', 900, 900, [['MANI', 900]]),
+            dk('NK003', 'Bệnh viện Chợ Rẫy', 'Hồ Chí Minh', 'Phuong', 'Composite (MMG)', 'M', '1 · Rất cao', 400, '', '', '3M', 0, 0, [['3M', 400]]),
+            dk('NK004', 'Bệnh viện Răng Hàm Mặt TP.HCM', 'Hồ Chí Minh', 'Phuong', 'Trâm máy nội nha', 'E', '1 · Rất cao', 1200, '2026-10-31', -1, 'Dentsply', 0, 0, [['Dentsply', 1200]]),
+            dk('NK005', 'Bệnh viện Đa khoa Đà Nẵng', 'Đà Nẵng', 'Vinh', 'Mũi khoan nha khoa', 'A', '2 · Cao', 700, '2027-04-30', 5, 'Komet', 700, 0, [['Komet', 700]])];
+          return reply(route, url, { ok: true, cols: C, rows: D, at: '2026-12-04 08:00:00', spec: 'dent' });
+        }
         return reply(route, url, { ok: true, cols: C, rows: R, at: '2026-12-04 08:00:00', spec: p.spec || 'surg' }); }
       if (a === 'wDentMap') { db.dentMapCalls = (db.dentMapCalls || 0) + 1;
         const C = ['tbmt', 'buyer', 'prov', 'reg', 'pcode', 'pname', 'mfr', 'brand', 'country', 'unit', 'qty', 'price', 'ktype', 'win', 'lot', 'dec', 'month', 'mani', 'pkg'];
         const R = [['IB2600500001', 'Bệnh viện Răng Hàm Mặt Trung ương Hà Nội', 'Hà Nội', 'Miền Bắc', 'JIZAI', 'Trâm máy nội nha JIZAI', 'MANI', 'JIZAI', 'Nhật Bản', 'Hộp', 120, 1650000, 'NK-TRAM-MAY · Trâm máy và dụng cụ máy nội nha', 'Công ty Nam Dũng', 'PP01', '2026-10-15', 202610, 1, 'Mua vật tư nha khoa 2027'],
           ['IB2600500001', 'Bệnh viện Răng Hàm Mặt Trung ương Hà Nội', 'Hà Nội', 'Miền Bắc', 'TR-13', 'Mũi khoan kim cương TR-13', 'Dentsply', 'Dentsply', 'Đức', 'Cái', 500, 42000, 'NK-MUI-KHOAN · Mũi khoan nha khoa', 'Công ty X', 'PP02', '2026-10-15', 202610, 0, 'Mua vật tư nha khoa 2027'],
           ['IB2600500002', 'Bệnh viện Đa khoa tỉnh Nghệ An', 'Nghệ An', 'Miền Trung', 'K-File', 'Trâm tay K-File 25mm', 'MANI', 'MANI', 'Nhật Bản', 'Vỉ', 300, 95000, 'NK-TRAM-TAY · Trâm nội nha cầm tay', 'Công ty S.P.I', 'PP03', '2026-09-20', 202609, 1, 'Vật tư răng hàm mặt'],
-          ['IB2600500003', 'Bệnh viện Chợ Rẫy', 'Hồ Chí Minh', 'Miền Nam', 'Filtek Z350', 'Composite Filtek Z350', '3M', '3M', 'Mỹ', 'Tuýp', 200, 650000, 'NK-COMPOSITE · Composite (MMG)', 'Công ty Y', '', '2026-11-02', 202611, 0, 'Vật tư nha khoa']];
+          ['IB2600500003', 'Bệnh viện Chợ Rẫy', 'Hồ Chí Minh', 'Miền Nam', 'Filtek Z350', 'Composite Filtek Z350', '3M', '3M', 'Mỹ', 'Tuýp', 200, 650000, 'NK-COMPOSITE · Composite (MMG)', 'Công ty Y', '', '2026-11-02', 202611, 0, 'Vật tư nha khoa'],
+          /* v58: thêm nhà thầu để thử tab Nhà thầu (cùng 1 nhà thầu viết khác nhau: "Công ty TNHH Thiết bị Nha Phát" / "CÔNG TY TNHH THIẾT BỊ NHA PHÁT") */
+          ['IB2600500004', 'Bệnh viện Răng Hàm Mặt TP.HCM', 'Hồ Chí Minh', 'Miền Nam', 'ProTaper', 'Trâm máy ProTaper Gold', 'Dentsply', 'Dentsply', 'Thụy Sĩ', 'Vỉ', 400, 1900000, 'NK-TRAM-MAY · Trâm máy và dụng cụ máy nội nha', 'Công ty TNHH Thiết bị Nha Phát', 'PP01', '2026-10-05', 202610, 0, 'Vật tư nha khoa 2027'],
+          ['IB2600500004', 'Bệnh viện Răng Hàm Mặt TP.HCM', 'Hồ Chí Minh', 'Miền Nam', 'K-File', 'Trâm tay K-File 21mm', 'Dentsply', 'Dentsply', 'Thụy Sĩ', 'Vỉ', 600, 120000, 'NK-TRAM-TAY · Trâm nội nha cầm tay', 'Công ty TNHH Thiết bị Nha Phát', 'PP02', '2026-10-05', 202610, 0, 'Vật tư nha khoa 2027'],
+          ['IB2600500005', 'Bệnh viện Đa khoa Đà Nẵng', 'Đà Nẵng', 'Miền Trung', 'H-File', 'Trâm tay H-File MANI', 'MANI', 'MANI', 'Nhật Bản', 'Vỉ', 150, 110000, 'NK-TRAM-TAY · Trâm nội nha cầm tay', 'CÔNG TY TNHH THIẾT BỊ NHA PHÁT', 'PP01', '2026-11-12', 202611, 1, 'Vật tư răng hàm mặt'],
+          ['IB2600500006', 'Bệnh viện Đa khoa tỉnh Nghệ An', 'Nghệ An', 'Miền Trung', 'Tetric', 'Composite Tetric N-Ceram', 'Ivoclar', 'Ivoclar', 'Liechtenstein', 'Tuýp', 120, 580000, 'NK-COMPOSITE · Composite (MMG)', 'Công ty Cổ phần Y tế Miền Trung', '', '2026-11-20', 202611, 0, 'Vật tư nha khoa'],
+          ['IB2600500007', 'Bệnh viện Răng Hàm Mặt Trung ương Hà Nội', 'Hà Nội', 'Miền Bắc', 'Komet', 'Mũi khoan kim cương Komet', 'Komet', 'Komet', 'Đức', 'Cái', 800, 60000, 'NK-MUI-KHOAN · Mũi khoan nha khoa', 'Công ty TNHH Meci', 'PP04', '2026-11-25', 202611, 0, 'Vật tư nha khoa 2027']];
         return reply(route, url, { ok: true, v: '1.0', cols: C, rows: R, at: '2026-11-30 08:00:00' }); }
       if (a === 'wGrab') { db.grabCalls = (db.grabCalls || []).concat([p]); return reply(route, url, { ok: true, items: [{ no: 'x' }], skipped: [] }); }
       return reply(route, url, { ok: true });

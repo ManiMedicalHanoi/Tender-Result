@@ -16,7 +16,7 @@ const fuRow = (id, hosp, prov, stage, name, tb) => ['2026-11-28 09:00:00', id, 1
   const ctx = await b.newContext({ serviceWorkers: 'block', viewport: { width: 1440, height: 900 } });
   await ctx.addInitScript(() => { try { localStorage.setItem('tm_tour_v1', '1'); } catch (e) {} });
   const page = await ctx.newPage(), errs = [];
-  await page.addInitScript(() => { try { if (!sessionStorage.getItem('tm_dtab')) sessionStorage.setItem('tm_dtab', 'goi'); } catch (e) {} });   /* v56: tab mặc định Tiến trình — bài kiểm cũ xem tab Gói thầu */
+  await page.addInitScript(() => { try { if (!sessionStorage.getItem('tm_dtab')) sessionStorage.setItem('tm_dtab', 'goi'); window.__dtabKeep = 1; } catch (e) {} });   /* v58: app luôn mở tab Tiến trình khi chọn bệnh viện — bài kiểm cũ giữ tab đã chọn */   /* v56: tab mặc định Tiến trình — bài kiểm cũ xem tab Gói thầu */
   page.on('pageerror', e => errs.push(e.message));
   const m = await mock.install(page, {});
   m.db.fu.push(fuRow('T1', 'Bệnh viện Mắt Nghệ An', 'Nghệ An', 7, 'Đã trúng thầu'), fuRow('T2', 'Bệnh viện Bạch Mai', 'Hà Nội', 8, 'Trượt thầu'), fuRow('T3', 'Bệnh viện Mắt Hà Nội', 'Hà Nội', 4, 'Đã gửi báo giá'), fuRow('T4', 'Bệnh viện Mắt Hà Nội', 'Hà Nội', 5, 'Đang dự thầu', 'IB2600099001'), fuRow('T5', 'Bệnh viện Bạch Mai', 'Hà Nội', 5, 'Đang dự thầu', 'IB2600099002'));

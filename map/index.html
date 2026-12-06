@@ -15,8 +15,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://script.google.com" crossorigin>
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
-<link rel="stylesheet" href="app.css?v=57">
-<link rel="stylesheet" href="v43.css?v=57">
+<link rel="stylesheet" href="app.css?v=58">
+<link rel="stylesheet" href="v43.css?v=58">
 <script>
 /* Tải SỚM dữ liệu Apps Script ngay khi trang mở — song song với tải / dựng app (mỗi lệnh Apps Script mất 3–5 giây, phần lớn là thời gian khởi động
    của Google). app.js dùng lại đúng các lệnh này qua window.__PRE (khoá = URL đầy đủ; URL khác ⇒ tự gọi lại như thường). */
@@ -26,9 +26,14 @@
       IC="https://script.google.com/macros/s/AKfycbx8xuGaBOVgLxb8JtaH25t1pcisacigDecTMLKOVaBucuDWZ7hw2W_W4IngA1nSODg4/exec",
       CRM="https://script.google.com/macros/s/AKfycbxxckrqwkfhE0fszm1XVdpYyEHU_PCKQWMKE_2wBnMTgoJCZ-1nRZ_fhOCPXXsVfEE/exec";
   function go(u){ var p=fetch(u,{redirect:"follow",credentials:"omit"}).then(function(r){ if(!r.ok) throw new Error("HTTP "+r.status); return r.json(); }); p.catch(function(){}); P[u]=p; }
-  go(HV+"?action=winMap&from=202209"); go(IC+"?action=winMap&from=202209"); go(HV+"?action=kqttMap&from=202209");
+  /* v58: chỉ tải sớm dữ liệu của NHÓM đang mở (Nha khoa: KQTT nha khoa + CRM Dental) — trước đây luôn tải 3 file nhãn khoa + CRM Surgical, làm chậm nhóm Nha khoa */
+  var DT=null, TI="https://script.google.com/macros/s/AKfycbwv3R7EACqtt3pQZfMWRQFilC4E0W7td8Z8xWxQW6P7UckqFjWFJSFxcOWBZknHplhQuQ/exec";
+  try{ var qt=new URLSearchParams(location.search).get("team"); DT=(qt==="dent"||qt==="surg") ? qt==="dent" : localStorage.getItem("tm_team")==="dent"; }catch(e){}
+  if(DT) CRM="https://script.google.com/macros/s/AKfycbyzmhECZZfbOZUyXOK5O70ukwTgQ9DHp70MN-HUAL0wMpOptdTTbaGcvMEmcnCrCji6/exec";
+  else { go(HV+"?action=winMap&from=202209"); go(IC+"?action=winMap&from=202209"); go(HV+"?action=kqttMap&from=202209"); }
   var t=JSON.parse(localStorage.getItem("mmh_tk")||"null");
   if(t && t.tk && t.user && (!t.exp || t.exp>Date.now())){ var k=E(t.tk);
+    if(DT) go(TI+"?action=wDentMap&tk="+k);
     go(CRM+"?action=fuList&tk="+k); go(CRM+"?action=fuVisits&from=2025-09-01&tk="+k); go(CRM+"?action=fuFcList&tk="+k); go(CRM+"?action=fuNews&days=45&tk="+k); }
 }catch(e){} })();
 </script>
@@ -130,11 +135,11 @@
   <div id="inst-b"></div>
   <div class="ft"><button class="btn" id="inst-x" type="button">Đã hiểu</button></div>
 </div></div>
-<script src="vn-geo.js?v=57"></script>
-<script src="products.js?v=57"></script>
-<script src="vn-dist.js?v=57"></script>
-<script src="csyt.js?v=57"></script>
-<script src="codes.js?v=57"></script>
-<script src="app.js?v=57"></script>
+<script src="vn-geo.js?v=58"></script>
+<script src="products.js?v=58"></script>
+<script src="vn-dist.js?v=58"></script>
+<script src="csyt.js?v=58"></script>
+<script src="codes.js?v=58"></script>
+<script src="app.js?v=58"></script>
 </body>
 </html>

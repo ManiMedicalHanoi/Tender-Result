@@ -334,6 +334,21 @@ Quần đảo Hoàng Sa (Đà Nẵng) và Trường Sa (Khánh Hòa) vẽ bằng
 - Tiện ích "MMH Tải hồ sơ thầu" v1.4 (`theo-doi/tien-ich/page.js`): bỏ bộ lọc `caseKHKQ` khi tìm theo số, như bot GitHub ⇒ tìm được gói Chỉ định thầu rút gọn / Chào giá trực tuyến rút gọn /
   Mua sắm trực tiếp (trước báo "Không tìm thấy số … trên muasamcong"). Người đã cài: tải zip mới ▸ chrome://extensions ▸ nút tải lại.
 
+## Cập nhật 06/12/2026 — v58: chuyển nhóm mượt · 3 chế độ · tiến trình theo loại sản phẩm · Ưu tiên tiếp cận · Nhà thầu (nha khoa) (người dùng yêu cầu)
+- **Sửa lỗi chuyển nhóm** (bấm Ngoại & Nhãn khoa | Nha khoa "không thấy gì"): `setTeam` dùng `location.replace` cùng URL — khi đang xem 1 tỉnh / bệnh viện URL có `#Tỉnh/Cơ sở` ⇒ trình duyệt
+  chỉ đổi neo, không tải lại. Nay bỏ neo rồi `location.reload()`. Bấm ⇒ màn chờ `#v58sw` ngay. Dữ liệu nhóm kia được **tải sẵn** vào IndexedDB (`mmh_winmap_v1` / `mmh_winmap_v1_dent`
+  + `mkf1…`) 8 giây sau khi trang đọc xong / khi rê chuột vào nút nhóm ⇒ lần chuyển sau mở tức thì. `index.html` chỉ tải sớm dữ liệu của nhóm đang mở (Nha khoa: `wDentMap` + CRM Dental).
+- **3 chế độ** (bỏ "Gói thầu" khỏi thanh chọn): **Thị trường thầu** (`win`) · **Cơ hội đang theo dõi** (`fu`) · **Hoạt động Sales** (`act`); điện thoại tên ngắn (Thị trường · Cơ hội · Hoạt động),
+  thanh chế độ nằm ngay dưới ô tìm (không phải mở Bộ lọc). Chế độ Gói thầu (`pk`) chỉ còn mở qua link thông báo `?pk=&pv=`. Nút trang `#v43-btn` đổi tên **Tổng hợp Sales**.
+- **Tiến trình làm việc theo loại sản phẩm** (chi tiết bệnh viện, cả 2 nhóm): hàng nút chọn loại SP (`.v58pc`, có bước / cảnh báo) ⇒ chỉ 1 thẻ; chọn bệnh viện ⇒ luôn mở tab Tiến trình trước.
+  Nha khoa: 9 loại SP (FU.KD), khớp kho Bệnh viện × sản phẩm qua `V43.dkOf` (tên nhóm NK-…). Điện thoại: thẻ tóm tắt bệnh viện thu gọn (`details.v58hs`, nhớ `tm_hsum_mob`).
+- **Ưu tiên tiếp cận** (tab của Thị trường thầu, cả 2 nhóm, `V58 ▸ pri`): chọn loại SP + mức (Gấp · Gấp + Sớm · Đến 12 tháng · Tất cả) ⇒ bản đồ tô tỉnh theo nhu cầu cần tiếp cận (gấp × 1, sớm × 0,7…),
+  số trên tỉnh = BV gấp + sớm; bảng tỉnh xếp hạng; bấm tỉnh ⇒ bệnh viện xếp hạng + chấm màu theo mức. Tổng quan và Hoạt động Sales có thẻ nhỏ "Địa bàn nên tiếp cận trước". Nguồn: `P8.rowsFor` (kho `wMkFac` + Theo dõi thầu).
+- **Nhà thầu** (tab của Thị trường thầu, chỉ Nha khoa, thay "Hiệu quả NPP"; `V58 ▸ NT`): từ cột nhà thầu trúng của KQTT nha khoa (`wDentMap ▸ win`) — gộp cách viết (bỏ "Công ty TNHH / CP…"),
+  nhận NPP của MMH (Meci · S.P.I · Nam Dũng · Việt Thái), dẫn đầu từng miền, bản đồ tô tỉnh theo nhà thầu dẫn đầu. Bấm 1 nhà thầu ⇒ lọc mọi số liệu / bản đồ theo nhà thầu đó (`itOk0`, nhãn trên thanh trên),
+  chi tiết: đã trúng hàng MANI chưa (kỳ / mọi năm), hàng hãng khác tương đương MANI theo nhóm, gợi ý, tỉnh, bệnh viện, mặt hàng gần đây.
+- Kiểm thử: `tools/map_test_v58.js` (máy chủ giả có thêm kho nha khoa + nhà thầu nha khoa). Bài kiểm cũ giữ tab Gói thầu bằng `window.__dtabKeep`.
+
 ## Cập nhật 06/12/2026 — v57: tiến trình 3 giai đoạn · mức ưu tiên bằng chữ (thay sao) · sửa bảng Xếp hạng BV (người dùng yêu cầu)
 - **Sửa lỗi**: bảng Xếp hạng BV vỡ dòng (từ dòng "có kết quả — chưa cập nhật" trở đi) — lớp `.stl` của dòng trùng với lớp `.stl{display:flex}` trong `app.css` ⇒ đổi thành `v57stale`.
   Lớp mới cho phần tử bảng / thẻ: luôn có tiền tố phiên bản (`v57…`), không dùng tên ngắn.

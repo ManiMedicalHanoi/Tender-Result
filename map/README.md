@@ -334,6 +334,16 @@ Quần đảo Hoàng Sa (Đà Nẵng) và Trường Sa (Khánh Hòa) vẽ bằng
 - Tiện ích "MMH Tải hồ sơ thầu" v1.4 (`theo-doi/tien-ich/page.js`): bỏ bộ lọc `caseKHKQ` khi tìm theo số, như bot GitHub ⇒ tìm được gói Chỉ định thầu rút gọn / Chào giá trực tuyến rút gọn /
   Mua sắm trực tiếp (trước báo "Không tìm thấy số … trên muasamcong"). Người đã cài: tải zip mới ▸ chrome://extensions ▸ nút tải lại.
 
+## Cập nhật 06/12/2026 — v57: tiến trình 3 giai đoạn · mức ưu tiên bằng chữ (thay sao) · sửa bảng Xếp hạng BV (người dùng yêu cầu)
+- **Sửa lỗi**: bảng Xếp hạng BV vỡ dòng (từ dòng "có kết quả — chưa cập nhật" trở đi) — lớp `.stl` của dòng trùng với lớp `.stl{display:flex}` trong `app.css` ⇒ đổi thành `v57stale`.
+  Lớp mới cho phần tử bảng / thẻ: luôn có tiền tố phiên bản (`v57…`), không dùng tên ngắn.
+- **Tiến trình theo dòng hàng = 3 giai đoạn, mỗi giai đoạn 1 màu**: ① Tiếp cận & thuyết phục (Sales: Giới thiệu sản phẩm · Đưa vào danh mục · Gửi báo giá) ·
+  ② Chuyển đổi (tự cập nhật từ hồ sơ thầu: Kế hoạch LCNT · Mời thầu (HSMT) · Mở thầu · Kết quả) · ③ Duy trì (Sales: Duy trì sau trúng thầu). Giai đoạn đã qua có dấu ✓,
+  giai đoạn hiện tại có nhãn "đang ở đây", bước hiện tại tô đậm; dòng tiêu đề thẻ "Đang ở: <giai đoạn> · bước n/8 <tên bước>".
+- **Bỏ sao ở mọi nơi** (`V43.stars` vẽ chữ): mức ưu tiên theo hạn hợp đồng — **Gấp** (đang mời thầu, HĐ đã hết hoặc hết trong 3 tháng) · **Sớm** (3–6 tháng) · **Chuẩn bị** (6–12 tháng) ·
+  **Còn xa** (trên 12 tháng) · **Chưa rõ hạn**; trong cùng mức xếp theo nhu cầu / năm. Bảng Xếp hạng: cột "Mức ưu tiên" kèm lý do (HĐ còn n tháng · đang mời thầu…), nút lọc theo mức, "khách 4–5 sao" ⇒ "khách gấp + sớm".
+- Kiểm thử: `tools/map_test_v57.js` (thêm: 3 giai đoạn, mọi dòng bảng hiện 1 hàng, không còn sao).
+
 ## Cập nhật 05/12/2026 — v56: tiến trình 8 bước theo dòng hàng · trang Xếp hạng bệnh viện (người dùng yêu cầu)
 - **Chi tiết bệnh viện ▸ tab đầu "Tiến trình"**: mỗi dòng hàng (dao · chỉ · ghim · hook · kìm; nha khoa theo nhóm SP) 1 thẻ — 8 bước:
   Sales (Giới thiệu · Xây danh mục · Báo giá) ⇒ hệ thống tự cập nhật (Kế hoạch LCNT · Hồ sơ mời thầu · Mở thầu · Kết quả) ⇒ **Duy trì** (sau trúng thầu: phản hồi sử dụng, nhu cầu thêm).

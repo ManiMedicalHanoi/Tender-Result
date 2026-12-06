@@ -460,7 +460,7 @@ body.pot-on .fabox{display:none}   /* Tiềm năng & hoạt động: số đã n
 .v56h .cap{font-size:12px;color:var(--t3)}
 .v56h .rd,.v56tb .rd,.v56 .rd{color:var(--bad)}
 .v56c{border:1px solid var(--line);border-radius:12px;background:var(--sf);padding:10px 12px;margin-bottom:10px}
-.v56c.stl{border-color:#F3C9C4;background:#FFFBFA}
+.v56c.v57stale{border-color:#F3C9C4;background:#FFFBFA}
 .v56c .hd{display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap}
 .v56c .hd>b{font-size:14px;color:var(--t1)}
 .v56c .hd .cur{font-size:12px;color:var(--t2);flex:1;min-width:140px}
@@ -531,7 +531,7 @@ body.pot-on .fabox{display:none}   /* Tiềm năng & hoạt động: số đã n
 .v56es .how{margin-top:8px;font-size:12px;color:var(--t2)}
 .v56tb tbody tr{cursor:pointer}
 .v56tb tbody tr:hover{background:var(--sf2)}
-.v56tb tr.stl{background:#FFFBFA}
+.v56tb tr.v57stale{background:#FFFBFA}
 .v56tb td.n{color:var(--t3);width:28px}
 .v56tb .r{text-align:right}
 .v56tb .z{color:var(--mute)}
@@ -572,4 +572,46 @@ body.pot-on .fabox{display:none}   /* Tiềm năng & hoạt động: số đã n
   .v56es .g button{padding:6px 5px}
   .v56es .g button b{font-size:15px}
   .v56es .g button small{display:none}
+}
+/* ═════ v57 (06/12/2026) — mức ưu tiên bằng chữ (thay sao) · tiến trình 3 giai đoạn: Tiếp cận & thuyết phục · Chuyển đổi (4 bước) · Duy trì ═════ */
+.v57pr{display:inline-block;font-size:11px;font-weight:600;line-height:17px;padding:0 7px;border-radius:999px;white-space:nowrap;vertical-align:1px;border:1px solid transparent}
+.v57pr[data-s]{font-size:10px;line-height:15px;padding:0 5px}
+.v57pr.p5{background:#FDECEA;color:#A8433F;border-color:#F3C9C4}
+.v57pr.p4{background:#FFF4E0;color:#8A5A00;border-color:#F1D9A6}
+.v57pr.p3{background:#EAF1FB;color:var(--navy);border-color:#CFDDF0}
+.v57pr.p2{background:#F1F3F6;color:var(--t2)}
+.v57pr.p1{background:transparent;color:var(--mute);border-color:var(--line2)}
+.v54p .v57pr{font-size:10px;line-height:14px;padding:0 5px}
+.v56tb td .mt{font-size:11.5px;color:var(--t3);margin-top:2px}
+.v56tb tbody tr>td{vertical-align:middle}
+.v57sp{display:flex;gap:6px;margin:10px 0 8px}
+.v57ph{--pc:var(--blue);--pb:#F2F6FC;flex:3 1 0;min-width:0;border-radius:10px;padding:6px 6px 7px;background:var(--pb);border:1px solid transparent;border-top:3px solid color-mix(in srgb,var(--pc) 35%,transparent)}
+.v57ph.v{--pc:#B7791F;--pb:#FFF8EC;flex:4.4 1 0}
+.v57ph.m{--pc:#0F766E;--pb:#EEF8F6;flex:1.8 1 0}
+.v57ph.cur{border-color:color-mix(in srgb,var(--pc) 45%,transparent);border-top-color:var(--pc);box-shadow:0 0 0 2px color-mix(in srgb,var(--pc) 14%,transparent)}
+.v57ph.done{border-top-color:var(--pc)}
+.v57ph .lb{display:flex;align-items:center;flex-wrap:wrap;gap:2px 5px;margin:0 0 6px 1px;line-height:1.25}
+.v57ph .lb>i{font-style:normal;width:16px;height:16px;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:700;background:var(--pc);color:#fff;flex:none}
+.v57ph .lb>b{font-size:10.5px;font-weight:700;color:var(--pc);text-transform:uppercase;letter-spacing:.3px}
+.v57ph .lb small{font-size:10.5px;color:var(--t3);font-weight:500}
+.v57ph .lb small::before{content:"· "}
+.v57ph .lb .ck{color:var(--pc);display:inline-grid}
+.v57ph .lb .ck svg{width:13px;height:13px}
+.v57ph .lb .hr{font-size:10px;font-weight:700;color:#fff;background:var(--pc);border-radius:999px;padding:0 6px;line-height:15px}
+.v57ph .ns{display:flex;gap:2px}
+.v57ph .v56n.d .dot{background:var(--pc);border-color:var(--pc);color:#fff}
+.v57ph .v56n.c .dot{background:var(--pc);border:2px solid var(--pc);color:#fff;box-shadow:0 0 0 3px color-mix(in srgb,var(--pc) 22%,transparent);width:24px;height:24px}
+.v57ph .v56n.c em{color:var(--t1);font-weight:700}
+.v57ph .v56n.c.won .dot{background:var(--ok);border-color:var(--ok)}
+.v57ph .v56n.c.lost .dot{background:var(--bad);border-color:var(--bad)}
+.v56c.v57stale .hd .cur{color:var(--bad)}
+@media (max-width:820px){
+  .v57sp{gap:4px;margin-bottom:18px}
+  .v57ph{padding:5px 3px 6px}
+  .v57ph .lb small{display:none}
+  .v57ph .lb>b{font-size:10px}
+  .v57ph.e .lb>b{font-size:0}
+  .v57ph.e .lb>b::after{content:"Tiếp cận";font-size:10px}
+  .v57ph .v56n em{display:none}
+  .v57ph .v56n.c em{display:block;position:absolute;top:28px;white-space:nowrap;font-size:10px}
 }

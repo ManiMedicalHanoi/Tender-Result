@@ -59,6 +59,16 @@ async function run(b, mobile) {
   ok(D && /a:HSMT · YCKT@hsmt/.test(D.docs[1]) && /a:TBMT@tb/.test(D.docs[1]) && /a:BB mở thầu@bb/.test(D.docs[2]) && /a:Hàng hóa trúng/.test(D.docs[3]) && /a:QĐ kết quả@qd/.test(D.docs[3]),
     'dao (gói đã có kết quả): HSMT · YCKT, TBMT | BB mở thầu | Hàng hóa trúng (Sheet), QĐ kết quả — ' + (D && D.docs.join(' || ')));
   ok(D && D.ind.slice(1).join(',') === '2,1,2', 'nút bước hiện số tài liệu gốc: ' + (D && D.ind.join(',')));
+  /* v59b: bước hiện tại "sáng trưng": đúng 1 nút bước nổi, giai đoạn khác mờ; chưa có bước ⇒ bước 1 "bắt đầu từ đây" */
+  const HL = await page.evaluate(() => { const c = document.querySelector('#v56tt .v56c'); const cur = c.querySelectorAll('.v56n.c'), ph = [...c.querySelectorAll('.v57ph')];
+    return { n: cur.length, op: ph.map(p => getComputedStyle(p).opacity), now: (c.querySelector('.v59now') || {}).textContent || '', anim: cur[0] ? getComputedStyle(cur[0].querySelector('.dot')).animationName : '' }; });
+  ok(HL.n === 1 && HL.op.filter(o => +o === 1).length >= 1 && HL.op.some(o => +o < 1) && HL.anim === 'v59glow', 'dao: 1 bước sáng (quầng nhấp nháy), giai đoạn khác mờ — opacity ' + HL.op.join('/') + ' · ' + HL.now);
+  await page.click('#v56tt [data-p8sel="hook"]'); await page.waitForTimeout(300);
+  const H0 = await page.evaluate(() => { const c = document.querySelector('#v56tt .v56c[data-k="hook"]'); if (!c) return null; const n = c.querySelector('.v56n.c');
+    return { cls: n ? n.className : '', dot: n ? n.querySelector('.dot').textContent : '', ph: c.querySelector('.v57ph.cur .hr') ? c.querySelector('.v57ph.cur .hr').textContent : '', cur: c.querySelector('.cur').textContent }; });
+  ok(H0 && /nx/.test(H0.cls) && H0.dot === '1' && /bắt đầu từ đây/.test(H0.ph), 'hook chưa có bước (' + (H0 && H0.cur) + ') ⇒ bước 1 sáng "bắt đầu từ đây" — ' + (H0 && H0.cls + ' · ' + H0.ph));
+  if (!mobile) await page.locator('#v56tt').screenshot({ path: path.join(OUT, 'v59_tientrinh_hook.png') });
+  await page.click('#v56tt [data-p8sel="dao"]'); await page.waitForTimeout(300);
   if (mobile) ok(D && /Hồ sơ/i.test(D.strip) && /BB mở thầu/.test(D.strip), 'điện thoại: hồ sơ hiện thành dải dưới tiến trình — ' + (D && D.strip.replace(/\n/g, ' ')));
   if (!mobile) { await page.click('#v56tt [data-p8sel="chi"]'); await page.waitForTimeout(300); await page.locator('#v56tt').screenshot({ path: path.join(OUT, 'v59_tientrinh_chi.png') });
     await page.click('#v56tt [data-p8sel="dao"]'); await page.waitForTimeout(300); await page.locator('#v56tt').screenshot({ path: path.join(OUT, 'v59_tientrinh_dao.png') }); }

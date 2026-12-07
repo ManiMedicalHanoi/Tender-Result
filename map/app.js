@@ -6154,6 +6154,7 @@ var P8=(function(){
   function nodeCls(st, i){
     var n=i+1;
     if(st.pause && n>st.step) return "x";
+    if(!st.pause && !st.step && n===1) return "c nx";   /* v59b: chưa có bước nào ⇒ bước 1 sáng lên = "bắt đầu từ đây" */
     if(n<st.step) return (n<=3 && (st.ap!=null?st.ap:st.sStep)<n) ? "k" : "d";   /* v59: theo bước Sales đã ghi thật (ap) */   /* bước Sales chưa làm mà hồ sơ đã đi qua ⇒ "bỏ qua" (k) */
     if(n===st.step) return "c"+(n===7&&st.lost?" lost":n===7&&st.won?" won":""); return "";
   }
@@ -6203,20 +6204,22 @@ var P8=(function(){
   }
   var DOCI='<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5h4l2 2v7H3z M7 1.5v2h2" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/></svg>';
   function stepper(st, h){
-    var cp=st.pause ? -1 : phOf(st.step), cur=st.step, tick='<svg viewBox="0 0 12 12"><path d="M2.6 6.2l2.2 2.2 4.6-4.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    var cp=st.pause ? -1 : st.step ? phOf(st.step) : 0, cur=st.step, tick='<svg viewBox="0 0 12 12"><path d="M2.6 6.2l2.2 2.2 4.6-4.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     var P=h ? stepPkg(h, st) : {e:null}, strip=[];
-    var html='<div class="v57sp">'+PH.map(function(g, gi){
+    var html='<div class="v57sp v59on'+(cp<0?' np':'')+'">'+PH.map(function(g, gi){
       var cls=STEPS.slice(g.a,g.b).map(function(x, j){ return nodeCls(st, g.a+j); });
       var miss=gi===0 && cls.some(function(c){ return c==="k"; });   /* bước Sales chưa điền mà tiến trình đã đi qua */
       var done=!miss && (cp>gi || (gi===1 && cp===1 && cur===7 && (st.won||st.lost))), here=gi===cp;
-      var mark=miss ? '<span class="v59q" title="Sales chưa cập nhật bước '+esc(g.n)+'">?</span>' : done ? '<span class="ck">'+tick+'</span>' : here ? '<span class="hr">đang ở đây</span>' : '';
-      return '<div class="v57ph '+g.c+(miss?' miss':done?' done':here?' cur':'')+'"><div class="lb"><i>'+(gi+1)+'</i><b>'+esc(g.n)+'</b>'+mark+'<small>'+esc(miss?g.w+' chưa cập nhật':g.w)+'</small></div><div class="ns">'+
+      var mark=miss ? '<span class="v59q" title="Sales chưa cập nhật bước '+esc(g.n)+'">?</span>' : done ? '<span class="ck">'+tick+'</span>' : here ? '<span class="hr">'+(cur?'đang ở đây':'bắt đầu từ đây')+'</span>' : '';
+      return '<div class="v57ph '+g.c+(miss?' miss':(done?' done':'')+(here?' cur':''))+'"><div class="lb"><i>'+(gi+1)+'</i><b>'+esc(g.n)+'</b>'+mark+'<small>'+esc(miss?g.w+' chưa cập nhật':g.w)+'</small></div><div class="ns">'+
         STEPS.slice(g.a,g.b).map(function(x, j){ var i=g.a+j, c=cls[j], reached=c.charAt(0)==="d"||c.charAt(0)==="c";
           var dc=(gi===1 && h) ? docCell(h, st, i, reached, P) : "", lt=dc ? docCell.last : null;
           if(gi===1 && h && reached && dc) strip.push('<div><b>'+esc(x[0])+'</b>'+dc+'</div>');
           var ind=!lt ? "" : lt.n ? '<span class="v59ni" title="'+lt.n+' tài liệu gốc — mở ở dải Hồ sơ bên dưới">'+DOCI+lt.n+'</span>' : lt.w==="wait" ? '<span class="v59ni w" title="Đang tải hồ sơ">'+SPIN+'</span>' : lt.w==="agent" ? '<span class="v59ni" title="Chờ máy có VNeGP Agent tải">'+MSCX.icH(["agent","Cần máy Agent"])+'</span>' : "";
           var dot=c==="k" ? '?' : (c.charAt(0)==="d"||c.charAt(0)==="c") ? tick : (i+1);
-          return '<div class="v56n '+c+'" title="'+esc((i+1)+'. '+x[0]+(c==="k"?' — Sales chưa cập nhật':''))+'"><span class="dot">'+dot+'</span><em>'+esc(x[0])+'</em>'+(gi===1 && h ? ind : stepIcon(st,i))+'</div>'; }).join("")+'</div></div>'; }).join("")+'</div>';
+          var now=c.charAt(0)==="c" ? '<b class="v59now">'+(c.indexOf("nx")>=0?'bắt đầu':'đang ở đây')+'</b>' : '';
+          if(c.indexOf("nx")>=0) dot=(i+1);
+          return '<div class="v56n '+c+'" title="'+esc((i+1)+'. '+x[0]+(c==="k"?' — Sales chưa cập nhật':c.charAt(0)==="c"?' — đang ở bước này':''))+'"><span class="dot">'+dot+'</span><em>'+esc(x[0])+'</em>'+now+(gi===1 && h ? ind : stepIcon(st,i))+'</div>'; }).join("")+'</div></div>'; }).join("")+'</div>';
     if(strip.length) html+='<div class="v59hs"><span>Hồ sơ gốc · Chuyển đổi</span>'+strip.join("")+'</div>';
     return html;
   }

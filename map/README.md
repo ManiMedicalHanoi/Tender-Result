@@ -381,3 +381,5 @@ Quần đảo Hoàng Sa (Đà Nẵng) và Trường Sa (Khánh Hòa) vẽ bằng
 - Địa bàn khác: số cạnh Dao / Chỉ… = số bệnh viện khác trong tỉnh ở mức Gấp / Sớm (có chú thích khi rê chuột).
 - **Hoạt động Sales (lượt chăm sóc)** mặc định kỳ hiện tại **FY** (trước: tháng hiện tại).
 - Kiểm thử: `tools/map_test_v59.js`.
+- **Bước hiện tại "sáng trưng"** (người dùng 07/12/2026): giai đoạn đang ở nổi hẳn lên (nền trắng, viền đậm, bóng), các giai đoạn khác mờ đi; nút bước hiện tại to hơn, quầng sáng nhấp nháy + nhãn "đang ở đây".
+  Chưa có bước làm việc nào ⇒ bước 1 Giới thiệu sản phẩm sáng với nhãn "bắt đầu từ đây".

@@ -6820,3 +6820,37 @@ var V58=(function(){
 })();
 if(window.WINMAP){ WINMAP.v58=V58; WINMAP.goTab=function(t){ TAB=t; paintMap(); renderSide(); }; }
 })();
+
+/* ═════════ v60 (07/12/2026, người dùng: "ấn refresh trên app thì app phải cập nhật thay đổi ngay") ═════════
+   ① sw.js: bấm tải lại ⇒ luôn lấy trang mới từ máy chủ (không dùng bộ nhớ đệm), chỉ dùng bản lưu khi mất mạng.
+   ② Trang tự hỏi máy chủ có bản mới chưa (khi mở, khi quay lại app từ nền, 5 phút / lần): so số ?v= của app.js trong index.html mới
+      với bản đang chạy ⇒ khác ⇒ thanh "Đã có bản mới của Tender Map · Tải lại" (bấm ⇒ cập nhật service worker rồi tải lại). */
+(function(){
+  var me=document.querySelector('script[src*="app.js?v="]'), cur=me ? (/[?&]v=([^&]+)/.exec(me.getAttribute("src"))||[])[1] : "";
+  if(!cur || location.protocol==="file:") return;
+  var busy=false, shown=false, last=0;
+  function bar(nv){
+    if(shown) return; shown=true;
+    var b=document.createElement("div"); b.id="v60up"; b.setAttribute("role","status");
+    b.innerHTML='<span>Đã có bản mới của Tender Map (v'+String(nv).replace(/[^0-9A-Za-z.\-]/g,"")+')</span><button type="button" class="btn sm pri">Tải lại</button><button type="button" class="x" aria-label="Để sau">×</button>';
+    b.querySelector(".pri").onclick=function(){ go(); };
+    b.querySelector(".x").onclick=function(){ b.remove(); };
+    document.body.appendChild(b);
+  }
+  function go(){
+    var done=function(){ location.reload(); };
+    if(!("serviceWorker" in navigator)) return done();
+    navigator.serviceWorker.getRegistration().then(function(r){ return r ? r.update().catch(function(){}) : null; }).then(done, done);
+    setTimeout(done, 2500);
+  }
+  function check(){
+    var t=Date.now(); if(busy || t-last<60000) return; busy=true; last=t;
+    fetch("index.html?_=" + t, { cache:"no-store", credentials:"same-origin" }).then(function(r){ return r.ok ? r.text() : ""; }).then(function(h){
+      busy=false; var m=/app\.js\?v=([^"'&]+)/.exec(h||""); if(m && m[1]!==cur) bar(m[1]);
+    }, function(){ busy=false; });
+  }
+  window.TM_VER={ cur:cur, check:function(){ last=0; check(); } };
+  setTimeout(check, 8000);
+  setInterval(check, 5*60000);
+  document.addEventListener("visibilitychange", function(){ if(document.visibilityState==="visible") check(); });
+})();

@@ -801,3 +801,8 @@ body.v58tab #fabox{display:none!important}
 @keyframes v59glow{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--pc) 55%,transparent)}70%{box-shadow:0 0 0 10px color-mix(in srgb,var(--pc) 0%,transparent)}100%{box-shadow:0 0 0 0 transparent}}
 @media (prefers-reduced-motion:reduce){.v57ph .v56n.c .dot{animation:none;box-shadow:0 0 0 4px color-mix(in srgb,var(--pc) 25%,transparent)}}
 @media (max-width:820px){ .v57ph .v56n.c .dot{width:26px;height:26px} .v57ph .v56n.c em{top:30px} .v59now{display:none} .v57sp.v59on .v57ph.cur{padding-bottom:20px} }
+/* v60: thanh "Đã có bản mới" */
+#v60up{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:300;display:flex;align-items:center;gap:10px;background:var(--navy);color:#fff;border-radius:12px;padding:8px 8px 8px 14px;box-shadow:0 10px 28px rgba(0,48,71,.28);font-size:13.5px;max-width:calc(100% - 24px)}
+#v60up .btn.pri{background:#fff;color:var(--navy);border-color:#fff}
+#v60up .x{border:0;background:none;color:#fff;font-size:18px;line-height:1;cursor:pointer;padding:2px 6px;opacity:.8}
+@media (max-width:820px){ #v60up{bottom:calc(14px + env(safe-area-inset-bottom));font-size:13px} }

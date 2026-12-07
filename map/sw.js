@@ -2,9 +2,9 @@
    11/11/2026 (v23, người dùng: mở app tải lâu): tệp có số phiên bản (?v=…) KHÔNG đổi nội dung theo số ⇒ lấy BẢN LƯU TRÊN MÁY ngay
    (không chờ mạng); trang index.html: mạng trước, quá 2,5 giây hoặc mất mạng ⇒ bản lưu (tải mới vẫn chạy nền cho lần sau).
    Ảnh biểu tượng: bản lưu trước rồi tải mới. Dữ liệu Apps Script (khác tên miền) KHÔNG qua đây — trang tự nhớ bản đọc gần nhất (IndexedDB).
-   Phát hành bản mới = tăng ?v= trong index.html (+ CORE dưới đây) và V. Gỡ khẩn cấp: thay toàn bộ file bằng
+   Phát hành bản mới = tăng ?v= trong index.html (+ CORE dưới đây) và V. Trang tự kiểm tra bản mới (app.js ▸ khối v60) ⇒ hiện "Có bản mới · Tải lại". Gỡ khẩn cấp: thay toàn bộ file bằng
    self.addEventListener('install',()=>self.skipWaiting());self.addEventListener('activate',e=>e.waitUntil(self.registration.unregister())); */
-const V = 'tr-map-v59';
+const V = 'tr-map-v60';
 const CORE = ['./', './index.html', './app.css?v=55', './app.js?v=55', './vn-geo.js?v=55', './vn-dist.js?v=55', './products.js?v=55', './csyt.js?v=55', './codes.js?v=55', './v43.css?v=55', './manifest.webmanifest', './app/icon-192.png'];
 self.addEventListener('install', e => {
   self.skipWaiting();
@@ -29,8 +29,15 @@ self.addEventListener('fetch', e => {
     }));
     return;
   }
-  /* trang (index.html …): mạng trước, chờ tối đa 2,5 giây rồi dùng bản lưu; mạng về sau vẫn cập nhật bản lưu cho lần mở tới */
-  const net = fetch(req).then(r => put(req, r));
+  /* trang (index.html …): mạng trước, chờ tối đa 2,5 giây rồi dùng bản lưu; mạng về sau vẫn cập nhật bản lưu cho lần mở tới.
+     v60 (07/12/2026, người dùng: "ấn refresh là phải thấy thay đổi ngay"): luôn hỏi lại máy chủ (cache:'no-cache' — bỏ qua bộ nhớ đệm 10 phút
+     của trình duyệt cho GitHub Pages, máy chủ trả 304 rất nhanh nếu không đổi); người dùng BẤM TẢI LẠI ⇒ chờ mạng tới khi xong, chỉ dùng bản lưu khi mất mạng. */
+  const reload = req.mode === 'navigate' && (req.cache === 'reload' || req.cache === 'no-cache');
+  const net = fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }).then(r => put(req, r));
+  if (reload) {
+    e.respondWith(net.catch(() => caches.match(req, { ignoreSearch: true }).then(hit => hit || caches.match('./index.html')).then(hit => hit || Response.error())));
+    return;
+  }
   e.respondWith(new Promise(res => {
     let done = false;
     const fallback = () => caches.match(req, { ignoreSearch: true }).then(hit => hit || caches.match('./index.html'));

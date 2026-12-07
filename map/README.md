@@ -370,3 +370,16 @@ Quần đảo Hoàng Sa (Đà Nẵng) và Trường Sa (Khánh Hòa) vẽ bằng
   thẻ số: số BV, đã có bước Sales, đã nhập kỳ vọng, nhu cầu / năm, có kết quả chưa cập nhật; **Doanh số kỳ vọng do Sales nhập** theo 5 dòng hàng (SL · BV · giá trị) + chỉ chỗ nhập; bảng top BV (bấm ⇒ mở BV ở tab Tiến trình).
 - Form Theo dõi thầu: bước 6 **Duy trì sau trúng thầu** (backend crm-surgical / crm-dental 05/12/2026) — chỉ chọn được khi gói đã trúng; ô SL đổi thành "Nhu cầu thêm".
 - Kiểm thử: `tools/map_test_v56.js` (bài cũ v44 / v47 còn 2 lỗi có sẵn từ trước — đổi tên mục, thứ tự khối).
+
+## Cập nhật 07/12/2026 — v59: Tiến trình rõ bước Sales chưa điền · link hồ sơ gốc · kỳ FY cho Hoạt động Sales
+
+- **Tiến trình làm việc theo loại sản phẩm**: bước Tiếp cận & thuyết phục (Giới thiệu · Đưa vào danh mục · Gửi báo giá) chỉ tính là đã làm khi Sales THỰC SỰ đã ghi bước đó
+  trong lịch sử Theo dõi thầu (`caseLine ▸ ap`); tiến trình đã đi qua mà Sales chưa ghi ⇒ nút bước + nhãn giai đoạn hiện **?** "Sales chưa cập nhật" (trước: dấu ✓ như đã làm).
+- **Hồ sơ gốc · Chuyển đổi** (dải dưới tiến trình): mỗi bước Kế hoạch LCNT · Mời thầu (HSMT) · Mở thầu · Kết quả có link thẳng file đã tải (QĐ KHLCNT, HSMT · YCKT, TBMT, BB mở thầu,
+  Hàng hóa trúng (Sheet), DS nhà thầu, QĐ kết quả — `MSCX.docsOf`, phần `s` của MMH_WatchPipe); bước đã tới mà chưa có file ⇒ **đang tải** (vòng quay) hoặc **chờ máy Agent**;
+  gói không có KHLCNT riêng ⇒ "chưa thấy"; nút bước hiện số file / vòng quay. Gói chưa có trên muasamcong (chỉ kho thị trường) ⇒ link số TBMT sang Theo dõi gói thầu.
+- Địa bàn khác: số cạnh Dao / Chỉ… = số bệnh viện khác trong tỉnh ở mức Gấp / Sớm (có chú thích khi rê chuột).
+- **Hoạt động Sales (lượt chăm sóc)** mặc định kỳ hiện tại **FY** (trước: tháng hiện tại).
+- Kiểm thử: `tools/map_test_v59.js`.
+- **Bước hiện tại "sáng trưng"** (người dùng 07/12/2026): giai đoạn đang ở nổi hẳn lên (nền trắng, viền đậm, bóng), các giai đoạn khác mờ đi; nút bước hiện tại to hơn, quầng sáng nhấp nháy + nhãn "đang ở đây".
+  Chưa có bước làm việc nào ⇒ bước 1 Giới thiệu sản phẩm sáng với nhãn "bắt đầu từ đây".

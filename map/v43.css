@@ -751,3 +751,53 @@ body.v58tab #fabox{display:none!important}
 .v58hr .mt.v58st{color:var(--t2)}
 .v58mr .nm .v58tg{font-weight:500;margin-left:4px}
 @media (max-width:820px){ .v58kc{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px} .v58kc::-webkit-scrollbar{display:none} .v58kc button{flex:none} }
+
+/* ═════ v59 (07/12/2026) — bước Sales chưa điền = "?" · link hồ sơ gốc từng bước Chuyển đổi · đang tải ═════ */
+.v59q{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;background:#FFF4E0;color:#8A5A00;border:1px solid #F1D9A6;font-size:10px;font-weight:700;line-height:1;flex:none}
+.v57ph.miss{border-top-color:#E0A84A;border-top-style:dashed}
+.v57ph.miss .lb small{color:#8A5A00;font-weight:600}
+.v57ph .v56n.k .dot{background:#FFF8EC;border:1.5px dashed #E0A84A;color:#8A5A00;font-weight:700}
+.v57ph .v56n.k em{color:#8A5A00}
+.v59a{display:inline-flex;align-items:center;justify-content:center;gap:3px;font-size:10px;line-height:1.25;padding:2px 4px;border-radius:6px;background:#fff;border:1px solid #E6CF9F;color:var(--blue);text-decoration:none;font-weight:600;overflow-wrap:anywhere;text-align:center}
+.v59a:hover{border-color:var(--blue);background:#F5F9FE}
+.v59a i{font-style:normal;font-weight:500;font-size:9px;color:var(--t3)}
+.v59a.pg{background:transparent;border-style:dashed;color:var(--t2);font-weight:500}
+.v59a.lg{display:inline-flex;margin:0 2px;vertical-align:1px}
+.v59w{display:inline-flex;align-items:center;justify-content:center;gap:4px;font-size:10px;color:#8A5A00;white-space:nowrap}
+.v59w.ag{color:var(--blue)}
+.v59w .v56ic{margin:0}
+.v59na{font-size:10px;color:var(--mute);text-align:center}
+.v59m{font-size:10px;color:var(--t3);text-align:center;cursor:help}
+.v59sp{width:10px;height:10px;border-radius:50%;border:2px solid #F1D9A6;border-top-color:#B7791F;animation:v58spin .8s linear infinite;flex:none}
+@media (prefers-reduced-motion:reduce){.v59sp{animation:none}}
+.v56lg .v59q{vertical-align:-3px}
+.v56lg .v59w{vertical-align:-1px}
+/* dải hồ sơ gốc dưới tiến trình: mỗi bước Chuyển đổi 1 dòng */
+.v59hs{display:flex;flex-direction:column;gap:5px;margin:0 0 8px;padding:8px 10px;border-radius:8px;background:#FFF8EC;border:1px solid #F3E2BE;font-size:11.5px}
+.v59hs>span{font-weight:700;color:#8A5A00;font-size:10.5px;text-transform:uppercase;letter-spacing:.3px}
+.v59hs>div{display:flex;flex-wrap:wrap;align-items:center;gap:4px 5px}
+.v59hs>div>b{font-size:11.5px;color:var(--t1);min-width:112px;font-weight:600}
+.v59hs .v59a{font-size:11.5px;padding:2px 7px;white-space:nowrap}
+.v59hs .v59w,.v59hs .v59na{font-size:11.5px}
+.v59ni{display:inline-flex;align-items:center;gap:2px;margin-top:3px;font-size:10px;font-weight:600;color:#8A5A00}
+.v59ni svg{width:10px;height:10px}
+.v59ni .v56ic{margin:0}
+@media (max-width:820px){ .v59hs>div>b{min-width:96px} .v59ni{display:none} }
+/* v59b (07/12/2026, người dùng: "đang ở bước nào thì bước đó phải sáng trưng"): giai đoạn hiện tại nổi hẳn lên, các giai đoạn khác mờ đi;
+   nút bước hiện tại to hơn, có quầng sáng nhấp nháy + nhãn "đang ở đây"; chưa có bước nào ⇒ bước 1 sáng "bắt đầu từ đây" */
+.v57sp.v59on .v57ph{transition:opacity .2s}
+.v57sp.v59on .v57ph:not(.cur):not(.miss){opacity:.55;filter:saturate(.7)}
+.v57sp.v59on .v57ph.miss{opacity:.9}
+.v57sp.v59on .v57ph.cur{background:#fff;border:2px solid var(--pc);border-top-width:4px;box-shadow:0 0 0 4px color-mix(in srgb,var(--pc) 16%,transparent),0 8px 20px color-mix(in srgb,var(--pc) 28%,transparent);position:relative;z-index:1}
+.v57sp.v59on .v57ph.cur .lb>b{font-size:11.5px}
+.v57sp.v59on .v57ph.cur .lb .hr{font-size:10.5px;line-height:17px;padding:0 8px}
+.v57ph .v56n.c .dot{width:30px;height:30px;font-size:13px;animation:v59glow 1.8s ease-out infinite}
+.v57ph .v56n.c .dot svg{width:15px;height:15px}
+.v57ph .v56n.c em{color:var(--pc);font-weight:800}
+.v57ph .v56n.c.won em{color:var(--ok)} .v57ph .v56n.c.lost em{color:var(--bad)}
+.v57ph .v56n.c.nx .dot{background:#fff;color:var(--pc);border:2px solid var(--pc)}
+.v59now{display:inline-block;margin-top:4px;max-width:100%;font-size:9.5px;font-weight:700;line-height:1.25;padding:1px 5px;border-radius:7px;background:var(--pc);color:#fff;text-align:center}
+.v57ph .v56n.c.won .v59now{background:var(--ok)} .v57ph .v56n.c.lost .v59now{background:var(--bad)}
+@keyframes v59glow{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--pc) 55%,transparent)}70%{box-shadow:0 0 0 10px color-mix(in srgb,var(--pc) 0%,transparent)}100%{box-shadow:0 0 0 0 transparent}}
+@media (prefers-reduced-motion:reduce){.v57ph .v56n.c .dot{animation:none;box-shadow:0 0 0 4px color-mix(in srgb,var(--pc) 25%,transparent)}}
+@media (max-width:820px){ .v57ph .v56n.c .dot{width:26px;height:26px} .v57ph .v56n.c em{top:30px} .v59now{display:none} .v57sp.v59on .v57ph.cur{padding-bottom:20px} }

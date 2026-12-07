@@ -383,3 +383,9 @@ Quần đảo Hoàng Sa (Đà Nẵng) và Trường Sa (Khánh Hòa) vẽ bằng
 - Kiểm thử: `tools/map_test_v59.js`.
 - **Bước hiện tại "sáng trưng"** (người dùng 07/12/2026): giai đoạn đang ở nổi hẳn lên (nền trắng, viền đậm, bóng), các giai đoạn khác mờ đi; nút bước hiện tại to hơn, quầng sáng nhấp nháy + nhãn "đang ở đây".
   Chưa có bước làm việc nào ⇒ bước 1 Giới thiệu sản phẩm sáng với nhãn "bắt đầu từ đây".
+
+## Cập nhật 07/12/2026 (2) — v60: bấm Tải lại là thấy bản mới ngay
+
+- `sw.js`: trang luôn hỏi lại máy chủ (`cache:'no-cache'`, bỏ qua bộ nhớ đệm 10 phút của trình duyệt cho GitHub Pages); người dùng **bấm tải lại** ⇒ chờ mạng tới khi xong, chỉ dùng bản lưu khi mất mạng.
+- `app.js` khối v60 (`TM_VER`): trang đang mở tự hỏi máy chủ có bản mới chưa (khi mở, khi quay lại app từ nền, 5 phút / lần) ⇒ thanh "Đã có bản mới của Tender Map · Tải lại".
+- Dữ liệu (Apps Script) không qua service worker: mỗi lần mở / tải lại app đều đọc lại máy chủ.

@@ -434,7 +434,7 @@ async function pickPer(page, v) {
   await page.click('#f-view button[data-v="act"]');
   await page.waitForFunction(() => window.WINMAP && WINMAP.act._S.loaded && document.querySelector('#sb .kpis'), null, { timeout: 10000 });
   const actDef = await page.$eval('#va-per .pb', e => e.textContent.trim());
-  ok(/^Tháng \d+\/\d{4}$/.test(actDef) && actDef === 'Tháng ' + (new Date().getMonth() + 1) + '/' + new Date().getFullYear(), `Hoạt động mặc định tháng hiện tại (${actDef})`);
+  ok(actDef === 'FY' + fyNow + ' đến nay', `Hoạt động (lượt chăm sóc) mặc định kỳ hiện tại FY${fyNow} (${actDef}) — v59`);
   await pickPer(page, 'fy' + fyNow);                                  // dữ liệu giả rải cả FY ⇒ các bài dưới xem theo FY
   const cv3 = await page.evaluate(() => ({ h: (document.querySelector('#fabox .cov .fah') || {}).textContent || '', l: [...document.querySelectorAll('#fabox .cov .cvi')].map(e => e.textContent), fc: !!document.querySelector('#fabox .fasec') }));
   ok(/Khách đã gặp/.test(cv3.h) && cv3.l.length === 2 && /công lập/.test(cv3.l[0]) && /tư nhân/.test(cv3.l[1]) && !cv3.fc, `độ phủ chăm sóc (customer list): ${cv3.l.join(' · ')} — tab Hoạt động không hiện doanh số`);

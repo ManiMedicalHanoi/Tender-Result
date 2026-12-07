@@ -1,0 +1,82 @@
+/* Kiểm thử Tender Map v59 (07/12/2026, người dùng):
+   ① bước Sales (Tiếp cận & thuyết phục) chưa điền mà tiến trình đã đi qua ⇒ dấu "?" (không ✓)
+   ② bước Chuyển đổi: link thẳng tài liệu gốc (HSMT, biên bản mở thầu, danh sách hàng hóa…); bước đã tới mà chưa có file ⇒ "đang tải"
+   ③ số trên tab Dao / Chỉ của "Địa bàn khác" có chú thích · ④ Hoạt động Sales (lượt chăm sóc) mặc định kỳ hiện tại FY
+   Chạy:  python3 -m http.server 8771 (ở gốc repo)  rồi  NODE_PATH=$(npm root -g) node tools/map_test_v59.js [thư mục ảnh] */
+const { chromium, devices } = require('playwright');
+const path = require('path'), fs = require('fs');
+const mock = require('./map_mock');
+const BASE = process.env.BASE || 'http://localhost:8771';
+const OUT = process.argv[2] || path.join(__dirname, '.shots');
+fs.mkdirSync(OUT, { recursive: true });
+let fails = 0;
+const ok = (c, m) => { console.log((c ? '✅ ' : '❌ ') + m); if (!c) fails++; };
+const ROW = (id, rev, at, pic, hosp, prov, stage, stName, items, tbmt, note) => [at, id, rev, pic, '', '', hosp, prov, '', 'Gói ' + hosp, tbmt || '', '', '', items.reduce((a, x) => a + x.qty, 0), 0, stage, stName, '', note || '', JSON.stringify(items), 'r' + id + rev, 'Tender Map', '', 'Viet Ha'];
+const fyNow = (() => { const d = new Date(); return (d.getMonth() >= 8 ? d.getFullYear() + 1 : d.getFullYear()) - 1959; })();
+async function run(b, mobile) {
+  const ctx = await b.newContext(Object.assign({ serviceWorkers: 'block' }, mobile ? Object.assign({}, devices['Pixel 7'], { deviceScaleFactor: 2 }) : { viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 2 }));
+  await ctx.addInitScript(() => { try { if (!sessionStorage.getItem('t59')) { sessionStorage.setItem('t59', '1'); localStorage.setItem('tm_tour_v1', '1'); localStorage.setItem('tm_view', 'win'); localStorage.setItem('tm_team', 'surg'); ['tm_hsum_min', 'tm_v56r', 'tm_near_min'].forEach(k => localStorage.removeItem(k)); } } catch (e) {} });
+  const page = await ctx.newPage(), errs = [];
+  page.on('pageerror', e => errs.push(e.message));
+  const m = await mock.install(page, {});
+  /* ghim: Sales đã giới thiệu ⇒ cấu hình ⇒ báo giá (đủ 3 bước) · dao: không có Theo dõi thầu, gói muasamcong đã có kết quả (đủ hồ sơ) · chỉ khâu: Sales ghi thẳng "Đang dự thầu", hệ thống ghi trúng ⇒ 3 bước Tiếp cận chưa điền */
+  m.db.fu.push(ROW('FU1', 1, '2026-11-02 09:00:00', 'Viet Ha', 'Bệnh viện Mắt Nghệ An', 'Nghệ An', 2, 'Đã giới thiệu tới chuyên môn', [{ code: 'AZ35WS', qty: 300, kind: 'ghim' }]));
+  m.db.fu.push(ROW('FU1', 2, '2026-11-10 09:00:00', 'Viet Ha', 'Bệnh viện Mắt Nghệ An', 'Nghệ An', 3, 'Đang xây cấu hình', [{ code: 'AZ35WS', qty: 300, kind: 'ghim' }]));
+  m.db.fu.push(ROW('FU1', 3, '2026-11-20 09:00:00', 'Viet Ha', 'Bệnh viện Mắt Nghệ An', 'Nghệ An', 4, 'Đã gửi báo giá', [{ code: 'AZ35WS', qty: 300, kind: 'ghim' }]));
+  m.db.fu.push(ROW('FU2', 1, '2026-11-15 09:00:00', 'Viet Ha', 'Bệnh viện Mắt Nghệ An', 'Nghệ An', 5, 'Đang dự thầu', [{ code: '1406', qty: 800, kind: 'chi' }], 'IB2600599999'));
+  m.db.fu.push(ROW('FU2', 2, '2026-12-01 07:00:00', 'Hệ thống', 'Bệnh viện Mắt Nghệ An', 'Nghệ An', 7, 'Đã trúng thầu', [{ code: '1406', qty: 800, kind: 'chi' }], 'IB2600599999'));
+  await page.addInitScript(o => { try { localStorage.setItem('mmh_tk', JSON.stringify({ tk: o.tk, exp: Date.now() + 864e5, user: { pic: 'Giang', email: 'mmh.product@manimedicalhanoi.com' } })); } catch (e) {} }, { tk: m.db.tk });
+  await page.goto(BASE + '/map/index.html');
+  await page.waitForFunction(() => window.WINMAP && WINMAP.pkgs().length > 0 && document.getElementById('load').style.display === 'none', null, { timeout: 20000 });
+  await page.waitForTimeout(800);
+  await page.evaluate(() => WINMAP.select(WINMAP.provIx('Nghệ An'))); await page.waitForTimeout(400);
+  await page.evaluate(() => WINMAP.hosp('Mắt Nghệ An'));
+  await page.waitForSelector('#mscx .v51c', { timeout: 15000, state: 'attached' }); await page.waitForTimeout(1600);
+  const card = k => page.evaluate(k => { const c = document.querySelector('#v56tt .v56c[data-k="' + k + '"]'); if (!c) return null;
+    const ph = [...c.querySelectorAll('.v57ph')];
+    return { cls: ph.map(p => p.className.replace('v57ph ', '')), q: ph[0].querySelectorAll('.v59q').length, dots: [...ph[0].querySelectorAll('.v56n .dot')].map(d => d.textContent),
+      sm: ph[0].querySelector('.lb small').textContent, cur: c.querySelector('.cur').textContent,
+      docs: ['Kế hoạch LCNT', 'Mời thầu (HSMT)', 'Mở thầu', 'Kết quả'].map(lb => { const r = [...c.querySelectorAll('.v59hs>div')].find(d => d.querySelector('b').textContent === lb);
+        return r ? [...r.querySelectorAll('.v59a,.v59w,.v59na')].map(a => (a.tagName === 'A' ? 'a:' : '') + a.textContent.trim() + (a.href ? '@' + a.href.split('/').pop() : '')).join(', ') : ''; }),
+      ind: [...ph[1].querySelectorAll('.v56n')].map(n => { const x = n.querySelector('.v59ni'); return x ? (x.classList.contains('w') ? 'w' : x.textContent) : ''; }),
+      strip: (c.querySelector('.v59hs') || {}).innerText || '' }; }, k);
+  /* ① chỉ khâu: Tiếp cận chưa điền ⇒ "?" */
+  await page.click('#v56tt [data-p8sel="chi"]'); await page.waitForTimeout(300);
+  const C = await card('chi');
+  ok(C && /miss/.test(C.cls[0]) && C.q === 1 && C.dots.join('') === '???' && /chưa cập nhật/.test(C.sm), 'chỉ khâu: giai đoạn Tiếp cận chưa điền ⇒ dấu ? (' + (C && C.cls[0] + ' · ' + C.dots.join(' ') + ' · ' + C.sm) + ')');
+  /* ② link hồ sơ từng bước Chuyển đổi */
+  ok(C && /đang tải/.test(C.docs[1]), 'Mời thầu (HSMT): gói chưa có file HSMT ⇒ "đang tải" — ' + (C && C.docs[1]));
+  ok(C && /đang tải/.test(C.docs[2]) && C.ind[2] === 'w', 'Mở thầu: chưa có biên bản ⇒ "đang tải" (cả biểu tượng ở nút bước) — ' + (C && C.docs[2]));
+  ok(C && /đang tải/.test(C.docs[3]), 'Kết quả: hệ thống báo trúng nhưng chưa tải file ⇒ "đang tải" — ' + (C && C.docs[3]));
+  ok(C && /^(chưa thấy|)$/.test(C.docs[0].replace(/, a:Trang gói.*/, '')), 'Kế hoạch LCNT: gói không có KHLCNT riêng ⇒ "chưa thấy" — ' + (C && C.docs[0]));
+  /* ghim: đủ 3 bước Sales ⇒ không có "?" */
+  await page.click('#v56tt [data-p8sel="ghim"]'); await page.waitForTimeout(300);
+  const G = await card('ghim');
+  ok(G && !/miss/.test(G.cls[0]) && G.q === 0, 'ghim: Sales đã ghi đủ Giới thiệu · Danh mục · Báo giá ⇒ không có dấu ? (' + (G && G.cls.join(' | ') + ' · ' + G.dots.join(' ')) + ')');
+  /* dao: gói đã có kết quả ⇒ link từng bước */
+  await page.click('#v56tt [data-p8sel="dao"]'); await page.waitForTimeout(300);
+  const D = await card('dao');
+  ok(D && /a:HSMT · YCKT@hsmt/.test(D.docs[1]) && /a:TBMT@tb/.test(D.docs[1]) && /a:BB mở thầu@bb/.test(D.docs[2]) && /a:Hàng hóa trúng/.test(D.docs[3]) && /a:QĐ kết quả@qd/.test(D.docs[3]),
+    'dao (gói đã có kết quả): HSMT · YCKT, TBMT | BB mở thầu | Hàng hóa trúng (Sheet), QĐ kết quả — ' + (D && D.docs.join(' || ')));
+  ok(D && D.ind.slice(1).join(',') === '2,1,2', 'nút bước hiện số tài liệu gốc: ' + (D && D.ind.join(',')));
+  if (mobile) ok(D && /Hồ sơ/i.test(D.strip) && /BB mở thầu/.test(D.strip), 'điện thoại: hồ sơ hiện thành dải dưới tiến trình — ' + (D && D.strip.replace(/\n/g, ' ')));
+  if (!mobile) { await page.click('#v56tt [data-p8sel="chi"]'); await page.waitForTimeout(300); await page.locator('#v56tt').screenshot({ path: path.join(OUT, 'v59_tientrinh_chi.png') });
+    await page.click('#v56tt [data-p8sel="dao"]'); await page.waitForTimeout(300); await page.locator('#v56tt').screenshot({ path: path.join(OUT, 'v59_tientrinh_dao.png') }); }
+  else { await page.evaluate(() => { WINMAP.sheet.to('full'); }); await page.waitForTimeout(400); await page.locator('#v56tt').screenshot({ path: path.join(OUT, 'v59_tientrinh_mobile.png') }); }
+  /* ③ số trên tab Địa bàn khác */
+  if (!mobile) { const N = await page.evaluate(() => { const nb = document.getElementById('hnear'); return nb && !nb.hidden ? { t: [...nb.querySelectorAll('.hnt button')].map(b => b.title).filter(Boolean), f: (nb.querySelector('.hnf') || {}).textContent || '' } : null; });
+    ok(!N || /Gấp \/ Sớm/.test(N.f), 'Địa bàn khác: chú thích số trên tab = BV Gấp / Sớm — ' + (N ? N.f + ' · ' + N.t.join(' | ') : 'không hiện ở cơ sở này')); }
+  /* ④ Hoạt động Sales mặc định kỳ hiện tại */
+  await page.evaluate(() => WINMAP.select(-1));
+  await page.click('#f-view button[data-v="act"]');
+  await page.waitForFunction(() => window.WINMAP && WINMAP.act._S.loaded && document.querySelector('#va-per .pb'), null, { timeout: 15000 });
+  const per = await page.$eval('#va-per .pb', e => e.textContent.trim());
+  ok(per === 'FY' + fyNow + ' đến nay', 'Hoạt động Sales (lượt chăm sóc) mặc định kỳ FY' + fyNow + ' — ' + per);
+  ok(!errs.length, 'không lỗi JS' + (errs.length ? ': ' + errs.join(' | ') : ''));
+  await ctx.close();
+}
+(async () => {
+  const b = await chromium.launch();
+  for (const mob of [false, true]) { console.log(mob ? '— điện thoại —' : '— máy tính —'); await run(b, mob); }
+  await b.close(); console.log(fails ? fails + ' lỗi' : 'Tất cả đạt'); process.exit(fails ? 1 : 0);
+})();

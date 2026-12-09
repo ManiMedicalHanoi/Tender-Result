@@ -6,33 +6,57 @@
 const VER = chrome.runtime.getManifest().version;
 const API_DEF = 'https://script.google.com/macros/s/AKfycbwv3R7EACqtt3pQZfMWRQFilC4E0W7td8Z8xWxQW6P7UckqFjWFJSFxcOWBZknHplhQuQ/exec';
 const HOME = 'https://muasamcong.mof.gov.vn/';
-const MAX_JOBS = 4, MAX_MIN = 5;          // mỗi lượt: ≤ 4 gói hoặc 5 phút rồi đóng cửa sổ (lượt sau mở lại)
+const MAX_JOBS = 6, MAX_MIN = 8;          // mỗi lượt: ≤ 6 gói hoặc 8 phút rồi đóng cửa sổ (lượt sau mở lại)
+// v1.6 (09/12/2026): file "cần Agent" có NGÂN SÁCH RIÊNG mỗi lượt (trước đây chỉ chạy khi gói thường còn thừa giờ ⇒ 48 giờ không tải được file nào)
+const AG_MAX = 30, AG_MIN = 4;            // ≤ 30 file hoặc 4 phút
+const UP_MAX = 33 * 1024 * 1024;           // máy chủ nhận tối đa 35 MB / file; lớn hơn ⇒ báo lỗi, không gửi
 const MIME = { pdf: 'application/pdf', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', xls: 'application/vnd.ms-excel',
   doc: 'application/msword', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', zip: 'application/zip', rar: 'application/vnd.rar' };
 
 /* ───────── trạng thái (popup + app đọc) ───────── */
-let ST = { v: VER, busy: false, msg: 'Đang khởi động', agent: false, n: 0, ag: 0, me: '', last: null, err: '', job: '', log: [] };
+let ST = { v: VER, busy: false, msg: 'Đang khởi động', agent: false, n: 0, ag: 0, me: '', last: null, err: '', job: '', log: [], day: null };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const now = () => new Date().toLocaleString('vi-VN', { hour12: false });
 function say(m) { ST.log.unshift(now().slice(0, 8) + ' ' + m); ST.log = ST.log.slice(0, 40); console.log('[MMH]', m); save(); }
 function set(o) { Object.assign(ST, o); save(); }
 function save() { chrome.storage.local.set({ st: ST }).catch(() => {}); chrome.action.setBadgeText({ text: ST.busy ? '…' : ST.err ? '!' : ST.n ? String(Math.min(ST.n, 99)) : '' }).catch(() => {}); chrome.action.setBadgeBackgroundColor({ color: ST.err ? '#B3261E' : '#2C4A5E' }).catch(() => {}); }
 const cfg = () => chrome.storage.local.get(['tk', 'pic', 'api', 'off', 'dev', 'show']);
+/* đếm trong ngày (popup hiện "Hôm nay: …") */
+function count(k, n) {
+  const d = new Date().toLocaleDateString('vi-VN');
+  if (!ST.day || ST.day.d !== d) ST.day = { d, pk: 0, f: 0, ag: 0, mb: 0, er: 0 };
+  ST.day[k] = (ST.day[k] || 0) + (n || 1); save();
+}
+const kb = b64 => Math.round(String(b64 || '').length * 0.75 / 1024);
+const plainErr = m => String(m || '').replace(/Failed to fetch|NetworkError|Load failed/gi, 'mất kết nối');   // máy chủ coi "Failed to fetch" là lỗi Agent, không tính lượt thử
 
 /* ───────── máy chủ ───────── */
 async function api(action, body, tries) {
   const c = await cfg();
   if (!c.tk) throw new Error('NOTK');
   const payload = JSON.stringify(Object.assign({ action, tk: c.tk, v: VER, dev: c.dev || '' }, body || {}));
+  const big = payload.length > 2e6;   // gửi file: chờ lâu hơn
   let last;
   for (let i = 0; i < (tries || 3); i++) {
+    const ac = new AbortController(), to = setTimeout(() => ac.abort(), big ? 360000 : 120000);   // v1.6: lệnh treo không giữ lượt mãi
     try {
-      const r = await fetch(c.api || API_DEF, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: payload, redirect: 'follow', credentials: 'omit' });
+      const r = await fetch(c.api || API_DEF, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: payload, redirect: 'follow', credentials: 'omit', signal: ac.signal });
       const t = await r.text();
-      try { return JSON.parse(t); } catch (e) { throw new Error('máy chủ trả về không phải JSON: ' + t.slice(0, 120)); }
-    } catch (e) { last = e; await sleep(2500 * (i + 1)); }
+      try { return JSON.parse(t); } catch (e) { throw new Error('máy chủ trả về không phải JSON (HTTP ' + r.status + '): ' + t.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(0, 120)); }
+    } catch (e) { last = e.name === 'AbortError' ? new Error('quá giờ chờ') : e; await sleep(2500 * (i + 1)); }
+    finally { clearTimeout(to); }
   }
   return { ok: false, error: 'Không gọi được máy chủ (' + (last && last.message) + ')' };
+}
+/* lệnh ghi trạng thái (botDone, báo lỗi file): máy chủ bận (khoá ghi) ⇒ chờ rồi gửi lại — v1.6: trước đây bỏ luôn ⇒ gói nằm "Đang tải" 30 phút rồi bị tải lại từ đầu */
+async function apiSure(action, body) {
+  let r;
+  for (let i = 0; i < 6; i++) {
+    r = await api(action, body, 2);
+    if (r.ok || !(r.code === 'BUSY' || /bận|Không gọi được|quá giờ|JSON/i.test(r.error || ''))) return r;
+    await sleep(8000 + i * 6000);
+  }
+  return r;
 }
 
 /* Agent của muasamcong có đang chạy trên máy không (cổng 1234 trả lời bất kỳ mã nào) */
@@ -313,7 +337,7 @@ async function doJob(job, agent) {
   set({ job: job.no + ' · ' + String(job.investor || job.name || '').slice(0, 60) });
   say('▶ ' + job.no + ' · ' + String(job.investor || '').slice(0, 50));
   const s = await search(bare, plan);
-  if (s.none || !s.url) { await api('botDone', { hit: job.key, status: 'error', note: 'Không tìm thấy số ' + job.no + ' trên muasamcong' }); return 0; }
+  if (s.none || !s.url) { await apiSure('botDone', { hit: job.key, status: 'error', note: 'Không tìm thấy số ' + job.no + ' trên muasamcong' }); return 0; }
   const hit = s.hit || {}, one = v => Array.isArray(v) ? v[0] : (v || ''), loc = (hit.locations || [])[0] || {};
   const pk = { url: s.url, plan, investor: one(hit.investorName) || one(hit.procuringEntityName) || '', bidName: plan ? (hit.name || one(hit.bidName)) : one(hit.bidName),
     planNo: one(hit.planNo), planName: one(hit.planName) || (plan ? hit.name || '' : ''), prov: loc.provName || loc.provinceName || '', posted: vnTime(one(hit.publicDate)), close: vnTime(hit.bidCloseDate), price: hit.investTotal || '' };
@@ -380,45 +404,65 @@ async function doJob(job, agent) {
     [c.files, c.agentFiles, c.docs].forEach(L => (L || []).forEach(x => { if (x.sec === 'tbmt' || x.tab === 'tbmt') { if (x.sec) x.sec = 'kq'; if (x.tab) x.tab = 'kq'; if (x.type) x.type = kqT(x.type); if (x.docType) x.docType = kqT(x.docType); } }));
     if (!Object.keys(info.kqFields || {}).length) info.kqFields = info.fields;
   }
-  let up = 0;
+  let up = 0, upErr = 0;
   for (const f of c.files) {
+    if (f.b64.length * 0.75 > UP_MAX) { say('  ! ' + f.name + ': file ' + Math.round(kb(f.b64) / 1024) + ' MB quá lớn, máy chủ không nhận'); upErr++; continue; }
     const r = await api('botFile', { hit: job.key, name: f.name, kind: f.type, sec: f.sec, planNo: info.planNo, investor: pk.investor, bidName: pk.bidName, mime: f.mime, b64: f.b64 });
-    if (r.ok) { up++; c.docs.push({ sec: f.sec, docType: f.type, name: r.name || f.name, url: r.url }); }
-    else say('  ! gửi file lỗi: ' + (r.error || ''));
+    if (r.ok) { up++; count('f'); count('mb', kb(f.b64) / 1024); c.docs.push({ sec: f.sec, docType: f.type, name: r.name || f.name, url: r.url }); }
+    else { upErr++; say('  ! gửi file lỗi: ' + (r.error || '')); }
   }
   info.agentFiles = c.agentFiles;
   const ag = c.agentFiles.length;
-  await api('botDone', { hit: job.key, status: up ? 'done' : 'nofile', note: up + ' file' + (ag ? ' · ' + ag + ' file cần Agent' : '') + (c.miss ? ' · ' + c.miss + ' file Excel chưa xuất được (bấm Tải lại)' : '') + ' · tiện ích trình duyệt', info: JSON.stringify(info), docs: JSON.stringify(c.docs) });
+  // gửi file lỗi hết ⇒ để gói "Lỗi" (lượt sau thử lại), không đánh "Không có file"
+  if (!up && upErr) { await apiSure('botDone', { hit: job.key, status: 'error', note: 'Tiện ích: tải được ' + c.files.length + ' file nhưng gửi lên máy chủ lỗi' }); count('er'); return 0; }
+  const dn = await apiSure('botDone', { hit: job.key, status: up ? 'done' : 'nofile', note: up + ' file' + (ag ? ' · ' + ag + ' file cần Agent' : '') + (c.miss ? ' · ' + c.miss + ' file Excel chưa xuất được (bấm Tải lại)' : '') + ' · tiện ích trình duyệt', info: JSON.stringify(info), docs: JSON.stringify(c.docs) });
+  if (!dn.ok) say('  ! máy chủ chưa ghi kết quả gói: ' + (dn.error || dn.code || ''));
+  count('pk');
   say('✓ ' + job.no + ': ' + up + ' file' + (ag ? ' + ' + ag + ' cần Agent' : '') + ' · ' + Math.round((Date.now() - t0) / 1000) + ' giây');
   return up;
 }
 
-/* file "cần Agent" của các gói đã tải trước (bot GitHub ghi tên + mã file) */
-async function agentBacklog(T0) {
-  const d = await api('botAgentList', { agent: 1 });
-  if (!d.ok || !(d.items || []).length) return 0;
-  let n = 0;
-  for (const it of d.items) {
+/* file "cần Agent" của các gói đã tải trước (bot GitHub ghi tên + mã file).
+   v1.6: chạy bằng phần chạy nền (không cần cửa sổ muasamcong), ngân sách riêng AG_MAX file / AG_MIN phút;
+   file lấy được mà gửi lên máy chủ lỗi / quá lớn ⇒ BÁO LỖI cho máy chủ (tính 1 lượt thử) — trước đây im lặng
+   ⇒ lượt sau máy chủ trả lại đúng file đó ⇒ kẹt mãi ở 1 file, không file nào khác được tải. */
+async function agentBacklog() {
+  const T0 = Date.now(), d = await api('botAgentList', { agent: 1 });
+  if (!d.ok) { say('! Danh sách file cần Agent: ' + (d.error || d.code || 'lỗi')); return { n: 0, tried: 0 }; }
+  let n = 0, tried = 0;
+  for (const it of d.items || []) {
     for (const f of it.files || []) {
-      if (Date.now() - T0 > MAX_MIN * 60e3) return n;
+      if (tried >= AG_MAX || Date.now() - T0 > AG_MIN * 60e3) return { n, tried, more: true };
+      tried++;
       set({ job: it.no + ' · ' + f.name });
       const a = await agentGet(f.fileId);
+      let err = '';
       if (a && a.b64) {
-        const mime = MIME[extOf(f.name)] || a.type || 'application/octet-stream';
-        const r = await api('botAgentPut', { hit: it.hit, orig: f.name, name: f.name, mime, b64: a.b64 });
-        if (r.ok) { n++; say('  ⬇ ' + it.no + ' · ' + f.name + ' (Agent)'); } else say('  ! ' + (r.error || 'máy chủ chưa nhận'));
-      } else {
-        say('  ! Agent: ' + ((a && a.err) || 'không có dữ liệu') + ' — ' + f.name);
-        await api('botAgentPut', { hit: it.hit, orig: f.name, err: (a && a.err) || 'không có dữ liệu' });
-      }
+        const size = a.b64.length * 0.75;
+        if (size > UP_MAX) err = 'File ' + Math.round(size / 1048576) + ' MB quá lớn — máy chủ không nhận, cần tải tay';
+        else {
+          const mime = MIME[extOf(f.name)] || a.type || 'application/octet-stream';
+          const r = await api('botAgentPut', { hit: it.hit, orig: f.name, name: f.name, mime, b64: a.b64 });
+          if (r.ok) { n++; count('ag'); count('mb', size / 1048576); say('  ⬇ ' + it.no + ' · ' + f.name + ' (Agent, ' + Math.round(size / 1024) + ' KB)'); continue; }
+          err = 'Gửi lên máy chủ lỗi (' + Math.round(size / 1024) + ' KB): ' + plainErr(r.error || r.code);
+        }
+      } else err = (a && a.err) || 'không có dữ liệu';
+      say('  ! ' + it.no + ' · ' + f.name + ': ' + err);
+      count('er');
+      await apiSure('botAgentPut', { hit: it.hit, orig: f.name, err });
     }
   }
-  return n;
+  return { n, tried };
 }
 
 /* ───────── 1 lượt ───────── */
-let RUN = null;
-function tick(why) { if (!RUN) RUN = round(why).finally(() => { RUN = null; }); return RUN; }
+let RUN = null, RUN_AT = 0;
+function tick(why) {
+  // v1.6: lượt treo quá 20 phút (lệnh không bao giờ trả lời) ⇒ bỏ, chạy lượt mới
+  if (RUN && Date.now() - RUN_AT > 20 * 60e3) { say('! Lượt trước treo quá 20 phút — chạy lại'); closeWin(); RUN = null; }
+  if (!RUN) { RUN_AT = Date.now(); RUN = round(why).catch(e => say('✗ ' + e.message)).finally(() => { RUN = null; }); }
+  return RUN;
+}
 async function round(why) {
   const c = await cfg();
   if (c.off) { set({ msg: 'Đang tạm dừng', busy: false, err: '' }); return; }
@@ -437,25 +481,28 @@ async function round(why) {
   if (!jobs && !backlog) { set({ msg: 'Không có gói chờ tải', busy: false, job: '' }); return; }
   set({ busy: true, msg: 'Đang tải hồ sơ…' });
   const T0 = Date.now();
-  let done = 0, upAg = 0;
+  let done = 0, A = { n: 0, tried: 0 }, busy = 0, more = false;
   try {
-    await openWin();
-    for (let k = 0; k < MAX_JOBS && Date.now() - T0 < MAX_MIN * 60e3; k++) {
-      const q = await api('botNext', { n: 1 });
-      if (!q.ok || !q.jobs || !q.jobs.length) break;
+    // ① file cần Agent (nhanh, không mở cửa sổ): HSMT gói đang mời thầu được máy chủ xếp lên đầu
+    if (backlog) A = await agentBacklog();
+    // ② gói chờ tải: hỏi việc TRƯỚC rồi mới mở cửa sổ muasamcong (v1.6: trước đây mở cửa sổ cả khi máy chủ bận / không còn việc)
+    for (let k = 0; jobs && k < MAX_JOBS && Date.now() - T0 < MAX_MIN * 60e3; k++) {
+      let q = await api('botNext', { n: 1 });
+      if (q.ok && q.busy && busy < 2) { busy++; await sleep(15000); q = await api('botNext', { n: 1 }); }
+      if (!q.ok || !q.jobs || !q.jobs.length) { if (q.busy) say('· máy chủ đang bận — lượt sau lấy gói'); else if (!q.ok) say('! Lấy gói: ' + (q.error || q.code || 'lỗi')); break; }
+      if (k === MAX_JOBS - 1) more = true;
       const job = q.jobs[0];
-      try { await doJob(job, agent); done++; }
+      try { await openWin(); await doJob(job, agent); done++; }
       catch (e) {
-        say('✗ ' + job.no + ': ' + e.message);
-        await api('botDone', { hit: job.key, status: 'error', note: ('Tiện ích: ' + e.message).slice(0, 300) });
-        if (/chưa sẵn sàng|Không mở được/.test(e.message)) { await closeWin(); await openWin(); }
+        say('✗ ' + job.no + ': ' + e.message); count('er');
+        await apiSure('botDone', { hit: job.key, status: 'error', note: ('Tiện ích: ' + e.message).slice(0, 300) });
+        if (/chưa sẵn sàng|Không mở được|No tab|tab/i.test(e.message)) await closeWin();
       }
     }
-    if (agent && Date.now() - T0 < MAX_MIN * 60e3) { await nav(HOME); upAg = await agentBacklog(T0); }
   } catch (e) { say('✗ ' + e.message); set({ err: 'run' }); }
   finally { await closeWin(); }
-  set({ busy: false, job: '', msg: 'Lượt xong: ' + done + ' gói' + (upAg ? ' · ' + upAg + ' file Agent' : ''), last: { at: now(), done, upAg } });
-  if (done || upAg) setTimeout(() => tick('tiếp'), 3000);   // còn gói ⇒ lượt kế ngay
+  set({ busy: false, job: '', msg: 'Lượt xong: ' + done + ' gói' + (A.tried ? ' · ' + A.n + '/' + A.tried + ' file Agent' : ''), last: { at: now(), done, upAg: A.n } });
+  if (done || A.n || A.more || more) setTimeout(() => tick('tiếp'), 3000);   // còn việc ⇒ lượt kế ngay
 }
 
 /* ───────── sự kiện ───────── */

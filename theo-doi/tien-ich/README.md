@@ -20,6 +20,11 @@ VNeGP Client Agent đang chạy ⇒ trang muasamcong gọi Agent lấy luôn fil
 
 **v1.5 (05/12/2026)**: không thấy số ⇒ tìm lại bỏ MỌI bộ lọc (gói kết quả nhập ngoài hệ thống: chỉ định thầu / mua sắm trực tiếp không qua mạng, loại `es-bide-contractor-input-result-other`); kết quả lẫn hợp đồng ⇒ ưu tiên thông báo, mở đúng link theo `id`.
 
+**v1.7 (09/12/2026, người dùng: "tăng tốc, tồn lắm")** — chạy SONG SONG: file "cần Agent" (3 file cùng lúc, ≤ 60 file / 8 phút, hết danh sách thì xin tiếp)
+chạy cùng lúc với gói thường; gửi file của gói lên máy chủ 3 file cùng lúc và chạy NỀN (`finishJob`) trong khi cửa sổ đã mở gói kế (tối đa 2 gói đang gửi);
+8 gói / 10 phút mỗi lượt. Máy chủ tender-info (09/12/2026) `wtHitOne_` / `wtHitsNo_`: botFile / botDone / botAgentPut tìm đúng dòng thay vì đọc cả sheet GÓI TÌM THẤY
+(trước 2–4 lần / file trong khoá ghi chung ⇒ "máy chủ bận"); `botAgentPut quick=1` không trả lại cả gói.
+
 **v1.6 (09/12/2026, người dùng: "không thấy tải")** — rà 48 giờ: 4 máy bật tiện ích nhưng chỉ ~27 gói, 0 file "cần Agent" (còn ~18.900 file chờ):
 ① file cần Agent có ngân sách riêng mỗi lượt (`AG_MAX` 30 file / `AG_MIN` 4 phút, chạy TRƯỚC gói thường, không cần cửa sổ) — trước đây chỉ chạy khi gói thường còn thừa giờ (không bao giờ);
 ② file lấy được mà gửi lên máy chủ lỗi / > 33 MB ⇒ báo lỗi về máy chủ (`botAgentPut err`, chữ "Failed to fetch" đổi thành "mất kết nối" để tính 1 lượt thử) — trước đây im lặng ⇒ kẹt mãi đúng 1 file;

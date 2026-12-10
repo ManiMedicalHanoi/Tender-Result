@@ -220,7 +220,8 @@ async function install(page, opt = {}) {
       if (a === 'wFac') { db.facCalls.push(p);
         if (/Hữu nghị/.test(p.name || '')) return reply(route, url, { ok: true, v: '1.0', st: 'ask', inv: '', also: [], cands: [{ name: 'Bệnh viện Hữu nghị Đa khoa Nghệ An', prov: 'Nghệ An', n: 12 }, { name: 'Bệnh viện Hữu nghị Đa khoa tỉnh Nghệ An', prov: 'Nghệ An', n: 3 }] });
         if (!/Mắt Nghệ An/.test(p.name || '')) return reply(route, url, { ok: true, v: '1.0', st: 'none', inv: '', also: [] });
-        return reply(route, url, { ok: true, v: '1.0', st: 'auto', id: 'csyt|' + (p.code || ''), inv: 'Bệnh viện Mắt Nghệ An', also: [], n: { open: 1, kq: 3, kh: 2, tbmt: 2, all: 9 },
+        const facOut = (o) => reply(route, url, db.facHook ? db.facHook(o) : o);   /* v61: kịch bản thử sửa dữ liệu (vd. phần không có nhà thầu trúng) */
+        return facOut({ ok: true, v: '1.0', st: 'auto', id: 'csyt|' + (p.code || ''), inv: 'Bệnh viện Mắt Nghệ An', also: [], n: { open: 1, kq: 3, kh: 2, tbmt: 2, all: 9 },
           cols: ['type', 'no', 'name', 'date', 'price', 'win', 'winner', 'form', 'close', 'n'],
           pkgs: [['tbmt', 'IB2600611111', 'Mua sắm vật tư tiêu hao phẫu thuật mắt năm 2027', '2026-11-25', 4200000000, '', '', 'Đấu thầu rộng rãi', '2026-12-09', 1],
                  ['kqdt', 'IB2600512222', 'Gói thầu số 3: Dao phẫu thuật nhãn khoa', '2026-11-10', 900000000, 860000000, 'CÔNG TY TNHH HÙNG VĨ', 'Chào hàng cạnh tranh', '', 1],
@@ -258,6 +259,7 @@ async function install(page, opt = {}) {
             { b: 'PL2600333333', name: 'Kế hoạch LCNT vật tư y tế 2027', date: '2026-10-30', stage: 'kh', rel: true, hs: 'read',
               kh: { no: 'PL2600333333', date: '2026-10-30', price: 6000000000 }, docs: [{ n: 'PL2600333333 - Quyết định phê duyệt KHLCNT', u: 'https://drive.google.com/file/d/kh' }], lines: [{ g: 'Ghim da (Manipler)', it: 'Kìm đính da 35 ghim', k: 'Quyết định phê duyệt KHLCNT', ev: { v: 'ok', c: ['AZ35WS'], q: 300, u: 'cái' } }], npp: [], win: [] }] }); }
       if (a === 'wPipe') { db.pipeCalls = (db.pipeCalls || []).concat([p]);
+        if (db.bidHook) return reply(route, url, db.bidHook(p));
         return reply(route, url, { ok: true, bid: { IB2600599999: { n: 4, lots: { PP1: { n: 4, min: 80000000, npp: [['Hùng Vĩ', 2, 88000000]], top: [['CÔNG TY TNHH ABC', 80000000], ['CÔNG TY TNHH HÙNG VĨ', 88000000], ['CÔNG TY CP XYZ', 95000000]] } } } } }); }
       if (a === 'wWatch' && !p.prov) { db.watchCalls.push(p); db.watch = p.on === '0' ? null : { id: 'W1', active: true, types: ['khmt', 'tbmt', 'kqdt'], email: true }; return reply(route, url, { ok: true, watch: db.watch }); }
       if (a === 'wName') { db.nameCalls.push(p); return reply(route, url, { ok: true, saved: true }); }
@@ -326,6 +328,7 @@ async function install(page, opt = {}) {
             dk('NK005', 'Bệnh viện Đa khoa Đà Nẵng', 'Đà Nẵng', 'Vinh', 'Mũi khoan nha khoa', 'A', '2 · Cao', 700, '2027-04-30', 5, 'Komet', 700, 0, [['Komet', 700]])];
           return reply(route, url, { ok: true, cols: C, rows: D, at: '2026-12-04 08:00:00', spec: 'dent' });
         }
+        if (db.mkfHook) db.mkfHook(R);
         return reply(route, url, { ok: true, cols: C, rows: R, at: '2026-12-04 08:00:00', spec: p.spec || 'surg' }); }
       if (a === 'wDentMap') { db.dentMapCalls = (db.dentMapCalls || 0) + 1;
         const C = ['tbmt', 'buyer', 'prov', 'reg', 'pcode', 'pname', 'mfr', 'brand', 'country', 'unit', 'qty', 'price', 'ktype', 'win', 'lot', 'dec', 'month', 'mani', 'pkg'];

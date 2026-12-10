@@ -4601,7 +4601,7 @@ var MSCX=(function(){
   });
   function warm(h){ if(!FU.auth() || !h || h.ni==null || h.ni<0 || C[h.key] || busy[h.key]) return; clearTimeout(WT); WT=setTimeout(function(){ fetchH(h); }, 450); }
   document.addEventListener("click",function(e){ var b=e.target.closest("#hwq [data-hw]"); if(!b || !selH) return; e.stopPropagation(); quickWatch(selH, b); });
-  return { fill:fill, warm:warm, watchBtn:watchBtn, _C:C, entries:entries, stIc:stIc, icH:icH, gKey:gKey, grpAgg:grpAgg, priceOf:priceOf, docsOf:docsOf, PGK:PGK, bare:bare };
+  return { fill:fill, warm:warm, watchBtn:watchBtn, _C:C, entries:entries, stIc:stIc, icH:icH, gKey:gKey, grpAgg:grpAgg, priceOf:priceOf, docsOf:docsOf, PGK:PGK, bare:bare, BID:BID, needBids:needBids };
 })();
 
 /* ═════════ XUẤT: Excel (SheetJS từ cdnjs, tải khi cần) · ảnh PNG bản đồ ═════════ */
@@ -6124,13 +6124,23 @@ var P8=(function(){
       || (e.npp||[]).some(function(r){ return /^w|trúng/i.test(r.res) && !/không/i.test(r.res) && kk(r.lot); }));
     var pLost=e && ((e.nf||[]).some(function(x){ return x.res==="Fail"; }) || (e.npp||[]).some(function(r){ return /^f|trượt|không/i.test(r.res) && kk(r.lot); }));
     var won=(fu && (fu.stage===7||fu.stage===6||fu.stage===15)) || (mk && mk.st==="A" && mk.qMani>0) || !!pWin;
+    /* v60 (10/12/2026, người dùng — Sở Y tế Quảng Ngãi IB2600565515: 3 dòng dao nằm trong phần Thủy tinh thể, nhà thầu duy nhất không đạt kỹ thuật):
+       gói có kết quả, có phần (lô) KHÔNG nhà thầu nào trúng (wPipe ▸ lots[].w = 0) và không có hàng cùng dòng này trúng ⇒ "trượt cả lô, không nhà thầu nào trúng — chờ thầu lại, tiếp tục theo dõi" */
+    var nowin=null;
+    if(e && p.s===7 && e.b && !won){
+      var B=MSCX.BID&&MSCX.BID[e.b]; if(!B && MSCX.needBids) try{ MSCX.needBids([e]); }catch(_){}
+      var hasW=(e.win||[]).some(function(w){ return kk(w.grp+" "+w.item); });
+      var NW=B&&B.lots ? Object.keys(B.lots).map(function(k){ var l=B.lots[k]; return l && l.w===0 ? {lot:k, nm:l.nm||"", n:l.n||0, why:l.why||""} : null; }).filter(Boolean) : [];
+      if(NW.length && !hasW) nowin=NW;
+    }
     var lost=!won && ((fu && fu.stage===8) || (mk && (mk.st==="C"||mk.st==="D")) || !!pLost);
     /* có kết quả mà Sales chưa cập nhật sau đó (kết quả mới nhất: hồ sơ muasamcong hoặc hệ thống ghi vào Theo dõi thầu) */
     var r1=p && p.s===7 ? String((e.kq&&e.kq.date)||p.dt||"").slice(0,10) : "", r2=fu && (fu.stage===7||fu.stage===8) ? String(fu.at||"").slice(0,10) : "";
     var resAt=r1>r2 ? r1 : r2;
     var stale=step===7 && resAt && (!fu || !fu.salesAt || fu.salesAt<resAt);
     var ap=Math.max(fu&&fu.ap||0, sStep<=3?sStep:0);
-    return { ln:ln, mk:mk, fu:fu, p:p, prev:prev, sStep:sStep, ap:ap, step:step, pause:pause, won:won, lost:lost, stale:!!stale, resAt:resAt,
+    if(nowin) lost=true;
+    return { ln:ln, mk:mk, fu:fu, p:p, prev:prev, sStep:sStep, ap:ap, step:step, pause:pause, won:won, lost:lost, nowin:nowin, stale:!!stale, resAt:resAt,
       exp:fu && (FU.isOpen(fu.stage)||fu.stage===6) ? { q:fu.q, v:fu.v } : null };
   }
   function hospState(h){
@@ -6230,7 +6240,7 @@ var P8=(function(){
     var t="Đang ở: "+PH[phOf(s)].n+" · bước "+s+"/8 "+STEPS[s-1][0];
     if(s===5 && T && T.close) t+=" · đóng thầu "+dm(T.close)+(lf!=null&&lf>=0?" (còn "+lf+" ngày)":"");
     if(s===6) t+=(e && e.npp && e.npp.length) ? " · NPP của MMH đang dự" : "";
-    if(s===7) t+=st.won ? " · MANI / NPP của MMH trúng" : st.lost ? " · NPP của MMH không trúng" : "";
+    if(s===7) t+=st.won ? " · MANI / NPP của MMH trúng" : st.nowin ? " · không trúng: trượt cả lô, không nhà thầu nào trúng" : st.lost ? " · NPP của MMH không trúng" : "";
     if(e && e.b && s>=4 && s<=7) t+=" · "+e.b;
     if(st.prev && st.prev.e) t+=" · gói trước "+st.prev.e.b+" đã có kết quả";
     return t;
@@ -6245,7 +6255,9 @@ var P8=(function(){
     var ex=st.exp;
     var expH=ex && ex.q ? '<div class="v56ex ok"><span>'+(st.fu&&st.fu.stage===6?'Nhu cầu thêm':'Kỳ vọng Sales')+'</span><b>'+nfmt(ex.q)+' '+esc(u)+'</b>'+(ex.v?' <b class="v">≈ '+vnd(ex.v)+'</b>':'')+(st.fu.salesAt?' <span class="cap">cập nhật '+d2(st.fu.salesAt)+(st.fu.c.pic?' · '+esc(st.fu.c.pic):'')+'</span>':'')+'</div>'
       : '<div class="v56ex no"><span>Kỳ vọng Sales</span><span class="cap">chưa nhập SL kỳ vọng</span></div>';
-    var flag=st.stale ? '<div class="v56fl">Có kết quả'+(st.resAt?' ('+d2(String(st.resAt).slice(0,10))+')':'')+' — Sales chưa cập nhật sau kết quả</div>'
+    var nwT=st.nowin ? st.nowin.slice(0,2).map(function(z){ return 'phần '+(z.nm||z.lot)+' ('+z.n+' nhà thầu dự'+(z.why?', '+z.why:', chưa rõ lý do')+')'; }).join('; ') : '';
+    var flag=st.nowin ? '<div class="v56fl'+(st.stale?'':' i')+'">Kết quả'+(st.resAt?' '+d2(String(st.resAt).slice(0,10)):'')+': trượt cả lô, không nhà thầu nào trúng — '+esc(nwT)+'. Chờ thầu lại, tiếp tục theo dõi'+(st.stale?': bấm Cập nhật, chọn 1 bước Tiếp cận & thuyết phục (giới thiệu · đưa vào danh mục · báo giá) cho lần thầu lại':'')+'</div>'
+      : st.stale ? '<div class="v56fl">Có kết quả'+(st.resAt?' ('+d2(String(st.resAt).slice(0,10))+')':'')+' — Sales chưa cập nhật sau kết quả</div>'
       : (st.step===7 && st.won && !(st.fu&&st.fu.stage===6)) ? '<div class="v56fl i">Đã trúng — chuyển sang bước Duy trì: ghi phản hồi sử dụng, nhu cầu thêm</div>' : '';
     var btn=FU.auth() ? '<button class="btn sm'+(st.stale||!ex?' pri':'')+'" type="button" data-p8up="'+esc(ln.k)+'"'+(st.fu?' data-case="'+esc(st.fu.c.id)+'"':'')+'>'+(st.fu?'Cập nhật':'Bắt đầu theo dõi')+'</button>' : '';
     return '<div class="v56c'+(st.stale?' v57stale':'')+'" data-k="'+esc(ln.k)+'"><div class="hd"><b>'+esc(ln.n)+'</b>'+(mk?' '+stars(mk.star,12):'')+'<span class="cur">'+esc(curTxt(st))+'</span>'+btn+'</div>'+

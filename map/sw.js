@@ -4,8 +4,8 @@
    Ảnh biểu tượng: bản lưu trước rồi tải mới. Dữ liệu Apps Script (khác tên miền) KHÔNG qua đây — trang tự nhớ bản đọc gần nhất (IndexedDB).
    Phát hành bản mới = tăng ?v= trong index.html (+ CORE dưới đây) và V. Trang tự kiểm tra bản mới (app.js ▸ khối v60) ⇒ hiện "Có bản mới · Tải lại". Gỡ khẩn cấp: thay toàn bộ file bằng
    self.addEventListener('install',()=>self.skipWaiting());self.addEventListener('activate',e=>e.waitUntil(self.registration.unregister())); */
-const V = 'tr-map-v60';
-const CORE = ['./', './index.html', './app.css?v=55', './app.js?v=55', './vn-geo.js?v=55', './vn-dist.js?v=55', './products.js?v=55', './csyt.js?v=55', './codes.js?v=55', './v43.css?v=55', './manifest.webmanifest', './app/icon-192.png'];
+const V = 'tr-map-v61';
+const CORE = ['./', './index.html', './app.css?v=61', './app.js?v=61', './vn-geo.js?v=61', './vn-dist.js?v=61', './products.js?v=61', './csyt.js?v=61', './codes.js?v=61', './v43.css?v=61', './manifest.webmanifest', './app/icon-192.png'];
 self.addEventListener('install', e => {
   self.skipWaiting();
   e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).catch(() => {}));

@@ -155,7 +155,7 @@ function START(DT) {
     seg($('#sView'), VIEWS, ST.view, k => { ST.view = k; render(); });
     mkHero(); mkPoints(); mkCenter(); mkBrands(); mkTypes(); mkGeo();
     const a = rows(), T = tot(a);
-    $('#foot').innerHTML = `<span>Phạm vi đang xem: <b>${N(T.n)}</b> dòng trúng thầu trong <b>${N(T.ks.size)}</b> gói thầu</span><button class="open" id="open">Xem danh sách dòng trúng thầu</button><span class="nt">Nguồn: muasamcong, đến ${dmy(ANCHOR)}</span>`;
+    $('#foot').innerHTML = `<span>Phạm vi đang xem: <b>${N(T.n)}</b> mặt hàng trúng thầu trong <b>${N(T.ks.size)}</b> gói thầu</span><button class="open" id="open">Xem danh sách hàng hóa trúng thầu</button><span class="nt">Nguồn: muasamcong, đến ${dmy(ANCHOR)}</span>`;
     $('#open').onclick = () => mkDrawer(rows(), pr.name); }
   function mkHero() { const g = g0(), pr = perRange(), a = rows('brand'), T = tot(a), pv = tot(rows('brand', true)), sq = pct(T.mq, T.q), sv = pct(T.mv, T.v), psq = pct(pv.mq, pv.q), psv = pct(pv.mv, pv.v);
     const bar = p => `<div class="sbar"><i class="m" style="width:${Math.max(0, Math.min(100, p)).toFixed(1)}%"></i><i class="o"></i></div>`;
@@ -208,7 +208,7 @@ function START(DT) {
         for (const [k] of SEG) cell[y + k].bs.sort((u, v) => v.x - u.x); }
       cv.style.display = 'block';
       const SC = { hi: 'var(--b5)', mid: 'var(--b3)', lo: 'var(--b2)' }, ys = fys.filter(y => cell[y + 'hi'].T > 0);
-      if (!ys.length) { cv.innerHTML = '<div class="note">Chưa có dòng trúng thầu có đơn giá trong phạm vi đang chọn.</div>'; return; }
+      if (!ys.length) { cv.innerHTML = '<div class="note">Chưa có hàng hóa trúng thầu có đơn giá trong phạm vi đang chọn.</div>'; return; }
       if (!ys.includes(ST.segY)) ST.segY = ST.per.startsWith('fy:') && ys.includes(+ST.per.slice(3)) ? +ST.per.slice(3) : ys[ys.length - 1];
       const donut = y => { const R0 = 37, C = 2 * Math.PI * R0, R1 = 47, C1 = 2 * Math.PI * R1, T = cell[y + 'hi'].T; let off = 0, s = `<svg viewBox="0 0 100 100" class="dn" role="img" aria-label="Phân khúc giá FY${fyNo(y)}">`;
         for (const [k] of SEG) { const c = cell[y + k], f = c.x / T; if (f > .002) { const len = f * C, g = len > 5 ? 1.6 : 0;
@@ -275,10 +275,10 @@ function START(DT) {
       const gs = new Map(); for (const r of l.slice().sort((x, y) => y.d - x.d)) { const k = key(r); if (!gs.has(k)) gs.set(k, []); gs.get(k).push(r); }
       let grp = [...gs.entries()]; if (by !== 'time') grp.sort((x, y) => y[1].reduce((s, r) => s + r.qy, 0) - x[1].reduce((s, r) => s + r.qy, 0));
       let n = 0, h = `<table><thead><tr><th>Ngày</th><th>Cơ sở mua</th><th>Mặt hàng</th><th>Hãng</th><th class="r">Số lượng</th><th class="r">Đơn giá</th><th>Nhà thầu trúng</th></tr></thead><tbody>`;
-      for (const [k, rs] of grp) { if (n > 160) break; h += `<tr class="g"><td colspan="7">${esc(k)}<small>${N(rs.length)} dòng · ${N(rs.reduce((s, r) => s + r.q, 0))} ${esc(GR[rs[0].gi].unit)} · ${fmtV(rs.reduce((s, r) => s + r.v, 0))} đồng</small></td></tr>`;
+      for (const [k, rs] of grp) { if (n > 160) break; h += `<tr class="g"><td colspan="7">${esc(k)}<small>${N(rs.length)} mặt hàng · ${N(rs.reduce((s, r) => s + r.q, 0))} ${esc(GR[rs[0].gi].unit)} · ${fmtV(rs.reduce((s, r) => s + r.v, 0))} đồng</small></td></tr>`;
         for (const r of rs) { if (++n > 160) break; h += `<tr><td>${dmy(r.d)}</td><td>${esc(r.hn)}<div class="s2">${esc(r.prov)}</div></td><td>${esc(cap(r.nm))}<div class="s2">${esc(r.t)} · ${esc(r.k)}</div></td><td class="${r.mani ? 'mn' : ''}">${esc(r.b)}</td><td class="r">${N(r.q)}${r.dur ? `<div class="s2">${r.dur} tháng</div>` : ''}</td><td class="r">${N(r.p)}</td><td>${esc(r.w)}${r.wn ? '<div class="s2">NPP của MMH</div>' : ''}</td></tr>`; } }
-      $('#drSc').innerHTML = (l.length ? h + '</tbody></table>' + (l.length > 160 ? `<p class="s2" style="margin:10px 0">Đang hiện 160 trong ${N(l.length)} dòng. Gõ vào ô tìm để thu hẹp.</p>` : '') : '<p class="s2" style="margin:14px 0">Không có dòng nào khớp.</p>'); $('#drSub').textContent = N(l.length) + ' dòng · ' + ttl; };
-    drawer('Dòng trúng thầu', '', `<input id="drQ" type="search" placeholder="Tìm cơ sở, tên hàng, hãng, nhà thầu, số TBMT" aria-label="Tìm"><span class="ctl">Xem theo <span class="seg" id="drBy"></span></span>`, '');
+      $('#drSc').innerHTML = (l.length ? h + '</tbody></table>' + (l.length > 160 ? `<p class="s2" style="margin:10px 0">Đang hiện 160 trong ${N(l.length)} mặt hàng. Gõ vào ô tìm để thu hẹp.</p>` : '') : '<p class="s2" style="margin:14px 0">Không có mặt hàng nào khớp.</p>'); $('#drSub').textContent = N(l.length) + ' mặt hàng · ' + ttl; };
+    drawer('Danh sách hàng hóa trúng thầu', '', `<input id="drQ" type="search" placeholder="Tìm cơ sở, tên hàng, hãng, nhà thầu, số TBMT" aria-label="Tìm"><span class="ctl">Xem theo <span class="seg" id="drBy"></span></span>`, '');
     const wire = () => seg($('#drBy'), [['time', 'Thời gian'], ['hosp', 'Cơ sở'], ['brand', 'Hãng']], by, k => { by = k; wire(); paint(); }); wire(); $('#drQ').oninput = e => { q = e.target.value; paint(); }; paint(); }
 
   /* ═════════ 2. HỢP ĐỒNG MANI ĐANG CUNG CẤP ═════════ */
@@ -303,7 +303,7 @@ function START(DT) {
         ${showT ? `<div class="blk"><div class="lab">Cộng thêm theo Tender Map<small>Nhãn khoa · ${FYN}</small></div><div class="tier">
           <div class="t"><i style="background:var(--c1)"></i><span>Đang dự thầu<small>Gói nhà phân phối của MMH đã nộp hồ sơ, chưa có kết quả</small></span><b>${fmtU(S.bid / RATE)}</b></div>
           <div class="t"><i style="background:var(--c3)"></i><span>Cơ hội cập nhật bởi Sales<small>Kỳ vọng Sales đã nhập trên Tender Map (${N(S.nExp)} cơ hội)</small></span><b>${fmtU(S.exp / RATE)}</b></div>
-          <div class="t"><i style="background:var(--unk)"></i><span>Chưa cập nhật<small>Hợp đồng hết hạn trong năm, Sales chưa cập nhật (${N(S.nNo)} dòng)</small></span><b>${fmtU(S.no / RATE)}</b></div></div></div>` : ''}
+          <div class="t"><i style="background:var(--unk)"></i><span>Chưa cập nhật<small>Hợp đồng hết hạn trong năm, Sales chưa cập nhật (${N(S.nNo)} mục)</small></span><b>${fmtU(S.no / RATE)}</b></div></div></div>` : ''}
       </div><div class="sec"><h2>Điểm chính</h2><ol class="pts" id="pts"></ol></div></div>
       <div class="colx"><div class="sec"><h2>Theo nhóm sản phẩm<small>giá trị tính bằng USD</small></h2><div id="cTbl"></div></div>
         <div class="sec grow"><h2>Phân bổ doanh số theo tháng ${FYN}<small class="lgd">${DT.spec.filter(s => !CT.sp || s.id === CT.sp).map(s => `<span><i style="background:${SPC[s.id]}"></i>${esc(s.name)}</span>`).join('')}</small></h2><div class="cols" id="cMon" style="min-height:120px"></div></div></div>
@@ -316,7 +316,7 @@ function START(DT) {
     if (byG[0]) L.push(`<b>${esc(GR[GIX.get(byG[0].k)].name)}</b> là nhóm lớn nhất: <b>${fmtU(byG[0].fy)}</b>, bằng ${P1(pct(byG[0].fy, vFy))} tổng.`);
     if (soon.length) L.push(`<b>${N(new Set(soon.map(c => c.r.ki)).size)}</b> gói hết hạn trong 3 tháng tới, tương đương <b>${fmtU(soon.reduce((s, c) => s + c.pm * 12, 0))}</b> một năm cần giữ khi thầu lại.`);
     if (asmV) L.push(`<b>${P1(pct(asmV, vFy))}</b> doanh số ${FYN} đến từ hợp đồng chưa rõ thời gian thực hiện, đang tạm tính 12 tháng.`);
-    if (bad.length) L.push(`<b>${N(bad.length)}</b> dòng hàng MANI chưa tính được giá trị (chưa có giá hoặc đơn vị tính chưa khớp), cần rà lại.`);
+    if (bad.length) L.push(`<b>${N(bad.length)}</b> mặt hàng MANI chưa tính được giá trị (chưa có giá hoặc đơn vị tính chưa khớp), cần rà lại.`);
     L.push(`Nhà phân phối của MMH (Hùng Vĩ, I-Care và các đại lý nha khoa) chiếm <b>${P1(pct(inFy.filter(c => c.r.wn).reduce((s, c) => s + c.fy, 0), vFy))}</b>; phần còn lại là các nhà thầu khác trúng hàng MANI.`);
     $('#pts').innerHTML = L.slice(0, 5).map((s, i) => `<li style="animation-delay:${i * 50}ms"><span>${s}</span></li>`).join('');
     /* bảng theo nhóm sản phẩm */
@@ -343,12 +343,12 @@ function START(DT) {
     const exK = new Map(); for (const c of live.filter(c => c.e <= nowI + 5)) { const k = c.r.ki + '|' + c.r.g; let o = exK.get(k); if (!o) exK.set(k, o = { c, e: c.e, yr: 0, q: 0 }); o.yr += c.pm * 12; o.q += c.r.qy; }
     const exL = [...exK.values()].sort((x, y) => x.e - y.e || y.yr - x.yr); $('#cEn').textContent = N(exL.length) + ' hợp đồng';
     $('#cExp').innerHTML = exL.slice(0, 40).map(o => `<div class="e"><span class="m">${miLb(o.e)}<small>${o.e - nowI <= 0 ? 'tháng này' : 'còn ' + (o.e - nowI) + ' tháng'}</small></span><span class="h">${esc(o.c.r.hn)}<small>${esc(GR[o.c.r.gi].short)} · ${esc(o.c.r.w)}${o.c.asm ? ' · tạm tính 12 tháng' : ''}</small></span><span class="v"><b style="color:var(--ink)">${N(o.yr)}</b><br><small style="color:var(--muted)">USD / năm</small></span></div>`).join('') || '<div class="note">Không có hợp đồng nào hết hạn trong 6 tháng tới.</div>';
-    $('#foot').innerHTML = `<span>Đang xem: <b>${N(live.length)}</b> dòng hàng đang hiệu lực trong <b>${N(new Set(live.map(c => c.r.ki)).size)}</b> gói thầu</span><button class="open" id="open">Xem danh sách hợp đồng</button>`;
+    $('#foot').innerHTML = `<span>Đang xem: <b>${N(live.length)}</b> mặt hàng đang hiệu lực trong <b>${N(new Set(live.map(c => c.r.ki)).size)}</b> gói thầu</span><button class="open" id="open">Xem danh sách hợp đồng</button>`;
     $('#open').onclick = () => ctDrawer(live, 'Hợp đồng đang hiệu lực'); }
   function aggC(a, key, val) { const m = new Map(); for (const c of a) { const k = key(c); let o = m.get(k); if (!o) m.set(k, o = { k, fy: 0, x: 0, vL: 0, qL: 0, ks: new Set(), ksL: new Set(), cs: [] }); o.fy += val ? val(c) : c.fy; o.x = o.fy; o.ks.add(c.r.ki); o.cs.push(c); if (c.live) { o.vL += c.est; o.qL += c.r.q; o.ksL.add(c.r.ki); } } return [...m.values()].sort((x, y) => y.fy - x.fy); }
   const hcListC = (ttl, list, T) => hcList(ttl, list, T);
   function ctDrawer(cs, ttl) { const l = cs.slice().sort((x, y) => y.fy - x.fy);
-    drawer('Hợp đồng MANI', N(l.length) + ' dòng · ' + ttl, '', `<table><thead><tr><th>Cơ sở</th><th>Mặt hàng</th><th>Nhà thầu trúng</th><th class="r">Số lượng</th><th>Hiệu lực</th><th class="r">Giá trị HĐ (USD)</th><th class="r">FY${fyNo(FY0)} (USD)</th></tr></thead><tbody>` + l.slice(0, 200).map(c => `<tr><td>${esc(c.r.hn)}<div class="s2">${esc(c.r.prov)}</div></td><td>${esc(cap(c.r.nm))}<div class="s2">${esc(GR[c.r.gi].short)} · ${esc(c.r.k)}</div></td><td>${esc(c.r.w)}${c.r.wn ? '<div class="s2">NPP của MMH</div>' : ''}</td><td class="r">${N(c.r.q)}</td><td>${miLb(c.s)} đến ${miLb(c.e)}${c.asm ? '<div class="s2">tạm tính 12 tháng</div>' : ''}</td><td class="r">${c.est ? N(c.est) : '<span class="s2">' + (c.bad === -2 ? 'đơn vị chưa khớp' : 'chưa có giá') + '</span>'}</td><td class="r">${N(c.fy)}</td></tr>`).join('') + '</tbody></table>'); }
+    drawer('Hợp đồng MANI', N(l.length) + ' mặt hàng · ' + ttl, '', `<table><thead><tr><th>Cơ sở</th><th>Mặt hàng</th><th>Nhà thầu trúng</th><th class="r">Số lượng</th><th>Hiệu lực</th><th class="r">Giá trị HĐ (USD)</th><th class="r">FY${fyNo(FY0)} (USD)</th></tr></thead><tbody>` + l.slice(0, 200).map(c => `<tr><td>${esc(c.r.hn)}<div class="s2">${esc(c.r.prov)}</div></td><td>${esc(cap(c.r.nm))}<div class="s2">${esc(GR[c.r.gi].short)} · ${esc(c.r.k)}</div></td><td>${esc(c.r.w)}${c.r.wn ? '<div class="s2">NPP của MMH</div>' : ''}</td><td class="r">${N(c.r.q)}</td><td>${miLb(c.s)} đến ${miLb(c.e)}${c.asm ? '<div class="s2">tạm tính 12 tháng</div>' : ''}</td><td class="r">${c.est ? N(c.est) : '<span class="s2">' + (c.bad === -2 ? 'đơn vị chưa khớp' : 'chưa có giá') + '</span>'}</td><td class="r">${N(c.fy)}</td></tr>`).join('') + '</tbody></table>'); }
 
   /* ═════════ 3. TIẾN ĐỘ THẦU ═════════ */
   const TP = { sp: '', cat: 0, al: '' };
@@ -441,7 +441,7 @@ function START(DT) {
         <div class="sec" style="grid-column:1/-1"><h2>Nghiên cứu sâu<small>do bộ máy nghiên cứu cập nhật, mọi thông tin kèm đường dẫn nguồn</small></h2><div id="rsBody" class="note" style="font-size:13.5px;line-height:1.5">Chưa có nghiên cứu cho ${esc(B)} ở nhóm ${esc(g.name)}.</div></div>
       </div>`;
     $('#rsGo').disabled = true; $('#rsGo').style.opacity = .45; $('#rsGo').title = 'Đang dựng: nút này sẽ gọi bộ máy nghiên cứu đối thủ';
-    $('#foot').innerHTML = `<span>Số liệu trên trang này tính từ <b>${N(ar.length)}</b> dòng trúng thầu của ${esc(B)}</span><button class="open" id="open">Xem danh sách dòng trúng thầu</button><span class="nt">Đối đầu theo cơ sở: so kết quả của năm tài chính liền trước tại cùng cơ sở</span>`;
+    $('#foot').innerHTML = `<span>Số liệu trên trang này tính từ <b>${N(ar.length)}</b> mặt hàng trúng thầu của ${esc(B)}</span><button class="open" id="open">Xem danh sách hàng hóa trúng thầu</button><span class="nt">Đối đầu theo cơ sở: so kết quả của năm tài chính liền trước tại cùng cơ sở</span>`;
     $('#open').onclick = () => mkDrawer(ar, B + ' · ' + pr.name); }
 
   /* ═════════ khung ═════════ */

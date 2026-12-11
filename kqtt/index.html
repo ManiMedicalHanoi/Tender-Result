@@ -327,6 +327,27 @@ button{font:inherit;color:inherit}
 .dst i{font-style:normal;width:24px;height:24px;border-radius:50%;border:2px solid var(--line);background:var(--bg);display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--muted)}
 .dst .dn1 i{border-color:var(--steel);color:var(--steel)}
 .dst .cur{color:var(--ink);font-weight:700}.dst .cur i{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.rsp{display:flex;flex-direction:column;gap:6px;padding:10px 0 12px}
+.rspb{height:8px;border-radius:4px;background:var(--soft);overflow:hidden}
+.rspb i{display:block;height:100%;border-radius:4px;background:var(--b4);transition:width .6s}
+.rspt{display:flex;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--muted)}.rspt b{color:var(--ink)}
+.rsp.err{flex-direction:row;gap:10px;font-size:13px;color:var(--muted)}.rsp.err b{color:var(--neg)}
+.rsb{font-size:13.5px;line-height:1.5}.rsb a{color:var(--steel)}
+.rsum{margin:4px 0 10px;font-size:14.5px;color:var(--ink);max-width:980px}
+.rss{margin-top:16px}.rss h4{margin:0 0 6px;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--steel);display:flex;gap:10px;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:4px}
+.rss h4 small{letter-spacing:0;text-transform:none;font-weight:400;color:var(--muted)}
+.rdl{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;margin:0}.rdl dt{color:var(--muted)}.rdl dd{margin:0;color:var(--txt)}
+.srcs{display:inline-flex;gap:6px;margin-left:4px}.srcs a{font-size:11.5px;color:var(--steel);text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
+.rsb table{width:100%;border-collapse:collapse;font-size:13px}.rsb th{text-align:left;font-size:11.5px;color:var(--muted);font-weight:600;padding:4px 8px 4px 0;border-bottom:1px solid var(--line)}
+.rsb td{padding:5px 8px 5px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.rsb .tw{overflow-x:auto}
+.vd{white-space:nowrap}.vd.pos{color:var(--pos);font-weight:600}.vd.neg{color:var(--neg);font-weight:600}
+.rcmp{margin-bottom:12px}.rch{display:flex;gap:8px 12px;flex-wrap:wrap;align-items:baseline;margin:8px 0 2px}.rch span{color:var(--muted);font-size:12.5px}
+.rsb .mn{color:var(--ink);border-bottom:2px solid var(--mani)}
+.rul{margin:0;padding-left:18px}.rul li{margin:3px 0}.rul.tl{list-style:none;padding-left:0}
+.rimg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.rimg figure{margin:0}.rimg img{width:100%;aspect-ratio:4/3;object-fit:contain;background:var(--soft);border-radius:8px}
+.rimg figcaption{font-size:12px;color:var(--muted);margin-top:3px}
 .foot .clr{all:unset;cursor:pointer;color:var(--steel);text-decoration:underline;text-underline-offset:3px;margin-left:6px}
 .foot{display:flex;align-items:center;gap:16px;padding:8px 22px;border-top:1px solid var(--line);font-size:13.5px;color:var(--muted);flex-wrap:wrap}
 .foot b{color:var(--ink)}
@@ -467,7 +488,7 @@ button.tl{border:1px solid var(--line);border-radius:8px;padding:4px 10px}
   <div class="tools" id="drTools"></div><div class="sc" id="drSc"></div></aside>
 <div class="hc" id="hc"></div>
 <script src="vn-geo.js?v=1"></script>
-<script src="core.js?v=8"></script>
-<script src="app.js?v=8"></script>
+<script src="core.js?v=9"></script>
+<script src="app.js?v=9"></script>
 </body>
 </html>

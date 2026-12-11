@@ -88,10 +88,11 @@ function tools() { const a = session(), who = document.getElementById('whoB'); d
     who.onclick = () => { if (who.dataset.ok) return logout(); who.dataset.ok = 1; who.textContent = 'Bấm lần nữa để đăng xuất'; setTimeout(() => { delete who.dataset.ok; who.textContent = nm; }, 4000); }; } }
 /* Kho nghiên cứu đối thủ (Training Hub ▸ mc*). Ngoài github.io: dữ liệu giả lập trên máy để thử giao diện. */
 const MCD = { items: [], data: {} };
-window.KQ_MC = { list: () => { const a = session(); return LIVE ? hub('mcList', { tk: a ? a.tk : '' }) : Promise.resolve({ ok: true, items: MCD.items, rt: false }); },
+window.KQ_MC = { list: () => { const a = session(); return LIVE ? hub('mcList', { tk: a ? a.tk : '' }) : Promise.resolve({ ok: true, items: MCD.items, rt: !!MCD.rt, admin: !!window.KQ_MC_ADMIN }); },
   req: o => { const a = session(); if (LIVE) return hubPost('mcReq', Object.assign({ tk: a ? a.tk : '' }, o));
     const it = { id: 'MC' + Date.now(), g: o.g, gname: o.gname, sp: o.sp, brand: o.brand, st: 'Đang chạy', step: 'Đọc thông số trên trang của hãng', pct: 20, has: false, nsrc: 0, doneAt: '' }; MCD.items = MCD.items.filter(x => !(x.g === o.g && x.brand === o.brand)).concat(it);
     if (window.KQ_MC_DEMO) setTimeout(() => { it.st = 'Xong'; it.pct = 100; it.has = true; it.nsrc = 6; it.doneAt = '2026-12-11 21:40'; MCD.data[o.g + '|' + o.brand] = window.KQ_MC_DEMO; }, 1500); return Promise.resolve({ ok: true, item: it }); },
+  setup: o => { const a = session(); if (LIVE) return hubPost('mcSetup', Object.assign({ tk: a ? a.tk : '' }, o)); MCD.rt = o.rm !== 'rt'; return Promise.resolve({ ok: true, rt: MCD.rt, msg: o.rm === 'rt' ? 'Đã gỡ Routine.' : 'Đã lưu Routine nghiên cứu đối thủ.' }); },
   get: (g, brand) => { const a = session(); return LIVE ? hub('mcGet', { tk: a ? a.tk : '', g, brand }) : Promise.resolve({ ok: true, data: MCD.data[g + '|' + brand] || null }); } };
 function boot() { document.querySelector('.app').hidden = false; tools(); renew(); setInterval(renew, 6 * 36e5); window.KQ_BOOT(); }
 if (LIVE && 'serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));

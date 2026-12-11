@@ -3,7 +3,7 @@
    ⇒ còn gói Chờ tải ⇒ mở muasamcong trong 1 CỬA SỔ THU NHỎ của trình duyệt ⇒ làm đúng các bước của bot GitHub (tools/msc/bot.mjs):
    tìm số ⇒ trang chi tiết ⇒ Thông tin chung, Tải TBMT, file đính kèm, HSMT, Biên bản mở thầu, Kết quả (Xuất Excel)
    ⇒ gửi file lên Drive (botFile) ⇒ botDone. VNeGP Agent đang chạy ⇒ file "cần Agent" tải luôn (trang gọi Agent), gói cũ còn thiếu cũng tải nốt. */
-const VER = chrome.runtime.getManifest().version;
+const VER = chrome.runtime.getManifest().version;   // v1.8: + KQTT theo từ khoá (cuối file)
 const API_DEF = 'https://script.google.com/macros/s/AKfycbwv3R7EACqtt3pQZfMWRQFilC4E0W7td8Z8xWxQW6P7UckqFjWFJSFxcOWBZknHplhQuQ/exec';
 const HOME = 'https://muasamcong.mof.gov.vn/';
 const MAX_JOBS = 8, MAX_MIN = 10;         // mỗi lượt: ≤ 8 gói hoặc 10 phút rồi đóng cửa sổ (lượt sau mở lại)
@@ -479,13 +479,16 @@ async function agentBacklog() {
 let RUN = null, RUN_AT = 0;
 function tick(why) {
   // v1.6: lượt treo quá 20 phút (lệnh không bao giờ trả lời) ⇒ bỏ, chạy lượt mới
+  if (KQRUN && Date.now() - KQ_AT > 180 * 60e3) { say('! Lượt KQTT treo quá 3 giờ — bỏ'); closeWin(); KQRUN = null; }
+  if (KQRUN) return KQRUN;   // v1.8: đang tải KQTT (dùng chung cửa sổ) ⇒ lượt tải hồ sơ chờ
   if (RUN && Date.now() - RUN_AT > 20 * 60e3) { say('! Lượt trước treo quá 20 phút — chạy lại'); closeWin(); RUN = null; }
-  if (!RUN) { RUN_AT = Date.now(); RUN = round(why).catch(e => say('✗ ' + e.message)).finally(() => { RUN = null; }); }
+  if (!RUN) { RUN_AT = Date.now(); RUN = round(why).catch(e => say('✗ ' + e.message)).finally(() => { RUN = null; kqMaybe().catch(e => say('✗ KQTT: ' + e.message)); }); }
   return RUN;
 }
 async function round(why) {
   const c = await cfg();
   if (c.off) { set({ msg: 'Đang tạm dừng', busy: false, err: '' }); return; }
+  if ((await chrome.storage.local.get('kqWant')).kqWant) return;   // v1.8: người dùng vừa bấm Cập nhật KQTT ⇒ để KQTT chạy trước
   if (!c.tk) { attachApps(); set({ msg: 'Chưa đăng nhập — mở app Theo dõi gói thầu 1 lần để tiện ích nhận đăng nhập', err: 'login', busy: false }); return; }
   const agent = await agentAlive();
   let h;
@@ -534,6 +537,135 @@ async function round(why) {
   if (done || A.n || A.more || more) setTimeout(() => tick('tiếp'), 3000);   // còn việc ⇒ lượt kế ngay
 }
 
+/* ───────── v1.8 (11/12/2026) — KQTT THEO TỪ KHOÁ ─────────
+   Trang muasamcong ▸ "Hỗ trợ lập giá dự thầu" (epricefe) ▸ Hàng hóa ▸ Thiết bị, vật tư y tế ▸ từ khoá ▸ Thời gian đăng tải KQLCNT ▸ Tìm kiếm ▸ Xuất Excel.
+   Người dùng TỰ đăng nhập tài khoản nhà thầu (mật khẩu + reCAPTCHA + Google Authenticator) ở tab thường — tiện ích không lưu mật khẩu, không vượt reCAPTCHA.
+   Đăng nhập xong (hoặc bấm "Cập nhật KQTT mới nhất") ⇒ cửa sổ thu nhỏ: mỗi từ khoá tải tiếp từ "đã có dữ liệu tới ngày" (lùi 2 ngày, máy chủ bỏ dòng trùng)
+   tới hôm nay, chia khoảng ≤ 92 ngày, quá nhiều kết quả thì chia đôi ⇒ gửi dòng lên máy chủ (botKqtt put) ⇒ Google Sheet (1 file = 1 sản phẩm, mỗi tab = 1 từ khoá).
+   Hằng tháng máy chủ email nhắc đăng nhập; đã đăng nhập sẵn thì tiện ích tự chạy khi đến lượt. */
+const EPRICE = 'https://muasamcong.mof.gov.vn/epricefe/';
+const KQ_SPAN = 92, KQ_MAX = 20000, KQ_CHUNK = 1500;
+let KQRUN = null, KQ_AT = 0, KQ_STOP = false, KQL = null, KQL_AT = 0;
+const isoAdd = (iso, d) => { const t = new Date(iso + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() + d); return t.toISOString().slice(0, 10); };
+const isoToday = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
+const vnD = iso => iso ? iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4) : '';
+const dayDiff = (a, b) => Math.round((new Date(b + 'T12:00:00Z') - new Date(a + 'T12:00:00Z')) / 864e5);
+function kqSet(o) { ST.kq = Object.assign(ST.kq || {}, o); save(); }
+async function kqLogged() {
+  try { const C = await chrome.cookies.getAll({ domain: 'muasamcong.mof.gov.vn' }); if (C.some(c => /^KEYCLOAK_(IDENTITY|SESSION)/i.test(c.name))) return true; } catch (e) {}
+  const x = await chrome.storage.local.get('kqOkAt');
+  return !!(x.kqOkAt && Date.now() - x.kqOkAt < 6 * 3600e3);   // lượt trước xuất Excel được trong 6 giờ
+}
+async function kqList(force) {
+  if (!force && KQL && Date.now() - KQL_AT < 30 * 60e3) return KQL;
+  const r = await api('botKqtt', { op: 'list' }, 2);
+  if (r.ok) { KQL = r; KQL_AT = Date.now(); kqSet({ due: r.due, ctrl: r.ctrl, n: (r.kws || []).filter(k => k.on).length }); }
+  return r;
+}
+/* tick: đến lượt tháng / người dùng bấm ⇒ chạy (không chạy cùng lúc với lượt tải hồ sơ — dùng chung cửa sổ) */
+async function kqMaybe() {
+  if (KQRUN || RUN) return;
+  const c = await chrome.storage.local.get(['tk', 'off', 'kqWant']);
+  if (!c.tk || c.off) return;
+  const L = await kqList(!!c.kqWant); if (!L.ok) return;
+  const logged = await kqLogged();
+  if (!c.kqWant && !(L.due && L.due.need && logged)) {
+    if (L.due && L.due.need && !logged) kqSet({ msg: 'Đến lượt cập nhật KQTT tháng ' + L.due.month + ' — bấm "Đăng nhập muasamcong"', need: true });
+    return;
+  }
+  KQ_AT = Date.now(); KQ_STOP = false;
+  KQRUN = kqRound(L, !!c.kqWant).catch(e => { say('✗ KQTT: ' + e.message); kqSet({ busy: false, msg: 'Lỗi: ' + e.message }); }).finally(() => { KQRUN = null; closeWin(); });
+}
+async function kqRound(L, manual) {
+  await chrome.storage.local.remove('kqWant');
+  const today = isoToday(), kws = (L.kws || []).filter(k => k.on !== false && k.on !== 'Không');
+  kws.sort((a, b) => String(a.to || '').localeCompare(String(b.to || '')));
+  kqSet({ busy: true, msg: 'Đang mở trang Hỗ trợ lập giá dự thầu…', done: 0, total: kws.length, rows: 0, need: false });
+  say('KQTT: bắt đầu ' + kws.length + ' từ khoá');
+  await openWin(); await nav(EPRICE);
+  let o = await P('kqOpen').catch(e => ({ err: e.message }));
+  if (o.err) {
+    const t = await chrome.tabs.get(TAB).catch(() => null);
+    if (/\/security\/auth\//.test((t && t.url) || '') || (o.st && o.st.login)) return kqNeedLogin();
+    throw new Error(o.err);
+  }
+  let rows = 0, n = 0; const errs = [];
+  for (const k of kws) {
+    if (KQ_STOP) break;
+    let from = k.to ? isoAdd(k.to, -2) : (L.from || '2024-01-01');
+    if (from > today) { n++; continue; }
+    kqSet({ cur: k.kw, msg: 'Đang tải "' + k.kw + '" từ ' + vnD(from) });
+    const tot = { add: 0, dup: 0, total: 0 };
+    try {
+      // các khoảng ≤ 92 ngày, cũ trước
+      const spans = []; for (let a = from; a <= today; a = isoAdd(a, KQ_SPAN)) spans.push([a, [isoAdd(a, KQ_SPAN - 1), today].sort()[0]]);
+      for (const [a, b] of spans) { if (KQ_STOP) break; await kqSpan(k.kw, a, b, tot); }
+      if (KQ_STOP) break;
+      rows += tot.add; n++;
+      say('  ✓ ' + k.kw + ': ' + tot.add + ' dòng mới (' + tot.total + ' kết quả, ' + tot.dup + ' trùng)');
+      kqSet({ done: n, rows });
+    } catch (e) {
+      if (e.message === 'LOGIN') return kqNeedLogin(n, rows);
+      errs.push(k.kw + ': ' + e.message); say('  ✗ ' + k.kw + ': ' + e.message);
+      await apiSure('botKqtt', { op: 'fail', kw: k.kw, from, to: today, err: e.message });
+      await closeWin(); await openWin(); await nav(EPRICE); await P('kqOpen').catch(() => {});
+    }
+  }
+  await chrome.storage.local.set({ kqOkAt: Date.now() });
+  if (!KQ_STOP) await apiSure('botKqtt', { op: 'finish', n, rows, errs, mail: manual ? 1 : 0 });
+  KQL = null;
+  kqSet({ busy: false, cur: '', msg: (KQ_STOP ? 'Đã dừng: ' : 'Xong: ') + n + '/' + kws.length + ' từ khoá · ' + rows + ' dòng mới' + (errs.length ? ' · ' + errs.length + ' lỗi' : ''), last: now() });
+  say('KQTT xong: ' + rows + ' dòng mới');
+}
+async function kqSpan(kw, a, b, tot) {
+  const r = await P('kqRun', { kw, from: a, to: b, max: KQ_MAX }).catch(e => ({ err: e.message }));
+  if (r.err) {
+    const t = await chrome.tabs.get(TAB).catch(() => null);
+    if (r.err === 'LOGIN' || /\/security\/auth\//.test((t && t.url) || '') || (r.st && r.st.login)) throw new Error('LOGIN');
+    throw new Error(r.err);
+  }
+  const total = r.total || 0;
+  const tooMany = total > KQ_MAX || (r.rows && r.rows.length < total * 0.98 && r.rows.length >= 1000);
+  if (tooMany && a < b) {   // trang chỉ xuất được giới hạn dòng ⇒ chia đôi khoảng ngày
+    const mid = isoAdd(a, Math.floor(dayDiff(a, b) / 2));
+    await kqSpan(kw, a, mid, tot); await kqSpan(kw, isoAdd(mid, 1), b, tot); return;
+  }
+  tot.total += total;
+  const R = r.rows || [];
+  let add = 0, dup = 0;
+  for (let i = 0; i < Math.max(R.length, 1); i += KQ_CHUNK) {
+    const part = R.slice(i, i + KQ_CHUNK), last = i + KQ_CHUNK >= R.length;
+    const q = await apiSure('botKqtt', { op: 'put', kw, from: a, to: b, head: r.head || [], rows: part, last: last ? 1 : 0, total, add0: add, dup0: dup });
+    if (!q.ok) throw new Error('máy chủ: ' + (q.error || 'lỗi ghi'));
+    add += q.add || 0; dup += q.dup || 0;
+  }
+  tot.add += add; tot.dup += dup;
+  if (R.length && R.length < total) say('  ! ' + kw + ' ' + vnD(a) + '–' + vnD(b) + ': file có ' + R.length + '/' + total + ' dòng');
+}
+async function kqNeedLogin(n, rows) {
+  await chrome.storage.local.remove('kqOkAt');
+  kqSet({ busy: false, cur: '', need: true, msg: 'Cần đăng nhập tài khoản nhà thầu — bấm "Đăng nhập muasamcong"' + (n ? ' (đã xong ' + n + ' từ khoá, ' + (rows || 0) + ' dòng)' : '') });
+  say('KQTT: cần đăng nhập muasamcong');
+}
+/* người dùng đăng nhập xong ở tab thường ⇒ tự chạy */
+chrome.cookies.onChanged.addListener(ch => {
+  if (ch.removed || !/muasamcong/.test(ch.cookie.domain) || !/^KEYCLOAK_IDENTITY/i.test(ch.cookie.name)) return;
+  chrome.storage.local.get('kqLoginAt').then(x => {
+    if (x.kqLoginAt && Date.now() - x.kqLoginAt < 60 * 60e3) {
+      chrome.storage.local.set({ kqWant: true }).then(() => { chrome.storage.local.remove('kqLoginAt'); say('KQTT: đã đăng nhập — bắt đầu tải'); setTimeout(() => tick('đăng nhập muasamcong'), 4000); });
+    }
+  });
+});
+async function kqMsg(m) {
+  if (m.op === 'list') { const r = await kqList(!!m.force); return r; }
+  if (m.op === 'login') { await chrome.storage.local.set({ kqLoginAt: Date.now() }); chrome.tabs.create({ url: EPRICE, active: true }); return { ok: true }; }
+  if (m.op === 'run') { await chrome.storage.local.set({ kqWant: true }); tick('KQTT'); return { ok: true }; }
+  if (m.op === 'stop') { KQ_STOP = true; await chrome.storage.local.remove(['kqWant', 'kqLoginAt']); kqSet({ msg: 'Đang dừng…' }); return { ok: true }; }
+  if (m.op === 'check') return api('botKqtt', { op: 'check', kw: m.kw }, 2);
+  if (m.op === 'add') { const r = await api('botKqtt', { op: 'add', kw: m.kw, groups: m.groups, from: m.from, ck: m.ck || '' }, 2); KQL = null; return r; }
+  return { ok: false, error: 'lệnh lạ' };
+}
+
 /* ───────── sự kiện ───────── */
 /* trang app MMH mở TRƯỚC khi cài / cập nhật tiện ích ⇒ Chrome chưa gắn app.js ⇒ gắn ngay (không cần F5) */
 async function attachApps() {
@@ -554,6 +686,7 @@ chrome.runtime.onMessage.addListener((m, sender, reply) => {
       reply(ST); return;
     }
     if (m.t === 'kick') { tick('app'); reply(ST); return; }
+    if (m.t === 'kq') { reply(await kqMsg(m).catch(e => ({ ok: false, error: e.message }))); return; }
     if (m.t === 'state') { reply(ST); return; }
     if (m.t === 'set') { await chrome.storage.local.set(m.v || {}); if (m.v && m.v.off === false) tick('bật'); reply(ST); return; }
     reply(ST);

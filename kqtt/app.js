@@ -130,7 +130,7 @@ function START(DT) {
     for (const c of ['MANI', ...TOP3, ...(ST.brand && cls(ST.brand) === 'f' ? [ST.brand] : [])]) { const x = by.find(z => z.k === c); if (x && x.x > 0) segs.push([c, x.x]); }
     for (const x of by) { const c = cls(x.k); if (c === 'o') o += x.x; else if (c === 'u') u += x.x; }
     if (o) segs.push(['Hãng khác', o, 'o']); if (u) segs.push(['Chưa rõ hãng', u, 'u']);
-    return { T, html: `<span class="stk"${h ? ` style="height:${h}px"` : ''}>` + segs.map(([b, x, c]) => { const p = pct(x, T), k = c || cls(b); return `<i class="${k}" data-b="${esc(c ? '·' : b)}" style="flex:${Math.max(x, T * .004)};background:${COL[k]}">${p * sc >= 13 && !h ? esc(b) + ' ' + nf0.format(p) + '%' : p * sc >= 5 && !h ? nf0.format(p) + '%' : ''}</i>`; }).join('') + `</span>`, by }; }
+    return { T, html: `<span class="stk"${h ? ` style="height:${h}px"` : ''}>` + segs.map(([b, x, c]) => { const p = pct(x, T), k = c || cls(b); return `<i class="${k}" data-b="${esc(c ? '·' : b)}" style="flex:${Math.max(x, T * .004)};background:${COL[k]}">${h ? '' : (b === 'MANI' || b === ST.brand) && p * sc >= 18 ? esc(b) + ' ' + nf0.format(p) + '%' : p * sc >= 7 ? nf0.format(p) + '%' : ''}</i>`; }).join('') + `</span>`, by }; }
   function chg(cur, prev, pts) { if (!prev) return ''; if (pts) { const d = cur - prev; return Math.abs(d) < .05 ? ' · không đổi' : ` · <span class="${d > 0 ? 'up' : 'dn'}">${d > 0 ? 'tăng' : 'giảm'} ${nf1.format(Math.abs(d))} điểm</span>`; }
     const d = (cur - prev) / prev * 100; return Math.abs(d) < .5 ? 'Tương đương cùng kỳ năm trước' : `<span class="${d > 0 ? 'up' : 'dn'}">${d > 0 ? 'Tăng' : 'Giảm'} ${nf0.format(Math.abs(d))}%</span> so với cùng kỳ năm trước`; }
   function mkBar() { const pr = perRange();
@@ -145,7 +145,7 @@ function START(DT) {
     mkBar();
     const f = []; if (ST.brand) f.push(['brand', 'Hãng: ' + ST.brand]); if (ST.type) f.push(['type', 'Loại: ' + ST.type]); if (ST.prov) f.push(['prov', 'Tỉnh: ' + ST.prov]); if (ST.hosp) f.push(['hosp', 'Cơ sở: ' + ST.hosp]);
     fltBar(f, k => { if (k === '*') ST.brand = ST.type = ST.prov = ST.hosp = ''; else ST[k] = ''; render(); }, 'Bấm vào một loại, một tỉnh, một cơ sở hoặc một kỳ để lọc toàn bộ màn hình. Bấm vào một hãng để đối chiếu hãng đó với thị trường. Rê chuột để xem chi tiết.');
-    const F = FOC(), VIEWS = [['time', 'Theo thời gian'], ['hosp', 'Cơ sở mua lớn'], ['exp', 'Đến hạn thầu lại']];
+    const F = FOC(), VIEWS = [['time', 'Theo thời gian'], ['seg', 'Phân khúc giá'], ['hosp', 'Cơ sở mua lớn'], ['exp', 'Đến hạn thầu lại']];
     $('#main').className = 'main g3';
     $('#main').innerHTML = `<div class="colx"><div class="sec hero" id="hero"></div><div class="sec"><h2>Điểm chính</h2><ol class="pts" id="pts"></ol></div></div>
       <div class="colx"><div class="sec grow"><h2><span id="cTtl"></span><small><span class="seg sm" id="sView"></span></small></h2><div id="cSub" class="lgd" style="margin-bottom:6px"></div><div id="cv" class="cv"></div></div>
@@ -189,11 +189,30 @@ function START(DT) {
       if (ST.gran === 'fy') for (let y = fyOfD(Math.min(...(RG.get(g.id) || R).map(r => r.d))); y <= FY0; y++) bins.push({ key: 'fy:' + y, lb: 'FY' + fyNo(y), sub: y === FY0 ? 'đang chạy, từ tháng 9/' + y : '9/' + y + ' đến 8/' + (y + 1) });
       else { const qs = []; for (const y of [FY0 - 1, FY0]) for (let n = 1; n <= 4; n++) if (qOf(y, n).lo < ANCHOR) qs.push([y, n]); for (const [y, n] of qs.slice(-7)) bins.push({ key: 'q:' + y + ':' + n, lb: 'Q' + n + ' FY' + fyNo(y), sub: (() => { const r = qOf(y, n); return 'T' + (Math.floor(r.lo / 100) % 100) + ' đến T' + (Math.floor(r.hi / 100) % 100) + '/' + Math.floor(r.hi / 1e4); })() }); }
       let mx = 0; for (const b of bins) { const rg = perRange(b.key); b.a = base.filter(r => r.d > rg.lo && r.d <= rg.hi); b.t = tot(b.a, F); mx = Math.max(mx, b.t.x); }
-      for (const b of bins) b.s = stack(b.a, 0, b.t.x / (mx || 1));
-      cv.innerHTML = bins.map((b, i) => `<button class="prow" data-i="${i}" aria-pressed="${ST.per === b.key}"><span class="pl">${b.lb}<small>${b.sub}</small></span><span style="display:block;width:${Math.max(4, pct(b.s.T, mx)).toFixed(1)}%;min-width:40px">${b.s.T ? b.s.html : ''}</span><span class="pr"><b>${short(b.s.T)}</b> ${esc(ST.mea === 'q' ? g.unit : 'đ')}<small>${g.mmh || ST.brand ? esc(F) + ' ' + P1(pct(b.t.mx, b.t.x)) : N(b.t.ks.size) + ' gói'}</small></span></button>`).join('') + `<div class="note">Chiều dài thanh là dung lượng của kỳ, màu là cơ cấu theo hãng. Bấm một kỳ để cả màn hình chuyển sang kỳ đó.</div>`;
+      for (const b of bins) b.s = stack(b.a, 0, 1);
+      cv.innerHTML = bins.map((b, i) => `<button class="prow" data-i="${i}" aria-pressed="${ST.per === b.key}"><span class="pl">${b.lb}<small>${b.sub}</small></span><span style="display:block">${b.s.T ? b.s.html : '<span class="stk" style="background:var(--soft)"></span>'}<span class="vol"><i style="width:${Math.max(1, pct(b.s.T, mx)).toFixed(1)}%"></i></span></span><span class="pr"><b>${short(b.s.T)}</b> ${esc(ST.mea === 'q' ? g.unit : 'đ')}<small>${g.mmh || ST.brand ? esc(F) + ' ' + P1(pct(b.t.mx, b.t.x)) : N(b.t.ks.size) + ' gói'}</small></span></button>`).join('') + `<div class="note">Thanh màu là cơ cấu theo hãng của từng kỳ (đủ 100%). Vạch mảnh bên dưới là dung lượng của kỳ đó. Bấm một kỳ để cả màn hình chuyển sang kỳ đó.</div>`;
       $$('.prow', cv).forEach(el => { const b = bins[+el.dataset.i]; el.onclick = () => { ST.per = b.key; render(); };
         hov(el, () => `<h5>${b.lb}</h5><div class="s">${b.sub}</div><div class="kv"><span>Dung lượng</span><b>${fmtX(b.s.T)} ${esc(unit())}</b><span>Số gói thầu</span><b>${N(b.t.ks.size)}</b><span>Số cơ sở mua</span><b>${N(b.t.hs.size)}</b></div>${hcList('Hãng', b.s.by.slice(0, 6), b.s.T, colB)}${hcList('Cơ sở mua lớn nhất', agg(b.a, r => r.hn).slice(0, 3), b.s.T)}<div class="ft">Bấm để xem riêng kỳ này</div>`); }); linkHover(cv); }
-    else if (ST.view === 'hosp') { $('#cTtl').textContent = 'Cơ sở mua lớn nhất'; $('#cSub').innerHTML = legend();
+    else if (ST.view === 'seg') { $('#cTtl').textContent = 'Phân khúc giá theo năm tài chính'; $('#cSub').innerHTML = '';
+      const base = rows('brand', false, true).filter(r => r.p > 0 && r.q > 0), med = new Map(), byT = new Map();
+      for (const r of base) { let l = byT.get(r.t); if (!l) byT.set(r.t, l = []); l.push(r); }
+      for (const [t, l] of byT) { l.sort((x, y) => x.p - y.p); const T = l.reduce((s, r) => s + r.q, 0); let c = 0; for (const r of l) { c += r.q; if (c >= T / 2) { med.set(t, r.p); break; } } }
+      const SEG = [['hi', 'Giá cao', 'trên 1,25 lần giá giữa'], ['mid', 'Giá trung bình', 'từ 0,8 đến 1,25 lần'], ['lo', 'Giá thấp', 'dưới 0,8 lần giá giữa']], SN = { hi: 'Giá cao', mid: 'Giá trung bình', lo: 'Giá thấp' };
+      const segOf = r => { const k = r.p / med.get(r.t); return k > 1.25 ? 'hi' : k < .8 ? 'lo' : 'mid'; };
+      const fys = []; if (base.length) for (let y = fyOfD(Math.min(...base.map(r => r.d))); y <= FY0; y++) fys.push(y);
+      const cell = {}, at = {};
+      for (const y of fys) { const rg = perRange('fy:' + y), bb = new Map(); let T = 0;
+        for (const r of base) { if (!(r.d > rg.lo && r.d <= rg.hi) || r.b === 'Chưa rõ hãng') continue; let o = bb.get(r.b); if (!o) bb.set(r.b, o = { k: r.b, x: 0, n: 0, s: { hi: 0, mid: 0, lo: 0 } }); o.x += r.qy; o.n++; o.s[segOf(r)] += r.qy; T += r.qy; }
+        for (const [k] of SEG) cell[y + k] = { T, x: 0, bs: [] };
+        for (const o of bb.values()) { const k = ['mid', 'hi', 'lo'].sort((u, v) => o.s[v] - o.s[u])[0], c = cell[y + k]; c.x += o.x; c.bs.push(o); if (o.k === F) at[y] = k; }
+        for (const [k] of SEG) cell[y + k].bs.sort((u, v) => v.x - u.x); }
+      cv.style.display = 'block';
+      cv.innerHTML = fys.length ? `<div class="sgw" style="--n:${fys.length}"><span></span>` + fys.map(y => `<span class="sgh">FY${fyNo(y)}${y === FY0 ? '<small>đang chạy</small>' : ''}</span>`).join('') +
+        SEG.map(([k, n, d]) => `<span class="sgn">${n}<small>${d}</small></span>` + fys.map(y => { const c = cell[y + k], me = at[y] === k, p = pct(c.x, c.T); return `<span class="sg${me ? ' me' : ''}${c.bs.length ? '' : ' em'}" data-c="${y + k}">${c.bs.length ? `<b>${nf0.format(p)}%</b><span class="sbr"><i style="width:${p.toFixed(1)}%"></i></span><small>${c.bs.slice(0, 3).map(o => o.k === F ? `<em>${esc(o.k)}</em>` : esc(o.k)).join(' · ')}${c.bs.length > 3 ? ' và ' + (c.bs.length - 3) + ' hãng' : ''}</small>` : '<small>Không có hãng</small>'}</span>`; }).join('')).join('') + `</div>
+        <div class="note">${fys.filter(y => at[y]).length ? `<b style="color:var(--ink)">${esc(F)}</b>: ` + fys.filter(y => at[y]).map(y => 'FY' + fyNo(y) + ' ' + SN[at[y]].toLowerCase()).join(' · ') + '. ' : ''}Mỗi hãng chỉ thuộc một phân khúc trong mỗi năm: phân khúc có số lượng trúng thầu của hãng đó nhiều nhất. Số % là phần dung lượng của các hãng trong ô. Giá so với giá giữa của từng loại sản phẩm, tính trên mọi năm.</div>` : '<div class="note">Chưa có dòng trúng thầu có đơn giá trong phạm vi đang chọn.</div>';
+      $$('.sg[data-c]', cv).forEach(el => { const c = cell[el.dataset.c]; if (!c.bs.length) return; const y = +el.dataset.c.slice(0, 4), k = el.dataset.c.slice(4);
+        hov(el, () => `<h5>${SN[k]} · FY${fyNo(y)}</h5><div class="kv"><span>Phần dung lượng</span><b>${P1(pct(c.x, c.T))}</b><span>Số lượng</span><b>${N(c.x)} ${esc(g.unit)}</b><span>Số hãng</span><b>${N(c.bs.length)}</b></div>${hcList('Hãng trong phân khúc', c.bs.slice(0, 8), c.T, colB)}<div class="ft">Hãng có dòng ở nhiều mức giá được xếp theo mức có số lượng nhiều nhất</div>`); }); }
+  else if (ST.view === 'hosp') { $('#cTtl').textContent = 'Cơ sở mua lớn nhất'; $('#cSub').innerHTML = legend();
       const a = rows(['brand', 'hosp']), hs = agg(a, r => r.hn).slice(0, innerHeight < 800 ? 8 : 11), mx = hs[0] ? hs[0].x : 1, T = a.reduce((s, r) => s + (ST.mea === 'q' ? r.qy : r.vy), 0);
       cv.style.justifyContent = 'flex-start';
       cv.innerHTML = hs.map((o, i) => { const ar = a.filter(r => r.hn === o.k), s = stack(ar, 14), lead = s.by.filter(x => x.k !== 'Chưa rõ hãng')[0]; o.ar = ar; o.s = s;

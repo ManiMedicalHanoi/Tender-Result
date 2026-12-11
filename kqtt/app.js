@@ -442,13 +442,14 @@ function START(DT) {
   const okUrl = u => /^https?:\/\//i.test(String(u || ''));
   const srcL = x => { const l = [].concat((x && x.src) || []).filter(okUrl); return l.length ? `<span class="srcs">` + l.map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener">${l.length > 1 ? 'Nguồn ' + (i + 1) : 'Nguồn'}</a>`).join('') + `</span>` : ''; };
   async function rsLoad(force) { if (!window.KQ_MC || RS.busy) return; if (!force && RS.items && Date.now() - RS.at < 20000) return; RS.busy = true;
-    try { const r = await window.KQ_MC.list(); if (r && r.ok) { RS.items = r.items || []; RS.rt = !!r.rt; RS.at = Date.now(); } } catch (e) { } RS.busy = false;
+    try { const r = await window.KQ_MC.list(); if (r && r.ok) { RS.items = r.items || []; RS.rt = !!r.rt; RS.admin = !!r.admin; RS.at = Date.now(); } } catch (e) { } RS.busy = false;
     if (MODE === 'cp' && RS.cur) rsPaint(RS.cur[0], RS.cur[1]); }
   function rsPaint(g, B) { RS.cur = [g, B]; const st = $('#rsSt'), go = $('#rsGo'), pg = $('#rsProg'), bd = $('#rsBody'); if (!st || !go) return; clearTimeout(RS.tm);
     const it = rsItem(g.id, B), run = it && (it.st === 'Chờ' || it.st === 'Đang chạy');
     go.disabled = !!run || !window.KQ_MC; go.style.opacity = go.disabled ? .45 : 1; go.textContent = it && it.has ? 'Cập nhật lại nghiên cứu' : 'Cập nhật nghiên cứu';
     st.textContent = !RS.items ? '' : !it ? 'Chưa có nghiên cứu' : it.st === 'Xong' ? `Cập nhật ${it.doneAt} · ${N(it.nsrc)} nguồn` : it.st === 'Chờ' ? 'Trong hàng chờ' : it.st === 'Đang chạy' ? 'Đang nghiên cứu' : it.st;
     pg.innerHTML = run ? `<div class="rsp"><div class="rspb"><i style="width:${Math.max(3, it.pct || 0)}%"></i></div><div class="rspt"><b>${it.st === 'Chờ' ? 'Trong hàng chờ' : N(it.pct || 0) + '%'}</b><span>${esc(it.step || '')}</span>${it.st === 'Chờ' && !RS.rt ? '<span>Phiên nghiên cứu chưa được kết nối với máy chủ.</span>' : ''}</div></div>` : it && (it.st === 'Lỗi' || it.st === 'Quá giờ') ? `<div class="rsp err"><b>${esc(it.st)}</b><span>${esc(it.err || '')}</span></div>` : '';
+    let cf = $('#rsCfg'); if (RS.admin && window.KQ_MC.setup) { if (!cf) { cf = document.createElement('button'); cf.id = 'rsCfg'; cf.className = 'tl'; go.before(cf); } cf.textContent = RS.rt ? 'Đổi phiên nghiên cứu' : 'Kết nối phiên nghiên cứu'; cf.onclick = rsCfg; } else if (cf) cf.remove();
     go.onclick = async () => { go.disabled = true; go.style.opacity = .45; st.textContent = 'Đang gửi yêu cầu';
       try { const r = await window.KQ_MC.req({ g: g.id, gname: g.name, sp: g.sp, brand: B }); if (!r || !r.ok) st.textContent = (r && r.error) || 'Chưa gửi được yêu cầu'; } catch (e) { st.textContent = 'Chưa gửi được yêu cầu'; }
       await rsLoad(true); };
@@ -456,6 +457,18 @@ function START(DT) {
         window.KQ_MC.get(g.id, B).then(r => { if (r && r.ok && r.data) { RS.data.set(k, r.data); if (RS.cur && RS.cur[0] === g && RS.cur[1] === B && $('#rsBody')) $('#rsBody').innerHTML = rsHtml(r.data, B); } }).catch(() => { }); } }
     else bd.innerHTML = RS.items && !run ? `<div class="note">Chưa có nghiên cứu cho ${esc(B)} ở nhóm ${esc(g.name)}.</div>` : '';
     if ((RS.items || []).some(o => o.st === 'Chờ' || o.st === 'Đang chạy')) RS.tm = setTimeout(() => { if (MODE === 'cp') rsLoad(true); }, 20000); }
+  function rsCfg() { const m = document.createElement('div'); m.className = 'modal';
+    m.innerHTML = `<div class="mcard" role="dialog" aria-modal="true" aria-label="Kết nối phiên nghiên cứu"><h2>Kết nối phiên nghiên cứu</h2>
+      <p class="muted sm">${RS.rt ? 'Máy chủ đang có Routine. Dán Fire URL và token mới để thay.' : 'Dán Fire URL và token của Routine "MMH Market Competition".'}</p>
+      <form class="gcard" id="rcF" style="padding:0;border:0;box-shadow:none;background:none" autocomplete="off"><label style="display:grid;gap:4px">Fire URL<input id="rcU" placeholder="https://api.anthropic.com/v1/claude_code/routines/…/fire" spellcheck="false"></label>
+      <label style="display:grid;gap:4px">Token<input id="rcT" type="password" spellcheck="false"></label><div class="gerr" id="rcE"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn" id="rcS" type="submit">Lưu</button><button class="tl" type="button" id="rcX">Đóng</button>${RS.rt ? '<span style="flex:1"></span><button class="tl" type="button" id="rcR">Gỡ kết nối</button>' : ''}</div></form></div>`;
+    document.body.appendChild(m); const x = () => m.remove(), e = m.querySelector('#rcE'); m.onclick = ev => { if (ev.target === m) x(); }; m.querySelector('#rcX').onclick = x; m.querySelector('#rcU').focus();
+    const send = async o => { e.textContent = 'Đang lưu…'; try { const r = await window.KQ_MC.setup(o); if (!r || !r.ok) { e.textContent = (r && r.error) || 'Chưa lưu được.'; return; } RS.rt = !!r.rt; x(); await rsLoad(true); const s2 = $('#rsSt'); if (s2) s2.textContent = r.msg || 'Đã lưu.'; } catch (er) { e.textContent = 'Chưa kết nối được máy chủ.'; } };
+    m.querySelector('#rcF').onsubmit = ev => { ev.preventDefault(); const u = m.querySelector('#rcU').value.trim(), t = m.querySelector('#rcT').value.trim();
+      if (!/^https:\/\/api\.anthropic\.com\/v1\/claude_code\/routines\/[\w-]+\/fire$/.test(u)) { e.textContent = 'Fire URL phải có dạng https://api.anthropic.com/v1/claude_code/routines/…/fire'; return; }
+      if (!t) { e.textContent = 'Chưa dán token.'; return; } send({ rtUrl: u, rtToken: t }); };
+    const rr = m.querySelector('#rcR'); if (rr) rr.onclick = () => { if (rr.dataset.ok) return send({ rm: 'rt' }); rr.dataset.ok = 1; rr.textContent = 'Bấm lần nữa để gỡ'; }; }
   function rsHtml(d, B) { const VD = { hon: ['MANI hơn', 'pos'], bang: ['Tương đương', ''], kem: ['MANI kém', 'neg'], khac: ['Khác loại', ''] }, RSN = { gia: 'Giá', ky_thuat: 'Kỹ thuật', ho_so: 'Hồ sơ', khac: 'Khác' }, A = x => Array.isArray(x) ? x : [];
     const vd = v => { const o = VD[v] || [esc(v || ''), '']; return `<span class="vd ${o[1]}">${o[0]}</span>`; }, sec = (t, n, h) => h ? `<div class="rss"><h4>${t}${n ? `<small>${n}</small>` : ''}</h4>${h}</div>` : '';
     const cmpT = (rows, them) => `<div class="tw"><table><thead><tr><th>Thông số</th><th>${esc(them)}</th><th>MANI</th><th>Đánh giá</th><th></th></tr></thead><tbody>` + A(rows).map(r => `<tr><td>${esc(r.k)}</td><td>${esc(r.them)}</td><td>${esc(r.mani)}</td><td>${vd(r.verdict)}</td><td>${srcL(r)}</td></tr>`).join('') + `</tbody></table></div>`;

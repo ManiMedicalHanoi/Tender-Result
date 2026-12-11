@@ -25,6 +25,30 @@
   try { W.allF = sessionStorage.getItem('mmh_allF') === '1'; } catch (e) {}
   W.setAll = v => { W.allF = !!v; W.srch = []; try { v ? sessionStorage.setItem('mmh_allF', '1') : sessionStorage.removeItem('mmh_allF'); } catch (e) {} return { ok: 1 }; };
 
+  /* v1.8 (11/12/2026) — KQTT theo từ khoá (trang epricefe "Hỗ trợ lập giá dự thầu"): khi tiện ích đang tải (W.kq = {kw, from, to}),
+     lệnh tìm kiếm / xuất Excel của trang được sửa đúng từ khoá + khoảng "Thời gian đăng tải KQLCNT" (không phải gõ vào ô chọn ngày) và kết quả được giữ lại. */
+  const isKq = u => /\/epricefe\/api\//i.test(u) && /(search|export)(\?|$)/i.test(u);
+  W.kqRes = [];
+  const kqFix = b => {
+    if (!W.kq || typeof b !== 'string') return b;
+    try {
+      const j = JSON.parse(b), K = W.kq;
+      const walk = o => {
+        if (!o || typeof o !== 'object') return;
+        if (Array.isArray(o)) { o.forEach(walk); return; }
+        if (Array.isArray(o.filters) && 'keyWord' in o) {
+          o.keyWord = K.kw;
+          o.filters = o.filters.filter(f => !f || f.fieldName !== 'ngay_dang_tai_kqlcnt');
+          o.filters.unshift({ fieldName: 'ngay_dang_tai_kqlcnt', searchType: 'range', from: K.from + 'T00:00:00.000Z', to: K.to + 'T23:59:59.059Z' });
+          W.kqFixed = (W.kqFixed || 0) + 1;
+        }
+        Object.keys(o).forEach(k => walk(o[k]));
+      };
+      walk(j);
+      return JSON.stringify(j);
+    } catch (e) { return b; }
+  };
+  const kqKeep = (u, j) => { W.kqRes.push({ k: /export/i.test(u) ? 'export' : 'search', j, t: Date.now() }); if (W.kqRes.length > 12) W.kqRes.shift(); };
   window.fetch = function (input, init) {
     const u = typeof input === 'string' ? input : (input && input.url) || String(input || '');
     if (AG.test(u)) {
@@ -32,7 +56,9 @@
       return Promise.resolve(new Response('{}', { status: 200, headers: { 'Content-Type': 'application/json' } }));
     }
     if (isSearch(u) && init && typeof init.body === 'string') { init = Object.assign({}, init, { body: dropK(init.body) }); arguments[1] = init; }
+    if (isKq(u) && W.kq && init && typeof init.body === 'string') { init = Object.assign({}, init, { body: kqFix(init.body) }); arguments[1] = init; }
     const p = oFetch.apply(this, arguments);
+    if (isKq(u)) p.then(r => r.clone().json()).then(j => kqKeep(u, j)).catch(() => {});
     if (isSearch(u)) {
       const body = init && init.body ? String(init.body) : '';
       p.then(r => r.clone().json()).then(j => W.srch.push({ u, body, j, t: Date.now() })).catch(() => {});
@@ -52,6 +78,10 @@
   XMLHttpRequest.prototype.send = function (body) {
     const u = this.__mmhU || '';
     if (AG.test(u)) return XS.call(this);
+    if (isKq(u)) {
+      if (W.kq && typeof body === 'string') { body = kqFix(body); arguments[0] = body; }
+      this.addEventListener('load', () => { try { kqKeep(u, typeof this.response === 'object' && this.response && this.responseType === 'json' ? this.response : JSON.parse(this.responseText)); } catch (e) {} });
+    }
     if (isSearch(u)) {
       if (typeof body === 'string') { body = dropK(body); arguments[0] = body; }
       const b = body ? String(body) : '';
@@ -334,5 +364,110 @@
     if (buf.byteLength < 100) return { err: 'Agent trả về dữ liệu rỗng' };
     const name = decodeURIComponent((cd.match(/filename\*?=(?:UTF-8'')?"?([^";]+)/i) || [])[1] || '');
     return { b64: await b64(new Blob([buf])), type: ct.split(';')[0], name };
+  };
+  /* ───────── v1.8 — KQTT theo từ khoá (epricefe) ───────── */
+  /* đọc file .xlsx ngay trong trang (trang tự dựng file Excel từ dữ liệu tìm kiếm) */
+  const unzip = async buf => {
+    const dv = new DataView(buf), u8 = new Uint8Array(buf), files = {};
+    let e = buf.byteLength - 22; while (e > 0 && dv.getUint32(e, true) !== 0x06054b50) e--;
+    if (e <= 0) throw new Error('file Excel hỏng (không đọc được)');
+    const n = dv.getUint16(e + 10, true); let o = dv.getUint32(e + 16, true);
+    for (let i = 0; i < n; i++) {
+      const meth = dv.getUint16(o + 10, true), csz = dv.getUint32(o + 20, true), nl = dv.getUint16(o + 28, true), xl = dv.getUint16(o + 30, true), cl = dv.getUint16(o + 32, true), lo = dv.getUint32(o + 42, true);
+      const name = new TextDecoder().decode(u8.subarray(o + 46, o + 46 + nl));
+      files[name] = { meth, csz, lo };
+      o += 46 + nl + xl + cl;
+    }
+    const read = async name => {
+      const f = files[name]; if (!f) return null;
+      const start = f.lo + 30 + dv.getUint16(f.lo + 26, true) + dv.getUint16(f.lo + 28, true), raw = u8.subarray(start, start + f.csz);
+      if (f.meth === 0) return new TextDecoder().decode(raw);
+      const ds = new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+      return await new Response(ds).text();
+    };
+    return { names: Object.keys(files), read };
+  };
+  const colIx = ref => { let n = 0; for (const ch of String(ref).replace(/\d+$/, '')) n = n * 26 + (ch.charCodeAt(0) - 64); return n - 1; };
+  W.xlsx = async blob => {
+    const z = await unzip(await blob.arrayBuffer());
+    const sst = [], ssx = await z.read('xl/sharedStrings.xml');
+    if (ssx) { const d = new DOMParser().parseFromString(ssx, 'application/xml'); for (const si of d.getElementsByTagName('si')) sst.push([...si.getElementsByTagName('t')].map(t => t.textContent).join('')); }
+    const sheetName = z.names.find(x => /^xl\/worksheets\/sheet1\.xml$/.test(x)) || z.names.find(x => /^xl\/worksheets\/.+\.xml$/.test(x));
+    const d = new DOMParser().parseFromString(await z.read(sheetName), 'application/xml'), rows = [];
+    for (const r of d.getElementsByTagName('row')) {
+      const ri = +r.getAttribute('r') - 1, out = [];
+      for (const c of r.getElementsByTagName('c')) {
+        const t = c.getAttribute('t'), v = c.getElementsByTagName('v')[0];
+        let val = '';
+        if (t === 's') val = sst[+(v && v.textContent)] || '';
+        else if (t === 'inlineStr') val = [...c.getElementsByTagName('t')].map(x => x.textContent).join('');
+        else val = v ? v.textContent : '';
+        out[colIx(c.getAttribute('r'))] = val;
+      }
+      rows[ri] = Array.from(out, x => x === undefined ? '' : x);
+    }
+    const all = Array.from(rows, x => x || []);
+    const hi = all.findIndex(r => r.some(x => /^STT$/i.test(String(x).trim())) && r.some(x => /Mã TBMT/i.test(x)));
+    if (hi < 0) return { err: 'file Excel không có dòng tiêu đề (STT, Mã TBMT)' };
+    const head = all[hi].map(x => String(x).trim());
+    return { head, rows: all.slice(hi + 1).filter(r => r.some(x => String(x).trim() !== '')).map(r => head.map((_, i) => r[i] === undefined ? '' : r[i])), note: (all[0] || []).join(' ').slice(0, 120) };
+  };
+
+  const byText = (rx, root) => {
+    const L = [...(root || document).querySelectorAll('button,a,[role=tab],li,span,div,label')].filter(e => vis(e) && rx.test(txt(e)) && txt(e).length < 60);
+    return L.sort((a, b) => txt(a).length - txt(b).length || a.querySelectorAll('*').length - b.querySelectorAll('*').length)[0];
+  };
+  const kwBox = () => [...document.querySelectorAll('egp-price-search-form input, input')].find(i => vis(i) && /t(ừ|u) kh(ó|o)a|tên hàng hóa/i.test(i.placeholder || '') && !/không chứa|áp dụng cho tất cả/i.test(i.placeholder || ''));
+  W.kqState = () => {
+    const t = document.body ? document.body.innerText : '';
+    return { url: location.href, login: /\/security\/auth\//.test(location.href) || !!document.querySelector('input#password,input[name=password]'),
+      form: !!kwBox(), tabs: !!byText(/^Thiết bị, vật tư y tế$/i), signIn: /Đăng nhập/.test(t) && !/Đăng xuất/.test(t), txt: t.slice(0, 200) };
+  };
+  /* mở đúng mục: Hàng hóa ▸ Thiết bị, vật tư y tế */
+  W.kqOpen = async () => {
+    await W.waitFor(() => document.querySelector('egp-price-search-form, egp-price-egp-tab') || byText(/^Hàng hóa$/i), 40000);
+    await W.closePopups();
+    const g = byText(/^Hàng hóa$/i); if (g) { realClick(g); await sleep(900); }
+    const t = await W.waitFor(() => byText(/^Thiết bị, vật tư y tế$/i), 15000);
+    if (!t) return { err: 'Không thấy mục "Thiết bị, vật tư y tế"', st: W.kqState() };
+    realClick(t); await sleep(1200);
+    if (!(await W.waitFor(kwBox, 15000))) return { err: 'Không thấy ô Từ khóa', st: W.kqState() };
+    return { ok: 1, st: W.kqState() };
+  };
+  const countOf = j => {
+    let n = null;
+    const walk = o => { if (n !== null || !o || typeof o !== 'object') return; for (const k of ['total', 'totalHits', 'totalElements']) if (typeof o[k] === 'number') { n = o[k]; return; } Object.values(o).forEach(walk); };
+    walk(j); return n;
+  };
+  /* 1 lần tìm (+ xuất Excel nếu cần): {kw, from, to, max} ⇒ {total} hoặc {total, head, rows} */
+  W.kqRun = async o => {
+    W.kq = { kw: o.kw, from: o.from, to: o.to }; W.kqFixed = 0;
+    try {
+      const box = kwBox(); if (!box) return { err: 'Không thấy ô Từ khóa', st: W.kqState() };
+      setVal(box, ''); setVal(box, o.kw);
+      const btn = byText(/^Tìm kiếm$/i, box.closest('egp-price-search-form') || document);
+      if (!btn) return { err: 'Không thấy nút Tìm kiếm', st: W.kqState() };
+      let t0 = Date.now(); realClick(btn);
+      const sr = await W.waitFor(() => W.kqRes.filter(x => x.k === 'search' && x.t >= t0).pop(), 60000);
+      if (!sr) return { err: 'Trang không trả kết quả tìm kiếm', st: W.kqState() };
+      if (!W.kqFixed) return { err: 'Không đặt được khoảng ngày cho lệnh tìm (trang đã đổi cách gửi)', st: W.kqState() };
+      const total = countOf(sr.j);
+      if (total === null) return { err: 'Không đọc được số kết quả', raw: JSON.stringify(sr.j).slice(0, 300) };
+      if (!total || (o.max && total > o.max)) return { total };
+      await sleep(600);
+      const ex = byText(/^Xuất Excel$/i); if (!ex) return { err: 'Không thấy nút Xuất Excel', total };
+      t0 = Date.now(); realClick(ex);
+      const got = await W.waitFor(() => W.dl.some(d => d.t >= t0) || W.blobs.some(x => x.t >= t0 && x.b.size > 1000) || W.kqState().login || /đăng nhập/i.test([...document.querySelectorAll('[role=dialog],.p-dialog,.modal,egp-confirm-dialog')].filter(vis).map(txt).join(' ')), 300000);
+      if (!got) return { err: 'Hết giờ chờ file Excel', total };
+      await sleep(400);
+      const d = W.dl.filter(x => x.t >= t0).pop();
+      let blob = d && (W.blobs.find(x => x.u === d.href) || {}).b;
+      if (!blob) blob = (W.blobs.filter(x => x.t >= t0 && x.b.size > 1000).pop() || {}).b;
+      if (!blob) return { err: 'LOGIN', st: W.kqState() };
+      const X = await W.xlsx(blob);
+      if (X.err) return { err: X.err, total };
+      return { total, head: X.head, rows: X.rows, note: X.note };
+    } catch (e) { return { err: String(e && e.message || e) }; }
+    finally { W.kq = null; }
   };
 })();

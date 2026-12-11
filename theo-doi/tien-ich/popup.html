@@ -15,6 +15,15 @@ ol{margin:0;padding:6px 14px 10px 30px;color:var(--t2);font-size:12px;max-height
 ol li{padding-left:0;margin-left:-16px}
 label{display:flex;gap:6px;align-items:center;padding:0 14px 10px;color:var(--t2);font-size:12px}
 a{color:var(--ink)}
+h2{margin:0;padding:10px 14px 4px;font-size:12px;color:var(--ink);letter-spacing:.04em;border-top:1px solid var(--line)}
+.kq{padding:2px 14px 6px;font-size:12px;color:var(--t2)}
+.kq b{color:#1C2A35}
+.add{display:flex;gap:6px;padding:4px 14px}
+.add input{flex:1;min-width:0;font:inherit;border:1px solid #C3CDD8;border-radius:7px;padding:4px 8px}
+#kqRes{padding:4px 14px 8px;font-size:12px}
+#kqRes .g{display:grid;grid-template-columns:1fr 1fr;gap:2px 8px;margin:6px 0}
+#kqRes label{padding:0;color:#1C2A35;font-size:11.5px}
+#kqRes .near{color:var(--t2)}
 </style></head><body>
 <header><h1>MMH TẢI HỒ SƠ THẦU</h1><div class="sub" id="who">—</div></header>
 <div class="row"><span class="dot" id="d1"></span><span id="s1">—</span></div>
@@ -24,6 +33,12 @@ a{color:var(--ink)}
 <div class="btns"><button class="pri" id="go">Tải ngay</button><button id="off">Tạm dừng</button><button id="app">Mở app</button></div>
 <div class="row"><span style="color:var(--t2);font-size:12px;flex:none">Tên máy</span><input id="dev" maxlength="24" placeholder="vd. Máy văn phòng" style="flex:1;font:inherit;border:1px solid #C3CDD8;border-radius:7px;padding:4px 8px;min-width:0"></div>
 <label><input type="checkbox" id="show"> Hiện cửa sổ tải (để xem tiện ích đang làm gì)</label>
+<h2>KQTT THEO TỪ KHOÁ</h2>
+<div class="kq" id="kq">—</div>
+<div class="btns" style="padding-top:2px"><button id="kqLogin">Đăng nhập muasamcong</button><button class="pri" id="kqRun">Cập nhật KQTT mới nhất</button><button id="kqStop" hidden>Dừng</button><button id="kqCtrl">Danh mục</button></div>
+<div class="add"><input id="kqKw" maxlength="60" placeholder="Thêm từ khoá mới, vd. Kìm vi phẫu"><button id="kqChk">Kiểm tra</button></div>
+<div id="kqRes"></div>
+<h2>NHẬT KÝ</h2>
 <ol id="log"></ol>
 <script src="popup.js"></script>
 </body></html>

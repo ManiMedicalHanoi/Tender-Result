@@ -35,3 +35,8 @@ chạy cùng lúc với gói thường; gửi file của gói lên máy chủ 3 
 **v1.3 (02/12/2026)**: file cần Agent lấy từ PHẦN CHẠY NỀN (`agentGet` trong `bg.js`) — Chrome / Edge mới chặn trang web gọi `localhost`
 ("truy cập mạng cục bộ") ⇒ trước đây báo "Agent không trả lời (Failed to fetch)". Agent chỉ nhận Origin muasamcong ⇒ quy tắc
 declarativeNetRequest (quyền `declarativeNetRequestWithHostAccess`) đặt Origin / Referer cho yêu cầu của tiện ích; trang gọi Agent chỉ còn dự phòng.
+
+**v1.8 (11/12/2026) — KQTT theo từ khoá**: popup ▸ *KQTT THEO TỪ KHOÁ*: **Đăng nhập muasamcong** (mở trang "Hỗ trợ lập giá dự thầu" ở tab thường — người dùng tự đăng nhập tài khoản nhà thầu;
+đăng nhập xong tiện ích tự tải) · **Cập nhật KQTT mới nhất** · **Dừng** · **Danh mục** · ô thêm từ khoá (kiểm đã có chưa; mới ⇒ chọn sản phẩm + ngày bắt đầu, mặc định 01/01/2024).
+`bg.js` ▸ `kqRound`: mỗi từ khoá tải từ "đã có dữ liệu tới ngày" − 2 ngày tới hôm nay (khoảng ≤ 92 ngày, nhiều quá ⇒ chia đôi) ⇒ `botKqtt put` (mmh-backend `MMH_WatchKqtt.gs`).
+`page.js` ▸ `W.kqOpen` / `W.kqRun` / `W.xlsx`: sửa thân lệnh search / export của trang (từ khoá + khoảng ngày `ngay_dang_tai_kqlcnt`), đọc file Excel trang tự dựng. Quyền mới: `cookies` (biết đã đăng nhập muasamcong).

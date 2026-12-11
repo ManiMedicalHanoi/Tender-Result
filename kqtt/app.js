@@ -459,8 +459,8 @@ function START(DT) {
     go.onclick = async () => { go.disabled = true; go.style.opacity = .45; st.textContent = 'Đang gửi yêu cầu';
       try { const r = await window.KQ_MC.req({ g: g.id, gname: g.name, sp: g.sp, brand: B }); if (!r || !r.ok) st.textContent = (r && r.error) || 'Chưa gửi được yêu cầu'; } catch (e) { st.textContent = 'Chưa gửi được yêu cầu'; }
       await rsLoad(true); };
-    if (it && it.has) { const k = it.id + '|' + it.doneAt; if (RS.data.has(k)) bd.innerHTML = rsHtml(RS.data.get(k), B); else { bd.innerHTML = '<div class="note">Đang tải kết quả nghiên cứu…</div>';
-        window.KQ_MC.get(g.id, B).then(r => { if (r && r.ok && r.data) { RS.data.set(k, r.data); if (RS.cur && RS.cur[0] === g && RS.cur[1] === B && $('#rsBody')) $('#rsBody').innerHTML = rsHtml(r.data, B); } }).catch(() => { }); } }
+    if (it && it.has) { const k = it.id + '|' + it.doneAt; if (RS.data.has(k)) { bd.innerHTML = rsHtml(RS.data.get(k), B); rsBar(bd, RS.data.get(k), B, false); } else { bd.innerHTML = '<div class="note">Đang tải kết quả nghiên cứu…</div>';
+        window.KQ_MC.get(g.id, B).then(r => { if (r && r.ok && r.data) { RS.data.set(k, r.data); if (RS.cur && RS.cur[0] === g && RS.cur[1] === B && $('#rsBody')) { $('#rsBody').innerHTML = rsHtml(r.data, B); rsBar($('#rsBody'), r.data, B, false); } } }).catch(() => { }); } }
     else bd.innerHTML = RS.items && !run ? `<div class="note">Chưa có nghiên cứu cho ${esc(B)} ở nhóm ${esc(g.name)}.</div>` : '';
     if ((RS.items || []).some(o => o.st === 'Chờ' || o.st === 'Đang chạy')) RS.tm = setTimeout(() => { if (MODE === 'cp') rsLoad(true); }, 20000); }
   function rsCfg() { const m = document.createElement('div'); m.className = 'modal';
@@ -484,7 +484,7 @@ function START(DT) {
   const NTM = { cur: '', tm: 0 }, NTG = { id: 'NT', name: 'Hồ sơ nhà thầu', sp: 'nt' };
   const ntA = n => n ? `<button class="nta" data-nt="${esc(n)}">${esc(n)}</button>` : '';
   const fyLb = ym => { const y = Math.floor(ym / 100), m = ym % 100; return 'FY' + fyNo(m >= 9 ? y : y - 1); };
-  function ntOpen(name) { NT.sel = name; NT.sp = NT.kind = NT.q = ''; MODE = 'nt'; drClose(); render(); const el = $('#ntR'); if (el && innerWidth < 1160) el.scrollIntoView({ block: 'start' }); }
+  function ntOpen(name) { if (document.body.classList.contains('rsfo')) { document.body.classList.remove('rsfo'); const e0 = $('#rsF'); if (e0) e0.innerHTML = ''; } NT.sel = name; NT.sp = NT.kind = NT.q = ''; MODE = 'nt'; drClose(); render(); const el = $('#ntR'); if (el && innerWidth < 1160) el.scrollIntoView({ block: 'start' }); }
   const NT = { sel: '', sp: '', kind: '', by: 'v', q: '', n: 30 }; let VNL = null;
   const ntAll = () => { if (VNL) return VNL; const m = new Map(); for (const r of R) { if (!r.w || /^chưa rõ/i.test(r.w)) continue; let o = m.get(r.w); if (!o) m.set(r.w, o = { k: r.w, wn: 0, rows: [] }); if (r.wn) o.wn = 1; o.rows.push(r); } return VNL = [...m.values()]; };
   function ntRender() {
@@ -548,8 +548,8 @@ function START(DT) {
     go.disabled = !!run; go.style.opacity = run ? .45 : 1; go.textContent = it && it.has ? 'Nghiên cứu lại' : 'Nghiên cứu nhà thầu';
     st.textContent = !RS.items ? '' : !it ? 'Chưa có nghiên cứu' : it.st === 'Xong' ? `Cập nhật ${it.doneAt} · ${N(it.nsrc)} nguồn` : it.st === 'Chờ' ? 'Trong hàng chờ' : it.st === 'Đang chạy' ? 'Đang nghiên cứu' : it.st;
     pg.innerHTML = run ? `<div class="rsp"><div class="rspb"><i style="width:${Math.max(3, it.pct || 0)}%"></i></div><div class="rspt"><b>${it.st === 'Chờ' ? 'Trong hàng chờ' : N(it.pct || 0) + '%'}</b>${it.step && it.step !== 'Trong hàng chờ' ? `<span>${esc(it.step)}</span>` : ''}</div></div>` : it && (it.st === 'Lỗi' || it.st === 'Quá giờ') ? `<div class="rsp err"><b>${esc(it.st)}</b><span>${esc(it.err || '')}</span></div>` : '';
-    if (it && it.has) { const k = it.id + '|' + it.doneAt; if (RS.data.has(k)) bd.innerHTML = ntHtml(RS.data.get(k)); else if (!bd.dataset.k || bd.dataset.k !== k) { bd.dataset.k = k; bd.innerHTML = '<div class="note">Đang tải kết quả nghiên cứu…</div>';
-        window.KQ_MC.get(NTG.id, name).then(r => { if (r && r.ok && r.data) { RS.data.set(k, r.data); if (NTM.cur === name && $('#ntBody')) $('#ntBody').innerHTML = ntHtml(r.data); } }).catch(() => { }); } }
+    if (it && it.has) { const k = it.id + '|' + it.doneAt; if (RS.data.has(k)) { bd.innerHTML = ntHtml(RS.data.get(k)); rsBar(bd, RS.data.get(k), name, true); } else if (!bd.dataset.k || bd.dataset.k !== k) { bd.dataset.k = k; bd.innerHTML = '<div class="note">Đang tải kết quả nghiên cứu…</div>';
+        window.KQ_MC.get(NTG.id, name).then(r => { if (r && r.ok && r.data) { RS.data.set(k, r.data); if (NTM.cur === name && $('#ntBody')) { $('#ntBody').innerHTML = ntHtml(r.data); rsBar($('#ntBody'), r.data, name, true); } } }).catch(() => { }); } }
     if (run) NTM.tm = setTimeout(() => { if (NTM.cur) rsLoad(true); }, 20000); }
   function ntHtml(d) { const A = x => Array.isArray(x) ? x : [], RSN = { gia: 'Giá', ky_thuat: 'Kỹ thuật', ho_so: 'Hồ sơ', khac: 'Khác' }, sec = (t, n, h) => h ? `<div class="rss"><h4>${t}${n ? `<small>${n}</small>` : ''}</h4>${h}</div>` : '';
     const tb = (hd, rows) => rows.length ? `<div class="tw"><table><thead><tr>${hd.map(x => `<th>${x}</th>`).join('')}<th></th></tr></thead><tbody>${rows.join('')}</tbody></table></div>` : '';
@@ -584,6 +584,87 @@ function START(DT) {
     h += sec('Tài liệu', '', A(d.docs).length ? `<ul class="rul">` + A(d.docs).filter(x => okUrl(x.url)).map(x => `<li><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.name || 'Tài liệu')}</a> ${srcL(x)}</li>`).join('') + `</ul>` : '');
     h += sec('Chưa tìm thấy', '', A(d.gaps).length ? `<ul class="rul">` + A(d.gaps).map(x => `<li>${esc(x)}</li>`).join('') + `</ul>` : '');
     return h; }
+  /* ═════════ Nghiên cứu: XEM TOÀN TRANG + TẢI EXCEL (v13) ═════════
+     d.files  = file Excel do phiên nghiên cứu dựng (đủ các tab) · d.sheets = các tab đó dạng bảng.
+     Kết quả cũ chưa có 2 mục này ⇒ app tự dựng bảng (rsDerive) và tự xuất Excel từ dữ liệu đang có. */
+  const srcT = x => [].concat((x && x.src) || []).filter(okUrl).join('\n');
+  const VDT = { hon: 'MANI hơn', bang: 'Tương đương', kem: 'MANI kém', khac: 'Khác loại' }, RSNT = { gia: 'Giá', ky_thuat: 'Kỹ thuật', ho_so: 'Hồ sơ', khac: 'Khác' };
+  function rsDerive(d, B, nt) { const A = x => Array.isArray(x) ? x : [], S = [], add = (name, title, head, rows, note) => { if (rows.length) S.push({ name, title, head, rows, note: note || '', total: rows.length }); };
+    const p = d.profile || {}, a = d.audit || {};
+    if (nt) { const s = d.stats || {};
+      add('Tổng quan', 'Hồ sơ nhà thầu ' + B, ['Mục', 'Nội dung', 'Nguồn'], [['Tóm tắt', d.summary || '', ''], ['Tên pháp nhân', p.name || '', srcT(p)], ['Mã số thuế', p.tax || '', ''], ['Địa chỉ', p.addr || '', ''], ['Điện thoại', [].concat(p.phone || []).join(' · '), ''], ['Email', [].concat(p.email || []).join(' · '), ''], ['Thành lập', p.founded || '', ''], ['Quy mô', p.scale || '', ''], ['Trang công ty', p.site || '', ''],
+        ['Phần đã dự', s.lots || 0, ''], ['Trúng', s.win || 0, ''], ['Không trúng', s.lose || 0, ''], ['Giá trị trúng (đồng)', s.winVnd || 0, ''], ['Cập nhật', d.at || '', '']].filter(r => r[1] !== '' && r[1] != null).concat(A(p.contacts).map(x => ['Đầu mối liên hệ', [x.name, x.role, x.phone, x.email].filter(Boolean).join(' · '), srcT(x)])));
+      add('Theo năm', 'Kết quả dự thầu theo năm', ['Năm', 'Phần đã dự', 'Trúng', 'Không trúng', 'Giá trị trúng (đồng)', 'Nguồn'], A(d.years).map(x => [x.y, x.lots || 0, x.win || 0, x.lose || 0, x.winVnd || 0, srcT(x)]));
+      add('Theo nhóm hàng', 'Tỉ trọng theo nhóm hàng', ['Chuyên khoa', 'Nhóm sản phẩm', 'Mặt hàng', 'Giá trị (đồng)', 'Tỉ trọng (%)', 'Nguồn'], A(d.groups).map(x => [x.sp || '', x.group || '', x.items || 0, x.vnd || 0, +(x.share > 1 ? x.share : (x.share || 0) * 100).toFixed(1), srcT(x)]));
+      add('Hãng phân phối', 'Hãng nhà thầu đã trúng', ['Hãng', 'Nhóm sản phẩm', 'Giá trị (đồng)', 'Quan hệ với MANI', 'Nguồn'], A(d.brands).map(x => [x.brand || '', x.group || '', x.vnd || 0, x.mani || '', srcT(x)]));
+      add('Khách hàng', 'Khách hàng chính', ['Cơ sở', 'Tỉnh', 'Gói', 'Giá trị (đồng)', 'Nguồn'], A(d.customers).map(x => [x.hosp || '', x.prov || '', x.pkgs || 0, x.vnd || 0, srcT(x)]));
+      add('Cùng dự thầu', 'Nhà thầu thường cùng dự', ['Nhà thầu', 'Số lần gặp', 'Thắng họ', 'Thua họ', 'Ghi chú', 'Nguồn'], A(d.rivals).map(x => [x.name || '', x.met || 0, x.beat || 0, x.lostTo || 0, x.note || '', srcT(x)]));
+      add('Gói đã trúng', 'Gói đã trúng', ['Số TBMT', 'Ngày', 'Cơ sở', 'Mặt hàng', 'Hãng', 'Giá trị (đồng)', 'Nguồn'], A(d.wins).map(x => [x.tbmt || '', x.date || '', x.hosp || '', x.item || '', x.brand || '', x.vnd || 0, srcT(x)]));
+      add('Không trúng', 'Phần không trúng', ['Số TBMT', 'Cơ sở', 'Phần', 'Lý do', 'Chi tiết', 'Bên trúng', 'Nguồn'], A(d.losses).map(x => [x.tbmt || '', x.hosp || '', x.lot || '', RSNT[x.reason] || x.reason || '', x.detail || '', x.winner || '', srcT(x)]));
+      add('Dòng thời gian', 'Dòng thời gian và tin tức', ['Thời điểm', 'Nội dung', 'Nguồn'], A(d.timeline).concat(A(d.news)).map(x => [x.d || '', x.text || '', srcT(x)]));
+    } else {
+      add('Tổng quan', 'MANI so với ' + B + (d.gname ? ' · ' + d.gname : ''), ['Mục', 'Nội dung', 'Nguồn'], [['Tóm tắt', d.summary || '', ''], ['Nhà sản xuất', p.maker || '', srcT(p)], ['Nước', p.country || '', ''], ['Trang của hãng', p.site || '', ''], ['Chứng nhận', A(p.certs).join(' · '), ''], ['Cập nhật', d.at || '', '']].filter(r => r[1] !== '').concat(A(p.dist).map(x => ['Phân phối tại Việt Nam', x.name + (x.role ? ' (' + x.role + ')' : ''), srcT(x)]))
+        .concat([['kqtt_rows', 'Mặt hàng trúng thầu đã đọc'], ['site_pages', 'Trang của hãng đã đọc'], ['codes', 'Mã đã ghép'], ['bid_lots', 'Phần nhà phân phối đã dự'], ['lose_lots', 'Phần không trúng'], ['hsmt_docs', 'Hồ sơ mời thầu đã đọc']].filter(k => a[k[0]] > 0).map(k => [k[1], a[k[0]], ''])));
+      const cr = []; A(d.compare).forEach(c => { const pr = c.price || {}; A(c.rows).forEach((r, i) => cr.push([c.code || '', c.mani || '', r.k || '', r.them == null ? '' : r.them, r.mani == null ? '' : r.mani, VDT[r.verdict] || r.verdict || '', i ? '' : (pr.them || ''), i ? '' : (pr.mani || ''), i ? '' : (pr.unit || ''), srcT(r) || srcT(c)])); if (!A(c.rows).length) cr.push([c.code || '', c.mani || '', '', '', '', '', pr.them || '', pr.mani || '', pr.unit || '', srcT(c)]); });
+      add('So sánh theo mã', 'So sánh theo mã: ' + B + ' và MANI', ['Mã ' + B, 'Mã MANI', 'Thông số', B, 'MANI', 'Đánh giá', 'Giá trúng ' + B, 'Giá trúng MANI', 'Đơn vị giá', 'Nguồn'], cr);
+      add('So sánh chung', 'So sánh chung', ['Thông số', B, 'MANI', 'Đánh giá', 'Nguồn'], A(d.general).map(r => [r.k || '', r.them == null ? '' : r.them, r.mani == null ? '' : r.mani, VDT[r.verdict] || r.verdict || '', srcT(r)]));
+      const pr2 = []; A(d.products).forEach(x => { if (A(x.specs).length) A(x.specs).forEach(s => pr2.push([x.code || '', x.name || '', x.type || '', s.k || '', s.v == null ? '' : s.v, srcT(s) || srcT(x)])); else pr2.push([x.code || '', x.name || '', x.type || '', '', '', srcT(x)]); });
+      add('Sản phẩm của hãng', 'Thông số sản phẩm của ' + B, ['Mã', 'Tên', 'Loại', 'Thông số', 'Giá trị', 'Nguồn'], pr2);
+      add('Mã MANI nên chào', 'Mã MANI nên chào', ['Mã MANI', 'Nhóm', 'Lý do', 'Việc nên làm', 'Nguồn'], A(d.suggest).map(x => [x.mani || '', x.group || '', x.why || '', x.action || '', srcT(x)]));
+      add('Điểm MANI còn yếu', 'Điểm MANI còn yếu', ['Điểm', 'Chi tiết', 'Nguồn'], A(d.weak).map(x => [x.point || '', x.detail || '', srcT(x)]));
+      add('Hãng đã trúng', 'Các gói hãng đã trúng', ['Số TBMT', 'Ngày', 'Cơ sở', 'Mặt hàng', 'Số lượng', 'Đơn giá', 'So với nhà phân phối của MMH', 'Nguồn'], A(d.wins).map(x => [x.tbmt || '', x.date || '', x.hosp || '', x.item || '', x.qty || '', x.price || '', x.vs || '', srcT(x)]));
+      add('Hãng không trúng', 'Các gói hãng không trúng', ['Số TBMT', 'Ngày', 'Cơ sở', 'Phần', 'Lý do', 'Chi tiết', 'Bên trúng', 'Nguồn'], A(d.losses).map(x => [x.tbmt || '', x.date || '', x.hosp || '', x.lot || '', RSNT[x.reason] || x.reason || '', x.detail || '', x.winner || '', srcT(x)]));
+      add('Hồ sơ mời thầu', 'Yêu cầu kỹ thuật trong hồ sơ mời thầu', ['Số TBMT', 'Cơ sở', 'Phần', 'Trích nguyên văn', 'Ghi chú', 'Nguồn'], A(d.hsmt).map(x => [x.tbmt || '', x.hosp || '', x.lot || '', x.quote || '', x.note || '', srcT(x)]));
+      add('Dòng thời gian', 'Dòng thời gian', ['Thời điểm', 'Sự kiện', 'Nguồn'], A(d.timeline).map(x => [x.d || '', x.text || '', srcT(x)]));
+    }
+    add('Tài liệu', 'Tài liệu và hình ảnh', ['Loại', 'Tên', 'Đường dẫn', 'Nguồn'], A(d.docs).map(x => ['Tài liệu', x.name || '', x.url || '', srcT(x)]).concat(A(d.images).map(x => ['Hình ảnh', x.name || '', x.url || '', srcT(x)])));
+    add('Chưa tìm thấy', 'Điều chưa tìm thấy hoặc chưa xác minh', ['Nội dung'], A(d.gaps).map(x => [String(x)]));
+    return S; }
+  const rsFileOf = d => { const f = (Array.isArray(d && d.files) ? d.files : []).filter(x => x && okUrl(x.url)); return f.find(x => /\.xlsx?$/i.test(x.name || '')) || f[0] || null; };
+  const rsSheetsOf = (d, B, nt) => Array.isArray(d.sheets) && d.sheets.length ? d.sheets : rsDerive(d, B, nt);
+  const rsName = (d, B, nt) => ((nt ? 'Ho so nha thau ' : 'MANI so voi ') + fo(B) + (!nt && d.gname ? ' - ' + fo(d.gname) : '')).replace(/[^a-z0-9 .&()-]+/gi, ' ').replace(/\s+/g, ' ').trim().slice(0, 90);
+  let xlP = null; const xlLib = () => xlP || (xlP = new Promise((ok, no) => { if (window.XLSX) return ok(window.XLSX); const s = document.createElement('script'); s.src = 'vendor/xlsx.full.min.js?v=1'; s.onload = () => ok(window.XLSX); s.onerror = () => { xlP = null; no(new Error('xlsx')); }; document.head.appendChild(s); }));
+  async function rsXl(d, B, nt, btn) { const f = rsFileOf(d); if (f) { window.open(f.url, '_blank', 'noopener'); return; }
+    const t0 = btn && btn.textContent; if (btn) { btn.disabled = true; btn.textContent = 'Đang dựng file…'; }
+    try { const X = await xlLib(), wb = X.utils.book_new(), used = new Set();
+      rsDerive(d, B, nt).forEach(s => { const aoa = [[String(s.title || s.name).toUpperCase()], [s.note || ('Nguồn: nghiên cứu sâu trên Tender Result' + (d.at ? ' · cập nhật ' + d.at : ''))], [], s.head].concat(s.rows), ws = X.utils.aoa_to_sheet(aoa);
+        ws['!cols'] = s.head.map((h, j) => ({ wch: Math.min(60, Math.max(10, String(h).length + 2, ...s.rows.slice(0, 200).map(r => Math.min(60, String(r[j] == null ? '' : r[j]).split('\n')[0].length + 2)))) }));
+        let nm = String(s.name).replace(/[\\/?*\[\]:]/g, ' ').slice(0, 31) || 'Bảng'; while (used.has(nm)) nm = nm.slice(0, 28) + ' ' + (used.size + 1); used.add(nm); X.utils.book_append_sheet(wb, ws, nm); });
+      X.writeFile(wb, rsName(d, B, nt) + '.xlsx'); } catch (e) { if (btn) { btn.textContent = 'Chưa dựng được file'; setTimeout(() => { btn.textContent = t0; btn.disabled = false; }, 2500); return; } }
+    if (btn) { btn.textContent = t0; btn.disabled = false; } }
+  /* thanh nút trên đầu kết quả nghiên cứu (màn Đối thủ và hồ sơ Nhà thầu) */
+  function rsBar(bd, d, B, nt) { if (!bd || !d) return; const f = rsFileOf(d), n = rsSheetsOf(d, B, nt).length;
+    const w = document.createElement('div'); w.className = 'rstl'; w.innerHTML = `<button class="pri" data-a="full">Xem toàn trang</button><button data-a="xl">${f ? 'Tải file Excel' : 'Tải Excel'}</button>${f && okUrl(f.view) ? `<a href="${esc(f.view)}" target="_blank" rel="noopener">Mở trên Google Drive</a>` : ''}<span>${f ? 'File Excel đầy đủ do phiên nghiên cứu dựng' + (f.tabs ? ' · ' + N(f.tabs) + ' tab' : '') : N(n) + ' bảng chi tiết'}</span>`;
+    bd.prepend(w); $('[data-a="full"]', w).onclick = () => rsFull(d, B, nt); const x = $('[data-a="xl"]', w); x.onclick = () => rsXl(d, B, nt, x); }
+  const cellH = v => { if (typeof v === 'number') return `<td class="num">${Math.abs(v) >= 1000 ? N(v) : nf1.format(v).replace(/,0$/, '')}</td>`; const s = String(v == null ? '' : v);
+    if (/^https?:\/\/\S+$/.test(s.trim().split(/\s+/)[0]) && s.trim().split(/\s+/).every(okUrl)) { const l = s.trim().split(/\s+/); return `<td class="src">` + l.map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener">${l.length > 1 ? 'Nguồn ' + (i + 1) : 'Nguồn'}</a>`).join(' ') + `</td>`; }
+    return `<td>${esc(s).replace(/\n/g, '<br>')}</td>`; };
+  const RF = { d: null, B: '', nt: false, tab: 0, q: '' };
+  function rsFull(d, B, nt) { RF.d = d; RF.B = B; RF.nt = !!nt; RF.tab = 0; RF.q = '';
+    let el = $('#rsF'); if (!el) { el = document.createElement('div'); el.id = 'rsF'; el.className = 'rsf'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); document.body.appendChild(el); }
+    const f = rsFileOf(d), it = rsItem(nt ? 'NT' : d.g, B);
+    el.innerHTML = `<header><div class="t"><small>Nghiên cứu sâu${!nt && d.gname ? ' · ' + esc(d.gname) : nt ? ' · Hồ sơ nhà thầu' : ''}</small><h2>${nt ? esc(B) : 'MANI so với ' + esc(B)}</h2><span>${d.at ? 'Cập nhật ' + esc(d.at) : ''}${it && it.nsrc ? ' · ' + N(it.nsrc) + ' nguồn' : ''}</span></div>
+      <div class="bt"><button id="rsFx" class="pri">${f ? 'Tải file Excel' : 'Tải Excel'}</button><button id="rsFp">In hoặc lưu PDF</button><button id="rsFc">Đóng</button></div></header><nav id="rsFn" aria-label="Các bảng"></nav><main id="rsFm" class="rsb"></main>`;
+    $('#rsFc').onclick = rsFullClose; $('#rsFp').onclick = () => window.print(); const x = $('#rsFx'); x.onclick = () => rsXl(d, B, nt, x);
+    document.body.classList.add('rsfo'); el.scrollTop = 0; el.style.setProperty('--rsfh', $('header', el).offsetHeight + 'px'); try { history.pushState({ rsf: 1 }, ''); } catch (e) { } rsFullPaint(); }
+  function rsFullClose() { if (!document.body.classList.contains('rsfo')) return; if (history.state && history.state.rsf) { history.back(); return; } document.body.classList.remove('rsfo'); const el = $('#rsF'); if (el) el.innerHTML = ''; }
+  window.addEventListener('popstate', () => { if (document.body.classList.contains('rsfo')) { document.body.classList.remove('rsfo'); const el = $('#rsF'); if (el) el.innerHTML = ''; } });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('rsfo') && !document.body.classList.contains('dro')) rsFullClose(); });
+  function rsFullPaint() { const d = RF.d, S = rsSheetsOf(d, RF.B, RF.nt), nav = $('#rsFn'), m = $('#rsFm'); if (!nav || !m) return;
+    nav.innerHTML = `<button data-i="0" aria-pressed="${RF.tab === 0}">Báo cáo</button>` + S.map((s, i) => `<button data-i="${i + 1}" aria-pressed="${RF.tab === i + 1}">${esc(s.name)}<small>${N(s.total || s.rows.length)}</small></button>`).join('');
+    $$('button', nav).forEach(b => b.onclick = () => { RF.tab = +b.dataset.i; RF.q = ''; rsFullPaint(); $('#rsF').scrollTop = 0; });
+    const cur = $('button[aria-pressed="true"]', nav); if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    if (RF.tab === 0) { const h = RF.nt ? ntHtml(d) : rsHtml(d, RF.B); m.className = 'rsb rsfr';
+      const secs = []; m.innerHTML = `<div class="rsfb">${h}</div>`; $$('.rss', m).forEach((s, i) => { s.id = 'rsS' + i; const t = $('h4', s); if (t) secs.push([s.id, t.childNodes[0] ? t.childNodes[0].textContent.trim() : '']); });
+      if (secs.length > 3) { const ix = document.createElement('aside'); ix.className = 'rsfi'; ix.innerHTML = `<b>Trong báo cáo</b>` + secs.map(x => `<a data-s="${x[0]}">${esc(x[1])}</a>`).join('') + (S.length ? `<b>Bảng chi tiết</b>` + S.map((s, i) => `<a data-t="${i + 1}">${esc(s.name)}</a>`).join('') : ''); m.prepend(ix);
+        $$('a[data-s]', ix).forEach(a => a.onclick = () => { const t = document.getElementById(a.dataset.s); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }); $$('a[data-t]', ix).forEach(a => a.onclick = () => { RF.tab = +a.dataset.t; rsFullPaint(); $('#rsF').scrollTop = 0; }); }
+      return; }
+    const s = S[RF.tab - 1]; if (!s) { RF.tab = 0; return rsFullPaint(); } m.className = 'rsb rsft';
+    const q = fo(RF.q).trim(), rows = q ? s.rows.filter(r => fo(r.join(' ')).includes(q)) : s.rows, more = (s.total || s.rows.length) > s.rows.length;
+    m.innerHTML = `<div class="rsfh"><div><h3>${esc(s.title || s.name)}</h3>${s.note ? `<p>${esc(s.note)}</p>` : ''}</div><input id="rsFq" type="search" placeholder="Tìm trong bảng" value="${esc(RF.q)}" aria-label="Tìm trong bảng"></div>
+      <div class="rsfc">${q ? N(rows.length) + ' trên ' : ''}${N(s.rows.length)} dòng${more ? ` · bảng trên app hiện ${N(s.rows.length)} dòng đầu, file Excel có đủ ${N(s.total)} dòng` : ''}</div>
+      <div class="tw rsfw"><table><thead><tr>${s.head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.slice(0, 600).map(r => `<tr>${s.head.map((_, j) => cellH(r[j])).join('')}</tr>`).join('') || `<tr><td colspan="${s.head.length}" class="s2">Không có dòng nào khớp.</td></tr>`}</tbody></table></div>`;
+    const i = $('#rsFq'); i.oninput = () => { RF.q = i.value; clearTimeout(RF.tm); RF.tm = setTimeout(() => { rsFullPaint(); const j = $('#rsFq'); if (j) { j.focus(); j.setSelectionRange(j.value.length, j.value.length); } }, 180); }; }
   function cpRender() { const g = g0(), pr = perRange(), all = RG.get(g.id) || [], a = all.filter(r => r.d > pr.lo && r.d <= pr.hi && (!ST.reg || r.reg === ST.reg)), T = tot(a, 'MANI', r => r.qy);
     TOP3 = agg(all, r => r.b, 'MANI', r => r.qy).filter(o => o.k !== 'MANI' && o.k !== 'Chưa rõ hãng').slice(0, 3).map(o => o.k);
     $('#bar').innerHTML = prodBar() + `<div class="sp"></div><div class="ctl">Kỳ <button class="perb" id="perb">${esc(pr.name)}</button></div><div class="ctl">Miền <div class="seg" id="sReg"></div></div>`; prodBarWire(); $('#perb').onclick = e => { e.stopPropagation(); perPop(e.currentTarget); };

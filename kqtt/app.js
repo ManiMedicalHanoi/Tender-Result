@@ -362,43 +362,73 @@ function START(DT) {
   function sigOf(p) { if (p._s) return p._s; const bs = BID.get(p.ki) || [], npp = bs.filter(b => b.wn), s = { npp: bs.length ? (npp.length ? 1 : -1) : 0, nppN: [...new Set(npp.map(b => b.w))], cust: spOf(p).some(k => HM[k].has(p.hi)), ever: spOf(p).some(k => HE[k].has(p.hi)), fu: (p.sp & 5) ? fuOf(p) : null, fuCan: !!(p.sp & 5) && !!DT.sales, rows: ROWK.get(p.ki) || [] };
     s.mani = s.rows.some(r => r.mani); s.mmh = s.rows.some(r => GR[r.gi].mmh); return p._s = s; }
   function stageOf(p) { if (p.st === 0) return p.d >= shiftDays(TODAY, -60) ? 'kh' : ''; if (p.st === 2) return p.d >= shiftDays(TODAY, -30) ? 'kq' : ''; if (p.close >= TODAY) return 'tb'; return p.close >= shiftDays(TODAY, -90) && !KQSET.has(p.ki) ? 'mo' : ''; }
-  function tpRender() { $('#bar').innerHTML = `<div><div style="font-size:18px;font-weight:700;color:var(--ink);text-transform:uppercase">Tiến độ thầu</div><div style="font-size:12.5px;color:var(--muted)">Gói thầu nhãn khoa, nha khoa, ngoại khoa theo bốn bước, tính đến ${dmy(TODAY)}</div></div><div class="sp"></div><div class="ctl">Chuyên khoa <div class="seg" id="tSp"></div></div><div class="ctl">Loại gói <div class="seg" id="tCat"></div></div>`;
-    seg($('#tSp'), [['', 'Tất cả'], ...DT.spec.map(s => [s.id, s.name])], TP.sp, k => { TP.sp = k; render(); }); seg($('#tCat'), [[0, 'Vật tư'], [-1, 'Tất cả']], TP.cat, k => { TP.cat = +k; render(); });
-    const P = PK.filter(p => (!TP.sp || (p.sp & SPBIT[TP.sp])) && (TP.cat < 0 || p.cat === TP.cat)).map(p => (p.stg = stageOf(p), p)).filter(p => p.stg);
-    const S = { kh: P.filter(p => p.stg === 'kh'), tb: P.filter(p => p.stg === 'tb'), mo: P.filter(p => p.stg === 'mo'), kq: P.filter(p => p.stg === 'kq') };
-    /* cảnh báo */
+  const STG = [['kh', 'Kế hoạch lựa chọn nhà thầu', 'Kế hoạch', 'đăng trong 60 ngày qua', p => -p.d], ['tb', 'Đang mời thầu', 'Mời thầu', 'còn hạn nộp hồ sơ', p => p.close], ['mo', 'Đã mở thầu, chờ kết quả', 'Mở thầu', 'đóng thầu trong 90 ngày qua', p => -p.close], ['kq', 'Có kết quả', 'Kết quả', 'trong 30 ngày qua', p => -p.d]];
+  /* mỗi bước chia 3 nhóm để nhìn nhanh; bấm một nhóm để lọc */
+  const SPLIT = { kh: [['Khách đang dùng MANI', 'var(--mani)'], ['Đã từng mua MANI', 'var(--b3)'], ['Chủ đầu tư mới', 'var(--oth)']], tb: [['Đóng trong 7 ngày', 'var(--neg)'], ['8 đến 30 ngày', 'var(--b4)'], ['Sau 30 ngày', 'var(--oth)']],
+    mo: [['Nhà phân phối đã dự', 'var(--pos)'], ['Nhà phân phối không dự', 'var(--neg)'], ['Chưa có danh sách', 'var(--oth)']], kq: [['Hàng MANI trúng', 'var(--mani)'], ['Hãng khác trúng nhóm hàng MMH', 'var(--neg)'], ['Gói khác', 'var(--oth)']] };
+  function splitOf(p) { const s = sigOf(p); if (p.stg === 'kh') return s.cust ? 0 : s.ever ? 1 : 2; if (p.stg === 'tb') { const d = days(TODAY, p.close); return d <= 7 ? 0 : d <= 30 ? 1 : 2; }
+    if (p.stg === 'mo') return s.npp === 1 ? 0 : s.npp === -1 ? 1 : 2; return s.mani ? 0 : s.mmh ? 1 : 2; }
+  const pkName = p => cap(String(p.nm || '').replace(/^\s*mã\s*tbmt\s*:?\s*IB[\d-]+\s*[-–:]*\s*/i, '').replace(/^\s*gói\s*thầu(\s*số)?\s*[\dIVX.]*\s*[:\-–]\s*/i, '').trim() || p.nm || '');
+  const hayOf = p => p._hay || (p._hay = fo([p.hn, p.prov, p.nm, p.k, p.w, (BID.get(p.ki) || []).map(b => b.w).join(' ')].join(' ')));
+  function tpRender() { if (!TP.sg) { TP.sg = {}; TP.more = {}; TP.q = ''; TP.stg = ''; }
+    $('#bar').innerHTML = `<div class="tph"><div style="font-size:18px;font-weight:700;color:var(--ink);text-transform:uppercase">Tiến độ thầu</div><div style="font-size:12.5px;color:var(--muted)">Nhãn khoa, nha khoa, ngoại khoa · tính đến ${dmy(TODAY)}</div></div><div class="sp"></div><input id="tQ" class="tq" type="search" placeholder="${innerWidth < 700 ? 'Tìm gói, cơ sở, tỉnh' : 'Tìm cơ sở, tên gói, tỉnh, số thông báo, nhà thầu'}" value="${esc(TP.q)}" aria-label="Tìm gói thầu"><div class="ctl nl c-sp">Chuyên khoa <div class="seg" id="tSp"></div></div><div class="ctl nl c-cat">Loại gói <div class="seg" id="tCat"></div></div>`;
+    seg($('#tSp'), [['', 'Tất cả'], ...DT.spec.map(s => [s.id, s.name])], TP.sp, k => { TP.sp = k; TP.more = {}; render(); }); seg($('#tCat'), [[0, 'Vật tư'], [-1, 'Tất cả']], TP.cat, k => { TP.cat = +k; TP.more = {}; render(); });
+    let tm = 0; $('#tQ').oninput = e => { clearTimeout(tm); const v = e.target.value; tm = setTimeout(() => { TP.q = v; TP.more = {}; tpPaint(); }, 160); };
+    $('#main').className = 'main'; $('#main').innerHTML = `<div class="colx np tpx"><div class="tal" id="tAl"></div><div class="tsteps" id="tSt" role="tablist"></div><div class="board" id="tBd"></div></div>`;
+    tpPaint(); }
+  function tpPaint() {
+    const base = PK.filter(p => (!TP.sp || (p.sp & SPBIT[TP.sp])) && (TP.cat < 0 || p.cat === TP.cat)).map(p => (p.stg = stageOf(p), p)).filter(p => p.stg);
+    const qs = fo(TP.q).split(/\s+/).filter(Boolean), P = qs.length ? base.filter(p => { const h = hayOf(p); return qs.every(t => h.includes(t)); }) : base;
+    const S = { kh: [], tb: [], mo: [], kq: [] }; for (const p of P) S[p.stg].push(p);
     const AL = [
-      ['d7', S.tb.filter(p => days(TODAY, p.close) <= 7), 'gói đang mời thầu sẽ đóng trong 7 ngày tới', 1],
-      ['cust', [...S.tb, ...S.kh].filter(p => sigOf(p).cust), 'gói mới của cơ sở đang dùng hàng MANI, cần giữ khi thầu lại', 1],
-      ['nonpp', S.mo.filter(p => sigOf(p).npp === -1), 'gói đã mở thầu không có nhà phân phối của MMH trong danh sách tham dự', 1],
-      ['npp', S.mo.filter(p => sigOf(p).npp === 1), 'gói nhà phân phối của MMH đã dự, đang chờ kết quả', 0],
-      ['lost', S.kq.filter(p => { const s = sigOf(p); return s.mmh && !s.mani; }), 'gói có kết quả 30 ngày qua: có sản phẩm cùng nhóm MMH nhưng hãng khác trúng', 1],
-      ['won', S.kq.filter(p => sigOf(p).mani), 'gói có kết quả 30 ngày qua: hàng MANI trúng', 0],
-      ['new', S.kh.filter(p => !sigOf(p).ever), 'kế hoạch mới của chủ đầu tư chưa từng mua hàng MANI', 0],
-      ['nofu', [...S.tb, ...S.mo].filter(p => { const s = sigOf(p); return s.fuCan && (s.cust || s.npp === 1) && !s.fu; }), 'gói nhãn khoa của khách hàng hoặc gói nhà phân phối đã dự mà Sales chưa cập nhật trên Tender Map', 1]].filter(a => a[1].length);
-    const pick = AL.find(a => a[0] === TP.al), only = pick ? new Set(pick[1]) : null;
-    fltBar(pick ? [['al', 'Cảnh báo: ' + pick[2]]] : [], () => { TP.al = ''; render(); });
-    $('#main').className = 'main g2';
-    $('#main').innerHTML = `<div class="colx"><div class="sec"><h2>Cần chú ý</h2><ul class="alist" id="tAl"></ul></div><div class="sec"><h2>Cách đọc</h2><div class="sig" style="flex-direction:column;gap:5px;display:flex"><span class="ok">Đã có: nhà phân phối đã dự, Sales đang theo dõi, đang dùng hàng MANI</span><span class="no">Chưa có thông tin</span><span class="al">Cần xử lý: sắp đóng thầu, nhà phân phối không dự, Sales chưa cập nhật</span></div></div></div><div class="colx np"><div class="board" id="tBd"></div></div>`;
-    $('#tAl').innerHTML = AL.map((a, i) => `<li class="${a[3] ? 'r' : ''}" data-k="${a[0]}" aria-pressed="${TP.al === a[0]}" style="animation-delay:${i * 40}ms"><b>${N(a[1].length)}</b><span>${a[2]}</span></li>`).join('') || '<li><b>0</b><span>Chưa có cảnh báo trong phạm vi đang chọn.</span></li>';
-    $$('#tAl li[data-k]').forEach(li => li.onclick = () => { TP.al = TP.al === li.dataset.k ? '' : li.dataset.k; render(); });
-    const COLS = [['kh', 'Kế hoạch lựa chọn nhà thầu', 'đăng trong 60 ngày qua', p => -p.d], ['tb', 'Đang mời thầu', 'còn hạn nộp hồ sơ', p => p.close], ['mo', 'Đã mở thầu, chờ kết quả', 'đóng thầu trong 90 ngày qua', p => -p.close], ['kq', 'Có kết quả', 'trong 30 ngày qua', p => -p.d]];
-    $('#tBd').innerHTML = COLS.map(([k, n, sub, ord]) => { const l = S[k].filter(p => !only || only.has(p)).sort((x, y) => { const sx = sigOf(x), sy = sigOf(y); return (sy.cust - sx.cust) || ord(x) - ord(y); }), val = l.reduce((s, p) => s + (p.price || 0), 0);
-      return `<div class="stg"><h3><b>${N(l.length)}</b>${n}</h3><div class="sub">${sub}${val ? ' · tổng giá gói ' + fmtV(val) + ' đồng' : ''}</div><div class="list">` + l.slice(0, 40).map((p, i) => card(p, i)).join('') + (l.length > 40 ? `<div class="note" style="padding:8px 4px">Còn ${N(l.length - 40)} gói nữa.</div>` : '') + (l.length ? '' : '<div class="note" style="padding:8px 4px">Không có gói.</div>') + `</div></div>`; }).join('');
-    $$('.pk').forEach(el => { const p = PK[+el.dataset.i]; el.onclick = () => pkDrawer(p); });
-    $('#foot').innerHTML = `<span><b>${N(P.length)}</b> gói đang theo dõi trong phạm vi này</span><span class="nt">Nguồn: muasamcong, Báo Đấu thầu, Tender Map</span>`; }
-  function card(p, i) { const s = sigOf(p), dl = p.stg === 'tb' ? days(TODAY, p.close) : null, sg = [];
-    if (p.stg === 'tb') sg.push(dl > 200 ? `<span class="no">Ngày đóng thầu trên hồ sơ: ${dmy(p.close)}</span>` : `<span class="${dl <= 7 ? 'al' : 'no'}">Đóng thầu ${dmy(p.close)}, còn ${dl} ngày</span>`);
-    if (p.stg === 'mo') sg.push(s.npp === 1 ? `<span class="ok">${esc(s.nppN.join(', '))} đã dự</span>` : s.npp === -1 ? `<span class="al">Nhà phân phối của MMH không dự</span>` : `<span class="no">Chưa có danh sách nhà thầu</span>`);
-    if (p.stg === 'kq') sg.push(s.mani ? `<span class="ok">Hàng MANI trúng${p.wn ? ' qua ' + esc(p.w) : ''}</span>` : s.mmh ? `<span class="al">Hãng khác trúng</span>` : `<span class="no">${esc(p.w || 'Chưa rõ nhà thầu')}</span>`);
-    if (s.cust) sg.push(`<span class="ok">Đang dùng hàng MANI</span>`); else if (p.stg === 'kh' && !s.ever) sg.push(`<span class="no">Chủ đầu tư mới</span>`);
-    if (s.fu) sg.push(`<span class="ok">Cập nhật bởi Sales: ${esc(s.fu.stage)} (${esc(s.fu.pic)})</span>`); else if (s.fuCan && p.stg !== 'kq' && (s.cust || s.npp === 1)) sg.push(`<span class="al">Sales chưa cập nhật</span>`);
-    return `<div class="pk" data-i="${PK.indexOf(p)}" style="animation-delay:${Math.min(i, 12) * 25}ms"><div class="h">${esc(p.hn)}<small>${esc(p.prov)}</small></div><div class="nm">${esc(cap(p.nm))}</div><div class="mt">${p.price ? `<span>Giá gói <b>${fmtV(p.price)}</b></span>` : ''}${p.stg === 'kq' && p.win ? `<span>Trúng <b>${fmtV(p.win)}</b></span>` : ''}${p.nb ? `<span><b>${p.nb}</b> nhà thầu</span>` : ''}<span>${dmy(p.d)}</span></div><div class="sig">${sg.join('')}</div></div>`; }
+      ['d7', S.tb.filter(p => days(TODAY, p.close) <= 7), 'Đóng thầu trong 7 ngày', 1, 'tb'],
+      ['cust', [...S.tb, ...S.kh].filter(p => sigOf(p).cust), 'Gói mới của khách đang dùng MANI', 1, 'tb'],
+      ['nonpp', S.mo.filter(p => sigOf(p).npp === -1), 'Đã mở thầu, nhà phân phối không dự', 1, 'mo'],
+      ['nofu', [...S.tb, ...S.mo].filter(p => { const s = sigOf(p); return s.fuCan && (s.cust || s.npp === 1) && !s.fu; }), 'Sales chưa cập nhật', 1, 'tb'],
+      ['lost', S.kq.filter(p => { const s = sigOf(p); return s.mmh && !s.mani; }), 'Hãng khác trúng nhóm hàng MMH', 1, 'kq'],
+      ['npp', S.mo.filter(p => sigOf(p).npp === 1), 'Nhà phân phối đã dự, chờ kết quả', 0, 'mo'],
+      ['won', S.kq.filter(p => sigOf(p).mani), 'Hàng MANI trúng', 0, 'kq'],
+      ['new', S.kh.filter(p => !sigOf(p).ever), 'Kế hoạch của chủ đầu tư mới', 0, 'kh']].filter(a => a[1].length);
+    const pick = AL.find(a => a[0] === TP.al), only = pick ? new Set(pick[1]) : null; if (!pick) TP.al = '';
+    fltBar([], () => { });
+    $('#tAl').innerHTML = `<span class="tl">Cần chú ý</span>` + (AL.map(a => `<button class="${a[3] ? 'r' : ''}" data-k="${a[0]}" aria-pressed="${TP.al === a[0]}"><b>${N(a[1].length)}</b><span>${a[2]}</span></button>`).join('') || '<span class="note">Chưa có mục cần chú ý trong phạm vi đang chọn.</span>');
+    $$('#tAl button').forEach(b => b.onclick = () => { const on = TP.al !== b.dataset.k; TP.al = on ? b.dataset.k : ''; if (on) { const a = AL.find(x => x[0] === TP.al); TP.sg = {}; TP.more = {}; const st = STG.map(x => x[0]).find(k => a[1].some(p => p.stg === k)); if (st) TP.stg = st; } tpPaint(); });
+    /* từng bước */
+    const L = {}; for (const [k, , , , ord] of STG) { const all = S[k].filter(p => !only || only.has(p)), cnt = [0, 0, 0]; for (const p of all) cnt[p._sp = splitOf(p)]++;
+      const f = TP.sg[k], l = (f == null ? all : all.filter(p => p._sp === f)).sort((x, y) => { const sx = sigOf(x), sy = sigOf(y); return (sy.cust - sx.cust) || ord(x) - ord(y); });
+      L[k] = { all, cnt, l, val: all.reduce((s, p) => s + (p.price || 0), 0), mx: Math.max(1, ...l.map(p => p.price || 0)) }; }
+    if (!TP.stg || !L[TP.stg].all.length) TP.stg = (STG.find(x => x[0] === 'tb' && L.tb.all.length) || STG.find(x => L[x[0]].all.length) || STG[1])[0];
+    const bar3 = (k, h) => { const o = L[k], T = o.all.length || 1; return `<span class="sp3" style="height:${h}px">` + o.cnt.map((c, i) => c ? `<i style="flex:${c};background:${SPLIT[k][i][1]}"></i>` : '').join('') + `</span>`; };
+    $('#tSt').innerHTML = STG.map(([k, n, sh], i) => `<button role="tab" data-k="${k}" aria-selected="${TP.stg === k}"><span class="no">${i + 1}</span><b>${N(L[k].all.length)}</b><span class="n1">${n}</span><span class="n2">${sh}</span><span class="vv">${L[k].val ? fmtV(L[k].val) + ' đồng' : '&nbsp;'}</span>${bar3(k, 5)}</button>`).join('');
+    $$('#tSt button').forEach(b => b.onclick = () => { TP.stg = b.dataset.k; tpPaint(); const y = $('#tSt').getBoundingClientRect().top; if (y < 0) $('#tSt').scrollIntoView({ block: 'start' }); });
+    const PG = innerWidth < 1160 ? 12 : 24;
+    $('#tBd').innerHTML = STG.map(([k, n, , sub]) => { const o = L[k], f = TP.sg[k], show = PG + (TP.more[k] || 0), T = o.all.length;
+      return `<div class="stg${TP.stg === k ? ' on' : ''}" data-k="${k}"><div class="shd"><b>${n}</b><span>${sub}</span></div>` +
+        (T ? `<div class="lg3">` + SPLIT[k].map(([nm, c], i) => o.cnt[i] ? `<button data-s="${k}:${i}" aria-pressed="${f === i}"><i style="background:${c}"></i>${nm} <b>${N(o.cnt[i])}</b></button>` : '').join('') + `</div>` : '') +
+        `<div class="list">` + o.l.slice(0, show).map((p, i) => card(p, i, o.mx)).join('') + (o.l.length > show ? `<button class="more" data-m="${k}">Xem thêm ${N(Math.min(24, o.l.length - show))} gói (còn ${N(o.l.length - show)})</button>` : '') + (o.l.length ? '' : `<div class="note" style="padding:14px 4px">${qs.length ? 'Không có gói khớp từ khóa ở bước này.' : 'Không có gói.'}</div>`) + `</div></div>`; }).join('');
+    $$('#tBd .pk').forEach(el => { const p = PK[+el.dataset.i]; el.onclick = () => pkDrawer(p); });
+    $$('#tBd .lg3 button').forEach(b => b.onclick = () => { const [k, i] = b.dataset.s.split(':'); TP.sg[k] = TP.sg[k] === +i ? null : +i; TP.more[k] = 0; tpPaint(); });
+    $$('#tBd .more').forEach(b => b.onclick = () => { TP.more[b.dataset.m] = (TP.more[b.dataset.m] || 0) + 24; tpPaint(); });
+    $('#foot').innerHTML = `<span><b>${N(P.length)}</b> gói ${qs.length ? 'khớp từ khóa' : 'trong phạm vi này'}${pick ? ' · đang xem: ' + esc(pick[2]) + ' <button class="clr" id="tClr">Bỏ lọc</button>' : ''}</span><span class="nt">Nguồn: muasamcong, Báo Đấu thầu, Tender Map</span>`;
+    if ($('#tClr')) $('#tClr').onclick = () => { TP.al = ''; tpPaint(); }; }
+  function card(p, i, mx) { const s = sigOf(p), dl = p.stg === 'tb' ? days(TODAY, p.close) : null, ch = [];
+    let when = dmy(p.d).slice(0, 5), wc = '', tone = '';
+    if (p.stg === 'tb') { if (dl > 200) when = dmy(p.close); else { when = dl <= 0 ? 'Đóng hôm nay' : 'Còn ' + dl + ' ngày'; wc = dl <= 7 ? ' al' : ''; if (dl <= 7) tone = ' t-al'; } }
+    if (s.cust) ch.push(`<span class="c mn">Khách đang dùng MANI</span>`); else if (p.stg === 'kh' && !s.ever) ch.push(`<span class="c no">Chủ đầu tư mới</span>`);
+    if (p.stg === 'mo') { if (s.npp === 1) ch.push(`<span class="c ok">${esc(s.nppN.join(', '))} đã dự</span>`); else if (s.npp === -1) { ch.push(`<span class="c al">Nhà phân phối không dự</span>`); tone = ' t-al'; } else ch.push(`<span class="c no">Chưa có danh sách nhà thầu</span>`); }
+    if (p.stg === 'kq') { if (s.mani) { ch.push(`<span class="c mn s">Hàng MANI trúng${p.wn ? ' qua ' + esc(p.w) : ''}</span>`); tone = ' t-mn'; } else if (s.mmh) { ch.push(`<span class="c al">Hãng khác trúng</span>`); tone = ' t-al'; } }
+    if (s.fu) ch.push(`<span class="c ok">Sales: ${esc(s.fu.stage)}</span>`); else if (s.fuCan && p.stg !== 'kq' && (s.cust || s.npp === 1)) ch.push(`<span class="c al">Sales chưa cập nhật</span>`);
+    if (!tone && s.cust) tone = ' t-mn';
+    const w = p.price ? Math.max(4, Math.sqrt(p.price / mx) * 100) : 0, ww = p.stg === 'kq' && p.win && p.price ? Math.min(100, p.win / p.price * 100) : 0, meta = [];
+    if (p.stg === 'kq' && p.win) meta.push(`trúng <b>${fmtV(p.win)}</b>`); if (p.nb) meta.push(`<b>${p.nb}</b> nhà thầu`); if (p.stg === 'kq' && !s.mani && p.w) meta.push(esc(title(p.w)));
+    return `<div class="pk${tone}" data-i="${PK.indexOf(p)}" style="animation-delay:${Math.min(i, 10) * 22}ms"><div class="r1"><span class="h">${esc(p.hn)}</span><span class="wh${wc}">${when}</span></div><div class="nm">${esc(pkName(p))}</div>` +
+      `<div class="vz">${p.price ? `<span class="vb"><i style="width:${w.toFixed(1)}%">${ww ? `<u style="width:${ww.toFixed(1)}%"></u>` : ''}</i></span><b>${fmtV(p.price)}</b>` : '<span class="mu">Chưa rõ giá gói</span>'}<span class="pv">${esc(p.prov)}</span></div>` +
+      (meta.length ? `<div class="mt">${meta.join(' · ')}</div>` : '') + (ch.length ? `<div class="chs">${ch.join('')}</div>` : '') + `</div>`; }
   function pkDrawer(p) { const s = sigOf(p), bs = (BID.get(p.ki) || []).slice().sort((x, y) => x.p - y.p), STN = { kh: 'Kế hoạch lựa chọn nhà thầu', tb: 'Đang mời thầu', mo: 'Đã mở thầu, chờ kết quả', kq: 'Có kết quả' };
-    let h = `<dl><dt>Bước hiện tại</dt><dd><b>${STN[p.stg]}</b></dd><dt>Chủ đầu tư</dt><dd>${esc(p.hn)} · ${esc(p.prov)}</dd><dt>Tên gói</dt><dd>${esc(cap(p.nm))}</dd><dt>Số thông báo</dt><dd>${esc(p.k || '')}</dd><dt>Hình thức</dt><dd>${esc(DT.forms[p.form] || 'Chưa rõ')}</dd><dt>Giá gói</dt><dd>${p.price ? fmtV(p.price) + ' đồng' : 'Chưa rõ'}</dd><dt>Ngày đăng</dt><dd>${dmy(p.d)}</dd>${p.close ? `<dt>Đóng thầu</dt><dd>${dmy(p.close)}${p.stg === 'tb' ? ' (còn ' + days(TODAY, p.close) + ' ngày)' : ''}</dd>` : ''}${p.win ? `<dt>Giá trúng</dt><dd>${fmtV(p.win)} đồng · ${esc(p.w)}</dd>` : ''}
+    const si = ['kh', 'tb', 'mo', 'kq'].indexOf(p.stg);
+    let h = `<div class="dst">` + STG.map(([k, , sh], i) => `<span class="${i < si ? 'dn1' : i === si ? 'cur' : ''}"><i>${i + 1}</i>${sh}</span>`).join('') + `</div><dl><dt>Bước hiện tại</dt><dd><b>${STN[p.stg]}</b></dd><dt>Chủ đầu tư</dt><dd>${esc(p.hn)} · ${esc(p.prov)}</dd><dt>Tên gói</dt><dd>${esc(cap(p.nm))}</dd><dt>Số thông báo</dt><dd>${esc(p.k || '')}</dd><dt>Hình thức</dt><dd>${esc(DT.forms[p.form] || 'Chưa rõ')}</dd><dt>Giá gói</dt><dd>${p.price ? fmtV(p.price) + ' đồng' : 'Chưa rõ'}</dd><dt>Ngày đăng</dt><dd>${dmy(p.d)}</dd>${p.close ? `<dt>Đóng thầu</dt><dd>${dmy(p.close)}${p.stg === 'tb' ? ' (còn ' + days(TODAY, p.close) + ' ngày)' : ''}</dd>` : ''}${p.win ? `<dt>Giá trúng</dt><dd>${fmtV(p.win)} đồng · ${esc(p.w)}</dd>` : ''}
       <dt>Khách hàng</dt><dd>${s.cust ? 'Đang dùng hàng MANI (có hợp đồng còn hiệu lực)' : s.ever ? 'Đã từng mua hàng MANI' : 'Chưa từng mua hàng MANI'}</dd>
-      <dt>Cập nhật bởi Sales</dt><dd>${s.fu ? `${esc(s.fu.stage)} · ${esc(s.fu.pic)} · cập nhật ${esc(s.fu.at)}${s.fu.items ? '<br><span class="s2">' + esc(s.fu.items) + '</span>' : ''}${s.fu.note ? '<br><span class="s2">' + esc(s.fu.note) + '</span>' : ''}` : 'Chưa có cập nhật cho cơ sở này'}</dd>
-      <dt>Lịch sử chăm sóc (CRM)</dt><dd class="s2">Sẽ hiện khi nối xong dữ liệu CRM theo bảng đối chiếu tên cơ sở.</dd></dl>`;
+      <dt>Cập nhật bởi Sales</dt><dd>${s.fu ? `${esc(s.fu.stage)} · ${esc(s.fu.pic)} · cập nhật ${esc(s.fu.at)}${s.fu.items ? '<br><span class="s2">' + esc(s.fu.items) + '</span>' : ''}${s.fu.note ? '<br><span class="s2">' + esc(s.fu.note) + '</span>' : ''}` : 'Chưa có cập nhật cho cơ sở này'}</dd></dl>`;
     if (bs.length) h += `<table><thead><tr><th>Nhà thầu tham dự</th><th class="r">Giá dự thầu</th><th>Kết quả</th></tr></thead><tbody>` + bs.slice(0, 30).map(b => `<tr><td class="${b.wn ? 'mn' : ''}">${esc(b.w)}${b.wn ? ' <span class="s2">· NPP của MMH</span>' : ''}</td><td class="r">${b.p ? N(b.p) : ''}</td><td>${b.won ? 'Trúng' : p.stg === 'kq' ? 'Không trúng' : ''}</td></tr>`).join('') + '</tbody></table>';
     if (s.rows.length) h += `<table style="margin-top:14px"><thead><tr><th>Mặt hàng trúng thầu</th><th>Hãng</th><th class="r">Số lượng</th><th class="r">Đơn giá</th><th>Nhà thầu</th></tr></thead><tbody>` + s.rows.slice(0, 40).map(r => `<tr><td>${esc(cap(r.nm))}<div class="s2">${esc(GR[r.gi].short)} · ${esc(r.t)}</div></td><td class="${r.mani ? 'mn' : ''}">${esc(r.b)}</td><td class="r">${N(r.q)}</td><td class="r">${N(r.p)}</td><td>${esc(r.w)}</td></tr>`).join('') + '</tbody></table>';
     drawer('Gói thầu', p.hn, '', h + `<p style="margin-top:14px"><a href="https://manimedicalhanoi.github.io/Tender-Result/map/" target="_blank" rel="noopener" style="color:var(--ink)">Mở cơ sở này trên Tender Map</a></p>`); }

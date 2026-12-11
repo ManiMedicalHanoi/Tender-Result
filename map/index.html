@@ -40,7 +40,8 @@
 </head>
 <body>
 <header class="top" id="top">
-  <div class="brand"><img class="logo" src="app/icon-192.png" alt=""><div class="bt"><b>Tender Map</b><span>Dao &amp; chỉ khâu nhãn khoa</span></div></div>
+  <div class="brand"><img class="logo" src="app/icon-192.png" alt=""><div class="bt"><b>Tender Map</b><span>Dao &amp; chỉ khâu nhãn khoa</span></div><a class="ibtn trl" id="trlink" style="margin-left:8px;text-decoration:none" href="../kqtt/#mat" title="Mở Tender Result: kết quả trúng thầu, nhà thầu, gói thầu theo giai đoạn" aria-label="Mở Tender Result"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M2 14h12M4 12V8M8 12V4M12 12V6"/></svg></a></div>
+<script>(function(){function u(){var t="";try{t=new URLSearchParams(location.search).get("team")||localStorage.getItem("tm_team")||"";}catch(e){}return "../kqtt/#"+(t==="dent"?"rang":"mat");}var a=document.getElementById("trlink");if(!a)return;a.href=u();a.addEventListener("click",function(){a.href=u();});})();</script>
   <div class="qs" role="search"><input id="qs" type="search" placeholder="Tìm bệnh viện, TTYT, tỉnh…" autocomplete="off" spellcheck="false" aria-label="Tìm cơ sở y tế" aria-controls="qsr"><div class="qsr" id="qsr" hidden role="listbox"></div></div>
   <div class="hctl" id="hctl">
     <div class="seg tsg" id="f-team" aria-label="Nhóm sản phẩm" hidden></div>

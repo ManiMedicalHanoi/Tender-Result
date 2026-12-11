@@ -1,9 +1,11 @@
-# Tender Result 2.0 (bản thử, chưa thay trang gốc)
+# Tender Result 3.0 (thư mục `kqtt/`)
 
-Kết quả trúng thầu nhãn khoa · nha khoa · ngoại khoa: Sản phẩm (nhu cầu, thị phần, phân khúc giá, MANI so với đối thủ) · Nhà thầu · Gói thầu theo giai đoạn · Mới nhất.
+App phân tích thị trường thầu của MMH, bốn màn hình: **Thị trường sản phẩm** (dung lượng thị trường, thị phần MANI, chọn sản phẩm bằng hình, chọn kỳ tự do) ·
+**Hợp đồng đang cung cấp** (giá trị hợp đồng hàng MANI, doanh số MMH ước tính trong năm tài chính, cập nhật bởi Sales trên Tender Map) ·
+**Tiến độ thầu** (kế hoạch, đang mời thầu, đã mở thầu, có kết quả, kèm cảnh báo) · **Đối thủ** (hồ sơ cạnh tranh từng hãng).
 
-- Dữ liệu KHÔNG nằm trong kho công khai này: sau khi đăng nhập email công ty (mã 6 số, nhập 1 lần — phiên `mmh_tk` dùng chung Tender Map / CRM / Report Hub),
-  app đọc Training Hub `hsData kind=kq` (bộ dựng ở kho riêng tư mmh-backend ▸ `tools/kqtt/`, ghi chú `docs/kqtt-hub.md`).
-- Cài app: `manifest.webmanifest` + `sw.js` (tệp có `?v=` lấy bản lưu ⇒ đổi tệp phải tăng `?v=` trong index.html và `V` trong sw.js).
-- Nút qua lại: thanh trên cùng ▸ biểu tượng bản đồ / "Tender Map" ⇒ `../map/?team=surg|dent#<tỉnh>`; Tender Map ▸ biểu tượng biểu đồ ⇒ `../kqtt/#mat|rang`.
-- Thử cục bộ: đặt `data.json` (bản dựng của build2.mjs) cạnh index.html, `python3 -m http.server`, mã thử 123456 (máy không phải github.io).
+- `index.html` (giao diện + CSS) · `core.js` (đăng nhập mã email qua Training Hub, tải gói dữ liệu, cài app) · `app.js` (bốn màn hình) · `vn-geo.js` (ranh giới tỉnh) · `sw.js`.
+- **Kho này KHÔNG chứa dữ liệu.** Gói dữ liệu v3 do kho riêng tư `mmh-backend` ▸ `tools/kqtt/build3.mjs` dựng và gửi lên Training Hub; app tải sau khi đăng nhập email công ty.
+- Đổi file ⇒ tăng `?v=` trong `index.html` và `V` + danh sách `CORE` trong `sw.js`.
+- Thử trên máy: chép `index.html app.js core.js vn-geo.js` vào một thư mục cùng `data.json` (gói v3), `python3 -m http.server`, mã đăng nhập thử `123456`.
+- Giao diện: nền sáng, Aptos, kẻ mảnh, không ô hộp đổ bóng; chữ dùng "Dung lượng thị trường", "Thị phần MANI", "Cập nhật bởi Sales".

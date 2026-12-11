@@ -1,0 +1,92 @@
+/* Tender Result 3.0 — lõi: đăng nhập bằng mã email (phiên Training Hub mmh_tk dùng chung Tender Map / CRM / Report Hub), tải gói dữ liệu (hsData kind=kq, lưu IndexedDB), cài app. */
+(() => {
+'use strict';
+const HUB = 'https://script.google.com/macros/s/AKfycbwsX4cQEoH4LNlmcNfe8qWIM9K6EiDEXy7PjhP9bHY2citL6xHn5L1unsAlQJHyL9EP/exec';
+const LIVE = /(^|\.)github\.io$/.test(location.hostname);
+const LS_TK = LIVE ? 'mmh_tk' : 'kq_demo_tk', LS_MAIL = 'mmh_last_email';
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const lsGet = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
+function session() { const o = lsGet(LS_TK); if (!o || !o.tk || !o.user) return null; if (o.exp && Date.now() > o.exp) return null; return o; }
+function getJSON(url, ms) { const c = new AbortController(), t = setTimeout(() => c.abort(), ms || 30000);
+  return fetch(url, { credentials: 'omit', redirect: 'follow', signal: c.signal }).then(r => { clearTimeout(t); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }); }
+const hub = (action, p) => getJSON(HUB + '?' + new URLSearchParams(Object.assign({ action }, p || {})), 60000);
+function hubPost(action, p) { return fetch(HUB, { method: 'POST', body: new URLSearchParams(Object.assign({ action }, p || {})), credentials: 'omit', redirect: 'follow' }).then(r => r.json()); }
+const lg = { step: 'mail', email: '', busy: false, err: '' };
+function gate() {
+  let g = document.getElementById('gate'); if (!g) { g = document.createElement('div'); g.id = 'gate'; g.className = 'gate'; document.body.appendChild(g); }
+  g.hidden = false; document.querySelector('.app').hidden = true;
+  const em = lg.email || localStorage.getItem(LS_MAIL) || '';
+  g.innerHTML = `<form class="gcard" id="gform" autocomplete="on" novalidate><div class="brand"><span class="logo">MANI</span><b>Tender Result</b></div>
+    <h1>Đăng nhập</h1>${lg.step === 'mail' ? `<p>Nhập email công ty, hệ thống gửi mã 6 số. Chỉ cần nhập mã <b>một lần</b>: máy này sẽ ghi nhớ đăng nhập (dùng chung với Tender Map, CRM, Report Hub).</p>
+    <label for="gEmail">Email công ty</label><input id="gEmail" name="username" type="email" autocomplete="username" inputmode="email" placeholder="ten@manimedicalhanoi.com" value="${esc(em)}" required>
+    <button class="gbtn" type="submit"${lg.busy ? ' disabled' : ''}>${lg.busy ? 'Đang gửi mã…' : 'Gửi mã đăng nhập'}</button>`
+    : `<p>Mã 6 số đã gửi tới <b>${esc(lg.email)}</b>. Mở email rồi nhập mã.</p><label for="gCode">Mã đăng nhập</label>
+    <input id="gCode" class="code" name="one-time-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="······" required>
+    <button class="gbtn" type="submit"${lg.busy ? ' disabled' : ''}>${lg.busy ? 'Đang kiểm tra…' : 'Đăng nhập'}</button>
+    <div class="glinks"><button type="button" id="gResend" class="lnk">Gửi lại mã</button><button type="button" id="gBack" class="lnk">Đổi email</button></div>`}
+    <div class="gerr" role="alert">${esc(lg.err)}</div>${LIVE ? '' : '<p class="gdemo">Bản xem trước: không gửi email thật, nhập mã <b>123456</b>.</p>'}</form>`;
+  const f = document.getElementById('gform');
+  f.onsubmit = e => { e.preventDefault(); if (lg.step === 'mail') sendCode(); else verify(); };
+  if (lg.step === 'code') { document.getElementById('gBack').onclick = () => { lg.step = 'mail'; lg.err = ''; gate(); }; document.getElementById('gResend').onclick = sendCode;
+    const c = document.getElementById('gCode'); c.oninput = () => { c.value = c.value.replace(/\D/g, '').slice(0, 6); if (c.value.length === 6) verify(); }; setTimeout(() => c.focus(), 30); }
+  else setTimeout(() => document.getElementById('gEmail').focus(), 30);
+}
+const cleanEmail = v => { let e = String(v || '').trim().toLowerCase().replace(/\s+/g, ''); if (e && e.indexOf('@') < 0) e += '@manimedicalhanoi.com'; return e; };
+function sendCode() {
+  if (lg.busy) return; const i = document.getElementById('gEmail'); if (i) lg.email = cleanEmail(i.value);
+  if (!/^[a-z0-9._%+\-]+@(mani\.inc|manimedicalhanoi\.com)$/.test(lg.email)) { lg.err = 'Nhập email công ty: …@manimedicalhanoi.com hoặc …@mani.inc'; gate(); return; }
+  lg.busy = true; lg.err = ''; gate();
+  const p = LIVE ? hub('rhAuthStart', { email: lg.email }) : new Promise(r => setTimeout(() => r({ ok: true }), 500));
+  p.then(d => { lg.busy = false; if (d && (d.ok || d.code === 'WAIT')) { lg.step = 'code'; lg.err = d.ok ? '' : (d.error || ''); } else lg.err = (d && d.error) || 'Chưa gửi được mã.'; gate(); },
+    e => { lg.busy = false; lg.err = 'Không kết nối được máy chủ đăng nhập (' + e.message + ').'; gate(); });
+}
+function verify() {
+  if (lg.busy) return; const code = String((document.getElementById('gCode') || {}).value || '').replace(/\D/g, '');
+  if (code.length !== 6) { lg.err = 'Nhập đủ 6 số trong email.'; gate(); return; }
+  lg.busy = true; lg.err = ''; gate();
+  const p = LIVE ? hub('rhAuthVerify', { email: lg.email, code }) : new Promise(r => setTimeout(() => r(code === '123456' ? { ok: true, token: 'demo', exp: Date.now() + 30 * 864e5, user: { pic: lg.email.split('@')[0], email: lg.email } } : { ok: false, error: 'Mã chưa đúng.' }), 400));
+  p.then(d => { lg.busy = false;
+    if (d && d.ok && d.token && d.user) { try { localStorage.setItem(LS_TK, JSON.stringify({ tk: d.token, exp: d.exp, user: d.user, at: Date.now() })); localStorage.setItem(LS_MAIL, lg.email); } catch (e) {}
+      lg.step = 'mail'; document.getElementById('gate').hidden = true; boot(); return; }
+    lg.err = (d && d.error) || 'Mã chưa đúng.'; gate(); }, e => { lg.busy = false; lg.err = e.message; gate(); });
+}
+function renew() { if (!LIVE) return; const a = session(); if (!a || (a.exp || 0) - Date.now() > 25 * 864e5) return;
+  hubPost('rhAuthRenew', { tk: a.tk }).then(d => { const b = session(); if (d && d.ok && d.token && b && b.tk === a.tk) localStorage.setItem(LS_TK, JSON.stringify({ tk: d.token, exp: d.exp, user: Object.assign({}, d.user, a.user), at: a.at || Date.now() })); }, () => {}); }
+function logout() { try { localStorage.removeItem(LS_TK); } catch (e) {} location.reload(); }
+
+/* ═════════ dữ liệu: máy chủ (sau đăng nhập) hoặc tệp bản xem trước ═════════ */
+const IDB = { db: null, open() { return this.db || (this.db = new Promise((ok, no) => { const r = indexedDB.open('mmh_kqtt', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); })); },
+  get(k) { return this.open().then(db => new Promise(ok => { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => ok(q.result); q.onerror = () => ok(null); })).catch(() => null); },
+  put(k, v) { return this.open().then(db => new Promise(ok => { const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = () => ok(1); t.onerror = () => ok(0); })).catch(() => 0); } };
+async function gunzipB64(b) { const bin = Uint8Array.from(atob(b), c => c.charCodeAt(0)); const s = new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip')); return await new Response(s).text(); }
+window.KQ_DATA = async function (progress) {
+  if (!LIVE) { const res = await fetch('data.json'); const rd = res.body.getReader(), ch = []; let got = 0;
+    for (;;) { const { done, value } = await rd.read(); if (done) break; ch.push(value); got += value.length; progress(Math.round(got / 1024)); }
+    const buf = new Uint8Array(got); let o = 0; for (const c of ch) { buf.set(c, o); o += c.length; } return JSON.parse(new TextDecoder().decode(buf)); }
+  const a = session(), cache = await IDB.get('bundle');
+  try { const d = await hub('hsData', { kind: 'kq', tk: a ? a.tk : '', since: cache ? cache.gen : '' });
+    if (d && d.code === 'AUTH') { try { localStorage.removeItem(LS_TK); } catch (e) {} gate(); throw new Error(d.error || 'Cần đăng nhập'); }
+    if (d && d.same && cache) return JSON.parse(cache.text);
+    if (d && d.gz) { const text = await gunzipB64(d.gz); IDB.put('bundle', { gen: d.gen, text }); return JSON.parse(text); }
+    if (cache) return JSON.parse(cache.text); throw new Error((d && d.error) || 'Máy chủ chưa có dữ liệu');
+  } catch (e) { if (cache) return JSON.parse(cache.text); throw e; }
+};
+let BIP = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); BIP = e; showInst(); });
+const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function showInst() { document.querySelectorAll('.inst').forEach(b => b.hidden = standalone()); }
+function install() {
+  if (BIP) { BIP.prompt(); BIP.userChoice.finally(() => { BIP = null; }); return; }
+  const m = document.createElement('div'); m.className = 'modal'; const safari = /safari/i.test(navigator.userAgent) && !/chrome|crios|edg/i.test(navigator.userAgent);
+  m.innerHTML = `<div class="mcard" role="dialog" aria-modal="true" aria-label="Cài app"><h2>Cài Tender Result lên máy</h2>${isIOS() ? `<ol><li>Mở trang này bằng <b>Safari</b>.</li><li>Bấm nút <b>Chia sẻ</b> (ô vuông có mũi tên lên).</li><li>Chọn <b>Thêm vào MH chính</b> rồi bấm <b>Thêm</b>.</li></ol>`
+    : safari ? `<ol><li>Trên thanh menu Safari, chọn <b>Tệp ▸ Thêm vào Dock</b>.</li><li>Bấm <b>Thêm</b>.</li></ol>` : `<ol><li>Mở trang này bằng <b>Chrome</b> hoặc <b>Edge</b>.</li><li>Bấm biểu tượng cài đặt ở cuối thanh địa chỉ (màn hình có mũi tên), hoặc menu ⋮ ▸ <b>Cài đặt Tender Result</b>.</li><li>Điện thoại Android: menu ⋮ ▸ <b>Thêm vào màn hình chính</b>.</li></ol>`}
+    ${LIVE ? '' : '<p class="muted sm">Bản xem trước chạy trong khung của Claude nên không cài được. Khi đưa lên trang GitHub, nút này mở hộp cài của trình duyệt.</p>'}<button class="btn" id="mX">Đóng</button></div>`;
+  document.body.appendChild(m); const x = () => m.remove(); m.querySelector('#mX').onclick = x; m.onclick = e => { if (e.target === m) x(); }; m.querySelector('#mX').focus();
+}
+function tools() { const a = session(), who = document.getElementById('whoB'); document.querySelectorAll('.inst').forEach(b => { b.onclick = install; }); showInst();
+  if (who && a) { const nm = String(a.user.pic || a.user.name || a.user.email || ''); who.textContent = nm; who.hidden = false; who.title = 'Bấm để đăng xuất';
+    who.onclick = () => { if (who.dataset.ok) return logout(); who.dataset.ok = 1; who.textContent = 'Bấm lần nữa để đăng xuất'; setTimeout(() => { delete who.dataset.ok; who.textContent = nm; }, 4000); }; } }
+function boot() { document.querySelector('.app').hidden = false; tools(); renew(); setInterval(renew, 6 * 36e5); window.KQ_BOOT(); }
+if (LIVE && 'serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+document.addEventListener('DOMContentLoaded', () => { if (session()) boot(); else gate(); });
+})();

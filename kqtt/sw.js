@@ -2,8 +2,8 @@
    Dữ liệu Apps Script (khác tên miền) KHÔNG qua đây — app tự nhớ bản đọc gần nhất (IndexedDB mmh_kqtt).
    Phát hành bản mới: tăng ?v= trong index.html + V dưới đây. Gỡ khẩn cấp: thay cả file bằng
    self.addEventListener('install',()=>self.skipWaiting());self.addEventListener('activate',e=>e.waitUntil(self.registration.unregister())); */
-const V = 'tr-kqtt-v1';
-const CORE = ['./', './index.html', './app.css?v=1', './app.js?v=1', './more.js?v=1', './vn-geo.js?v=1', './manifest.webmanifest', './icons/icon-192.png'];
+const V = 'tr-kqtt-v3';
+const CORE = ['./', './index.html', './core.js?v=3', './app.js?v=3', './vn-geo.js?v=1', './manifest.webmanifest', './icons/icon-192.png'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).catch(() => {})); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 const put = (req, r) => { if (r && r.ok) { const cp = r.clone(); caches.open(V).then(c => c.put(req, cp)); } return r; };

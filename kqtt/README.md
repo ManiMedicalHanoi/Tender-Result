@@ -23,3 +23,11 @@ App phân tích thị trường thầu của MMH, bốn màn hình: **Thị trư
 - Thông số kỹ thuật (`spec.js`): mặc định **Bảng so sánh** = dòng là thông số MANI, cột là MANI · số hãng không đáp ứng · từng hãng trúng thầu trong kỳ
   (ô = Đáp ứng / Không / Một phần / Không công bố + giá trị hãng công bố; bấm tên hãng ⇒ **Từng hãng**). Bỏ kiểu tích chọn tiêu chí (người dùng: không hiểu tích ra cái gì).
   Chữ trên giao diện dùng "thông số", không dùng "tiêu chí". Bảng `.tbl` trên điện thoại ẩn cột 2 (quy tắc cũ) ⇒ bảng mới cần cột 2 phải tự bật lại như `.tbl.mx`.
+
+## 12/12/2026 (lượt 4) — hàng qua đại lý ủy quyền · trung bình 1 năm
+
+- Gói dữ liệu v3 cột 13 = nhà phân phối thực (`r.via`): nhà thầu đứng tên trên muasamcong là đại lý ủy quyền, hàng của Hùng Vĩ / I-Care (dao, chỉ khâu, ghim da MANI theo file thầu của nhà phân phối; thủy tinh thể HumanOptics theo địa bàn: miền Bắc đến hết Đà Nẵng cũ = Hùng Vĩ, còn lại = I-Care).
+- Tab Nhà thầu: hồ sơ nhà phân phối có ô "Qua đại lý ủy quyền", bảng đại lý đứng tên, hàng MANI tính cả phần qua đại lý; hồ sơ đại lý ghi phần hàng của nhà phân phối. Giá trị trúng thầu (xếp hạng, tổng) vẫn theo tên nhà thầu trên muasamcong.
+- Nút **Tính theo: Cả hợp đồng · Trung bình 1 năm** ở tab Nhà thầu (mặc định Cả hợp đồng) và Chủ đầu tư (mặc định Trung bình 1 năm): giá trị, số lượng ÷ số năm hợp đồng (`r.vy` / `r.qy`; hợp đồng dưới 12 tháng hoặc chưa rõ thời hạn giữ nguyên), có ghi "n trên m gói đã rõ thời hạn hợp đồng".
+- Tab Chủ đầu tư (spec.js) lấy thời hạn theo số TBMT từ gói kết quả thầu: `KQ_UI.durOf(số TBMT)`.
+- Thời hạn hợp đồng do bot đọc dần trên trang gói muasamcong (mmh-backend ▸ tender-info `MMH_WatchDur.gs`), ghi tab "Hiệu lực hợp đồng" của file Thị trường thầu · MMH.

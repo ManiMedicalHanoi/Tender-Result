@@ -4,8 +4,30 @@ App phân tích thị trường thầu của MMH, bốn màn hình: **Thị trư
 **Hợp đồng đang cung cấp** (giá trị hợp đồng hàng MANI, doanh số MMH ước tính trong năm tài chính, cập nhật bởi Sales trên Tender Map) ·
 **Tiến độ thầu** (kế hoạch, đang mời thầu, đã mở thầu, có kết quả, kèm cảnh báo) · **Đối thủ** (hồ sơ cạnh tranh từng hãng).
 
-- `index.html` (giao diện + CSS) · `core.js` (đăng nhập mã email qua Training Hub, tải gói dữ liệu, cài app) · `app.js` (bốn màn hình) · `vn-geo.js` (ranh giới tỉnh) · `sw.js`.
+- `index.html` (giao diện + CSS) · `core.js` (đăng nhập mã email qua Training Hub, tải gói dữ liệu, cài app) · `app.js` (năm màn hình) · `spec.js` (Tiêu chí kỹ thuật · Chủ đầu tư) · `vn-geo.js` (ranh giới tỉnh) · `sw.js`.
 - **Kho này KHÔNG chứa dữ liệu.** Gói dữ liệu v3 do kho riêng tư `mmh-backend` ▸ `tools/kqtt/build3.mjs` dựng và gửi lên Training Hub; app tải sau khi đăng nhập email công ty.
 - Đổi file ⇒ tăng `?v=` trong `index.html` và `V` + danh sách `CORE` trong `sw.js`.
 - Thử trên máy: chép `index.html app.js core.js vn-geo.js` vào một thư mục cùng `data.json` (gói v3), `python3 -m http.server`, mã đăng nhập thử `123456`.
 - Giao diện: nền sáng, Aptos, kẻ mảnh, không ô hộp đổ bóng; chữ dùng "Dung lượng thị trường", "Thị phần MANI", "Cập nhật bởi Sales".
+- **Khung chung của MỌI màn hình (12/12/2026, người dùng yêu cầu các tab phải đồng nhất bố cục + câu chữ)**: thanh điều khiển = tiêu đề (`TT()`, trùng tên tab, không dòng mô tả phụ) · chọn sản phẩm (`prodBar`) hoặc ô tìm · nút chọn · **Từ ngày – đến ngày** (`timeCtl()` / `timeWire()`, chọn nhanh 3 / 6 / 12 tháng · 2 / 3 năm · năm tài chính · quý · tất cả; `ST.per` thêm dạng `<n>m` và `d:<yyyymmdd>:<yyyymmdd>`, lọc mọi màn hình);
+  dòng cuối luôn "Đang xem: … · <từ ngày đến ngày>" + nút + "Nguồn: …". Từ dùng chung: **chủ đầu tư** (không "cơ sở"), **thị phần** (hãng trong thị trường / tại 1 chủ đầu tư) — "tỷ trọng" chỉ cho phần trong tổng của 1 nhà thầu / hợp đồng, **số lượng trúng · giá trị trúng · không trúng**, mục "Điểm chính", "Xếp hạng hãng / nhà thầu / chủ đầu tư", "… mua nhiều nhất".
+  Màn hình mới phải dựng thanh điều khiển bằng `TT` + `timeCtl` và viết dòng "Đang xem".
+- `spec.js` = 2 màn hình **Tiêu chí kỹ thuật · Chủ đầu tư** (dao + chỉ khâu nhãn khoa; gói kho thông số `hsData kind=ts`, `core.js ▸ KQ_TS_DATA`, thử trên máy: `ts.json`), dùng khung chung qua `window.KQ_UI`. Sinh từ bản mẫu ở `mmh-backend ▸ tools/spec/proto/` — sửa giao diện thì sửa thẳng `spec.js`.
+
+## Góp ý 12/12/2026 (lượt 3) — thứ tự tab, xem theo năm, Nhà thầu, Thông số kỹ thuật
+
+- Thứ tự tab: Thị trường sản phẩm · Hợp đồng đang cung cấp · Tiến độ thầu · **Chủ đầu tư · Nhà thầu · Đối thủ · Thông số kỹ thuật** (tab "Tiêu chí kỹ thuật" đổi tên).
+- 4 tab sau xem theo **NĂM dương lịch** (`YM` trong app.js, kỳ riêng `ST.perY`, mặc định năm của dữ liệu mới nhất; bảng chọn: từng năm · Tất cả · 3 / 6 / 12 tháng · 2 / 3 năm · tự chọn ngày).
+  Năm tài chính (FY) chỉ còn ở 3 tab kết quả thầu (kỳ `ST.per`). Không ghi "FY" / "năm tài chính" trong 4 tab đó.
+- Nhà thầu: 3 cột (xếp hạng · hồ sơ · bản đồ + tỉnh + miền ở cột phải như tab Thị trường sản phẩm), tên nhà thầu hiện đủ (xuống dòng, không cắt "…").
+- Thông số kỹ thuật (`spec.js`): mặc định **Bảng so sánh** = dòng là thông số MANI, cột là MANI · số hãng không đáp ứng · từng hãng trúng thầu trong kỳ
+  (ô = Đáp ứng / Không / Một phần / Không công bố + giá trị hãng công bố; bấm tên hãng ⇒ **Từng hãng**). Bỏ kiểu tích chọn tiêu chí (người dùng: không hiểu tích ra cái gì).
+  Chữ trên giao diện dùng "thông số", không dùng "tiêu chí". Bảng `.tbl` trên điện thoại ẩn cột 2 (quy tắc cũ) ⇒ bảng mới cần cột 2 phải tự bật lại như `.tbl.mx`.
+
+## 12/12/2026 (lượt 4) — hàng qua đại lý ủy quyền · trung bình 1 năm
+
+- Gói dữ liệu v3 cột 13 = nhà phân phối thực (`r.via`): nhà thầu đứng tên trên muasamcong là đại lý ủy quyền, hàng của Hùng Vĩ / I-Care (dao, chỉ khâu, ghim da MANI theo file thầu của nhà phân phối; thủy tinh thể HumanOptics theo địa bàn: miền Bắc đến hết Đà Nẵng cũ = Hùng Vĩ, còn lại = I-Care).
+- Tab Nhà thầu: hồ sơ nhà phân phối có ô "Qua đại lý ủy quyền", bảng đại lý đứng tên, hàng MANI tính cả phần qua đại lý; hồ sơ đại lý ghi phần hàng của nhà phân phối. Giá trị trúng thầu (xếp hạng, tổng) vẫn theo tên nhà thầu trên muasamcong.
+- Nút **Tính theo: Cả hợp đồng · Trung bình 1 năm** ở tab Nhà thầu (mặc định Cả hợp đồng) và Chủ đầu tư (mặc định Trung bình 1 năm): giá trị, số lượng ÷ số năm hợp đồng (`r.vy` / `r.qy`; hợp đồng dưới 12 tháng hoặc chưa rõ thời hạn giữ nguyên), có ghi "n trên m gói đã rõ thời hạn hợp đồng".
+- Tab Chủ đầu tư (spec.js) lấy thời hạn theo số TBMT từ gói kết quả thầu: `KQ_UI.durOf(số TBMT)`.
+- Thời hạn hợp đồng do bot đọc dần trên trang gói muasamcong (mmh-backend ▸ tender-info `MMH_WatchDur.gs`), ghi tab "Hiệu lực hợp đồng" của file Thị trường thầu · MMH.

@@ -723,7 +723,7 @@ function START(DT) {
     setG: g => { ST.g = g; ST.brand = ST.prov = ST.type = ST.hosp = ''; CP.b = ''; render(); } };
   function render() { $('#modes').innerHTML = MODES.map(([k, n]) => `<button role="tab" aria-selected="${k === MODE}" data-k="${k}">${n}</button>`).join(''); $$('#modes button').forEach(b => b.onclick = () => { MODE = b.dataset.k; hc.classList.remove('on'); render(); });
     $('#upd').textContent = 'Dữ liệu đến ' + dmy(ANCHOR); hc.classList.remove('on');
-    document.body.classList.remove('hassb'); const sb0 = $('#sbar'); if (sb0) sb0.classList.remove('on');
+    document.body.classList.remove('hasselb'); const sb0 = $('#selb'); if (sb0) sb0.classList.remove('on');
     ({ mk: mkRender, ct: ctRender, tp: tpRender, cp: cpRender, nt: ntRender, tc: () => window.KQ_TS.render('tc'), cd: () => window.KQ_TS.render('cd') })[MODE](); timeWire(); }
   let rzT = 0; addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(render, 150); });
   render();

@@ -504,8 +504,8 @@ button.tl{border:1px solid var(--line);border-radius:8px;padding:4px 10px}
 /* khung chung 7 màn hình + 2 màn hình Tiêu chí kỹ thuật · Chủ đầu tư (12/12/2026) */
 .tt{font-size:18px;font-weight:700;color:var(--ink);text-transform:uppercase}
 .bar input[type=date],.bar select{font:inherit;font-size:13.5px;padding:4px 7px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--txt);text-transform:none;letter-spacing:0;max-width:100%}
-.nm{font-size:22px;font-weight:700;color:var(--ink);line-height:1.15}
-.s2{color:var(--muted);font-size:13px;margin-top:3px}.s2 a{color:var(--steel)}
+.hnm{font-size:22px;font-weight:700;color:var(--ink);line-height:1.15}
+.hs2{color:var(--muted);font-size:13px;margin-top:3px}.hs2 a{color:var(--steel)}
 .sd{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none;vertical-align:-1px;margin-right:6px}
 .sd.y,.sb .y{background:var(--pos)}.sd.n,.sb .n{background:var(--neg)}.sd.p,.sb .p{background:var(--warn)}.sd.u,.sb .u{background:var(--oth)}
 .cl .hd{display:grid;grid-template-columns:22px minmax(0,1fr) 110px 2.4em;gap:10px;padding:0 6px 3px;font-size:11.5px;color:var(--muted)}
@@ -540,15 +540,15 @@ button.cp{cursor:pointer}button.cp:hover{border-color:var(--steel)}
 .otag{display:inline-block;border-radius:6px;padding:1px 8px;font-size:12.5px;font-weight:600;border:1px solid var(--line);color:var(--ink);white-space:nowrap}
 .otag.g{border-color:var(--pos);color:var(--pos)}.otag.r{border-color:var(--neg);color:var(--neg)}.otag.o{border-color:var(--warn);color:var(--warn)}
 .rs{font-size:12.5px;font-weight:600;white-space:nowrap}.rs.w{color:var(--pos)}.rs.g{color:var(--muted)}.rs.k{color:var(--neg)}.rs.h{color:var(--warn)}
-.pk{border-top:1px solid var(--line);padding:8px 6px}.pk>b{color:var(--ink)}.pk>small{color:var(--muted);margin-left:6px}
-.pk .ln{display:grid;grid-template-columns:11.5em minmax(0,1fr) auto;gap:10px;font-size:13px;padding:2px 0;align-items:baseline}
-.pk .ln em{font-style:normal;color:var(--muted);white-space:nowrap}
-.pk .why{grid-column:2/-1;color:var(--muted);font-size:12.5px;overflow-wrap:anywhere}
-.pk .lt{font-size:12.5px;color:var(--steel);margin-top:6px}
+.gk{border-top:1px solid var(--line);padding:8px 6px}.gk>b{color:var(--ink)}.gk>small{color:var(--muted);margin-left:6px}
+.gk .ln{display:grid;grid-template-columns:11.5em minmax(0,1fr) auto;gap:10px;font-size:13px;padding:2px 0;align-items:baseline}
+.gk .ln em{font-style:normal;color:var(--muted);white-space:nowrap}
+.gk .why{grid-column:2/-1;color:var(--muted);font-size:12.5px;overflow-wrap:anywhere}
+.gk .lt{font-size:12.5px;color:var(--steel);margin-top:6px}
 details.cfg{margin-top:6px;font-size:12.5px;color:var(--muted)}details.cfg summary{cursor:pointer;color:var(--steel)}
 .cfb{border-top:1px solid var(--line);padding:8px 6px}.cfb>b{color:var(--ink)}.cfb>small{color:var(--muted);margin-left:6px}
 .cfl{display:grid;grid-template-columns:8.6em minmax(0,1fr);gap:8px;align-items:start;margin-top:4px;font-size:13px}.cfl>span{color:var(--muted);padding-top:4px}.cfl .cps{margin:0}
-.bk2{display:none}.sbar{display:none}
+.bk2{display:none}.selb{display:none}
 .ntr.yb{grid-template-columns:3.2em minmax(0,1fr) 5.2em minmax(0,9.5em)}.ntr.yb em{overflow:hidden;text-overflow:ellipsis}
 .ntr.ck{cursor:pointer}.ntr.ck:hover{background:var(--soft)}
 .ntr.t3{grid-template-columns:minmax(0,1fr) 70px 5.6em}.ntr.op{grid-template-columns:minmax(0,21em) minmax(40px,1fr) 3.4em 5.6em}
@@ -560,17 +560,17 @@ details.cfg{margin-top:6px;font-size:12.5px;color:var(--muted)}details.cfg summa
 @media (min-width:1160px){.main.gw{grid-template-columns:minmax(440px,.8fr) minmax(0,1fr)}.main.g2.g4{grid-template-columns:430px minmax(0,1fr)}}
 @media (max-width:1159px){
  .bk2{display:inline-block;margin-bottom:10px}.bar{gap:8px 12px}.ctl{flex-wrap:wrap;max-width:100%}.seg{max-width:100%;overflow-x:auto;scrollbar-width:none}
- .sbar.on{display:flex;box-sizing:border-box;width:100%;position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--ink);color:var(--bg);padding:10px 16px;gap:12px;align-items:center;font-size:13.5px}
- .sbar button{all:unset;margin-left:auto;border:1px solid var(--bg);border-radius:7px;padding:4px 12px;font-weight:600;white-space:nowrap}
- body.hassb .foot{padding-bottom:56px}
+ .selb.on{display:flex;box-sizing:border-box;width:100%;position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--ink);color:var(--bg);padding:10px 16px;gap:12px;align-items:center;font-size:13.5px}
+ .selb button{all:unset;margin-left:auto;border:1px solid var(--bg);border-radius:7px;padding:4px 12px;font-weight:600;white-space:nowrap}
+ body.hasselb .foot{padding-bottom:56px}
  .cmp.c4 .hd{display:none}.cmp.c4 .row{grid-template-columns:1fr;gap:2px}.cmp.c4 .t::before{content:attr(data-l) ': ';color:var(--muted)}
  .cmp.c2 .hd{display:none}.cmp.c2 .row{grid-template-columns:1fr;gap:2px}
  .cmp.c3 .hd,.cmp.c3 .row{grid-template-columns:minmax(0,8em) minmax(0,1fr) 4.2em;gap:8px}
  .cl .hd{grid-template-columns:22px minmax(0,1fr) 64px 2em}.cr button{grid-template-columns:minmax(0,1fr) 64px 2em}
- .pk .ln{grid-template-columns:1fr auto}.pk .ln .rs{grid-column:1/-1}.pk .why{grid-column:1/-1}
+ .gk .ln{grid-template-columns:1fr auto}.gk .ln .rs{grid-column:1/-1}.gk .why{grid-column:1/-1}
  .cfl{grid-template-columns:1fr;gap:2px}.cfl>span{padding-top:6px}
  .ntk{grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px}.ntk b{font-size:15.5px}
- .nm{font-size:19px}.sec>h2 small.lgd{margin-left:0}
+ .hnm{font-size:19px}.sec>h2 small.lgd{margin-left:0}
 }
 .perb .pr{display:none}
 @media (max-width:720px){.dts>span,.dts>input{display:none}.perb .pr{display:inline}.dts::before{content:'Thời gian'}.tq{width:100%}.cl .hd span:last-child{visibility:hidden}}
@@ -591,7 +591,7 @@ details.cfg{margin-top:6px;font-size:12.5px;color:var(--muted)}details.cfg summa
   <div class="foot" id="foot"></div>
 </div>
 <div class="pp" id="pp"><div class="sc" id="ppSc"></div><div class="pn" id="ppPn"></div></div>
-<div class="pop" id="pop"></div><div class="sbar" id="sbar"></div>
+<div class="pop" id="pop"></div><div class="selb" id="selb"></div>
 <div class="scrim" id="scrim"></div>
 <aside class="dr" id="dr" aria-label="Chi tiết"><header><div><h3 id="drT"></h3><div class="sub" id="drSub"></div></div><button class="x" id="drX" aria-label="Đóng">×</button></header>
   <div class="tools" id="drTools"></div><div class="sc" id="drSc"></div></aside>

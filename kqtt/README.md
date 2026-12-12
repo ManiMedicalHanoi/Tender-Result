@@ -13,3 +13,13 @@ App phân tích thị trường thầu của MMH, bốn màn hình: **Thị trư
   dòng cuối luôn "Đang xem: … · <từ ngày đến ngày>" + nút + "Nguồn: …". Từ dùng chung: **chủ đầu tư** (không "cơ sở"), **thị phần** (hãng trong thị trường / tại 1 chủ đầu tư) — "tỷ trọng" chỉ cho phần trong tổng của 1 nhà thầu / hợp đồng, **số lượng trúng · giá trị trúng · không trúng**, mục "Điểm chính", "Xếp hạng hãng / nhà thầu / chủ đầu tư", "… mua nhiều nhất".
   Màn hình mới phải dựng thanh điều khiển bằng `TT` + `timeCtl` và viết dòng "Đang xem".
 - `spec.js` = 2 màn hình **Tiêu chí kỹ thuật · Chủ đầu tư** (dao + chỉ khâu nhãn khoa; gói kho thông số `hsData kind=ts`, `core.js ▸ KQ_TS_DATA`, thử trên máy: `ts.json`), dùng khung chung qua `window.KQ_UI`. Sinh từ bản mẫu ở `mmh-backend ▸ tools/spec/proto/` — sửa giao diện thì sửa thẳng `spec.js`.
+
+## Góp ý 12/12/2026 (lượt 3) — thứ tự tab, xem theo năm, Nhà thầu, Thông số kỹ thuật
+
+- Thứ tự tab: Thị trường sản phẩm · Hợp đồng đang cung cấp · Tiến độ thầu · **Chủ đầu tư · Nhà thầu · Đối thủ · Thông số kỹ thuật** (tab "Tiêu chí kỹ thuật" đổi tên).
+- 4 tab sau xem theo **NĂM dương lịch** (`YM` trong app.js, kỳ riêng `ST.perY`, mặc định năm của dữ liệu mới nhất; bảng chọn: từng năm · Tất cả · 3 / 6 / 12 tháng · 2 / 3 năm · tự chọn ngày).
+  Năm tài chính (FY) chỉ còn ở 3 tab kết quả thầu (kỳ `ST.per`). Không ghi "FY" / "năm tài chính" trong 4 tab đó.
+- Nhà thầu: 3 cột (xếp hạng · hồ sơ · bản đồ + tỉnh + miền ở cột phải như tab Thị trường sản phẩm), tên nhà thầu hiện đủ (xuống dòng, không cắt "…").
+- Thông số kỹ thuật (`spec.js`): mặc định **Bảng so sánh** = dòng là thông số MANI, cột là MANI · số hãng không đáp ứng · từng hãng trúng thầu trong kỳ
+  (ô = Đáp ứng / Không / Một phần / Không công bố + giá trị hãng công bố; bấm tên hãng ⇒ **Từng hãng**). Bỏ kiểu tích chọn tiêu chí (người dùng: không hiểu tích ra cái gì).
+  Chữ trên giao diện dùng "thông số", không dùng "tiêu chí". Bảng `.tbl` trên điện thoại ẩn cột 2 (quy tắc cũ) ⇒ bảng mới cần cột 2 phải tự bật lại như `.tbl.mx`.

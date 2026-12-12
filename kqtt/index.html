@@ -574,6 +574,30 @@ details.cfg{margin-top:6px;font-size:12.5px;color:var(--muted)}details.cfg summa
 }
 .perb .pr{display:none}
 @media (max-width:720px){.dts>span,.dts>input{display:none}.perb .pr{display:inline}.dts::before{content:'Thời gian'}.tq{width:100%}.cl .hd span:last-child{visibility:hidden}}
+/* nhà thầu: tên đủ dòng, bản đồ ở cột phải */
+.ntmap{margin:4px 0 12px}.ntmap .map{height:360px;flex:none}
+#ntL button{align-items:start}#ntL .n{white-space:normal;align-items:flex-start}#ntL .n span{display:block;-webkit-line-clamp:unset;overflow:visible;white-space:normal;overflow-wrap:anywhere}#ntL .n i.dot{margin-top:5px}
+#ntR .ntr>span,#ntG .ntr>span,#R .ntr>span{white-space:normal;overflow:visible;overflow-wrap:anywhere}
+@media (min-width:1160px){.main.g3.ntx{grid-template-columns:400px minmax(0,1fr) minmax(360px,.5fr)}}
+/* thông số kỹ thuật: bảng so sánh MANI với từng hãng */
+.mxw{overflow:auto;max-height:calc(100vh - 250px);border:1px solid var(--line);border-radius:8px}
+.tbl.mx{--mk:190px;--mm:214px;--mxx:124px;--mb:152px;border-collapse:separate;border-spacing:0;font-size:12.5px;table-layout:fixed;min-width:100%}.mx col.ck{width:var(--mk)}.mx col.cm{width:var(--mm)}.mx col.cx{width:var(--mxx)}.mx col.cb{width:var(--mb)}
+.tbl.mx th,.tbl.mx td{vertical-align:top;text-align:left;padding:7px 10px;border-top:0;border-bottom:1px solid var(--line);white-space:normal;line-height:1.35}
+.tbl.mx th{font-weight:400;overflow-wrap:anywhere;font-size:12.5px;color:var(--txt)}
+.tbl.mx thead th{position:sticky;top:0;background:var(--bg);z-index:3;border-bottom:2px solid var(--ink);padding-top:9px}
+.tbl.mx .k{position:sticky;left:0;background:var(--bg);z-index:2;color:var(--ink);font-weight:600;border-right:1px solid var(--line)}
+.tbl.mx thead .k{z-index:4;font-weight:400;color:var(--muted);vertical-align:bottom}
+.tbl.mx .k em{display:block;font-style:normal;font-weight:400;font-size:11.5px;color:var(--neg)}
+.tbl.mx .m{background:light-dark(#FFF8E3,#2a2616)}.tbl.mx th.m b{display:block;color:var(--ink);font-size:13.5px}.tbl.mx th small,.mxh small{display:block;color:var(--muted);font-size:11.5px;line-height:1.4}
+.tbl.mx .x{color:var(--txt);white-space:nowrap}.tbl.mx th.x{color:var(--muted);vertical-align:bottom;white-space:normal}.tbl.mx td.x b{color:var(--neg);font-size:14px}.tbl.mx td.x small{display:block;color:var(--muted);font-size:11.5px}
+.mxh{all:unset;cursor:pointer;display:block}.mxh b{display:block;color:var(--ink);font-size:13.5px;font-weight:700}.mxh small.no{color:var(--neg)}.mxh:hover b{text-decoration:underline}.mxh:focus-visible{outline:2px solid var(--b4);outline-offset:2px}
+.tbl.mx .gh td{background:var(--soft);padding:5px 10px;border-bottom:1px solid var(--line)}.tbl.mx .gh span{position:sticky;left:10px;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--steel);font-weight:600}
+.mk{display:inline-block;font-style:normal;font-size:11.5px;font-weight:600;border-radius:4px;padding:0 6px;margin:0 6px 2px 0;white-space:nowrap}
+.c.y .mk,.mk.y{background:light-dark(#E4F3E8,#17361f);color:light-dark(#1E6B3A,#8fd3a4)}.c.n .mk,.mk.n{background:light-dark(#FBE3E1,#42201d);color:light-dark(#A8433F,#f0a09b)}.c.p .mk,.mk.p{background:light-dark(#FDF0D9,#3a2d10);color:light-dark(#8A5A0B,#e7c27a)}.c.u .mk,.mk.u{background:none;color:var(--muted);font-weight:400;padding:0}
+.tbl.mx td.c.n{background:light-dark(#FFF7F6,#2a1614)}
+.tbl.mx .vv{display:block;color:var(--txt);overflow-wrap:anywhere}
+#bL .n span,#hL .n span{display:block;-webkit-line-clamp:unset;overflow:visible;white-space:normal;overflow-wrap:anywhere}#bL button,#hL button{align-items:start}
+@media (max-width:720px){.tbl.mx th:nth-child(2),.tbl.mx td:nth-child(2){display:table-cell}.mxw{max-height:none}.tbl.mx{--mk:118px;--mm:150px;--mxx:92px;--mb:108px}.tbl.mx .k{font-size:12px;padding:6px 7px}.tbl.mx .x{white-space:normal}.tbl.mx .vv{display:none}.tbl.mx thead th{position:static}.tbl.mx thead .k{position:sticky}}
 </style>
 </head>
 <body>
@@ -598,7 +622,7 @@ details.cfg{margin-top:6px;font-size:12.5px;color:var(--muted)}details.cfg summa
 <div class="hc" id="hc"></div>
 <script src="vn-geo.js?v=1"></script>
 <script src="core.js?v=12"></script>
-<script src="app.js?v=14"></script>
-<script src="spec.js?v=1"></script>
+<script src="app.js?v=15"></script>
+<script src="spec.js?v=2"></script>
 </body>
 </html>

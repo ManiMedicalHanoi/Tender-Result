@@ -1,9 +1,9 @@
-/* Tender Result — hai màn hình Tiêu chí kỹ thuật · Chủ đầu tư (dao + chỉ khâu nhãn khoa).
+/* Tender Result — hai màn hình Thông số kỹ thuật · Chủ đầu tư (dao + chỉ khâu nhãn khoa).
    Dữ liệu: gói kho thông số (mmh-backend ▸ tools/spec, Training Hub hsData kind=ts), tải sau khi đăng nhập (core.js ▸ KQ_TS_DATA). Kho này không chứa dữ liệu.
    Khung (tiêu đề, chọn sản phẩm, thời gian từ ngày đến ngày, dòng "Đang xem") dùng chung với app.js qua window.KQ_UI. */
 (function(){'use strict';
 let DRAW=null,BUSY=null;
-window.KQ_TS={render(mode){if(DRAW)return DRAW(mode);const UI=window.KQ_UI,$=s=>document.querySelector(s),ttl=mode==='tc'?'Tiêu chí kỹ thuật':'Chủ đầu tư';
+window.KQ_TS={render(mode){if(DRAW)return DRAW(mode);const UI=window.KQ_UI,$=s=>document.querySelector(s),ttl=mode==='tc'?'Thông số kỹ thuật':'Chủ đầu tư';
   $('#bar').innerHTML=UI.TT(ttl);const fl=$('#flt');if(fl){fl.innerHTML='';fl.hidden=true}$('#main').className='main';$('#main').innerHTML='<div class="colx"><div class="note">Đang tải dữ liệu…</div></div>';$('#foot').innerHTML='';
   if(!BUSY)BUSY=window.KQ_TS_DATA().then(D=>{DRAW=boot(D);UI.render()}).catch(e=>{BUSY=null;const m=$('#main');if(m&&(UI.mode()==='tc'||UI.mode()==='cd'))m.innerHTML='<div class="colx"><div class="note">Chưa tải được dữ liệu tiêu chí kỹ thuật. '+String(e&&e.message||'').replace(/[<>&]/g,'')+'</div></div>'})}};
 function boot(D){
@@ -16,7 +16,7 @@ const iso=d=>{d=String(d);return d.slice(0,4)+'-'+d.slice(4,6)+'-'+d.slice(6,8)}
 const fo=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase();
 const cut=(s,n)=>{s=String(s||'');return s.length>n?s.slice(0,n-1).trimEnd()+'…':s};
 let PR={lo:0,hi:1e9};const UI=window.KQ_UI;
-const ST={view:'sp',sv:'c',g:'MK-DAO',sel:new Set(),cf:'',bf:'',q:'',reg:'',prov:'',grp:'',by:'q',hs:-1,opp:'',n:30,jump:0};
+const ST={view:'sp',sv:'m',all:0,g:'MK-DAO',sel:new Set(),cf:'',bf:'',q:'',reg:'',prov:'',grp:'',by:'q',hs:-1,opp:'',n:30,jump:0};
 const GI=g=>D.G.findIndex(x=>x.id===g),I=D.items,bn=i=>D.brands[i],GS={'MK-DAO':'Dao','MK-CHI':'Chỉ khâu'};
 const inP=d=>d>PR.lo&&d<=PR.hi;
 function gItems(g){const gi=GI(g);return I.filter(r=>r[1]===gi&&inP(r[0]))}
@@ -48,9 +48,9 @@ function render(){UI.go(ST.view==='sp'?'tc':'cd')}
 function draw(mode){const g=UI.g();if(g!==ST.g){ST.g=g;ST.sel=new Set();ST.cf=ST.bf='';ST.hs=-1;ST.opp='';ST.n=30}
   const v=mode==='tc'?'sp':'cdt';if(v!==ST.view){ST.view=v;ST.q='';ST.n=30}
   PR=UI.perRange();
-  if(GI(ST.g)<0){bar(mode==='tc'?'Tiêu chí kỹ thuật':'Chủ đầu tư','Tìm','');$('#main').className='main';$('#main').innerHTML=`<div class="colx"><div class="note">Chưa có dữ liệu tiêu chí kỹ thuật cho nhóm sản phẩm này. Hiện có: ${D.G.map(x=>`<button class="tl" data-g="${x.id}">${esc(x.name)}</button>`).join(' ')}</div></div>`;$$('#main [data-g]').forEach(b=>b.onclick=()=>UI.setG(b.dataset.g));$('#foot').innerHTML='';return}
+  if(GI(ST.g)<0){bar(mode==='tc'?'Thông số kỹ thuật':'Chủ đầu tư','Tìm','');$('#main').className='main';$('#main').innerHTML=`<div class="colx"><div class="note">Chưa có dữ liệu tiêu chí kỹ thuật cho nhóm sản phẩm này. Hiện có: ${D.G.map(x=>`<button class="tl" data-g="${x.id}">${esc(x.name)}</button>`).join(' ')}</div></div>`;$$('#main [data-g]').forEach(b=>b.onclick=()=>UI.setG(b.dataset.g));$('#foot').innerHTML='';return}
   const key=ST.view+ST.sv,L0=$('#L'),sl=L0&&L0.dataset.k===key?L0.scrollTop:0,sy=scrollY;
-  (ST.view==='sp'?(ST.sv==='c'?spCrit:spBrand):cdt)();
+  (ST.view==='sp'?(ST.sv==='b'?spBrand:spMx):cdt)();
   const L=$('#L');if(L){L.dataset.k=key;L.scrollTop=sl}
   $$('.bk2').forEach(b=>b.onclick=()=>scrollTo({top:0,behavior:'smooth'}));
   if(ST.jump){ST.jump=0;const R=$('#R');if(innerWidth<1160&&R)R.scrollIntoView({block:'start'});else if(R)R.scrollTop=0}else scrollTo(0,sy)}
@@ -59,41 +59,22 @@ const goHosp=h=>{ST.view='cdt';ST.hs=h;ST.q='';ST.reg=ST.prov=ST.grp=ST.opp='';S
 const BK='<div><button class="tl bk2">‹ Danh sách</button></div>';
 const barL=(l,T,col,attr)=>{const mx=Math.max(1,...l.map(x=>x.v));return l.map(x=>{const at=attr?attr(x):'';return `<div class="ntr${at?' ck':''}"${at?' '+at:''}><span title="${esc(x.n)}">${esc(x.n)}</span><i><u style="width:${Math.max(2,pc(x.v,mx))}%;background:${col?col(x):'var(--b3)'}"></u></i><b>${P(x.v,T)}</b><em>${nf(x.v)}</em></div>`}).join('')||'<div class="note">Chưa có dữ liệu.</div>'};
 const yBars=(rows,g)=>{const col=colorOf(g),by=agg(rows,r=>yr(r[0])).sort((x,y)=>x.k-y.k),mx=Math.max(1,...by.map(x=>x.q));return by.map(x=>{const b=agg(x.a,r=>bn(r[3]));return `<div class="ntr yb"><span>${x.k}</span><i>${b.map(o=>`<u style="width:${(o.q/mx*100).toFixed(1)}%;background:${col(o.k)};border-radius:0" title="${esc(o.k)} ${nf(o.q)}"></u>`).join('')}</i><b>${nf(x.q)}</b><em title="${esc(b.slice(0,3).map(o=>o.k+' '+P(o.q,x.q)).join(' · '))}">${esc(b[0].k)} ${P(b[0].q,x.q)}</em></div>`}).join('')};
-/* ═════ TIÊU CHÍ KỸ THUẬT · theo tiêu chí ═════ */
-function spBar(){bar('Tiêu chí kỹ thuật',ST.sv==='c'?'Tìm tiêu chí':'Tìm hãng','<div class="ctl">Xem <div class="seg" id="sV"></div></div>');seg($('#sV'),[['c','Theo tiêu chí'],['b','Theo hãng']],ST.sv,k=>{ST.sv=k;ST.q='';ST.n=30;render()})}
-function bucket(g,oth,sel){const ex=[],un=[],ok=[];for(const o of oth){const fn=sel.filter(id=>st(o.k,id,g).s==='n'),fu=sel.filter(id=>{const x=st(o.k,id,g).s;return x==='u'||x==='p'});if(fn.length)ex.push([o,fn]);else if(fu.length)un.push([o,fu]);else ok.push([o,[]])}return{ex,un,ok}}
-function spCrit(){const g=ST.g,G=D.G[GI(g)],crit=critOf(g),a=gItems(g),tq=sumQ(a),TB=agg(a,r=>bn(r[3])).filter(o=>o.k!==UNK),oth=TB.filter(o=>o.k!=='MANI');
-  const lots=gLots(g),hit={};for(const L of lots)for(const x of L.bids)if(!x.win)for(const c of (x.rc||[]))hit[c]=(hit[c]||0)+1;
-  spBar();const f=fo(ST.q),list=crit.filter(c=>!f||fo(c.name+' '+c.mani).includes(f));if(!list.some(c=>c.id===ST.cf))ST.cf=list[0]?list[0].id:'';
-  const cnt=c=>{const o={y:0,n:0,p:0,u:0};for(const b of oth)o[st(b.k,c.id,g).s]++;return o},CN={};crit.forEach(c=>CN[c.id]=cnt(c));
-  let lh='',sec='';for(const c of list){const s2=c.id[0]==='X'?'Xuất xứ, chứng nhận':'Thông số kỹ thuật';if(s2!==sec){sec=s2;lh+=`<div class="ch">${sec}</div>`}const o=CN[c.id];
-    lh+=`<div class="cr" aria-pressed="${c.id===ST.cf}" data-c="${c.id}"><input type="checkbox" aria-label="Chọn ${esc(c.name)}" ${ST.sel.has(c.id)?'checked':''}><button><span class="n"><b>${esc(c.name)}${hit[c.id]?`<em>đã loại ${hit[c.id]} lượt</em>`:''}</b><small>${esc(c.mani)}</small></span><span class="sb" title="Đáp ứng ${o.y} · Không ${o.n} · Một phần ${o.p} · Không công bố ${o.u}">${['y','n','p','u'].map(k=>o[k]?`<i class="${k}" style="flex:${o[k]}"></i>`:'').join('')}</span><span class="v">${o.n||''}</span></button></div>`}
-  $('#main').className='main g2 gw';
-  $('#main').innerHTML=`<div class="colx" id="L"><div class="sec"><h2>Tiêu chí<small class="lgd"><span><i style="background:var(--pos)"></i>Đáp ứng</span><span><i style="background:var(--neg)"></i>Không</span><span><i style="background:var(--warn)"></i>Một phần</span><span><i style="background:var(--oth)"></i>Không công bố</span></small></h2><div class="cl"><div class="hd"><span></span><span>Tiêu chí · MANI</span><span>${oth.length} hãng</span><span>Không</span></div>${lh||'<div class="note">Không có tiêu chí nào khớp.</div>'}</div></div></div><div class="colx" id="R"></div>`;
-  $$('.cr').forEach(r=>{const id=r.dataset.c;$('input',r).onchange=e=>{e.target.checked?ST.sel.add(id):ST.sel.delete(id);render()};$('button',r).onclick=()=>{ST.cf=id;ST.jump=2;render()}});
-  /* phải */
-  const sel=crit.filter(c=>ST.sel.has(c.id)).map(c=>c.id),nm=id=>(crit.find(x=>x.id===id)||{}).name;let h=BK;
-  if(sel.length){const B=bucket(g,oth,sel),mf=sel.filter(id=>st('MANI',id,g).s!=='y'),qx=B.ex.reduce((s,[o])=>s+o.q,0),qu=B.un.reduce((s,[o])=>s+o.q,0);
-    const chip=([o,fl],i,l,k)=>`<button class="cp" data-b="${esc(o.k)}" title="${esc(fl.map(id=>nm(id)+': '+SL[st(o.k,id,g).s]).join('\n'))}">${esc(o.k)}${fl.length?`<small>${fl.length===sel.length&&sel.length>1?'cả '+sel.length+' tiêu chí':fl.map(id=>esc(nm(id))).join(' · ')}</small>`:''}</button>`;
-    const blk=(k,t,l,q,extra)=>`<h4 class="nth4"><i class="sd ${k}"></i>${t} · ${l.length+(extra?1:0)} hãng${q!=null?' · '+P(q,tq)+' số lượng':''}</h4><div class="cps">${extra||''}${l.map(chip).join('')||(extra?'':'<span class="note" style="margin:0">Không có hãng nào.</span>')}</div>`;
-    h+=`<div class="sec" id="setR"><div class="nth"><div><div class="hnm">Bộ tiêu chí đang chọn</div><div class="hs2">${sel.length} tiêu chí · ${esc(G.name)} · ${perTxt()}</div></div><button class="tl" id="clr">Bỏ chọn</button></div>
-      <div class="cps">${sel.map(id=>`<button class="cp on" data-rm="${id}" title="Bỏ tiêu chí này">${esc(nm(id))} ×</button>`).join('')}</div>
-      <div class="ntk"><div><span>Không đáp ứng</span><b>${B.ex.length} hãng</b></div><div><span>Không công bố</span><b>${B.un.length} hãng</b></div><div><span>Vẫn đáp ứng</span><b>${B.ok.length+(mf.length?0:1)} hãng</b></div><div><span>Số lượng của hãng không đáp ứng</span><b>${P(qx,tq)}</b></div><div><span>MANI</span><b style="color:${mf.length?'var(--neg)':'var(--pos)'}">${mf.length?'Thiếu '+mf.length+' tiêu chí':'Đáp ứng'}</b></div></div>
-      ${mf.length?`<div class="cps">${mf.map(id=>`<span class="cp d">MANI · ${esc(nm(id))}: ${SL[st('MANI',id,g).s]}</span>`).join('')}</div>`:''}
-      ${blk('n','Không đáp ứng',B.ex,qx)}${blk('p','Không công bố',B.un,qu)}${blk('y','Vẫn đáp ứng',B.ok,null,mf.length?'':'<span class="cp m">MANI</span>')}</div>`}
-  const c=crit.find(x=>x.id===ST.cf);
-  if(c){const o=CN[c.id],rows=oth.map(b=>({b,s:st(b.k,c.id,g)})).sort((x,y)=>SO[x.s.s]-SO[y.s.s]||y.b.q-x.b.q),T=[];for(const L of lots)for(const x of L.bids)if(!x.win&&(x.rc||[]).includes(c.id))T.push({L,x});T.sort((x,y)=>y.L.d-x.L.d);const ms=st('MANI',c.id,g);
-    h+=`<div class="sec" id="critR"><div class="nth"><div><div class="hnm">${esc(c.name)}</div><div class="hs2"><b style="color:var(--mani)">MANI</b> · ${esc(c.mani)} ${srcA(ms.src)}</div></div><label class="ckl"><input type="checkbox" id="cfk" ${ST.sel.has(c.id)?'checked':''}>Đưa vào bộ tiêu chí</label></div>
-      <div class="ntk"><div><span>Đáp ứng</span><b>${o.y} hãng</b></div><div><span>Không đáp ứng</span><b>${o.n} hãng</b></div><div><span>Một phần</span><b>${o.p} hãng</b></div><div><span>Không công bố</span><b>${o.u} hãng</b></div><div><span>Nhà thầu đã bị loại</span><b>${T.length} lượt</b></div></div></div>
-      <div class="sec"><h2>Công bố của từng hãng<small>${oth.length} hãng trúng thầu ${perTxt()}</small></h2><div class="cmp c3"><div class="hd"><span>Hãng</span><span>Hãng công bố</span><span style="text-align:right">Số lượng trúng</span></div>${rows.map(({b,s})=>`<div class="row"><span class="k"><i class="sd ${s.s}" title="${SL[s.s]}"></i><button class="nta" data-b="${esc(b.k)}">${esc(b.k)}</button><small>${esc((D.store[b.k]||{}).cc||'')}</small></span><span class="t">${val(s)} ${srcA(s.src)}</span><span class="q">${nf(b.q)}</span></div>`).join('')}</div></div>`;
-    if(T.length)h+=`<div class="sec"><h2>Nhà thầu bị loại vì tiêu chí này<small>${T.length} lượt</small></h2>${lossTbl(T.slice(0,30),g,1)}</div>`}
-  $('#R').innerHTML=h;
-  $$('#R [data-b]').forEach(e=>e.onclick=()=>goBrand(e.dataset.b));$$('#R [data-rm]').forEach(e=>e.onclick=()=>{ST.sel.delete(e.dataset.rm);render()});$$('#R [data-h]').forEach(e=>e.onclick=()=>goHosp(+e.dataset.h));
-  const cl=$('#clr');if(cl)cl.onclick=()=>{ST.sel=new Set();render()};const ck=$('#cfk');if(ck)ck.onchange=e=>{e.target.checked?ST.sel.add(c.id):ST.sel.delete(c.id);render()};
-  if(ST.jump===2){ST.jump=0;const t=$('#critR');if(t)t.scrollIntoView({block:'start'})}
-  /* thanh dưới cùng trên điện thoại */
-  const sk=$('#selb');if(sel.length){const B=bucket(g,oth,sel);sk.innerHTML=`<span>Đã chọn <b>${sel.length}</b> tiêu chí · <b>${B.ex.length}</b> hãng không đáp ứng</span><button id="sbGo">Xem</button>`;sk.classList.add('on');document.body.classList.add('hasselb');$('#sbGo').onclick=()=>$('#setR').scrollIntoView({block:'start',behavior:'smooth'})}else{sk.classList.remove('on');document.body.classList.remove('hasselb')}
-  $('#foot').innerHTML=`<span>Đang xem: <b>${esc(G.name)}</b> · <b>${crit.length}</b> tiêu chí · <b>${oth.length}</b> hãng ngoài MANI · <b>${nf(tq)}</b> ${G.unit} · ${perTxt()}</span>${SRC()}`}
+/* ═════ THÔNG SỐ KỸ THUẬT · bảng so sánh thông số MANI với từng hãng trúng thầu ═════ */
+const MKW={y:'Đáp ứng',n:'Không',p:'Một phần',u:'Không công bố'};
+function spBar(){bar('Thông số kỹ thuật','Tìm hãng','<div class="ctl">Xem <div class="seg" id="sV"></div></div>');seg($('#sV'),[['m','Bảng so sánh'],['b','Từng hãng']],ST.sv,k=>{ST.sv=k;ST.n=30;render()})}
+function spMx(){const g=ST.g,G=D.G[GI(g)],crit=critOf(g),a=gItems(g),tq=sumQ(a),TB=agg(a,r=>bn(r[3])).filter(o=>o.k!==UNK),oth=TB.filter(o=>o.k!=='MANI'),mn=TB.find(o=>o.k==='MANI');
+  spBar();$('#selb').classList.remove('on');document.body.classList.remove('hasselb');
+  const f=fo(ST.q),flt=oth.filter(o=>!f||fo(o.k+' '+((D.store[o.k]||{}).country||'')).includes(f)),NC=6,cols=ST.all||f?flt:flt.slice(0,NC);
+  const hit={};for(const X of gLots(g))for(const x of X.bids)if(!x.win)for(const c of (x.rc||[]))hit[c]=(hit[c]||0)+1;
+  const nNo=b=>crit.filter(c=>st('MANI',c.id,g).s==='y'&&st(b,c.id,g).s==='n').length;
+  const head=`<tr><th class="k">Thông số</th><th class="m"><b>MANI</b><small>${mn?nf(mn.q)+' '+G.unit+' · '+P(mn.q,tq):'Chưa trúng trong kỳ'}</small></th><th class="x">Hãng không đáp ứng</th>${cols.map(o=>{const S=D.store[o.k]||{},n=nNo(o.k);return `<th><button class="mxh" data-b="${esc(o.k)}"><b>${esc(o.k)}</b><small>${esc(S.country||'Chưa rõ nước sản xuất')}</small><small>${nf(o.q)} ${G.unit} · ${P(o.q,tq)}</small><small class="${n?'no':''}">Không đáp ứng: ${n}</small></button></th>`}).join('')}</tr>`;
+  let body='',sec='';for(const c of crit){const s2=c.id[0]==='X'?'Xuất xứ, chứng nhận':'Thông số kỹ thuật';if(s2!==sec){sec=s2;body+=`<tr class="gh"><td colspan="${3+cols.length}"><span>${sec}</span></td></tr>`}
+    const m=st('MANI',c.id,g),cn={y:0,n:0,p:0,u:0};for(const o of oth)cn[st(o.k,c.id,g).s]++;
+    body+=`<tr><td class="k">${esc(c.name)}${hit[c.id]?`<em>đã loại ${hit[c.id]} lượt dự thầu</em>`:''}</td><td class="m">${esc(cut(c.id[0]==='X'?(m.v||c.mani):c.mani,120))}</td><td class="x">${cn.n?`<b>${cn.n}</b> / ${oth.length}`:`0 / ${oth.length}`}${cn.u?`<small>${cn.u} không công bố</small>`:''}</td>${cols.map(o=>{const s=st(o.k,c.id,g),t=s.vi||s.v||'';return `<td class="c ${s.s}"${t?` title="${esc(t)}"`:''}><span class="mk">${MKW[s.s]}</span>${t&&s.s!=='u'?`<span class="vv">${esc(cut(t,70))}</span>`:''}</td>`}).join('')}</tr>`}
+  $('#main').className='main';
+  $('#main').innerHTML=`<div class="colx"><div class="sec"><h2>Thông số MANI và các hãng trúng thầu<small>${cols.length} trên ${oth.length} hãng</small></h2>${cols.length?`<div class="tw mxw"><table class="tbl mx" style="width:calc(var(--mk) + var(--mm) + var(--mxx) + ${cols.length}*var(--mb))"><colgroup><col class="ck"><col class="cm"><col class="cx">${cols.map(()=>'<col class="cb">').join('')}</colgroup><thead>${head}</thead><tbody>${body}</tbody></table></div>`:'<div class="note">Không có hãng nào khớp.</div>'}${!f&&flt.length>NC?`<div style="margin-top:10px"><button class="tl" id="mxAll">${ST.all?'Chỉ xem '+NC+' hãng trúng nhiều nhất':'Xem tất cả '+flt.length+' hãng'}</button></div>`:''}</div></div>`;
+  $$('.mxh').forEach(b=>b.onclick=()=>goBrand(b.dataset.b));const ma=$('#mxAll');if(ma)ma.onclick=()=>{ST.all=!ST.all;render()};
+  $('#foot').innerHTML=`<span>Đang xem: <b>${esc(G.name)}</b> · <b>${crit.length}</b> thông số · <b>${oth.length}</b> hãng ngoài MANI · <b>${nf(tq)}</b> ${G.unit} · ${perTxt()}</span>${SRC()}`}
 function lossTbl(T,g,brandCol){return `<div class="tw"><table class="tbl"><thead><tr><th class="l">Ngày</th><th class="l">Chủ đầu tư</th><th class="l">Nhà thầu</th>${brandCol?'<th class="l">Hãng thường chào</th>':''}<th>So giá trúng</th><th class="l">Lý do</th></tr></thead><tbody>${T.map(({L,x})=>`<tr><td>${dmy(L.d)}</td><td class="l"><button class="nta" data-h="${L.h}">${esc(cut(L.inv,46))}</button></td><td class="l">${esc(cut(x.n,44))}</td>${brandCol?`<td class="l">${esc(((x.br||[])[0]||[''])[0])}</td>`:''}<td>${x.pct==null?'':(x.pct>0?'+':'')+nf(x.pct)+'%'}</td><td class="w"><span class="rs ${CAT[x.cat||'khac'][1]}">${CAT[x.cat||'khac'][0]}</span> ${esc(cut(x.why,170))}</td></tr>`).join('')}</tbody></table></div>`}
 /* ═════ TIÊU CHÍ KỸ THUẬT · theo hãng ═════ */
 function spBrand(){const g=ST.g,G=D.G[GI(g)],crit=critOf(g),a=gItems(g),tq=sumQ(a),TB=agg(a,r=>bn(r[3])).filter(o=>o.k!==UNK);TB.forEach((o,i)=>o.rank=i+1);
@@ -108,9 +89,9 @@ function spBrand(){const g=ST.g,G=D.G[GI(g)],crit=critOf(g),a=gItems(g),tq=sumQ(
   const ps=ba.filter(r=>r[5]>0).map(r=>r[5]).sort((x,y)=>x-y),med=ps[ps.length>>1]||0,hs=agg(ba,r=>r[7]),ws=agg(ba,r=>r[8]),bt=agg(ba,r=>r[2]);
   const codes=new Map();for(const r of ba)for(const c of String(r[12]||'').split('·').map(x=>x.trim()).filter(Boolean))codes.set(c,(codes.get(c)||0)+r[4]);const cl=[...codes.entries()].sort((x,y)=>y[1]-x[1]);
   const rows=crit.map(c=>({c,m:st('MANI',c.id,g),s:st(b,c.id,g)})),ord=isM?rows:rows.slice().sort((x,y)=>SO[x.s.s]-SO[y.s.s]);
-  let h=BK+`<div class="sec"><div class="nth"><div><div class="hnm">${esc(b)}</div><div class="hs2">${esc(S.country||'Chưa rõ nước sản xuất')}${S.vn?' · sản xuất tại Việt Nam':S.g7?' · G7':S.country?' · ngoài G7':''} · Xếp hạng ${sel.rank} trên ${TB.length}${S.site?` · <a href="${esc(S.site)}" target="_blank" rel="noopener">Trang hãng</a>`:''}</div></div>${!isM&&sug.length?`<button class="open" id="useSet">Chọn ${preset(b,g).length} tiêu chí khác biệt</button>`:''}</div>
-    <div class="ntk"><div><span>Số lượng trúng</span><b>${nf(sel.q)} ${G.unit}</b></div><div><span>Thị phần</span><b>${P(sel.q,tq)}</b></div><div><span>Chủ đầu tư</span><b>${hs.length}</b></div><div><span>Giá giữa</span><b>${med?nf(med)+' đ':'—'}</b></div>${isM?'':`<div><span>Không đáp ứng như MANI</span><b>${nN} tiêu chí</b></div><div><span>Không công bố</span><b>${nU} tiêu chí</b></div>`}</div></div>`;
-  h+=`<div class="sec"><h2>${isM?'Thông số MANI công bố':'So với MANI theo tiêu chí'}<small>${crit.length} tiêu chí</small></h2><div class="cmp ${isM?'c2':'c4'}"><div class="hd"><span>Tiêu chí</span><span>MANI</span>${isM?'':`<span>${esc(b)}</span>`}</div>${ord.map(({c,m,s})=>`<div class="row"><span class="k">${isM?'':`<i class="sd ${s.s}" title="${SL[s.s]}"></i>`}${esc(c.name)}</span><span class="t" data-l="MANI">${esc(c.id[0]==='X'&&isM?cut(m.v||c.mani,190):c.mani)} ${isM?srcA(m.src):''}</span>${isM?'':`<span class="t" data-l="${esc(b)}">${val(s)} ${srcA(s.src)}</span>`}</div>`).join('')}</div></div>`;
+  let h=BK+`<div class="sec"><div class="nth"><div><div class="hnm">${esc(b)}</div><div class="hs2">${esc(S.country||'Chưa rõ nước sản xuất')}${S.vn?' · sản xuất tại Việt Nam':S.g7?' · G7':S.country?' · ngoài G7':''} · Xếp hạng ${sel.rank} trên ${TB.length}${S.site?` · <a href="${esc(S.site)}" target="_blank" rel="noopener">Trang hãng</a>`:''}</div></div></div>
+    <div class="ntk"><div><span>Số lượng trúng</span><b>${nf(sel.q)} ${G.unit}</b></div><div><span>Thị phần</span><b>${P(sel.q,tq)}</b></div><div><span>Chủ đầu tư</span><b>${hs.length}</b></div><div><span>Giá giữa</span><b>${med?nf(med)+' đ':'—'}</b></div>${isM?'':`<div><span>Không đáp ứng thông số MANI</span><b>${nN} thông số</b></div><div><span>Không công bố</span><b>${nU} thông số</b></div>`}</div></div>`;
+  h+=`<div class="sec"><h2>${isM?'Thông số MANI công bố':'So với thông số MANI'}<small>${crit.length} thông số</small></h2><div class="cmp ${isM?'c2':'c4'}"><div class="hd"><span>Thông số</span><span>MANI</span>${isM?'':`<span>${esc(b)}</span>`}</div>${ord.map(({c,m,s})=>`<div class="row"><span class="k">${isM?'':`<i class="sd ${s.s}" title="${SL[s.s]}"></i>`}${esc(c.name)}</span><span class="t" data-l="MANI">${esc(c.id[0]==='X'&&isM?cut(m.v||c.mani,190):c.mani)} ${isM?srcA(m.src):''}</span>${isM?'':`<span class="t" data-l="${esc(b)}"><em class="mk ${s.s}">${MKW[s.s]}</em>${s.s==='u'&&!s.v?'':val(s)} ${srcA(s.src)}</span>`}</div>`).join('')}</div></div>`;
   if(loss.length)h+=`<div class="sec"><h2>Không trúng thầu<small>${loss.length} lượt · ${lk} vì kỹ thuật · ${lg} vì giá</small></h2>${lossTbl(loss.slice(0,30),g,0)}</div>`;
   const byY=agg(ba,r=>yr(r[0])).sort((x,y)=>x.k-y.k),mxY=Math.max(1,...byY.map(x=>x.q));
   h+=`<div class="sec"><div class="ntg"><div><h4>Theo năm</h4>${byY.map(x=>`<div class="ntr t3"><span>${x.k}</span><i><u style="width:${pc(x.q,mxY)}%;background:${isM?'var(--mani)':'var(--b3)'}"></u></i><em>${nf(x.q)}</em></div>`).join('')}</div>
@@ -120,7 +101,7 @@ function spBrand(){const g=ST.g,G=D.G[GI(g)],crit=critOf(g),a=gItems(g),tq=sumQ(
   if(cl.length)h+=`<div class="sec"><h2>Mã đã trúng<small>${cl.length} mã</small></h2><div class="cps">${cl.slice(0,48).map(([c,q])=>`<span class="cp">${esc(cut(c,40))}<small>${nf(q)}</small></span>`).join('')}</div></div>`;
   if((S.docs||[]).length)h+=`<div class="sec"><h2>Tài liệu hãng<small>${S.docs.length} tài liệu</small></h2><div class="lk">${S.docs.slice(0,10).map(d=>`<a href="${esc(d.url)}" target="_blank" rel="noopener">${esc(d.title||d.name||d.url)}</a>`).join('')}</div></div>`;
   $('#R').innerHTML=h;$$('#R [data-h]').forEach(e=>e.onclick=()=>goHosp(+e.dataset.h));
-  const us=$('#useSet');if(us)us.onclick=()=>{ST.sel=new Set(preset(b,g).map(x=>x.id));ST.sv='c';ST.q='';ST.jump=1;render()}}
+  }
 /* ═════ CHỦ ĐẦU TƯ ═════ */
 function segOf(p,t){const s=D.seg[t];if(!s||!p)return -1;return p<=s[0]?0:p<=s[1]?1:2}const SEG=['Thấp','Giữa','Cao'];
 const _bs={};function bSeg(b,g){const k=b+'|'+g;if(k in _bs)return _bs[k];const gi=GI(g),a=I.filter(r=>r[1]===gi&&bn(r[3])===b&&r[5]>0);let lo=0,sa=0,hi=0;for(const r of a){const s=D.seg[r[2]];if(!s||!s[2])continue;const x=r[5]/s[2];x<.75?lo+=r[4]:x>1.25?hi+=r[4]:sa+=r[4]}const t=lo+sa+hi;return _bs[k]=!t?-1:lo/t>=.5?0:hi/t>=.5?2:1}
@@ -129,7 +110,7 @@ function hStat(h,a){const ly=Math.max(...a.map(r=>yr(r[0]))),la=a.filter(r=>yr(r
   let chg='';if(by.length>1){const p=by[by.length-2].b[0],c=by[by.length-1].b[0];if(p&&c&&p.k!==c.k)chg=p.k+' → '+c.k}return{h,a,la,ly,tq:sumQ(a),tv:sumV(a),lq,ms:pc(mq,lq),inc,by,chg,pk:new Set(a.map(r=>r[9])).size}}
 function sigOfH(h,g){const out=[];for(const k in D.cfgs){const[hh,gg,t]=k.split('|');if(+hh!==h||+gg!==GI(g))continue;const c=D.cfgs[k];if(inP(c.d))out.push({t:+t,c})}return out.sort((a,b)=>b.c.d-a.c.d)}
 function sigEval(b,sg,g){const S=D.store[b];if(!S)return{s:'u'};const x=D.sig[sg];if(x.crit==='G7')return{s:S.g7||S.vn?'y':S.country?'n':'u'};if(!x.crit)return{s:'y'};return st(b,x.crit,g)}
-const OPP={m:['g','MANI đang giữ'],k:['r','Hãng giá thấp giữ · cấu hình mở'],c:['o','Hãng giá thấp giữ · cấu hình có tiêu chí'],s:['o','Hãng cùng phân khúc giữ'],h:['o','Hãng giá cao hơn MANI giữ'],u:['','Chưa rõ hãng']};
+const OPP={m:['g','MANI đang giữ'],k:['r','Hãng giá thấp giữ · cấu hình mở'],c:['o','Hãng giá thấp giữ · cấu hình có thông số'],s:['o','Hãng cùng phân khúc giữ'],h:['o','Hãng giá cao hơn MANI giữ'],u:['','Chưa rõ hãng']};
 function opp(S,g){const inc=S.inc.filter(o=>o.k!==UNK),top=inc[0];if(!top)return{k:'u'};const riv=inc.filter(o=>o.k!=='MANI')[0];if(S.ms>=50||!riv)return{k:'m',riv:riv&&riv.k};
   const sgAll=[...new Set(sigOfH(S.h,g).flatMap(s=>s.c.sg))],nd=sgAll.filter(i=>D.sig[i].disc).length,bs=bSeg(riv.k,g);return{k:bs===0?(nd<=1?'k':'c'):bs===2?'h':'s',riv:riv.k,rq:riv.q}}
 function cdt(){const g=ST.g,G=D.G[GI(g)],a0=gItems(g);$('#selb').classList.remove('on');document.body.classList.remove('hasselb');
@@ -184,13 +165,13 @@ function cdtOne(o,total,g){const h=o.k,H=D.hosps[h],S=o.S,O=o.O,G=D.G[GI(g)],inc
   /* tiêu chí trong cấu hình */
   const sg=sigOfH(h,g),brands=agg(gItems(g),r=>bn(r[3])).map(x=>x.k).filter(x=>x!==UNK&&D.store[x]);
   if(sg.length){let ch='';for(const {t,c} of sg.slice(0,4)){const disc=c.sg.filter(i=>D.sig[i].disc),bad=[],okb=[],unk=[];for(const br of brands){const fl=disc.filter(i=>sigEval(br,i,g).s==='n'),u=disc.filter(i=>{const s=sigEval(br,i,g).s;return s==='u'||s==='p'});if(fl.length)bad.push([br,fl]);else if(u.length)unk.push([br,u]);else okb.push([br,[]])}
-      const cp=([br,l])=>`<button class="cp${br==='MANI'?' m':''}" data-b="${esc(br)}" title="${esc(l.map(i=>D.sig[i].name).join(' · '))}">${esc(br)}${l.length?`<small>${l.length>2?l.length+' tiêu chí':l.map(i=>esc(D.sig[i].name)).join(' · ')}</small>`:''}</button>`,no='<span class="note" style="margin:0">—</span>';
+      const cp=([br,l])=>`<button class="cp${br==='MANI'?' m':''}" data-b="${esc(br)}" title="${esc(l.map(i=>D.sig[i].name).join(' · '))}">${esc(br)}${l.length?`<small>${l.length>2?l.length+' thông số':l.map(i=>esc(D.sig[i].name)).join(' · ')}</small>`:''}</button>`,no='<span class="note" style="margin:0">—</span>';
       ch+=`<div class="cfb"><b>${esc(D.types[t])}</b><small>${dmy(c.d)} · hãng trúng ${esc(c.b)}</small><div class="cps">${c.sg.map(i=>`<span class="cp${D.sig[i].disc?' on':''}">${esc(D.sig[i].name)}</span>`).join('')||'<span class="note" style="margin:0">Cấu hình không nêu tiêu chí riêng.</span>'}</div>
        ${disc.length?`<div class="cfl"><span><i class="sd n"></i>Không đáp ứng</span><div class="cps">${bad.map(cp).join('')||no}</div></div><div class="cfl"><span><i class="sd p"></i>Không công bố</span><div class="cps">${unk.map(cp).join('')||no}</div></div><div class="cfl"><span><i class="sd y"></i>Đáp ứng</span><div class="cps">${okb.map(cp).join('')||no}</div></div>`:''}
        <details class="cfg"><summary>Cấu hình công bố</summary>${esc(c.txt)}</details></div>`}
     b+=`<div class="sec"><h2>Tiêu chí trong cấu hình trúng gần nhất<small>${sg.length} loại sản phẩm</small></h2>${ch}</div>`}
   /* so với hãng đang giữ */
-  if(O.riv&&D.store[O.riv]){const sug=suggest(O.riv,g).slice(0,10);if(sug.length)b+=`<div class="sec"><h2>MANI so với ${esc(O.riv)}<small>${BSEG[bSeg(O.riv,g)]||''} <button class="tl" data-b="${esc(O.riv)}">Hồ sơ hãng</button></small></h2><div class="cmp c4"><div class="hd"><span>Tiêu chí</span><span>MANI</span><span>${esc(O.riv)}</span></div>${sug.map(x=>{const s=st(O.riv,x.id,g);return `<div class="row"><span class="k"><i class="sd ${s.s}" title="${SL[s.s]}"></i>${esc(x.c.name)}</span><span class="t" data-l="MANI">${esc(x.c.mani)}</span><span class="t" data-l="${esc(O.riv)}">${val(s)} ${srcA(s.src)}</span></div>`}).join('')}</div></div>`}
+  if(O.riv&&D.store[O.riv]){const sug=suggest(O.riv,g).slice(0,10);if(sug.length)b+=`<div class="sec"><h2>MANI so với ${esc(O.riv)}<small>${BSEG[bSeg(O.riv,g)]||''} <button class="tl" data-b="${esc(O.riv)}">Hồ sơ hãng</button></small></h2><div class="cmp c4"><div class="hd"><span>Thông số</span><span>MANI</span><span>${esc(O.riv)}</span></div>${sug.map(x=>{const s=st(O.riv,x.id,g);return `<div class="row"><span class="k"><i class="sd ${s.s}" title="${SL[s.s]}"></i>${esc(x.c.name)}</span><span class="t" data-l="MANI">${esc(x.c.mani)}</span><span class="t" data-l="${esc(O.riv)}">${val(s)} ${srcA(s.src)}</span></div>`}).join('')}</div></div>`}
   $('#R').innerHTML=b;$$('#R [data-b]').forEach(e=>e.onclick=()=>goBrand(e.dataset.b))}
 return draw;
 }

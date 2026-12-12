@@ -71,6 +71,16 @@ window.KQ_DATA = async function (progress) {
     if (cache) return JSON.parse(cache.text); throw new Error((d && d.error) || 'Máy chủ chưa có dữ liệu');
   } catch (e) { if (cache) return JSON.parse(cache.text); throw e; }
 };
+/* gói kho thông số kỹ thuật (2 màn hình Tiêu chí kỹ thuật · Chủ đầu tư) — tải khi mở màn hình đó lần đầu */
+window.KQ_TS_DATA = async function () {
+  if (!LIVE) return await (await fetch('ts.json')).json();
+  const a = session(), cache = await IDB.get('ts');
+  try { const d = await hub('hsData', { kind: 'ts', tk: a ? a.tk : '', since: cache ? cache.gen : '' });
+    if (d && d.same && cache) return JSON.parse(cache.text);
+    if (d && d.gz) { const text = await gunzipB64(d.gz); IDB.put('ts', { gen: d.gen, text }); return JSON.parse(text); }
+    if (cache) return JSON.parse(cache.text); throw new Error((d && d.error) || 'Máy chủ chưa có dữ liệu');
+  } catch (e) { if (cache) return JSON.parse(cache.text); throw e; }
+};
 let BIP = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); BIP = e; showInst(); });
 const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);

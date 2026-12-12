@@ -11,23 +11,24 @@ function getJSON(url, ms) { const c = new AbortController(), t = setTimeout(() =
   return fetch(url, { credentials: 'omit', redirect: 'follow', signal: c.signal }).then(r => { clearTimeout(t); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }); }
 const hub = (action, p) => getJSON(HUB + '?' + new URLSearchParams(Object.assign({ action }, p || {})), 60000);
 function hubPost(action, p) { return fetch(HUB, { method: 'POST', body: new URLSearchParams(Object.assign({ action }, p || {})), credentials: 'omit', redirect: 'follow' }).then(r => r.json()); }
-const lg = { step: 'mail', email: '', busy: false, err: '' };
+const lg = LIVE ? { step: 'mail', email: '', busy: false, err: '' } : { step: 'code', email: 'xemthu@manimedicalhanoi.com', busy: false, err: '' };   // bản xem trước: chỉ nhập mã 123456
+const lsRaw = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
 function gate() {
   let g = document.getElementById('gate'); if (!g) { g = document.createElement('div'); g.id = 'gate'; g.className = 'gate'; document.body.appendChild(g); }
   g.hidden = false; document.querySelector('.app').hidden = true;
-  const em = lg.email || localStorage.getItem(LS_MAIL) || '';
+  const em = lg.email || lsRaw(LS_MAIL);
   g.innerHTML = `<form class="gcard" id="gform" autocomplete="on" novalidate><div class="brand"><span class="logo">MANI</span><b>Tender Result</b></div>
     <h1>Đăng nhập</h1>${lg.step === 'mail' ? `<p>Nhập email công ty, hệ thống gửi mã 6 số. Chỉ cần nhập mã <b>một lần</b>: máy này sẽ ghi nhớ đăng nhập (dùng chung với Tender Map, CRM, Report Hub).</p>
     <label for="gEmail">Email công ty</label><input id="gEmail" name="username" type="email" autocomplete="username" inputmode="email" placeholder="ten@manimedicalhanoi.com" value="${esc(em)}" required>
     <button class="gbtn" type="submit"${lg.busy ? ' disabled' : ''}>${lg.busy ? 'Đang gửi mã…' : 'Gửi mã đăng nhập'}</button>`
-    : `<p>Mã 6 số đã gửi tới <b>${esc(lg.email)}</b>. Mở email rồi nhập mã.</p><label for="gCode">Mã đăng nhập</label>
+    : `${LIVE ? `<p>Mã 6 số đã gửi tới <b>${esc(lg.email)}</b>. Mở email rồi nhập mã.</p>` : ''}<label for="gCode">Mã đăng nhập</label>
     <input id="gCode" class="code" name="one-time-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="······" required>
     <button class="gbtn" type="submit"${lg.busy ? ' disabled' : ''}>${lg.busy ? 'Đang kiểm tra…' : 'Đăng nhập'}</button>
-    <div class="glinks"><button type="button" id="gResend" class="lnk">Gửi lại mã</button><button type="button" id="gBack" class="lnk">Đổi email</button></div>`}
-    <div class="gerr" role="alert">${esc(lg.err)}</div>${LIVE ? '' : '<p class="gdemo">Bản xem trước: không gửi email thật, nhập mã <b>123456</b>.</p>'}</form>`;
+    ${LIVE ? '<div class="glinks"><button type="button" id="gResend" class="lnk">Gửi lại mã</button><button type="button" id="gBack" class="lnk">Đổi email</button></div>' : ''}`}
+    <div class="gerr" role="alert">${esc(lg.err)}</div>${LIVE ? '' : '<p class="gdemo">Bản xem trước: nhập mã <b>123456</b>.</p>'}</form>`;
   const f = document.getElementById('gform');
   f.onsubmit = e => { e.preventDefault(); if (lg.step === 'mail') sendCode(); else verify(); };
-  if (lg.step === 'code') { document.getElementById('gBack').onclick = () => { lg.step = 'mail'; lg.err = ''; gate(); }; document.getElementById('gResend').onclick = sendCode;
+  if (lg.step === 'code') { const gb = document.getElementById('gBack'), gr = document.getElementById('gResend'); if (gb) gb.onclick = () => { lg.step = 'mail'; lg.err = ''; gate(); }; if (gr) gr.onclick = sendCode;
     const c = document.getElementById('gCode'); c.oninput = () => { c.value = c.value.replace(/\D/g, '').slice(0, 6); if (c.value.length === 6) verify(); }; setTimeout(() => c.focus(), 30); }
   else setTimeout(() => document.getElementById('gEmail').focus(), 30);
 }
@@ -42,17 +43,17 @@ function sendCode() {
 }
 function verify() {
   if (lg.busy) return; const code = String((document.getElementById('gCode') || {}).value || '').replace(/\D/g, '');
-  if (code.length !== 6) { lg.err = 'Nhập đủ 6 số trong email.'; gate(); return; }
+  if (code.length !== 6) { lg.err = LIVE ? 'Nhập đủ 6 số trong email.' : 'Nhập đủ 6 số.'; gate(); return; }
   lg.busy = true; lg.err = ''; gate();
   const p = LIVE ? hub('rhAuthVerify', { email: lg.email, code }) : new Promise(r => setTimeout(() => r(code === '123456' ? { ok: true, token: 'demo', exp: Date.now() + 30 * 864e5, user: { pic: lg.email.split('@')[0], email: lg.email } } : { ok: false, error: 'Mã chưa đúng.' }), 400));
   p.then(d => { lg.busy = false;
     if (d && d.ok && d.token && d.user) { try { localStorage.setItem(LS_TK, JSON.stringify({ tk: d.token, exp: d.exp, user: d.user, at: Date.now() })); localStorage.setItem(LS_MAIL, lg.email); } catch (e) {}
-      lg.step = 'mail'; document.getElementById('gate').hidden = true; boot(); return; }
+      lg.step = LIVE ? 'mail' : 'code'; document.getElementById('gate').hidden = true; boot(); return; }
     lg.err = (d && d.error) || 'Mã chưa đúng.'; gate(); }, e => { lg.busy = false; lg.err = e.message; gate(); });
 }
 function renew() { if (!LIVE) return; const a = session(); if (!a || (a.exp || 0) - Date.now() > 25 * 864e5) return;
   hubPost('rhAuthRenew', { tk: a.tk }).then(d => { const b = session(); if (d && d.ok && d.token && b && b.tk === a.tk) localStorage.setItem(LS_TK, JSON.stringify({ tk: d.token, exp: d.exp, user: Object.assign({}, d.user, a.user), at: a.at || Date.now() })); }, () => {}); }
-function logout() { try { localStorage.removeItem(LS_TK); } catch (e) {} location.reload(); }
+function logout() { try { localStorage.removeItem(LS_TK); } catch (e) {} if (LIVE) location.reload(); else { document.querySelector('.app').hidden = true; gate(); } }
 
 /* ═════════ dữ liệu: máy chủ (sau đăng nhập) hoặc tệp bản xem trước ═════════ */
 const IDB = { db: null, open() { return this.db || (this.db = new Promise((ok, no) => { const r = indexedDB.open('mmh_kqtt', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); })); },
@@ -60,6 +61,7 @@ const IDB = { db: null, open() { return this.db || (this.db = new Promise((ok, n
   put(k, v) { return this.open().then(db => new Promise(ok => { const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = () => ok(1); t.onerror = () => ok(0); })).catch(() => 0); } };
 async function gunzipB64(b) { const bin = Uint8Array.from(atob(b), c => c.charCodeAt(0)); const s = new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip')); return await new Response(s).text(); }
 window.KQ_DATA = async function (progress) {
+  if (!LIVE && window.KQ_EMBED) { progress(Math.round(window.KQ_EMBED.length / 1024)); return JSON.parse(await gunzipB64(window.KQ_EMBED)); }
   if (!LIVE) { const res = await fetch('data.json'); const rd = res.body.getReader(), ch = []; let got = 0;
     for (;;) { const { done, value } = await rd.read(); if (done) break; ch.push(value); got += value.length; progress(Math.round(got / 1024)); }
     const buf = new Uint8Array(got); let o = 0; for (const c of ch) { buf.set(c, o); o += c.length; } return JSON.parse(new TextDecoder().decode(buf)); }
@@ -73,6 +75,7 @@ window.KQ_DATA = async function (progress) {
 };
 /* gói kho thông số kỹ thuật (2 màn hình Tiêu chí kỹ thuật · Chủ đầu tư) — tải khi mở màn hình đó lần đầu */
 window.KQ_TS_DATA = async function () {
+  if (!LIVE && window.KQ_EMBED_TS) return JSON.parse(await gunzipB64(window.KQ_EMBED_TS));
   if (!LIVE) return await (await fetch('ts.json')).json();
   const a = session(), cache = await IDB.get('ts');
   try { const d = await hub('hsData', { kind: 'ts', tk: a ? a.tk : '', since: cache ? cache.gen : '' });

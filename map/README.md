@@ -394,3 +394,8 @@ Quần đảo Hoàng Sa (Đà Nẵng) và Trường Sa (Khánh Hòa) vẽ bằng
 - `?embed=1` (hoặc mở trong khung) ⇒ `html.tm-embed`: ẩn logo, nút Cài app, link sang Tender Result (Tender Result đã có). Lệnh `postMessage {tm:'open', prov, hosp}` từ Tender Result ⇒ `tmOpenName`.
 - `tr.css`: màu chữ / viền / nút theo bảng màu Tender Result (navy #1F3442, viền #D9E3EC, nút góc 8px, nút đang chọn tô đậm); màu dữ liệu (NPP, vàng mật ong MANI, tiến trình) giữ nguyên.
 - Tên chế độ: **Bản đồ thị trường** · **Cơ hội Sales cập nhật** · Hoạt động Sales (điện thoại: Bản đồ · Cơ hội · Hoạt động).
+
+## Cập nhật 13/12/2026 — v63: thẻ "Thông báo của bạn" gọn theo gói thầu (người dùng yêu cầu)
+- Mỗi thẻ: nhãn loại + giờ · tiêu đề (bỏ tiền tố "Thông tin thầu MANI:") · nội dung gom theo GÓI (bệnh viện + số TBMT, bấm tên bệnh viện ⇒ mở trên bản đồ)
+  ⇒ mỗi NPP 1 dòng: Trúng / Không trúng / Đang dự thầu · n phần + danh sách tên phần (≤ 4). Dòng "Trúng thầu MANI" / "Mời thầu" gom theo bệnh viện; thông báo khác ≤ 3 dòng + "Xem thêm".
+- Dòng thông báo do máy chủ ghi (tender-info `MMH_WatchBook.gs` v1.3 thêm tên phần): `rhParse` trong `NEWS` — đổi định dạng dòng ở máy chủ thì sửa cả bộ đọc này.

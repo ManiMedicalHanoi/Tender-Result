@@ -37,3 +37,14 @@ App phân tích thị trường thầu của MMH, bốn màn hình: **Thị trư
 - Gói chưa có kết quả: "Hàng nhóm MMH trong hồ sơ mời thầu" (gói dữ liệu `dl`, máy chủ tender-info `botMarket op=docl`) hoặc "Hàng nhóm MMH chủ đầu tư đã mua" (gói gần nhất từng nhóm). Dòng "Hàng MANI đã trúng" ghi rõ nhóm sản phẩm, SL, ngày trúng, hợp đồng đến tháng nào.
 - Nhà phân phối, đại lý của MMH tô vàng (xếp hạng, bảng nhà thầu); dòng đang chọn tô xanh nhạt. Hồ sơ nhà thầu: ô số ghi thứ hạng; "Gói gần nhất" chọn xem gói khác (‹ › / danh sách).
 - Quay lại: nút Quay lại của điện thoại / trình duyệt lùi đúng từng bước (khung chi tiết ⇒ hồ sơ ⇒ danh sách ⇒ tab trước); điện thoại có nút nổi "‹ Danh sách" khi đang xem hồ sơ.
+
+## 13/12/2026 — v18
+- Thị trường sản phẩm: thước đo **Giá MMH** (USD, = SL × giá bán trung bình MMH → NPP, tính trong gói dữ liệu, bảng giá không có trong kho này) + mục **Theo giá MMH bán NPP**: dung lượng thị trường và thị phần MANI.
+- Chọn sản phẩm có **Tất cả nha khoa · Tất cả nhãn khoa · Tất cả** (chỉ các nhóm hàng MMH; chỉ ở tab này — sang tab khác tự về một nhóm cùng chuyên khoa). Xem Tất cả: cơ cấu theo nhóm sản phẩm (bấm để mở nhóm), không có Số lượng / Phân khúc giá (khác đơn vị).
+- Mọi nhóm có ảnh (trâm bít: ảnh catalogue MANI; nhóm liên quan: ảnh minh hoạ, ở `mmh-backend ▸ tools/kqtt/thumbs.json`).
+
+## 13/12/2026 — v19 (người dùng yêu cầu)
+- **Tender Map là 1 trang của Tender Result** (thứ tự: Thị trường sản phẩm · Tender Map · Hợp đồng · Tiến độ thầu · Chủ đầu tư · Nhà thầu · Đối thủ · Thông số kỹ thuật): khung nhúng `../map/?embed=1&team=surg|dent`,
+  giữ nguyên khi đổi trang (không tải lại). Liên kết "trên Tender Map" ở mọi trang (`data-tm="Tỉnh|Bệnh viện"`, `KQ_UI.tmOpen`) ⇒ chuyển trang + `postMessage {tm:'open'}` ⇒ Tender Map mở đúng tỉnh / bệnh viện
+  (tên không khớp ⇒ mở tỉnh + điền ô tìm). Trang Tender Map riêng (`map/`) vẫn dùng được.
+- **Thanh trang dạng khối nổi** (biểu tượng + tên, trang đang mở tô đậm) và dòng **đặc tính chính** của trang đang xem (`MINFO`) ngay dưới thanh trang. Trang mới ⇒ thêm vào `MODES` + `MINFO` + `MICO`.

@@ -389,3 +389,8 @@ Quần đảo Hoàng Sa (Đà Nẵng) và Trường Sa (Khánh Hòa) vẽ bằng
 - `sw.js`: trang luôn hỏi lại máy chủ (`cache:'no-cache'`, bỏ qua bộ nhớ đệm 10 phút của trình duyệt cho GitHub Pages); người dùng **bấm tải lại** ⇒ chờ mạng tới khi xong, chỉ dùng bản lưu khi mất mạng.
 - `app.js` khối v60 (`TM_VER`): trang đang mở tự hỏi máy chủ có bản mới chưa (khi mở, khi quay lại app từ nền, 5 phút / lần) ⇒ thanh "Đã có bản mới của Tender Map · Tải lại".
 - Dữ liệu (Apps Script) không qua service worker: mỗi lần mở / tải lại app đều đọc lại máy chủ.
+
+## Cập nhật 13/12/2026 — v62: thành 1 trang của Tender Result (người dùng yêu cầu)
+- `?embed=1` (hoặc mở trong khung) ⇒ `html.tm-embed`: ẩn logo, nút Cài app, link sang Tender Result (Tender Result đã có). Lệnh `postMessage {tm:'open', prov, hosp}` từ Tender Result ⇒ `tmOpenName`.
+- `tr.css`: màu chữ / viền / nút theo bảng màu Tender Result (navy #1F3442, viền #D9E3EC, nút góc 8px, nút đang chọn tô đậm); màu dữ liệu (NPP, vàng mật ong MANI, tiến trình) giữ nguyên.
+- Tên chế độ: **Bản đồ thị trường** · **Cơ hội Sales cập nhật** · Hoạt động Sales (điện thoại: Bản đồ · Cơ hội · Hoạt động).

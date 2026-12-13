@@ -29,7 +29,7 @@ const views = p => p.evaluate(() => [...document.querySelectorAll('#f-view butto
   console.log('— máy tính · Ngoại & Nhãn khoa —');
   let { ctx, page, errs } = await boot(b, { team: 'surg' });
   const V = await views(page);
-  ok(V.join('|') === 'Thị trường thầu|Cơ hội đang theo dõi|Hoạt động Sales', '3 chế độ, tên theo nội dung, không còn "Gói thầu": ' + V.join(' · '));
+  ok(V.join('|') === 'Bản đồ thị trường|Cơ hội Sales cập nhật|Hoạt động Sales', '3 chế độ, tên theo nội dung, không còn "Gói thầu": ' + V.join(' · '));
   const T = await page.evaluate(() => [...document.querySelectorAll('.stabs .tab')].map(x => x.textContent));
   ok(T[1] === 'Ưu tiên tiếp cận' && T.indexOf('Hiệu quả NPP') > 0 && T.indexOf('Nhà thầu') < 0, 'tab Thị trường thầu: ' + T.join(' · '));
   await page.waitForSelector('.v58mini .v58mr', { timeout: 10000 }).catch(() => {});
@@ -122,7 +122,7 @@ const views = p => p.evaluate(() => [...document.querySelectorAll('#f-view butto
   console.log('— điện thoại · Nha khoa —');
   ({ ctx, page, errs } = await boot(b, { team: 'dent', mobile: true }));
   const MV = await page.evaluate(() => { const v = document.getElementById('f-view'); const r = v.getBoundingClientRect(); return { inTop: v.parentNode.id === 'top', y: r.top, h: r.height, t: [...v.querySelectorAll('button')].map(x => x.innerText.replace(/\d+$/, '').trim()), vis: getComputedStyle(v).display !== 'none' }; });
-  ok(MV.inTop && MV.vis && MV.y < 120 && MV.t.join('|') === 'Thị trường|Cơ hội|Hoạt động', 'thanh chế độ ngay dưới ô tìm (y=' + Math.round(MV.y) + '): ' + MV.t.join(' · '));
+  ok(MV.inTop && MV.vis && MV.y < 120 && MV.t.join('|') === 'Bản đồ|Cơ hội|Hoạt động', 'thanh chế độ ngay dưới ô tìm (y=' + Math.round(MV.y) + '): ' + MV.t.join(' · '));
   await page.click('#f-view [data-v="act"]'); await page.waitForTimeout(800);
   ok(await page.evaluate(() => document.body.classList.contains('act')), 'bấm "Hoạt động" đổi chế độ không cần mở Bộ lọc');
   await page.click('#f-view [data-v="win"]'); await page.waitForTimeout(600);

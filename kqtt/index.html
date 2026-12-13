@@ -29,10 +29,29 @@ button{font:inherit;color:inherit}
 /* hàng 1: tên app + 3 màn hình */
 .top{display:flex;align-items:stretch;gap:22px;padding:0 22px;border-bottom:2px solid var(--ink);flex-wrap:wrap}
 .top .brand{font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);font-weight:700;align-self:center;padding:12px 0}
-.modes{display:flex;gap:2px;align-items:stretch}
-.modes button{all:unset;cursor:pointer;padding:12px 14px 10px;font-size:14.5px;color:var(--muted);border-bottom:3px solid transparent;white-space:nowrap}
-.modes button[aria-selected=true]{color:var(--ink);font-weight:700;border-color:var(--mani)}
-.modes button:hover{color:var(--ink)}
+/* thanh trang (13/12/2026, người dùng: tab dạng khối nổi, bấm hiện đặc tính chính của trang) */
+.modes{display:flex;gap:8px;align-items:stretch;padding:12px 22px 4px;overflow-x:auto;scrollbar-width:none;background:linear-gradient(var(--soft),var(--bg))}
+.modes::-webkit-scrollbar{display:none}
+.modes button{all:unset;cursor:pointer;display:flex;align-items:center;gap:8px;padding:9px 14px 9px 10px;font-size:14px;color:var(--ink);white-space:nowrap;background:var(--bg);
+  border:1px solid var(--line);border-radius:11px;box-shadow:0 1px 0 var(--line),0 3px 0 light-dark(#cfdbe6,#1b2c3b),0 6px 12px -6px rgba(20,40,60,.25);transform:translateY(0);transition:transform .15s,box-shadow .15s,background .15s}
+.modes button .ti{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--soft);color:var(--steel);flex:none}
+.modes button .ti svg{width:17px;height:17px}
+.modes button .tn{font-weight:600}
+.modes button:hover{transform:translateY(-2px);box-shadow:0 1px 0 var(--line),0 5px 0 light-dark(#cfdbe6,#1b2c3b),0 10px 18px -8px rgba(20,40,60,.3)}
+.modes button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line),0 1px 0 light-dark(#cfdbe6,#1b2c3b)}
+.modes button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);transform:translateY(-1px);box-shadow:0 3px 0 light-dark(#0f1e28,#000),0 10px 20px -8px rgba(20,40,60,.45)}
+.modes button[aria-selected=true] .ti{background:rgba(255,255,255,.16);color:#fff}
+.modes button[aria-selected=true] .tn{font-weight:700}
+.tinfo{display:flex;align-items:baseline;gap:10px;padding:8px 22px 10px;border-bottom:1px solid var(--line);font-size:13.5px;color:var(--txt);min-height:20px}
+.tinfo b{color:var(--ink);white-space:nowrap}
+.tinfo .tf{display:flex;flex-wrap:wrap;gap:4px 14px}
+.tinfo .tf span{position:relative;padding-left:11px}
+.tinfo .tf span::before{content:'';position:absolute;left:0;top:.55em;width:5px;height:5px;border-radius:2px;background:var(--mani)}
+.tinfo.in .tf span{animation:tfi .35s both}
+@keyframes tfi{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.tmw{flex:1;display:flex;flex-direction:column;min-height:0}
+.tmw iframe{flex:1;width:100%;border:0;display:block;min-height:480px;background:var(--bg)}
+body.tmo .bar,body.tmo .flt,body.tmo .main,body.tmo .foot{display:none!important}
 .modes button:focus-visible,.seg button:focus-visible,.pbtn:focus-visible,.perb:focus-visible{outline:2px solid var(--b4);outline-offset:-2px}
 .top .sp{flex:1}
 .top .upd{align-self:center;font-size:12.5px;color:var(--muted)}
@@ -49,6 +68,11 @@ button{font:inherit;color:inherit}
 .quick button{all:unset;cursor:pointer;width:52px;height:38px;border-radius:9px;border:1px solid var(--line);background:#fff center/contain no-repeat;transition:transform .15s,border-color .15s}
 .quick button:hover{transform:translateY(-2px);border-color:var(--steel)}
 .quick button[aria-pressed=true]{border:2px solid var(--mani)}
+.quick button.qa{width:auto;height:auto;padding:6px 10px;font-size:12.5px;color:var(--ink);white-space:nowrap;background:var(--soft,#F3F7FB)}
+.quick button.qa[aria-pressed=true]{background:#fff}
+.mos{display:grid;grid-template-columns:1fr 1fr;width:100%;height:100%;gap:1px;background:var(--line)}
+.mos i{background:#fff center/cover no-repeat}
+.pbtn .im .mos{border-radius:8px;overflow:hidden}
 .bar .sp{flex:1}
 .ctl{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;text-transform:none;letter-spacing:0;color:var(--txt)}
@@ -156,7 +180,8 @@ button{font:inherit;color:inherit}
 .rk .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:0 4px 4px 0;min-width:2px;animation:gx .5s cubic-bezier(.2,.7,.2,1) both;transform-origin:left}
 .rk .hd{display:grid;gap:10px;padding:0 6px 3px;font-size:11.5px;color:var(--muted);white-space:nowrap}
 .rk.br button,.rk.br .hd{grid-template-columns:minmax(0,10.5em) 1fr 5.4em 3.4em}
-.rk.ty button,.rk.ty .hd{grid-template-columns:minmax(0,17.5em) 1fr 5.4em minmax(80px,.6fr) 3.4em}
+.rk.ty button,.rk.ty .hd,.rk.ty .more{grid-template-columns:minmax(0,17.5em) 1fr 5.4em minmax(80px,.6fr) 3.4em}
+.rk .more{display:grid;align-items:center;gap:10px;padding:5px 6px;font-size:13.5px;color:var(--muted)}.rk .more .n{color:var(--muted)}
 .rk.pv button,.rk.pv .hd{grid-template-columns:minmax(0,1fr) 4.9em 2.8em}
 .rk.pv button{padding:4px 6px}
 .rk .hd span:nth-child(n+3){text-align:right}
@@ -473,7 +498,7 @@ button.tl{border:1px solid var(--line);border-radius:8px;padding:4px 10px}
   .colx+.colx{border-top:1px solid var(--line)}
   .cv{min-height:0}.cols{height:240px;flex:none}
   .map{height:330px;flex:none}.geo{grid-template-columns:150px 1fr}
-  .rk.ty button,.rk.ty .hd{grid-template-columns:minmax(0,1fr) 4.6em 70px 3.2em}
+  .rk.ty button,.rk.ty .hd,.rk.ty .more{grid-template-columns:minmax(0,1fr) 4.6em 70px 3.2em}
   .rk.ty .tr,.rk.ty .hd span:nth-child(2){display:none}
   .foot .nt{margin-left:0}
   .tph{flex-basis:100%}.tph~.sp{display:none}
@@ -496,7 +521,7 @@ button.tl{border:1px solid var(--line);border-radius:8px;padding:4px 10px}
   .hc{display:none}
 }
 @media (max-width:560px){
-  .modes{width:100%;overflow-x:auto}.modes button{padding:9px 10px;font-size:13.5px}
+  .modes{padding:10px 12px 4px;gap:6px}.modes button{padding:7px 10px 7px 7px;font-size:13px}.modes button .ti{width:22px;height:22px}.tinfo{padding:6px 12px 8px;font-size:12.5px}.tinfo>b{display:none}.tinfo .tf{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;white-space:nowrap}.tinfo .tf span{flex:none}.tinfo .tf::-webkit-scrollbar{display:none}
   .top .brand{padding:10px 0 0}
   .hero .big{font-size:34px}.share2 .big{font-size:28px}
   .quick{display:none}.pbtn{flex:1}
@@ -619,15 +644,17 @@ details.cfg{margin-top:6px;font-size:12.5px;color:var(--muted)}details.cfg summa
 <div class="app" hidden>
   <div class="top">
     <div class="brand">Tender Result</div>
-    <nav class="modes" id="modes" role="tablist"></nav>
     <div class="sp"></div>
     <div class="upd" id="upd"></div>
-    <a class="tl" href="../map/">Tender Map</a><button class="tl inst" type="button" hidden>Cài app</button><button class="tl" id="whoB" type="button" hidden></button>
+    <button class="tl inst" type="button" hidden>Cài app</button><button class="tl" id="whoB" type="button" hidden></button>
   </div>
+  <nav class="modes" id="modes" role="tablist" aria-label="Các trang"></nav>
+  <div class="tinfo" id="tinfo" aria-live="polite"></div>
   <div class="bar" id="bar"></div>
   <div class="flt" id="flt"></div>
   <div class="main" id="main"></div>
   <div class="foot" id="foot"></div>
+  <div class="tmw" id="tmw" hidden></div>
 </div>
 <div class="pp" id="pp"><div class="sc" id="ppSc"></div><div class="pn" id="ppPn"></div></div>
 <div class="pop" id="pop"></div><div class="selb" id="selb"></div>
@@ -637,7 +664,7 @@ details.cfg{margin-top:6px;font-size:12.5px;color:var(--muted)}details.cfg summa
 <div class="hc" id="hc"></div>
 <script src="vn-geo.js?v=1"></script>
 <script src="core.js?v=13"></script>
-<script src="app.js?v=17"></script>
+<script src="app.js?v=19"></script>
 <script src="spec.js?v=4"></script>
 </body>
 </html>

@@ -3273,6 +3273,52 @@ var NEWS=(function(){
   }
   function dayLbl(t){ var d=String(t).slice(0,10), n=new Date(), iso=function(x){ return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0"); };
     var td=iso(n); n.setDate(n.getDate()-1); var yd=iso(n); return d===td?"Hôm nay":d===yd?"Hôm qua":d2(d); }
+  /* v63 (13/12/2026, người dùng: "bố cục lại cho gọn, clear hơn"): thẻ thông báo = nhãn loại + giờ · tiêu đề · nội dung theo GÓI THẦU
+     (bệnh viện · số TBMT ⇒ mỗi NPP 1 dòng: trúng / không trúng / dự thầu n phần + tên phần), dòng khác gọn ≤ 3 + "Xem thêm". */
+  var RHST={"TRÚNG":["Trúng","ok"],"không trúng":["Không trúng","bad"],"dự thầu":["Đang dự thầu","warn"]};
+  function rhParse(l){
+    l=String(l).replace(/^•\s*/,"");
+    var m=/^(Hùng Vĩ|I-Care|Meci|S\.P\.I|Nam Dũng|Việt Thái) (TRÚNG|không trúng|dự thầu) · (.+?) · (IB\d{8,12})(?: phần (PP\d+))?(?: · (.+))?$/.exec(l);
+    if(m) return {k:"npp", npp:m[1], st:m[2], inv:m[3], no:m[4], lot:m[5]||"", ln:m[6]||""};
+    m=/^Trúng thầu MANI · (.+?) · (.+)$/.exec(l); if(m) return {k:"win", inv:m[1], t:m[2]};
+    m=/^Mời thầu có (.+?) · (.+?) · đóng thầu (.+)$/.exec(l); if(m) return {k:"open", inv:m[2], t:m[1], close:m[3]};
+    return {k:"txt", t:l};
+  }
+  function rhHosp(inv, no){
+    var h=null; try{ h=hOf({tbmt:no||"", hosp:inv, prov:""}); }catch(_){}
+    if(!h && inv){ var k=nk(inv), c=HOSP.filter(function(x){ return nk(x.name)===k; }); if(c.length===1) h=c[0]; }
+    return h ? ' data-fh="'+esc(h.key)+'" role="button" tabindex="0" title="Mở bệnh viện trên bản đồ"' : ''; }
+  function rhCard(n, KL, isNew){
+    var lk=n.url ? (n.url.indexOf(location.origin+location.pathname)===0 ? ' href="'+esc(n.url)+'"' : ' href="'+esc(n.url)+'" target="_blank" rel="noopener"') : '';
+    var at=String(n.at||""), when=at.slice(8,10)+"/"+at.slice(5,7)+" "+at.slice(11,16);
+    var title=String(n.title||"").replace(/^Thông tin thầu MANI:\s*/,"");
+    var L=String(n.text||"").split("\n").filter(Boolean), more="", body="";
+    if(L.length && /^… và \d+/.test(L[L.length-1])) more=L.pop().replace(/^…\s*/,"");
+    var P=L.map(rhParse), G={}, order=[], rest=[];
+    P.forEach(function(x){ if(x.k==="txt"){ rest.push(x.t); return; } var key=x.inv+"|"+(x.no||""); if(!G[key]){ G[key]={inv:x.inv, no:x.no||"", it:[]}; order.push(key); } G[key].it.push(x); });
+    order.forEach(function(key){
+      var g=G[key], by={}, nn=[];
+      g.it.forEach(function(x){ if(x.k==="npp"){ if(!by[x.npp]){ by[x.npp]={}; nn.push(x.npp); } (by[x.npp][x.st]=by[x.npp][x.st]||[]).push(x.ln||x.lot); } });
+      var rows=[];
+      nn.forEach(function(np){ ["TRÚNG","không trúng","dự thầu"].forEach(function(st){ var a=by[np][st]; if(!a) return; var S2=RHST[st];
+        var nm=a.filter(Boolean), sh=nm.slice(0,4);
+        rows.push('<div class="rr"><span class="st '+S2[1]+'">'+S2[0]+'</span><b>'+esc(np)+'</b><span class="rl">'+a.length+' phần</span></div>'+
+          (sh.length?'<ul class="rls">'+sh.map(function(t){ return '<li>'+esc(t)+'</li>'; }).join("")+(nm.length>4?'<li class="mut">+ '+(nm.length-4)+' phần khác</li>':'')+'</ul>':'')); }); });
+      g.it.forEach(function(x){
+        if(x.k==="win") rows.push('<div class="rr"><span class="st ok">MANI trúng</span><span class="rl">'+esc(x.t)+'</span></div>');
+        if(x.k==="open") rows.push('<div class="rr"><span class="st warn">Mời thầu</span><span class="rl">'+esc(x.t)+' · đóng thầu '+esc(x.close)+'</span></div>');
+      });
+      body+='<div class="rg"><div class="rgh"><span class="a"'+rhHosp(g.inv, g.no)+'>'+esc(g.inv)+'</span>'+(g.no?'<span class="no">'+esc(g.no)+'</span>':'')+'</div>'+rows.join("")+'</div>';
+    });
+    if(rest.length){
+      var vis=rest.slice(0,3), hid=rest.slice(3);
+      body+='<ul class="rl2">'+vis.map(function(t){ return '<li>'+esc(t)+'</li>'; }).join("")+'</ul>'+
+        (hid.length?'<details class="rmore"><summary>Xem thêm '+hid.length+' dòng</summary><ul class="rl2">'+hid.map(function(t){ return '<li>'+esc(t)+'</li>'; }).join("")+'</ul></details>':'');
+    }
+    if(more) body+='<div class="nwb mut">'+esc(more)+(lk?' · <a'+lk+'>mở sổ</a>':'')+'</div>';
+    return '<div class="nwi rhc'+(isNew?" nu":"")+'"><div class="rht"><span class="tg">'+esc(KL[n.kind]||n.app)+'</span><span class="mut">'+esc(when)+'</span></div>'+
+      '<div class="rti">'+(lk?'<a'+lk+'>'+esc(title)+'</a>':esc(title))+'</div>'+body+'</div>';
+  }
   function side(){
     var t=document.getElementById("sh-t"), s=document.getElementById("sh-s"), sn=S.prev!=null?S.prev:seen();
     t.innerHTML='<button class="sbk" data-nx="1" title="Đóng mục Mới cập nhật">‹</button>Mới cập nhật';
@@ -3281,12 +3327,7 @@ var NEWS=(function(){
     /* ⓪ thông báo thầu của bạn (RH_Notify) — đúng nội dung email sáng "Cập nhật thầu" */
     if(S.rh.length){
       var nw=S.rhNew||[], KL={area:"Gói thầu đang theo dõi",snap:"Gửi email ngay",early:"Báo trước",stage:"Đổi nhóm khách hàng",auto:"Tự cập nhật",result:"Có kết quả",remind:"Nhắc mốc",news:"Gói mới",week:"Tổng hợp tuần",book:"Thông tin thầu MANI","new":"Tin mới",digest:"Gói đã tải"};
-      html+=sec("nw-rh","Thông báo của bạn",S.rh.length+" mục · 60 ngày",S.rh.slice(0,30).map(function(n){
-        var lk=n.url ? (n.url.indexOf(location.origin+location.pathname)===0 ? ' href="'+esc(n.url)+'"' : ' href="'+esc(n.url)+'" target="_blank" rel="noopener"') : '';
-        var lines=String(n.text||"").split("\n").filter(Boolean);
-        return '<div class="nwi'+(nw.indexOf(n.id)>=0?" nu":"")+'"><div class="nwh"><span class="a">'+(lk?'<a'+lk+'>'+esc(n.title)+'</a>':esc(n.title))+'</span><span class="tg">'+esc(KL[n.kind]||n.app)+'</span></div>'+
-          '<div class="nwb mut">'+esc(String(n.at||"").slice(8,10)+"/"+String(n.at||"").slice(5,7)+" "+String(n.at||"").slice(11,16))+' · '+esc(n.app)+'</div>'+
-          (lines.length?'<div class="nwb">'+lines.slice(0,6).map(esc).join("<br>")+(lines.length>6?"<br>…":"")+'</div>':'')+'</div>'; }).join(""), true);
+      html+=sec("nw-rh","Thông báo của bạn",S.rh.length+" mục · 60 ngày",S.rh.slice(0,30).map(function(n){ return rhCard(n, KL, nw.indexOf(n.id)>=0); }).join(""), true);
     }
     /* ① gói đang theo dõi đã có kết quả (khớp số TBMT / cùng cơ sở sau ngày bắt đầu theo dõi) */
     var R=FU.results();

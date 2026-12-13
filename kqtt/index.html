@@ -49,6 +49,11 @@ button{font:inherit;color:inherit}
 .quick button{all:unset;cursor:pointer;width:52px;height:38px;border-radius:9px;border:1px solid var(--line);background:#fff center/contain no-repeat;transition:transform .15s,border-color .15s}
 .quick button:hover{transform:translateY(-2px);border-color:var(--steel)}
 .quick button[aria-pressed=true]{border:2px solid var(--mani)}
+.quick button.qa{width:auto;height:auto;padding:6px 10px;font-size:12.5px;color:var(--ink);white-space:nowrap;background:var(--soft,#F3F7FB)}
+.quick button.qa[aria-pressed=true]{background:#fff}
+.mos{display:grid;grid-template-columns:1fr 1fr;width:100%;height:100%;gap:1px;background:var(--line)}
+.mos i{background:#fff center/cover no-repeat}
+.pbtn .im .mos{border-radius:8px;overflow:hidden}
 .bar .sp{flex:1}
 .ctl{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;text-transform:none;letter-spacing:0;color:var(--txt)}
@@ -156,7 +161,8 @@ button{font:inherit;color:inherit}
 .rk .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:0 4px 4px 0;min-width:2px;animation:gx .5s cubic-bezier(.2,.7,.2,1) both;transform-origin:left}
 .rk .hd{display:grid;gap:10px;padding:0 6px 3px;font-size:11.5px;color:var(--muted);white-space:nowrap}
 .rk.br button,.rk.br .hd{grid-template-columns:minmax(0,10.5em) 1fr 5.4em 3.4em}
-.rk.ty button,.rk.ty .hd{grid-template-columns:minmax(0,17.5em) 1fr 5.4em minmax(80px,.6fr) 3.4em}
+.rk.ty button,.rk.ty .hd,.rk.ty .more{grid-template-columns:minmax(0,17.5em) 1fr 5.4em minmax(80px,.6fr) 3.4em}
+.rk .more{display:grid;align-items:center;gap:10px;padding:5px 6px;font-size:13.5px;color:var(--muted)}.rk .more .n{color:var(--muted)}
 .rk.pv button,.rk.pv .hd{grid-template-columns:minmax(0,1fr) 4.9em 2.8em}
 .rk.pv button{padding:4px 6px}
 .rk .hd span:nth-child(n+3){text-align:right}
@@ -473,7 +479,7 @@ button.tl{border:1px solid var(--line);border-radius:8px;padding:4px 10px}
   .colx+.colx{border-top:1px solid var(--line)}
   .cv{min-height:0}.cols{height:240px;flex:none}
   .map{height:330px;flex:none}.geo{grid-template-columns:150px 1fr}
-  .rk.ty button,.rk.ty .hd{grid-template-columns:minmax(0,1fr) 4.6em 70px 3.2em}
+  .rk.ty button,.rk.ty .hd,.rk.ty .more{grid-template-columns:minmax(0,1fr) 4.6em 70px 3.2em}
   .rk.ty .tr,.rk.ty .hd span:nth-child(2){display:none}
   .foot .nt{margin-left:0}
   .tph{flex-basis:100%}.tph~.sp{display:none}
@@ -637,7 +643,7 @@ details.cfg{margin-top:6px;font-size:12.5px;color:var(--muted)}details.cfg summa
 <div class="hc" id="hc"></div>
 <script src="vn-geo.js?v=1"></script>
 <script src="core.js?v=13"></script>
-<script src="app.js?v=17"></script>
+<script src="app.js?v=18"></script>
 <script src="spec.js?v=4"></script>
 </body>
 </html>

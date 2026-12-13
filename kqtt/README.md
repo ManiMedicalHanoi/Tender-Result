@@ -37,3 +37,8 @@ App phân tích thị trường thầu của MMH, bốn màn hình: **Thị trư
 - Gói chưa có kết quả: "Hàng nhóm MMH trong hồ sơ mời thầu" (gói dữ liệu `dl`, máy chủ tender-info `botMarket op=docl`) hoặc "Hàng nhóm MMH chủ đầu tư đã mua" (gói gần nhất từng nhóm). Dòng "Hàng MANI đã trúng" ghi rõ nhóm sản phẩm, SL, ngày trúng, hợp đồng đến tháng nào.
 - Nhà phân phối, đại lý của MMH tô vàng (xếp hạng, bảng nhà thầu); dòng đang chọn tô xanh nhạt. Hồ sơ nhà thầu: ô số ghi thứ hạng; "Gói gần nhất" chọn xem gói khác (‹ › / danh sách).
 - Quay lại: nút Quay lại của điện thoại / trình duyệt lùi đúng từng bước (khung chi tiết ⇒ hồ sơ ⇒ danh sách ⇒ tab trước); điện thoại có nút nổi "‹ Danh sách" khi đang xem hồ sơ.
+
+## 13/12/2026 — v18
+- Thị trường sản phẩm: thước đo **Giá MMH** (USD, = SL × giá bán trung bình MMH → NPP, tính trong gói dữ liệu, bảng giá không có trong kho này) + mục **Theo giá MMH bán NPP**: dung lượng thị trường và thị phần MANI.
+- Chọn sản phẩm có **Tất cả nha khoa · Tất cả nhãn khoa · Tất cả** (chỉ các nhóm hàng MMH; chỉ ở tab này — sang tab khác tự về một nhóm cùng chuyên khoa). Xem Tất cả: cơ cấu theo nhóm sản phẩm (bấm để mở nhóm), không có Số lượng / Phân khúc giá (khác đơn vị).
+- Mọi nhóm có ảnh (trâm bít: ảnh catalogue MANI; nhóm liên quan: ảnh minh hoạ, ở `mmh-backend ▸ tools/kqtt/thumbs.json`).

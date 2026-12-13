@@ -128,8 +128,10 @@ async function pickPer(page, v) {
   await page.evaluate(() => { if (document.querySelector('#fabox.min')) document.querySelector('#fabox [data-fa="min"]').click(); });
   await page.click('#rvbar [data-rv-ch="all"]');
   // v36: 3 con số — Khả thi · đã trúng · Đang dự thầu · Kỳ vọng theo cập nhật Sales, bảng theo nhóm sản phẩm
-  const fa3n = () => page.evaluate(() => [...document.querySelectorAll('#rvbar tr.tot td.r')].map(e => e.textContent).join('|').replace(/—/g, '0 đ'));
-  const fa1 = await page.evaluate(() => { const b = document.getElementById('rvbar'); return { v: [...b.querySelectorAll('tr.tot td.r')].map(e => e.textContent).join('|').replace(/—/g, '0 đ'), nw: (b.querySelector('.rvf') || {}).textContent || '', t: [...b.querySelectorAll('tbody tr:not(.tot)')].map(r => r.textContent).join(' / '), inMap: !b.closest('.mapcard') && !b.hidden, hd: (b.querySelector('thead') || {}).textContent || '' }; });
+  /* v64: máy tính = cột số chính bên trái (.c64): 4 dòng Chắc chắn · Đang dự thầu · Kỳ vọng · Chưa cập nhật; "Theo nhóm sản phẩm" mở danh sách nhóm */
+  const fa3n = () => page.evaluate(() => [...document.querySelectorAll('#rvbar .c64r:not(.c64m) b')].map(e => e.textContent).join('|').replace(/—/g, '0 đ') + '|');
+  if (!(await page.$('#rvbar .c64g'))) await page.click('#rvbar [data-c64g]');
+  const fa1 = await page.evaluate(() => { const b = document.getElementById('rvbar'); return { v: [...b.querySelectorAll('.c64r:not(.c64m) b')].map(e => e.textContent).join('|').replace(/—/g, '0 đ') + '|', nw: ((b.querySelector('.c64c') || {}).textContent || '').replace(/ · trúng mới (FY\d+) /, ' · trúng mới $1: '), t: [...b.querySelectorAll('.c64g>div')].map(r => r.textContent).join(' / '), inMap: !b.closest('.mapcard') && !b.hidden, hd: (b.querySelector('.c64r') || {}).textContent || '' }; });
   console.log('   fabox Tất cả:', JSON.stringify(fa1));
   ok(fa1.inMap && fa1.v.indexOf('212 tr|0 đ|' + EXP_ALL + '|') === 0 && /Chưa cập nhật/.test(fa1.hd) && /trúng mới FY68: 112 tr/.test(fa1.nw) && /Dao/.test(fa1.t) && /Chỉ khâu/.test(fa1.t) && /Ghim da/.test(fa1.t),
     `Doanh số ước tính (khung trên bản đồ, không đè): đã trúng · dự thầu · kỳ vọng ${fa1.v} · ${fa1.nw} · theo nhóm ${fa1.t}`);
@@ -138,7 +140,7 @@ async function pickPer(page, v) {
   await page.click('#rvbar [data-rv-ch="thau"]');
   const fa3 = await fa3n();
   await page.evaluate(() => WINMAP.select(WINMAP.provIx('Nghệ An'))); await page.waitForTimeout(500);
-  const fa4 = (await page.$eval('#rvbar .rvh span', e => e.textContent)) + ' · ' + await fa3n();
+  const fa4 = (await page.$eval('#rvbar .c64l span', e => e.textContent)) + ' · ' + await fa3n();
   console.log('   fabox:', fa2, '·', fa3, '·', fa4);
   ok(fa2.indexOf('0 đ|0 đ|55 tr|') === 0 && fa3.indexOf('212 tr|0 đ|' + EXP_THAU + '|') === 0 && /Nghệ An/.test(fa4) && /100 tr\|0 đ\|/.test(fa4), `kênh Tư nhân ${fa2} · Kênh thầu ${fa3} · chọn tỉnh ⇒ ${fa4}`);
   await page.evaluate(() => WINMAP.hosp('Mắt Nghệ An')); await page.waitForTimeout(500);
@@ -169,12 +171,12 @@ async function pickPer(page, v) {
   await page.evaluate(() => { WINMAP.select(-1); });
   // ── đơn vị tiền VND ⇄ USD (tỷ giá cố định 26.400) ──
   await page.click('#rvbar [data-rv-ch="all"]');
-  const vd = await page.$eval('#rvbar tr.tot td.r', e => e.textContent);
+  const vd = await page.$eval('#rvbar .c64r b', e => e.textContent);
   await page.click('#f-more'); await page.click('#f-cur [data-v="usd"]'); await page.click('#fdrw-ok');   /* v53: VND / USD nằm trong Bộ lọc */
-  const ud = await page.evaluate(() => ({ v: document.querySelector('#rvbar tr.tot td.r').textContent, kpi: [...document.querySelectorAll('#sb .kpi b')].map(e => e.textContent).filter(t => /\$/.test(t)).length, ls: localStorage.getItem('tm_cur') }));
+  const ud = await page.evaluate(() => ({ v: document.querySelector('#rvbar .c64r b').textContent, kpi: [...document.querySelectorAll('#sb .kpi b')].map(e => e.textContent).filter(t => /\$/.test(t)).length, ls: localStorage.getItem('tm_cur') }));
   ok(/^\$[\d.,]+K?$/.test(ud.v) && ud.kpi > 0 && ud.ls === 'usd', `VND ⇄ USD: ${vd} ⇒ ${ud.v} (doanh số ước tính + ô số bảng bên), nhớ lựa chọn`);
   await page.click('#f-more'); await page.click('#f-cur [data-v="vnd"]'); await page.click('#fdrw-ok');
-  ok(await page.$eval('#rvbar tr.tot td.r', e => e.textContent) === vd, 'chuyển lại VND ⇒ số cũ');
+  ok(await page.$eval('#rvbar .c64r b', e => e.textContent) === vd, 'chuyển lại VND ⇒ số cũ');
   // ── Mới cập nhật (fuNews + gói theo dõi có kết quả + Sales 7 ngày) ──
   const nbg = await page.$eval('#news .n', e => e.hidden ? '' : e.textContent);
   await page.click('#news');

@@ -2974,6 +2974,34 @@ var FA=(function(){
   /* ── khung DOANH SỐ ƯỚC TÍNH phía trên bản đồ (không đè bản đồ): 3 số + bảng theo nhóm sản phẩm ── */
   var RV=null;
   function rvH(){ var h=RV && !RV.hidden ? RV.offsetHeight : 0; document.documentElement.style.setProperty("--rvh", h+"px"); }
+  function c64split(t){ t=String(t); var i=t.lastIndexOf(" "); return i>0 ? '<b>'+t.slice(0,i)+'</b><small>'+t.slice(i+1)+'</small>' : '<b>'+t+'</b>'; }
+  function c64(x, ks, place){
+    var T=[["w","Chắc chắn",x.won],["b","Đang dự thầu",x.bid],["e","Kỳ vọng",x.exp],["n","Chưa cập nhật",x.no]], tot=x.won+x.bid+x.exp+x.no||0;
+    var chs=[["thau","Kênh thầu"],["tn","Tư nhân"],["all","Tất cả"]], op=!!S.c64g;
+    var h='<div class="c64s"><div class="c64l">Doanh số ước tính '+fyLbl()+'<span>'+esc(place)+'</span></div>'+
+      '<div class="c64n">'+c64split(vnd(x.won||0))+'</div><div class="c64c">chắc chắn'+(x.nw?' · trúng mới '+fyLbl()+' <em>'+vnd(x.nw)+'</em>':'')+'</div>'+
+      (tot?'<div class="c64k">'+T.map(function(c){ return c[2]?'<i class="'+c[0]+'" style="flex:'+c[2]+'"></i>':''; }).join("")+'</div>':'')+
+      '<div class="c64r">'+T.map(function(c){ return '<div><i class="'+c[0]+'"></i><span>'+c[1]+'</span><b>'+(c[2]?vnd(c[2]):'—')+'</b></div>'; }).join("")+'</div>'+
+      '<div class="seg c64ch">'+chs.map(function(c){ return '<button type="button" data-rv-ch="'+c[0]+'" class="'+(S.ch===c[0]?"on":"")+'">'+c[1]+'</button>'; }).join("")+'</div>'+
+      (ks.length?'<button type="button" class="c64t" data-c64g="1">Theo nhóm sản phẩm '+(op?'▴':'▾')+'</button>':'')+
+      (op?'<div class="c64g">'+ks.map(function(k){ var y=x.k[k], t=y.won+y.bid+y.exp+y.no||1;
+        return '<div><span>'+esc(KN[k][0])+'</span><b>'+vnd(y.won+y.bid+y.exp+y.no)+'</b><p class="c64k">'+T.map(function(c,i){ var v=[y.won,y.bid,y.exp,y.no][i]; return v?'<i class="'+c[0]+'" style="flex:'+v+'" title="'+c[1]+' '+vnd(v)+'"></i>':''; }).join("")+'</p></div>'; }).join("")+'</div>':'')+
+      '</div>';
+    var cv=(typeof COV!=="undefined") ? COV.get() : null;
+    if(cv && cv.kind==="sh"){
+      var it=cv.it.filter(function(y){ return !y.ex && y.b>0; });
+      if(it.length){
+        h+='<div class="c64s"><div class="c64l">Thị phần MANI<span>theo số lượng trúng</span></div><div class="c64sh">'+it.slice(0,2).map(function(y){ var p=Math.round(y.a/y.b*100);
+          return '<button type="button" data-v43g="'+y.g+'" title="'+esc(y.t)+'"><div class="c64n"><b>'+p+'%</b></div><p class="sb"><i style="width:'+p+'%"></i></p><span>'+esc(y.nm)+'</span><small>'+nfmt(y.a)+' / '+nfmt(y.b)+' '+esc(y.u)+'</small></button>'; }).join("")+'</div>'+
+          (it.length>2?'<div class="c64r c64m">'+it.slice(2).map(function(y){ return '<div data-v43g="'+y.g+'" role="button" tabindex="0"><span>'+esc(y.nm)+'</span><b>'+Math.round(y.a/y.b*100)+'%</b></div>'; }).join("")+'</div>':'')+'</div>';
+      }
+    } else if(cv && cv.it && cv.it.length){
+      h+='<div class="c64s"><div class="c64l">'+esc(cv.h)+'<span>'+esc(cv.sub||"")+'</span></div><div class="c64sh">'+cv.it.slice(0,2).map(function(y){ var p=y.b?Math.round(y.a/y.b*100):0;
+        return '<div title="'+esc(y.t||"")+'"><div class="c64n"><b>'+nfmt(y.a)+'</b><small>/ '+nfmt(y.b)+'</small></div><p class="sb"><i style="width:'+p+'%"></i></p><span>'+esc(y.l||y.sh||"")+'</span><small>'+p+'%</small></div>'; }).join("")+'</div></div>';
+    }
+    document.body.classList.toggle("v64sh", !!cv);
+    return h;
+  }
   function rv(){
     RV=RV||document.getElementById("rvbar"); if(!RV) return;
     var on=!!FU.auth() && F.view!=="act" && F.view!=="pk";
@@ -2984,9 +3012,14 @@ var FA=(function(){
     var chs=[["thau","Kênh thầu"],["tn","Tư nhân"],["all","Tất cả"]];
     var html='<div class="rvh"><b>Doanh số ước tính '+fyLbl()+'</b><span>'+esc(fyRange())+' · '+esc(place)+'</span><button type="button" class="lnk rvx" data-rv="min" title="Thu gọn thành 1 dòng">Thu gọn ▴</button>'+
       '<div class="seg rvch" role="tablist">'+chs.map(function(c){ return '<button type="button" data-rv-ch="'+c[0]+'" class="'+(S.ch===c[0]?"on":"")+'">'+c[1]+'</button>'; }).join("")+'</div></div>';
+    if(!S.loaded && !mob){ RV.classList.add("c64"); RV.classList.remove("rvmin"); RV.innerHTML='<div class="c64s"><div class="c64l">Doanh số ước tính '+fyLbl()+'<span>'+esc(place)+'</span></div><div class="c64c">'+(S.loading?'Đang đọc doanh số…':(S.err?esc(S.err):''))+'</div></div>'; rvH(); return; }
     if(!S.loaded){ RV.innerHTML=html+'<div class="rvf">'+(S.loading?'Đang đọc doanh số…':(S.err?'<span class="er">'+esc(S.err)+'</span>':''))+'</div>'; rvH(); return; }
     var x=split(L), ks=Object.keys(KN).filter(function(k){ var y=x.k[k]; return y && (y.won||y.bid||y.exp||y.no); });
     var cell=function(v){ return v ? vnd(v) : '<span class="z">—</span>'; };
+    /* v64b (13/12/2026, người dùng: "giống các tab khác của Tender Result, không liệt kê ô hàng ngang, số rõ, bản đồ nhỏ lại"):
+       máy tính ⇒ cột số chính bên trái (kiểu "Dung lượng thị trường / Thị phần MANI" của Tender Result) */
+    if(!mob){ RV.classList.remove("rvmin"); RV.classList.add("c64"); RV.innerHTML=c64(x, ks, place); rvH(); return; }
+    RV.classList.remove("c64");
     /* v53 (05/12/2026, người dùng: khung doanh số làm bản đồ thấp đi): mặc định 1 dòng số tổng, bấm ▾ mới mở bảng (nhớ tm_rv_min) */
     var rmin = S.rvMin==null ? (function(){ try{ return localStorage.getItem("tm_rv_min")!=="0"; }catch(_){ return true; } })() : S.rvMin;
     if(rmin){
@@ -3010,6 +3043,7 @@ var FA=(function(){
     RV.innerHTML=html; rvH();
   }
   document.addEventListener("click",function(e){
+    var g=e.target.closest("#rvbar [data-c64g]"); if(g){ S.c64g=!S.c64g; rv(); return; }
     var b=e.target.closest("#rvbar [data-rv-ch], #rvbar [data-rv]"); if(!b) return;
     if(b.dataset.rvCh){ S.ch=b.dataset.rvCh; lsSet("tm_fa_ch",S.ch); rv(); if(selH) renderSide(); return; }
     if(b.dataset.rv==="min"){ var cur0 = S.rvMin==null ? (function(){ try{ return localStorage.getItem("tm_rv_min")!=="0"; }catch(_){ return true; } })() : S.rvMin;

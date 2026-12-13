@@ -2978,7 +2978,7 @@ var FA=(function(){
     RV=RV||document.getElementById("rvbar"); if(!RV) return;
     var on=!!FU.auth() && F.view!=="act" && F.view!=="pk";
     RV.hidden=!on; document.body.classList.toggle("rvon", on);
-    if(!on){ rvH(); return; }
+    if(!on){ document.body.classList.remove("v64sh"); rvH(); return; }
     var mob=MQ.matches, open=S.rvOpen==null ? !mob : S.rvOpen;
     var L=S.loaded ? scoped() : [], s=sum(L), place = sel>=0 ? NEW[sel][0] : (SCOPE.pic() ? "địa bàn "+SCOPE.pic() : "toàn quốc");
     var chs=[["thau","Kênh thầu"],["tn","Tư nhân"],["all","Tất cả"]];
@@ -2991,11 +2991,17 @@ var FA=(function(){
     var rmin = S.rvMin==null ? (function(){ try{ return localStorage.getItem("tm_rv_min")!=="0"; }catch(_){ return true; } })() : S.rvMin;
     if(rmin){
       RV.classList.add("rvmin");
-      RV.innerHTML='<button type="button" class="rvl" data-rv="min" title="Mở bảng doanh số theo nhóm sản phẩm"><b>Doanh số ước tính '+fyLbl()+'</b><span class="pl">'+esc(place)+'</span>'+
-        [["w","Chắc chắn",x.won],["b","Đang dự thầu",x.bid],["e","Kỳ vọng",x.exp],["n","Chưa cập nhật",x.no]].map(function(c){ return '<span class="c '+c[0]+'"><i></i>'+c[1]+' <b>'+(c[2]?vnd(c[2]):'—')+'</b></span>'; }).join("")+'<span class="ar">▾</span></button>';
+      /* v64 (13/12/2026, người dùng: số liệu phải nổi bật, chiếm chỗ nhiều hơn bản đồ): 4 ô doanh số + ô thị phần MANI từng nhóm (thay thẻ đè trên bản đồ) */
+      var cv0=(typeof COV!=="undefined") ? COV.get() : null, shs=(cv0 && cv0.kind==="sh") ? cv0.it.filter(function(y){ return !y.ex && y.b>0; }).slice(0,3) : [];
+      document.body.classList.toggle("v64sh", shs.length>0 && !mob);
+      RV.innerHTML='<div class="v64b"><button type="button" class="v64h" data-rv="min" title="Mở bảng doanh số theo nhóm sản phẩm"><b>Doanh số ước tính '+fyLbl()+'</b><span>'+esc(place)+'</span><span class="ar">Chi tiết ▾</span></button>'+
+        [["w","Chắc chắn",x.won,"đã trúng"],["b","Đang dự thầu",x.bid,"nếu trúng"],["e","Kỳ vọng",x.exp,"Sales cập nhật"],["n","Chưa cập nhật",x.no,"HĐ hết hạn trong FY"]].map(function(c){
+          return '<button type="button" class="v64t '+c[0]+'" data-rv="min"><span class="l">'+c[1]+'</span><b>'+(c[2]?vnd(c[2]):'—')+'</b><small>'+c[3]+'</small></button>'; }).join("")+
+        shs.map(function(y){ var p=Math.round(y.a/y.b*100);
+          return '<button type="button" class="v64t sh" data-v43g="'+y.g+'" title="'+esc(y.t)+'"><span class="l">Thị phần MANI · '+esc(y.nm.split(" ")[0])+'</span><b>'+p+'%</b><small>'+nfmt(y.a)+' / '+nfmt(y.b)+' '+esc(y.u)+'</small><i class="pb"><i style="width:'+p+'%"></i></i></button>'; }).join("")+'</div>';
       rvH(); return;
     }
-    RV.classList.remove("rvmin");
+    RV.classList.remove("rvmin"); document.body.classList.remove("v64sh");
     /* v43 (04/12/2026, người dùng duyệt ảnh mẫu): 4 tầng Chắc chắn · Đang dự thầu · Kỳ vọng · Chưa cập nhật, đủ 5 nhóm sản phẩm */
     html+='<table class="rvt"><thead><tr><th>Nhóm sản phẩm</th><th class="r w">Chắc chắn<small>đã trúng</small></th><th class="r b">Đang dự thầu<small>nếu trúng</small></th><th class="r e">Kỳ vọng<small>Sales đã cập nhật</small></th><th class="r n">Chưa cập nhật<small>HĐ hết hạn trong FY</small></th></tr></thead><tbody>'+
       (open ? ks.map(function(k){ var y=x.k[k]; return '<tr><td>'+esc(KN[k][0])+'</td><td class="r">'+cell(y.won)+'</td><td class="r">'+cell(y.bid)+'</td><td class="r">'+cell(y.exp)+'</td><td class="r nn">'+cell(y.no)+'</td></tr>'; }).join("") : '')+

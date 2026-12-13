@@ -666,8 +666,8 @@ function curSeg(hide){
 /* nút chọn nhóm (30/11/2026): hiện khi đã đăng nhập; Sales Nha khoa chưa chọn lần nào ⇒ tự chuyển sang Nha khoa 1 lần */
 /* v58 (06/12/2026, người dùng: "bỏ phần Gói thầu, giữ 3 chế độ, đặt tên khớp nội dung") — máy tính tên đủ, điện thoại tên ngắn */
 var TIPP=null;
-var VTXT={ win:"Thị trường thầu", fu:"Cơ hội đang theo dõi", act:"Hoạt động Sales", pk:"Gói thầu (từ thông báo)" };
-var VNAME={ win:'<span class="v58l">Thị trường thầu</span><span class="v58s">Thị trường</span>', fu:'<span class="v58l">Cơ hội đang theo dõi</span><span class="v58s">Cơ hội</span>',
+var VTXT={ win:"Bản đồ thị trường", fu:"Cơ hội Sales cập nhật", act:"Hoạt động Sales", pk:"Gói thầu (từ thông báo)" };
+var VNAME={ win:'<span class="v58l">Bản đồ thị trường</span><span class="v58s">Bản đồ</span>', fu:'<span class="v58l">Cơ hội Sales cập nhật</span><span class="v58s">Cơ hội</span>',
   act:'<span class="v58l">Hoạt động Sales</span><span class="v58s">Hoạt động</span>', pk:'<span class="v58l">Gói thầu (từ thông báo)</span><span class="v58s">Gói thầu</span>' };
 function TEAMUI(){
   var el=document.getElementById("f-team"); if(!el) return;
@@ -4690,7 +4690,7 @@ var XP=(function(){
         x.save(); x.beginPath(); x.rect(0,top,W,Hh); x.clip(); x.drawImage(img,0,top,W,Math.round(r.height)); x.restore();
         x.fillStyle="#003047"; x.font="600 18px Aptos, 'Segoe UI', Arial, sans-serif"; x.fillText("Tender Map · "+(sel>=0?NEW[sel][0]:"Toàn quốc")+(selH?" · "+selH.name:""), 16, 26);
         x.fillStyle="#55667D"; x.font="13px Aptos, 'Segoe UI', Arial, sans-serif";
-        x.fillText([F.view==="fu"?"Cơ hội đang theo dõi":"Thị trường thầu", periodLabel(), srcLabel(), mLabel(), typeLabel()].concat(cmOn()?["tô màu: thị phần MANI"]:[]).join(" · ")+" · xuất "+d2(NOW), 16, 48);
+        x.fillText([F.view==="fu"?"Cơ hội Sales cập nhật":"Bản đồ thị trường", periodLabel(), srcLabel(), mLabel(), typeLabel()].concat(cmOn()?["tô màu: thị phần MANI"]:[]).join(" · ")+" · xuất "+d2(NOW), 16, 48);
         var lx=W-16; if(F.view!=="fu"){ var items=cmOn() ? [["MANI 0%",SH_O],["MANI ≥ 40%",SH_M]] : [["KQTT thị trường",NPP.KQTT.color],["Cả 2 NPP",BOTH],["iCare",NPP.ICARE.color],["Hùng Vĩ",NPP.HUNGVI.color]];
           x.font="12px Aptos, 'Segoe UI', Arial, sans-serif"; items.forEach(function(it){ var w=x.measureText(it[0]).width; lx-=w; x.fillStyle="#55667D"; x.fillText(it[0], lx, 26); lx-=16; x.fillStyle=it[1]; x.fillRect(lx, 16, 11, 11); lx-=14; }); }
         x.strokeStyle="#E6EAEF"; x.beginPath(); x.moveTo(0,top-.5); x.lineTo(W,top-.5); x.stroke();
@@ -4715,7 +4715,7 @@ var TOUR=(function(){
       mob ? null : {el:"#va-per", t:"Kỳ và chỉ số", x:"Mặc định là kỳ hiện tại (FY"+FY_NOW+"); bấm để xem theo tuần, tháng, quý hoặc kỳ trước (‹ › chuyển nhanh). Giá trị / Số lượng và VND / USD ở ngay cạnh."},
       {el:"#f-more", t:"Bộ lọc", x: mob ? "Nhóm (Ngoại & Nhãn khoa · Nha khoa), kỳ FY / quý, Giá trị / Số lượng, nguồn, hãng, loại sản phẩm và tô màu theo thị phần MANI đều ở đây."
         : "Nguồn (Hùng Vĩ · iCare · KQTT thị trường), hãng, loại sản phẩm, gói trúng / mọi gói, tô màu theo thị phần MANI. Bộ lọc đang bật hiện thành nhãn dưới thanh này — bấm × để bỏ."},
-      {el:"#f-view", t:"3 chế độ xem", x:"Thị trường thầu (gói trúng, thị phần MANI, ưu tiên tiếp cận"+(DENT?", nhà thầu":"")+") · Cơ hội đang theo dõi (công lập theo giai đoạn thầu, tư nhân theo hợp đồng mua sắm) · Hoạt động Sales (lượt chăm sóc khách hàng từ CRM)."},
+      {el:"#f-view", t:"3 chế độ xem", x:"Bản đồ thị trường (gói trúng, thị phần MANI, ưu tiên tiếp cận"+(DENT?", nhà thầu":"")+") · Cơ hội Sales cập nhật (công lập theo giai đoạn thầu, tư nhân theo hợp đồng mua sắm) · Hoạt động Sales (lượt chăm sóc khách hàng từ CRM)."},
       FU.auth() ? {el:"#news", t:"Mới cập nhật", x:"Chuông có số = kết quả thầu mới (file Hùng Vĩ, iCare, KQTT toàn quốc đối chiếu mỗi giờ) và gói bạn đang theo dõi vừa có kết quả. Bấm để xem theo ngày, mở cơ sở, ghi kết quả."} : null,
       mob ? null : {el:"#f-pic", t:"Địa bàn", x: SCOPE.locked() ? "Bạn đang xem địa bàn phụ trách của mình ("+SCOPE.place()+"): bản đồ, gói thầu, theo dõi và hoạt động chỉ trong địa bàn này." : "Cả nhóm · Viet Ha (miền Bắc → Đà Nẵng cũ) · Khang (Quảng Nam cũ → miền Nam): chọn 1 PIC để chỉ xem địa bàn và hoạt động của PIC đó."},
       {el:".side", t:"Bảng chi tiết", x: mob ? "Kéo thanh trên cùng của bảng lên / xuống (hoặc bấm vào) để xem thêm: sản phẩm trúng, bệnh viện dẫn đầu, hợp đồng sắp hết hạn."
@@ -4837,7 +4837,18 @@ if(F.view==="fu" || FU.auth()) FU.ensure();
 if(F.view==="act" || FU.auth()) ACT.ensure();
 FA.ensure();
 if(FU.auth()) NEWS.load(); NEWS.badge();
-load().then(function(){
+/* mở 1 tỉnh / bệnh viện theo tên (neo URL hoặc lệnh của Tender Result khi nhúng) — tên bệnh viện không khớp ⇒ mở tỉnh + điền ô tìm */
+function tmOpenName(pv, hn){
+  if(!pv || !(nk(pv) in NEWIDX)){ if(hn){ var q=document.getElementById("qs"); if(q){ q.value=hn; q.dispatchEvent(new Event("input",{bubbles:true})); q.focus(); } } return false; }
+  var i=NEWIDX[nk(pv)], k=nk(hn||""), hh=k&&HOSP.filter(function(x){ return x.ni===i && nk(x.name)===k; })[0];
+  if(!hh && k){ var ff=(FBYP[i]||[]).filter(function(x){ return nk(x.name)===k; })[0]; if(ff) hh=hospOf(ff); }
+  if(!hh && k.length>=6){ hh=HOSP.filter(function(x){ var a=nk(x.name); return x.ni===i && (a.indexOf(k)>=0 || k.indexOf(a)>=0); })[0]; }
+  if(hh) selectHosp(hh,"push"); else { selectProv(i,"push"); if(hn){ var q2=document.getElementById("qs"); if(q2){ q2.value=hn; q2.dispatchEvent(new Event("input",{bubbles:true})); } } }
+  return true;
+}
+var TMLP=load();
+window.addEventListener("message",function(e){ if(e.origin!==location.origin) return; var d=e.data||{}; if(d.tm==="open") TMLP.then(function(){ tmOpenName(d.prov||"", d.hosp||""); }); });
+TMLP.then(function(){
   var hp=decodeURIComponent(location.hash.slice(1)).split("/"), h=hp[0], nwq=false;
   try{ nwq=new URLSearchParams(location.search).get("new")==="1" || new URLSearchParams(location.search).get("nt")==="1";   /* ?nt=1 = bấm thông báo đẩy nhiều tin */ }catch(_){}
   if(h && nk(h) in NEWIDX){

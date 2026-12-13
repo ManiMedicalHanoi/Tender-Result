@@ -42,3 +42,9 @@ App phân tích thị trường thầu của MMH, bốn màn hình: **Thị trư
 - Thị trường sản phẩm: thước đo **Giá MMH** (USD, = SL × giá bán trung bình MMH → NPP, tính trong gói dữ liệu, bảng giá không có trong kho này) + mục **Theo giá MMH bán NPP**: dung lượng thị trường và thị phần MANI.
 - Chọn sản phẩm có **Tất cả nha khoa · Tất cả nhãn khoa · Tất cả** (chỉ các nhóm hàng MMH; chỉ ở tab này — sang tab khác tự về một nhóm cùng chuyên khoa). Xem Tất cả: cơ cấu theo nhóm sản phẩm (bấm để mở nhóm), không có Số lượng / Phân khúc giá (khác đơn vị).
 - Mọi nhóm có ảnh (trâm bít: ảnh catalogue MANI; nhóm liên quan: ảnh minh hoạ, ở `mmh-backend ▸ tools/kqtt/thumbs.json`).
+
+## 13/12/2026 — v19 (người dùng yêu cầu)
+- **Tender Map là 1 trang của Tender Result** (thứ tự: Thị trường sản phẩm · Tender Map · Hợp đồng · Tiến độ thầu · Chủ đầu tư · Nhà thầu · Đối thủ · Thông số kỹ thuật): khung nhúng `../map/?embed=1&team=surg|dent`,
+  giữ nguyên khi đổi trang (không tải lại). Liên kết "trên Tender Map" ở mọi trang (`data-tm="Tỉnh|Bệnh viện"`, `KQ_UI.tmOpen`) ⇒ chuyển trang + `postMessage {tm:'open'}` ⇒ Tender Map mở đúng tỉnh / bệnh viện
+  (tên không khớp ⇒ mở tỉnh + điền ô tìm). Trang Tender Map riêng (`map/`) vẫn dùng được.
+- **Thanh trang dạng khối nổi** (biểu tượng + tên, trang đang mở tô đậm) và dòng **đặc tính chính** của trang đang xem (`MINFO`) ngay dưới thanh trang. Trang mới ⇒ thêm vào `MODES` + `MINFO` + `MICO`.

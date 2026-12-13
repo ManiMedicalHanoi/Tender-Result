@@ -1,0 +1,24 @@
+/* Tender Map — đồng bộ giao diện với Tender Result (13/12/2026, người dùng yêu cầu: Tender Map thành 1 trang của Tender Result, màu sắc + chữ đồng bộ).
+   Lớp này nạp SAU app.css + v43.css: chỉ đổi màu nền / chữ / viền / nút về bảng màu Tender Result (kqtt/index.html ▸ :root), giữ màu dữ liệu (NPP, MANI, tiến trình). */
+:root{
+  --navy:#1F3442; --blue:#2C4A5E; --sky:#5A84A6; --lb:#D9E3EC; --pale:#E6EFF7;
+  --bg:#F4F7FA; --sf:#fff; --sf2:#F7F9FB; --line:#D9E3EC; --line2:#C9D6E2;
+  --t1:#1F3442; --t2:#4E5F6D; --t3:#5D6D7B;
+}
+body{color:#22313d}
+/* nút, ô chọn: góc vuông nhẹ như Tender Result (bỏ dạng viên thuốc) */
+.seg,.sel,.btn,.pick{border-radius:8px}
+.seg{border-color:var(--line)}
+.seg button{color:#22313d}
+.seg button.on,.vsg button.on{background:var(--navy);color:#fff;font-weight:600}
+.btn.pri,.btn.inst{background:var(--navy);border-color:var(--navy)}
+.btn.pri:hover,.btn.inst:hover{background:var(--blue)}
+.btn:hover,.ibtn:hover{border-color:var(--sky);color:var(--navy)}
+.top{border-bottom:2px solid var(--navy)}
+.brand .bt b{letter-spacing:.06em;text-transform:uppercase;font-size:15px;color:var(--navy)}
+
+/* ── nhúng trong Tender Result (?embed=1): bỏ logo, nút cài app, link sang Tender Result — trang cha đã có ── */
+html.tm-embed .brand,html.tm-embed #install,html.tm-embed #trlink{display:none!important}
+html.tm-embed .top{border-bottom:1px solid var(--line);padding-top:8px;padding-bottom:8px}
+html.tm-embed body{background:#fff}
+@media (max-width:820px){html.tm-embed .qs{flex:1 1 160px;min-width:150px}}

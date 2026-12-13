@@ -395,6 +395,15 @@ Quần đảo Hoàng Sa (Đà Nẵng) và Trường Sa (Khánh Hòa) vẽ bằng
 - `tr.css`: màu chữ / viền / nút theo bảng màu Tender Result (navy #1F3442, viền #D9E3EC, nút góc 8px, nút đang chọn tô đậm); màu dữ liệu (NPP, vàng mật ong MANI, tiến trình) giữ nguyên.
 - Tên chế độ: **Bản đồ thị trường** · **Cơ hội Sales cập nhật** · Hoạt động Sales (điện thoại: Bản đồ · Cơ hội · Hoạt động).
 
+## Cập nhật 13/12/2026 — v64: cùng kiểu trình bày các tab khác của Tender Result, bản đồ thu nhỏ (người dùng yêu cầu)
+
+- Máy tính: 3 cột như Tender Result ▸ Thị trường sản phẩm, không khung thẻ, kẻ dọc mảnh — trái: số chính (`c64()` trong `rv()`: Doanh số ước tính 4 tầng —
+  số lớn 40 px, thanh tỉ lệ, 4 dòng số, kênh, "Theo nhóm sản phẩm" mở danh sách nhóm; Thị phần MANI dao · chỉ khâu (số 34 px + thanh); chế độ Cơ hội: Đang theo dõi ở đâu) · giữa: nội dung · phải: bản đồ (~27%).
+  Thẻ đè trên bản đồ (`#fabox`) ẩn khi cột trái đã có số (`body.v64sh`). Chế độ không có cột số (Hoạt động, Gói thầu): nội dung + bản đồ.
+- Tiêu đề mục chữ hoa xanh thép 12 px, ô số kiểu ô của tab Nhà thầu, không chữ giải thích dưới ô; Mới cập nhật: 4 ô số Tất cả · MANI trúng · Hãng khác / trượt · NPP dự thầu (bấm để lọc).
+- Điện thoại: giữ bản đồ + bảng trượt; khung số 1 hàng cuộn ngang.
+- CSS cuối `tr.css` (khối v64); `tools/map_test.js` đọc số ở `.c64r` thay bảng cũ.
+
 ## Cập nhật 13/12/2026 — v63: thẻ "Thông báo của bạn" gọn theo gói thầu (người dùng yêu cầu)
 - Mỗi thẻ: nhãn loại + giờ · tiêu đề (bỏ tiền tố "Thông tin thầu MANI:") · nội dung gom theo GÓI (bệnh viện + số TBMT, bấm tên bệnh viện ⇒ mở trên bản đồ)
   ⇒ mỗi NPP 1 dòng: Trúng / Không trúng / Đang dự thầu · n phần + danh sách tên phần (≤ 4). Dòng "Trúng thầu MANI" / "Mời thầu" gom theo bệnh viện; thông báo khác ≤ 3 dòng + "Xem thêm".

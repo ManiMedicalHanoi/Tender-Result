@@ -295,7 +295,7 @@ function START(DT) {
     $$('#provs button[data-k]').forEach(b => { b.onclick = () => { ST.prov = ST.prov === b.dataset.k ? '' : b.dataset.k; render(); }; hov(b, () => card(b.dataset.k)); });
     $('#tmln').innerHTML = ST.prov ? `<a href="https://manimedicalhanoi.github.io/Tender-Result/map/" target="_blank" rel="noopener">Mở Tender Map tại ${esc(ST.prov)}</a>` : ``; }
   /* dòng mặt hàng: SL · thời hạn hợp đồng · nhu cầu / tháng · đơn giá trúng (% so giá kế hoạch) · nhà thầu trúng */
-  let PKI = null; const pkOf = ki => { if (!PKI) PKI = new Map((typeof PK !== 'undefined' ? PK : []).map(p => [p.ki, p])); return PKI.get(ki); };
+  let PKI = null; const pkOf = ki => { if (!PKI) { PKI = new Map(); for (const p of (typeof PK !== 'undefined' ? PK : [])) { const o = PKI.get(p.ki); if (!o || p.st > o.st || (p.st === o.st && p.win && !o.win)) PKI.set(p.ki, p); } } return PKI.get(ki); };
   const DL = DT.dl || {}, wds = s => new Set(fo(s).split(/[^a-z0-9]+/).filter(w => w.length >= 3));
   function planOf(r) { const L = DL[r.ki];
     if (L && r.p > 0) { const A = wds(r.nm); let best = null, bs = 0;
@@ -308,7 +308,7 @@ function START(DT) {
   const perM = r => r.q / (r.dur || 12);
   const itCells = r => { const u = GR[r.gi].unit;
     return `<td class="r" data-l="Số lượng">${N(r.q)}<div class="s2">${esc(durTxt(r))}</div><div class="s2">≈ ${perM(r) >= 10 ? N(perM(r)) : nf1.format(perM(r))} ${esc(u)}/tháng</div></td>`
-      + `<td class="r" data-l="Đơn giá trúng">${r.p ? N(r.p) : '–'}${pctTxt(planOf(r))}${r.v ? `<div class="s2">tổng ${fmtV(r.v)}</div>` : ''}</td>`
+      + `<td class="r" data-l="Đơn giá trúng">${r.p ? N(r.p) : r.v && r.q ? N(Math.round(r.v / r.q)) : '–'}${pctTxt(planOf(r))}${r.v ? `<div class="s2">tổng ${fmtV(r.v)}</div>` : ''}</td>`
       + `<td data-l="Nhà thầu trúng" class="${r.wn ? 'nppc' : ''}">${ntA(r.w)}${r.via ? `<div class="s2">hàng của ${esc(r.via)}</div>` : r.wn ? '<div class="s2">NPP của MMH</div>' : ''}</td>`; };
   const itHead = `<th class="r">Số lượng</th><th class="r">Đơn giá trúng</th><th>Nhà thầu trúng</th>`;
   function mkDrawer(a, ttl) { let by = 'time', q = '';

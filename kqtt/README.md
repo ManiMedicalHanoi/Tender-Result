@@ -31,3 +31,9 @@ App phân tích thị trường thầu của MMH, bốn màn hình: **Thị trư
 - Nút **Tính theo: Cả hợp đồng · Trung bình 1 năm** ở tab Nhà thầu (mặc định Cả hợp đồng) và Chủ đầu tư (mặc định Trung bình 1 năm): giá trị, số lượng ÷ số năm hợp đồng (`r.vy` / `r.qy`; hợp đồng dưới 12 tháng hoặc chưa rõ thời hạn giữ nguyên), có ghi "n trên m gói đã rõ thời hạn hợp đồng".
 - Tab Chủ đầu tư (spec.js) lấy thời hạn theo số TBMT từ gói kết quả thầu: `KQ_UI.durOf(số TBMT)`.
 - Thời hạn hợp đồng do bot đọc dần trên trang gói muasamcong (mmh-backend ▸ tender-info `MMH_WatchDur.gs`), ghi tab "Hiệu lực hợp đồng" của file Thị trường thầu · MMH.
+
+## 13/12/2026 (lượt 5 — app.js v17, spec.js v4, sw v18)
+- Danh sách mặt hàng trúng thầu (hộp chi tiết gói, danh sách hàng hóa, hồ sơ nhà thầu): số lượng · thời hạn hợp đồng (chưa rõ ⇒ tạm tính 12 tháng) · nhu cầu / tháng · đơn giá trúng + % so giá kế hoạch (dòng HSMT / QĐ KHLCNT cùng tên mặt hàng; không có ⇒ % giá trúng gói so giá gói) · tổng · nhà thầu trúng. Điện thoại: mỗi mặt hàng 1 thẻ.
+- Gói chưa có kết quả: "Hàng nhóm MMH trong hồ sơ mời thầu" (gói dữ liệu `dl`, máy chủ tender-info `botMarket op=docl`) hoặc "Hàng nhóm MMH chủ đầu tư đã mua" (gói gần nhất từng nhóm). Dòng "Hàng MANI đã trúng" ghi rõ nhóm sản phẩm, SL, ngày trúng, hợp đồng đến tháng nào.
+- Nhà phân phối, đại lý của MMH tô vàng (xếp hạng, bảng nhà thầu); dòng đang chọn tô xanh nhạt. Hồ sơ nhà thầu: ô số ghi thứ hạng; "Gói gần nhất" chọn xem gói khác (‹ › / danh sách).
+- Quay lại: nút Quay lại của điện thoại / trình duyệt lùi đúng từng bước (khung chi tiết ⇒ hồ sơ ⇒ danh sách ⇒ tab trước); điện thoại có nút nổi "‹ Danh sách" khi đang xem hồ sơ.

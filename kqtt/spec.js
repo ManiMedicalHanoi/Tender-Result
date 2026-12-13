@@ -56,8 +56,8 @@ function draw(mode){const g=UI.g();if(g!==ST.g){ST.g=g;ST.sel=new Set();ST.cf=ST
   const key=ST.view+ST.sv,L0=$('#L'),sl=L0&&L0.dataset.k===key?L0.scrollTop:0,sy=scrollY;
   (ST.view==='sp'?(ST.sv==='b'?spBrand:spMx):cdt)();
   const L=$('#L');if(L){L.dataset.k=key;L.scrollTop=sl}
-  $$('.bk2').forEach(b=>b.onclick=()=>scrollTo({top:0,behavior:'smooth'}));
-  if(ST.jump){ST.jump=0;const R=$('#R');if(innerWidth<1160&&R)R.scrollIntoView({block:'start'});else if(R)R.scrollTop=0}else scrollTo(0,sy)}
+  $$('.bk2').forEach(b=>b.onclick=()=>UI.toList?UI.toList():scrollTo({top:0,behavior:'smooth'}));
+  if(ST.jump){ST.jump=0;const R=$('#R');if(innerWidth<1160&&R){if(UI.jump)UI.jump(R,sy);else R.scrollIntoView({block:'start'})}else{if(R)R.scrollTop=0;scrollTo(0,sy)}}else scrollTo(0,sy)}
 const goBrand=b=>{ST.view='sp';ST.sv='b';ST.bf=b;ST.q='';ST.jump=1;render()};
 const goHosp=h=>{ST.view='cdt';ST.hs=h;ST.q='';ST.reg=ST.prov=ST.grp=ST.opp='';ST.jump=1;render()};
 const BK='<div><button class="tl bk2">‹ Danh sách</button></div>';

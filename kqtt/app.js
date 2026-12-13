@@ -305,9 +305,9 @@ function START(DT) {
     return null; }
   const pctTxt = o => o ? `<div class="s2 ${o.x >= .5 ? 'dn' : ''}">${o.x >= .5 ? '−' + nf1.format(o.x) + '%' : o.x <= -.5 ? '+' + nf1.format(-o.x) + '%' : 'bằng'} ${o.it ? 'so giá kế hoạch' : 'so giá gói'}</div>` : '';
   const durTxt = r => r.dur ? r.dur + ' tháng' : 'tạm tính 12 tháng';
-  const perM = r => r.q / (r.dur || 12);
+  const perM = r => r.q / (r.dur || 12); const mRound = x => x > 0 ? Math.max(1, Math.round(x)) : 0;
   const itCells = r => { const u = GR[r.gi].unit;
-    return `<td class="r" data-l="Số lượng">${N(r.q)}<div class="s2">${esc(durTxt(r))}</div><div class="s2">≈ ${perM(r) >= 10 ? N(perM(r)) : nf1.format(perM(r))} ${esc(u)}/tháng</div></td>`
+    return `<td class="r" data-l="Số lượng">${N(r.q)}<div class="s2">${esc(durTxt(r))}</div><div class="s2">≈ ${N(mRound(perM(r)))} ${esc(u)}/tháng</div></td>`
       + `<td class="r" data-l="Đơn giá trúng">${r.p ? N(r.p) : r.v && r.q ? N(Math.round(r.v / r.q)) : '–'}${pctTxt(planOf(r))}${r.v ? `<div class="s2">tổng ${fmtV(r.v)}</div>` : ''}</td>`
       + `<td data-l="Nhà thầu trúng" class="${r.wn ? 'nppc' : ''}">${ntA(r.w)}${r.via ? `<div class="s2">hàng của ${esc(r.via)}</div>` : r.wn ? '<div class="s2">NPP của MMH</div>' : ''}</td>`; };
   const itHead = `<th class="r">Số lượng</th><th class="r">Đơn giá trúng</th><th>Nhà thầu trúng</th>`;
@@ -485,7 +485,7 @@ function START(DT) {
       rows.push({ g: GR[GIX.get(g)], d: o.d, k: rs[0].k, q, v, dur, b: [...bm].sort((x, y) => y[1] - x[1]).map(x => x[0]), w: [...wm].sort((x, y) => y[1] - x[1])[0][0], wn: rs.some(r => r.wn), mani: rs.some(r => r.mani), n: rs.length }); }
     rows.sort((x, y) => y.v - x.v);
     return `<h4 class="dh">Hàng nhóm MMH chủ đầu tư đã mua<small>gói gần nhất từng nhóm</small></h4><table class="itm"><thead><tr><th>Nhóm sản phẩm</th><th class="r">Số lượng</th><th class="r">Đơn giá TB</th><th>Nhà thầu trúng</th></tr></thead><tbody>`
-      + rows.map(o => `<tr><td class="w2">${esc(o.g.name)}<div class="s2"><span class="${o.mani ? 'mn' : ''}">${esc(o.b.slice(0, 3).join(', '))}</span> · ${N(o.n)} mặt hàng · ${dmy(o.d)} · ${esc(o.k)}</div></td><td class="r" data-l="Số lượng">${N(o.q)}<div class="s2">${o.dur ? o.dur + ' tháng' : 'tạm tính 12 tháng'}</div><div class="s2">≈ ${N(o.q / (o.dur || 12))} ${esc(o.g.unit)}/tháng</div></td><td class="r" data-l="Đơn giá TB">${o.q ? N(o.v / o.q) : '–'}<div class="s2">tổng ${fmtV(o.v)}</div></td><td data-l="Nhà thầu trúng" class="${o.wn ? 'nppc' : ''}">${ntA(o.w)}</td></tr>`).join('') + '</tbody></table>'; }
+      + rows.map(o => `<tr><td class="w2">${esc(o.g.name)}<div class="s2"><span class="${o.mani ? 'mn' : ''}">${esc(o.b.slice(0, 3).join(', '))}</span> · ${N(o.n)} mặt hàng · ${dmy(o.d)} · ${esc(o.k)}</div></td><td class="r" data-l="Số lượng">${N(o.q)}<div class="s2">${o.dur ? o.dur + ' tháng' : 'tạm tính 12 tháng'}</div><div class="s2">≈ ${N(mRound(o.q / (o.dur || 12)))} ${esc(o.g.unit)}/tháng</div></td><td class="r" data-l="Đơn giá TB">${o.q ? N(o.v / o.q) : '–'}<div class="s2">tổng ${fmtV(o.v)}</div></td><td data-l="Nhà thầu trúng" class="${o.wn ? 'nppc' : ''}">${ntA(o.w)}</td></tr>`).join('') + '</tbody></table>'; }
   /* hàng MANI chủ đầu tư đang dùng (hợp đồng còn hiệu lực) / đã từng mua — theo nhóm sản phẩm */
   function maniAt(p) { const sb = spOf(p), live = new Map(), ever = new Map();
     for (const c of CON) { if (c.r.hi !== p.hi || (sb.length && !sb.includes(c.r.sp))) continue; const g = GR[c.r.gi], k = g.name;

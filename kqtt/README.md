@@ -84,3 +84,9 @@ App phân tích thị trường thầu của MMH, bốn màn hình: **Thị trư
 - Tab Thông số kỹ thuật có thêm nhóm **Ghim da**: 16 tiêu chí MANI Manipler AZ / DSX / S-2 (số ghim, kích thước ghim sau khi bấm, đường kính dây, thép 316L, MRI, chống kẹt ghim, tầm nhìn, lực bóp, kích thước, góc bấm, đầu xoay, tiệt trùng, đóng gói, hạn dùng, kìm tháo ghim) + xuất xứ, chứng nhận; nguồn MANI = MMH Library.
 - 16 hãng đã trúng thầu ghim da 2024–2026 (Covidien, Teleflex, Meril, Healthium, Sunmedix, Ningbo Advan, Lookmed, Coopwin, Sinolinks…): thông số đọc trên trang hãng / GUDID / PMDA / EUDAMED, mọi link đã được máy mở và đối chiếu. Integra / Codman là kẹp cầm máu da đầu ⇒ không tính vào nhóm này.
 - Bảng so sánh: cột "Hãng không đáp ứng" xuống dòng, không còn đè chữ sang cột bên.
+
+### v30 (14/12/2026) — logo hãng
+Danh sách hãng (Đối thủ, Thị trường, Thông số kỹ thuật) và ảnh đại diện đầu hồ sơ hãng hiện **logo chính thức** — biểu tượng lấy từ trang chủ website của chính hãng
+(`kqtt/logo/*.png` 64 px + `logo/index.json` = tệp + URL nguồn; rê chuột thấy tên miền nguồn). 63 hãng; hãng chưa có website / logo trang chủ không phải của chính hãng
+(3M ⇒ Solventum, Covidien ⇒ Medtronic, Nexcomp ⇒ Meta Biomed) giữ chấm màu / chữ cái đầu. Nhà thầu (công ty Việt Nam) chưa có logo — dữ liệu không có website nhà thầu.
+Gắn bằng `core.js` (MutationObserver: phần tử có `data-b` / `data-k` + `i.dot`). Thêm logo: đặt PNG vào `kqtt/logo/`, thêm dòng vào `index.json` kèm nguồn.

@@ -140,3 +140,24 @@ function boot() { document.querySelector('.app').hidden = false; tools(); renew(
 if (LIVE && 'serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 document.addEventListener('DOMContentLoaded', () => { if (session()) boot(); else gate(); });
 })();
+/* v30 (14/12/2026, người dùng): logo hãng ở danh sách hãng (Đối thủ, Thị trường, Thông số kỹ thuật…).
+   Logo = biểu tượng lấy từ TRANG CHỦ CHÍNH THỨC của hãng (kqtt/logo/index.json: tệp + nguồn); hãng chưa có logo giữ chấm màu. */
+(function () {
+  let L = null;
+  const fix = root => {
+    if (!L) return;
+    root.querySelectorAll('[data-b],[data-k]').forEach(el => {
+      if (el.dataset.lg) return; const k = el.dataset.b || el.dataset.k, o = L[k]; if (!o) return;
+      const d = el.querySelector('i.dot'); if (!d) return; el.dataset.lg = '1';
+      const im = document.createElement('img'); im.className = 'lg'; im.src = 'logo/' + o.f; im.alt = ''; im.loading = 'lazy'; im.title = k + ' · logo từ ' + o.src.replace(/^https?:\/\/(www\.)?/, '').split('/')[0];
+      im.onerror = () => { im.remove(); d.hidden = false; }; d.hidden = true; d.after(im);
+    });
+    root.querySelectorAll('span[style*="width:52px;height:52px;border-radius:50%"]').forEach(av => {   /* ảnh đại diện đầu hồ sơ hãng */
+      const nm = av.nextElementSibling && av.nextElementSibling.firstElementChild, k = nm ? nm.textContent.trim() : '', o = L[k];
+      if (!o || av.dataset.lg === k) return; av.dataset.lg = k;
+      av.innerHTML = '<img alt="" src="logo/' + o.f + '" style="width:40px;height:40px;object-fit:contain">'; av.style.background = '#fff'; av.style.border = '1px solid var(--line, #E6EAEF)'; av.title = k + ' · logo từ ' + o.src.replace(/^https?:\/\/(www\.)?/, '').split('/')[0];
+    });
+  };
+  fetch('logo/index.json').then(r => r.ok ? r.json() : null).then(j => { if (!j) return; L = j; fix(document);
+    new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) fix(n.parentNode || n); }).observe(document.body, { childList: true, subtree: true }); }).catch(() => {});
+})();

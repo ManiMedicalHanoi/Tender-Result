@@ -66,3 +66,8 @@ App phân tích thị trường thầu của MMH, bốn màn hình: **Thị trư
 - Mọi link nguồn của kho thông số được máy mở thật (vượt trang xác nhận nhân viên y tế), lưu chữ trang, đối chiếu với nội dung thông số. Gói dữ liệu ts có `ck` từng thông số:
   v đã thấy nội dung trên trang · g trang cần xác nhận nhân viên y tế (kèm ảnh chụp `D.shots[sh]`, nút "Ảnh trang nguồn") · w mở được nhưng nội dung trong ảnh / PDF quét, chưa đối chiếu tự động
   · b trang chặn máy truy cập · x link chết / nguồn không phải link ⇒ hạ về "Chưa xác minh" (không còn tính Đáp ứng / Không đáp ứng) · l tài liệu MMH Library (MANI).
+
+## v26 (14/12/2026, người dùng góp ý)
+- Chi tiết gói (Tiến độ thầu, Nhà thầu ▸ Gói gần đây): khung ý chính theo ĐÚNG bước (kế hoạch · mời thầu: hạn đóng, mặt hàng MMH trong HSMT · mở thầu: số nhà thầu, giá thấp nhất, hạng giá NPP · kết quả: nhà thầu trúng, hàng MANI) + "Gói gần nhất của địa bàn" 1 dòng / nhóm SP (hãng ~SL/năm, giá trúng, hợp đồng đến) — bỏ bảng lịch sử dài.
+- Nhà thầu: thanh chuyên khoa · nhóm SP · hãng · địa bàn mua nhiều nhất bấm ra mặt hàng; "Gói gần đây đã tham dự" bấm ra gói.
+- Chữ: "Bệnh viện chuyển sang hãng khác so với năm trước" (thay "Địa bàn đổi hãng đứng đầu").

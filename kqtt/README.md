@@ -72,6 +72,10 @@ App phân tích thị trường thầu của MMH, bốn màn hình: **Thị trư
 - Nhà thầu: thanh chuyên khoa · nhóm SP · hãng · địa bàn mua nhiều nhất bấm ra mặt hàng; "Gói gần đây đã tham dự" bấm ra gói.
 - Chữ: "Bệnh viện chuyển sang hãng khác so với năm trước" (thay "Địa bàn đổi hãng đứng đầu").
 
+## v29 (14/12/2026) — Thông số kỹ thuật: 7 nhóm nha khoa
+
+- Tên nhóm trên màn hình Thông số kỹ thuật: Trâm tay · Trâm máy · Trám bít ống tủy · Mũi khoan · Composite · Keo dán · Tẩy trắng (`GS` trong spec.js). Dữ liệu (gói `ts`, gen 202612141216): tiêu chí theo TSKT nha khoa MANI (Catalogue 2026, rà 16/11/2026) + tờ thông tin MANI Medical Germany 11/2025; các hãng trúng thầu 2024–2026, mọi nguồn đã mở lại và đối chiếu.
+
 ## v28 (14/12/2026) — Đối thủ: MANI luôn có trong Xếp hạng hãng
 
 - Danh sách Xếp hạng hãng ở màn hình Đối thủ luôn có dòng MANI (tô vàng, nền `--sel`), kể cả khi MANI ngoài 16 hãng đầu. Bấm dòng MANI không đổi hãng đang so sánh.

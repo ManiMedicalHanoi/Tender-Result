@@ -17,7 +17,7 @@ const fo=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,
 const cut=(s,n)=>{s=String(s||'');return s.length>n?s.slice(0,n-1).trimEnd()+'…':s};
 let PR={lo:0,hi:1e9};const UI=window.KQ_UI;
 const ST={view:'sp',sv:'m',all:0,g:'MK-DAO',sel:new Set(),cf:'',bf:'',q:'',reg:'',prov:'',grp:'',by:'q',hs:-1,opp:'',n:30,jump:0,av:'y'};
-const GI=g=>D.G.findIndex(x=>x.id===g),I=D.items,bn=i=>D.brands[i],GS={'MK-DAO':'Dao','MK-CHI':'Chỉ khâu','NG-MANIPLER':'Ghim da'};
+const GI=g=>D.G.findIndex(x=>x.id===g),I=D.items,bn=i=>D.brands[i],GS={'MK-DAO':'Dao','MK-CHI':'Chỉ khâu','NG-MANIPLER':'Ghim da','NK-TRAM-TAY':'Trâm tay','NK-TRAM-MAY':'Trâm máy','NK-TRAM-BIT':'Trám bít ống tủy','NK-MUI-KHOAN':'Mũi khoan','NK-COMPOSITE':'Composite','NK-KEO-DAN':'Keo dán','NK-TAY-TRANG':'Tẩy trắng'};
 const inP=d=>d>PR.lo&&d<=PR.hi;
 /* Trung bình 1 năm (tab Địa bàn): số lượng, giá trị ÷ số năm hợp đồng — thời hạn lấy theo số TBMT từ gói kết quả thầu; chưa rõ hoặc dưới 12 tháng ⇒ giữ nguyên */
 let AV=0;for(const r of I){const du=UI.durOf?UI.durOf(r[10]||D.pkgs[r[9]]):0;r[14]=du>12?12/du:1;r[15]=du||0}

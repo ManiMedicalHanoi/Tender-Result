@@ -2515,6 +2515,45 @@ var FU=(function(){
       '<tr class="tot"><td>Tổng</td><td class="r">'+L.length+'</td><td></td><td class="r"><b>'+(vT?vnd(vT):'—')+'</b></td>'+(won?'<td class="r"><b>'+(fyT?vnd(fyT):'—')+'</b></td>':'')+'</tr></tbody></table>'+
       '<div class="cap">Doanh số = SL trên gói × giá MANI → NPP (cả hợp đồng).'+(won?' Ước tính FY = phần hợp đồng rơi vào FY hiện tại (Follow up by Account).':'')+'</div>';
   }
+  /* v65 (14/12/2026, người dùng): "Việc ưu tiên của Sales" — địa bàn nào cần làm trước.
+     Cần cập nhật ngay: gói đã có kết quả thầu mà Sales chưa cập nhật · gói đang theo dõi ≥ STALE_D ngày chưa cập nhật · đã quá mốc dự kiến · hợp đồng MANI sắp hết hạn chưa có gói theo dõi.
+     Sắp đến mốc: mốc dự kiến trong 14 ngày tới. Nên mở theo dõi: hợp đồng hãng khác sắp hết hạn, chưa có gói theo dõi. */
+  function prio(){
+    var lim=new Date(Date.parse(NOW+"T00:00:00Z")+14*864e5).toISOString().slice(0,10), H={}, inS=function(ni){ return sel<0 || ni===sel; };
+    function add(key, name, ni, k, why){ var h=H[key]||(H[key]={key:key, name:name, ni:ni, need:[], soon:[], open:[]}); if(h[k].indexOf(why)<0) h[k].push(why); }
+    items().forEach(function(c){
+      if(!c.f || !inS(c.f.ni) || !pass(c,true,{nf:1}) || !isOpen(c.stage)) return;
+      var hk=hospOf(c.f).key, nm=c.f.name, r=matchRes(c), du=String(c.last.due||"").slice(0,10);
+      if(r) add(hk,nm,c.f.ni,"need",r.mani?"Có kết quả: MANI trúng":"Có kết quả: hãng khác trúng");
+      else if(!c.plan && ageD(c)>=STALE_D) add(hk,nm,c.f.ni,"need",ageD(c)+" ngày chưa cập nhật");
+      if(du && du<NOW) add(hk,nm,c.f.ni,"need","Quá mốc "+d2(du));
+      else if(du && du<=lim) add(hk,nm,c.f.ni,"soon","Mốc "+d2(du));
+    });
+    warns().forEach(function(w){
+      if(!inS(w.p.ni) || w.c) return;
+      add(w.p.h.key, w.p.h.name, w.p.ni, w.mani?"need":"open", (w.mani?"HĐ MANI":"HĐ "+(w.brands[0]||"hãng khác"))+" hết hạn "+d2(w.end));
+    });
+    return Object.keys(H).map(function(k){ return H[k]; }).filter(function(h){ return h.need.length||h.soon.length||h.open.length; });
+  }
+  function prioHtml(){
+    var hs=prio(); if(!hs.length) return "";
+    var n=function(k){ return hs.filter(function(h){ return h[k].length; }).length; };
+    var head='<div class="kpis k3 prk"><div class="kpi bad"><b>'+n("need")+'</b><span>Cần cập nhật ngay</span></div><div class="kpi warn"><b>'+n("soon")+'</b><span>Sắp đến mốc (14 ngày)</span></div><div class="kpi"><b>'+n("open")+'</b><span>Nên mở theo dõi</span></div></div>';
+    var cmp=function(a,b){ return b.need.length-a.need.length || b.soon.length-a.soon.length || b.open.length-a.open.length; };
+    if(sel<0){
+      var P={}; hs.forEach(function(h){ var x=P[h.ni]||(P[h.ni]={ni:h.ni, need:0, soon:0, open:0}); ["need","soon","open"].forEach(function(k){ if(h[k].length) x[k]++; }); });
+      var ps=Object.keys(P).map(function(k){ return P[k]; }).sort(function(a,b){ return b.need-a.need || b.soon-a.soon || b.open-a.open; });
+      var td=function(v,c){ return '<td class="r">'+(v?'<span class="prn '+c+'">'+v+'</span>':'<span class="mut">—</span>')+'</td>'; };
+      return sec("fu-prio","Việc ưu tiên của Sales",ps.length+" tỉnh",head+'<table class="fa3t prt"><thead><tr><th>Tỉnh / thành</th><th class="r">Cần cập nhật</th><th class="r">Sắp đến mốc</th><th class="r">Nên mở theo dõi</th></tr></thead><tbody>'+
+        ps.slice(0,S.prAll?99:8).map(function(x){ return '<tr class="click" data-p="'+x.ni+'" role="button" tabindex="0"><td>'+esc(NEW[x.ni][0])+'</td>'+td(x.need,"bad")+td(x.soon,"warn")+td(x.open,"")+'</tr>'; }).join("")+'</tbody></table>'+
+        (ps.length>8&&!S.prAll?'<div class="cap"><button class="lnk" type="button" data-fu-prall="1">Xem cả '+ps.length+' tỉnh</button></div>':''), true);
+    }
+    hs.sort(cmp);
+    var tag=function(a,c){ return a.map(function(t){ return '<span class="prw '+c+'">'+esc(t)+'</span>'; }).join(""); };
+    return sec("fu-prio","Việc ưu tiên của Sales",hs.length+" cơ sở",head+'<div class="exp">'+hs.slice(0,S.prAll?99:10).map(function(h){
+      return '<div class="it" data-fh="'+esc(h.key)+'" role="button" tabindex="0"><span class="a">'+esc(h.name)+'</span><span></span><span class="b prb">'+tag(h.need,"bad")+tag(h.soon,"warn")+tag(h.open,"")+'</span></div>'; }).join("")+'</div>'+
+      (hs.length>10&&!S.prAll?'<div class="cap"><button class="lnk" type="button" data-fu-prall="1">Xem cả '+hs.length+' cơ sở</button></div>':''), true);
+  }
   function side(){
     if(F.view!=="fu") { if(selH) renderHosp(); else if(F.view==="act") ACT.side(); return; }
     if(selH && sel===selH.ni) return renderHosp();
@@ -2533,6 +2572,7 @@ var FU=(function(){
     if(!S.stage) html+='<div class="kpis k3"><div class="kpi"><b>'+list.length+'</b><span>Gói '+({open:"đang theo dõi",won:"đã trúng",lost:"trượt / dừng",all:"(mọi trạng thái)"}[S.stf])+'</span></div>'+
       '<div class="kpi"><b>'+Object.keys(fac).length+'</b><span>Cơ sở y tế</span></div><div class="kpi"><b>'+wk+'</b><span>Lần cập nhật 7 ngày qua</span></div></div>'+
       '<button class="btn pri fuaddw" type="button" data-fu-new="'+(sel>=0?"P|"+sel:"")+'">+ Thêm gói theo dõi'+(sel>=0?' ở '+esc(NEW[sel][0]):'')+'</button>';
+    if(!S.stage) html+=prioHtml();
     var withRes=all.filter(function(c){ return inProv(c) && pass(c,true) && matchRes(c); });
     if(withRes.length) html+='<h3>Đã có kết quả thầu — cần cập nhật · '+withRes.length+'</h3><div class="exp">'+withRes.slice(0,10).map(function(c){ var r=matchRes(c);
       return '<div class="it" data-fh="'+esc(hospOf(c.f).key)+'" role="button" tabindex="0"><span class="a">'+esc(c.f.name)+'</span><span class="st '+(r.mani?"ok":"bad")+'">'+(r.mani?"MANI trúng":"Hãng khác trúng")+'</span><span class="b">'+esc(c.last.pkg||c.id)+' · '+esc(c.pic)+'</span><span class="b">'+esc(resTxt(r))+'</span></div>'; }).join("")+'</div>';
@@ -2819,7 +2859,8 @@ var FU=(function(){
   }
   /* nút bấm trong bảng bên (data-fu-*, data-lg) */
   SB.addEventListener("click",function(e){
-    var b=e.target.closest("[data-lg],[data-fu-up],[data-fu-new],[data-fu-stage],[data-fu-res],[data-fu-warn],[data-fu-wall],[data-fh]"); if(!b) return;
+    var b=e.target.closest("[data-lg],[data-fu-up],[data-fu-new],[data-fu-stage],[data-fu-res],[data-fu-warn],[data-fu-wall],[data-fu-prall],[data-fh]"); if(!b) return;
+    if(b.dataset.fuPrall){ S.prAll=1; side(); return; }
     e.stopPropagation();
     if(b.dataset.lg){ var k=b.dataset.lg; if(k==="open"){ lg.open=true; side(); var ie=document.getElementById("lg-email"); if(ie) ie.focus(); return; } lgAct(k, b); return; }
     if(b.dataset.fuUp){ open({caseId:b.dataset.fuUp}); return; }

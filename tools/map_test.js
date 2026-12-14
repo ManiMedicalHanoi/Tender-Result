@@ -47,43 +47,28 @@ async function pickPer(page, v) {
   const gt = await page.evaluate(() => ({ paths: document.querySelectorAll('#gate-map path').length, feat: document.querySelectorAll('.gfeat li').length, body: document.body.classList.contains('gated') }));
   ok(gt.paths >= 30 && gt.feat === 4 && gt.body, `mở app chưa đăng nhập ⇒ màn hình đăng nhập: bản đồ minh hoạ (${gt.paths} tỉnh), 4 tính năng, ô email`);
   await page.screenshot({ path: path.join(OUT, 'd0_dangnhap.png') });
-  ok(await page.evaluate(() => { const f = document.querySelector('#gate form[data-lgf="pw"]'); return !!f && f.querySelector('#lg-email').autocomplete === 'username' && f.querySelector('#lg-pw').autocomplete === 'current-password' && f.querySelector('#lg-pw').type === 'password' && !!document.querySelector('#gate [data-lg="send"]'); }),
-    'màn hình đăng nhập: form Email + Mật khẩu (trình duyệt nhận ra để lưu / tự điền) + "Nhận mã qua email"');
-  await page.fill('#lg-email', 'mmh.product'); await page.fill('#lg-pw', 'Thu#12345'); await page.keyboard.press('Enter');
-  await page.waitForFunction(() => /chưa đặt mật khẩu/.test(document.querySelector('#gate .lgerr').textContent), null, { timeout: 10000 });
-  ok(!db.pwInUrl && db.pwCalls === 1, 'chưa đặt mật khẩu ⇒ báo "chưa đặt mật khẩu, bấm Nhận mã qua email" (mật khẩu gửi bằng POST, không nằm trên URL)');
-  await page.click('#gate [data-lg="send"]');
+  ok(await page.evaluate(() => { const f = document.querySelector('#gate form[data-lgf="send"]'); return !!f && f.querySelector('#lg-email').autocomplete === 'username' && !document.querySelector('#gate #lg-pw') && !document.querySelector('#gate [data-lg="eye"]'); }),
+    'màn hình đăng nhập: chỉ ô Email + "Gửi mã đăng nhập" (không còn ô mật khẩu)');
+  await page.fill('#lg-email', 'mmh.product'); await page.keyboard.press('Enter');
   await page.waitForSelector('#gate #lg-code'); await page.fill('#lg-code', '123456'); await page.keyboard.press('Enter');
   await page.waitForSelector('#gate', { state: 'hidden', timeout: 10000 });
   await page.waitForFunction(() => document.getElementById('uchip').textContent.indexOf('Giang') >= 0);
   ok(await page.evaluate(() => !document.body.classList.contains('gated') && !WINMAP.scope.locked() && document.querySelectorAll('#f-pic button').length === 3),
-    'Nhận mã qua email + mã 6 số (Enter) ⇒ vào app; Giang xem tất cả, chọn PIC: Cả nhóm · Viet Ha · Khang');
-  await page.waitForSelector('.pwdlg .pwbox', { timeout: 5000 });
-  ok(await page.evaluate(() => { const f = document.querySelector('.pwdlg form'); return /Đặt mật khẩu cho lần sau/.test(f.textContent) && f.querySelector('input[autocomplete="username"]').value === 'mmh.product@manimedicalhanoi.com' && f.querySelectorAll('input[autocomplete="new-password"]').length === 2; }),
-    'đăng nhập bằng mã mà chưa có mật khẩu ⇒ mời "Đặt mật khẩu cho lần sau" (ô mật khẩu mới để trình duyệt gợi ý / lưu)');
-  await page.screenshot({ path: path.join(OUT, 'd0b_dat_matkhau.png') });
-  await page.fill('#pwd-n1', 'Matkhau#2026'); await page.fill('#pwd-n2', 'Matkhau#2025'); await page.keyboard.press('Enter');
-  ok(/chưa giống nhau/.test(await page.$eval('.pwdlg .lgerr', e => e.textContent)) && !db.pwSets, 'nhập lại mật khẩu khác ⇒ báo, không gửi');
-  await page.fill('#pwd-n2', 'Matkhau#2026'); await page.keyboard.press('Enter');
-  await page.waitForSelector('.pwdlg', { state: 'detached', timeout: 10000 });
-  ok(db.pwSets === 1 && db.pw['mmh.product'] === 'Matkhau#2026' && await page.evaluate(() => localStorage.getItem('tm_haspw:mmh.product') === '1'), 'lưu mật khẩu ⇒ máy chủ nhận, hộp đóng, nhớ "đã có mật khẩu"');
+    'Email ⇒ mã 6 số (Enter) ⇒ vào app; Giang xem tất cả, chọn PIC: Cả nhóm · Viet Ha · Khang');
+  await page.waitForTimeout(700);
+  ok(!(await page.$('.pwdlg')) && !db.pwCalls && !db.pwSets, 'đăng nhập bằng mã ⇒ KHÔNG mời đặt mật khẩu, không gọi lệnh mật khẩu');
   await page.click('#uc-b');
-  ok(await page.evaluate(() => { const m = document.querySelector('.umenu'); return !!m && /Đổi mật khẩu/.test(m.textContent) && /Đăng xuất/.test(m.textContent); }), 'bấm tên ⇒ menu: Đổi mật khẩu · Đăng xuất');
+  ok(await page.evaluate(() => { const m = document.querySelector('.umenu'); return !!m && !/mật khẩu/i.test(m.textContent) && /Đăng xuất/.test(m.textContent); }), 'bấm tên ⇒ menu: Đăng xuất (không còn mục mật khẩu)');
   await page.click('.umenu [data-um="out"]');
   ok(await page.evaluate(() => !!localStorage.getItem('mmh_tk') && /Bấm lần nữa/.test(document.querySelector('.umenu .warn').textContent)), 'Đăng xuất cần bấm lần 2 ngay trong menu (không dùng hộp confirm của trình duyệt)');
   await page.click('.umenu [data-um="out2"]');
-  await page.waitForSelector('#gate:not([hidden]) #lg-pw');
+  await page.waitForSelector('#gate:not([hidden]) #lg-email');
   ok(await page.evaluate(() => !localStorage.getItem('mmh_tk') && document.getElementById('lg-email').value === 'mmh.product@manimedicalhanoi.com'), 'đăng xuất ⇒ về màn hình đăng nhập, email đã điền sẵn');
-  await page.fill('#lg-pw', 'sai-mat-khau'); await page.click('#gate .lgsub');
-  await page.waitForFunction(() => /chưa đúng/.test(document.querySelector('#gate .lgerr').textContent), null, { timeout: 10000 });
-  ok(await page.$eval('#lg-pw', e => e.value) === 'sai-mat-khau', 'sai mật khẩu ⇒ báo lỗi, giữ chữ đã gõ để sửa');
-  await page.click('#gate [data-lg="eye"]');
-  ok(await page.$eval('#lg-pw', e => e.type) === 'text', 'nút con mắt ⇒ hiện mật khẩu');
-  await page.fill('#lg-pw', 'Matkhau#2026'); await page.keyboard.press('Enter');
+  await page.click('#gate .lgsub');
+  await page.waitForSelector('#gate #lg-code'); await page.fill('#lg-code', '123456'); await page.keyboard.press('Enter');
   await page.waitForSelector('#gate', { state: 'hidden', timeout: 10000 });
   await page.waitForFunction(() => document.getElementById('uchip').textContent.indexOf('Giang') >= 0);
   await page.waitForTimeout(700);
-  ok(!db.pwInUrl && !(await page.$('.pwdlg')), 'đăng nhập email + mật khẩu ⇒ vào thẳng app, không hỏi đặt mật khẩu nữa');
   const info = await page.evaluate(dup => {
     const P = WINMAP.pkgs(), kq = P.filter(p => p.npp === 'KQTT');
     return { n: P.length, kq: kq.length, dup: kq.filter(p => dup.indexOf(p.tbmt) >= 0).length, fac: WINMAP.fac().length,

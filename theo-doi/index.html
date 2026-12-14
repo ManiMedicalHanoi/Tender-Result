@@ -794,7 +794,6 @@ function loginDone(d, how, pw){
   if (d.hasPw) { try { localStorage.setItem("tm_haspw:" + loc, "1"); } catch (_) {} }
   if (how === "pw" && pw) credStore(lg.email, pw);
   var later = 0; try { later = +localStorage.getItem("tm_pw_later:" + loc) || 0; } catch (_) {}
-  if (how === "code" && d.hasPw === false && Date.now() > later) { lg = { step: "setpw", email: lg.email, busy: false, err: "" }; render(); return; }
   lg = { step: "pw", email: lg.email, busy: false, err: "" }; load();
 }
 /* trình duyệt (Chrome / Android) nhớ mật khẩu ⇒ lần sau tự điền */
@@ -822,8 +821,9 @@ function gateHtml(){
     if (lg.err) h += '<div class="err" style="margin:12px 0 0">' + esc(lg.err) + '</div>';
     return h + '</div></div>';
   }
-  if (lg.step === "code") h += '<form id="f-code" novalidate><div>Mã 6 số đã gửi tới <b>' + esc(lg.email) + '</b></div><input class="inp" id="g-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 số"><button class="btn pri" type="submit"' + (lg.busy ? " disabled" : "") + '>' + (lg.busy ? "Đang kiểm tra…" : "Đăng nhập") + '</button></form><div class="alt"><button class="lnk" data-a="back">Đăng nhập bằng mật khẩu</button></div>';
-  else h += '<form id="f-pw" autocomplete="on" novalidate><input class="inp" id="g-mail" name="username" type="email" autocomplete="username" placeholder="ten@manimedicalhanoi.com" value="' + esc(em) + '"><div class="pwrow"><input class="inp" id="g-pw" name="password" type="password" autocomplete="current-password" placeholder="Mật khẩu"><button type="button" class="eye" data-a="eye" aria-label="Hiện mật khẩu">Hiện</button></div><button class="btn pri" type="submit"' + (lg.busy ? " disabled" : "") + '>' + (lg.busy ? "Đang đăng nhập…" : "Đăng nhập") + '</button></form><div class="alt">Chưa có hoặc quên mật khẩu? <button class="lnk" data-a="code">Nhận mã qua email</button></div>';
+  if (lg.step === "code") h += '<form id="f-code" novalidate><div>Mã 6 số đã gửi tới <b>' + esc(lg.email) + '</b></div><input class="inp" id="g-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 số"><button class="btn pri" type="submit"' + (lg.busy ? " disabled" : "") + '>' + (lg.busy ? "Đang kiểm tra…" : "Đăng nhập") + '</button></form><div class="alt"><button class="lnk" data-a="code">Gửi lại mã</button> · <button class="lnk" data-a="back">Đổi email</button></div>';
+  /* 14/12/2026 (người dùng): bỏ mật khẩu — email ⇒ mã 6 số, mỗi máy nhập 1 lần, sau tự nhớ */
+  else h += '<form id="f-pw" autocomplete="on" novalidate><input class="inp" id="g-mail" name="username" type="email" autocomplete="username" placeholder="ten@manimedicalhanoi.com" value="' + esc(em) + '"><button class="btn pri" type="submit"' + (lg.busy ? " disabled" : "") + '>' + (lg.busy ? "Đang gửi mã…" : "Gửi mã đăng nhập") + '</button></form><div class="alt">Mã 6 số gửi về email công ty. Mỗi máy chỉ nhập mã 1 lần, sau đó tự nhớ.</div>';
   if (lg.err) h += '<div class="err" style="margin:12px 0 0">' + esc(lg.err) + '</div>';
   return h + '</div></div>';
 }
@@ -831,12 +831,7 @@ function gateWire(){
   var f = $("f-pw");
   if (f) f.onsubmit = function(e){
     e.preventDefault(); if (lg.busy) return;
-    lg.email = cleanEmail($("g-mail").value); var pw = $("g-pw").value;
-    if (!okEmail(lg.email)) { lg.err = "Nhập email công ty: …@manimedicalhanoi.com hoặc …@mani.inc"; render(); return; }
-    if (!pw) { lg.err = "Nhập mật khẩu, hoặc bấm \"Nhận mã qua email\"."; render(); return; }
-    lg.busy = true; lg.err = ""; render();
-    call(TRAINING_HUB, { action: "rhAuthPw", email: lg.email, pw: pw }, true).then(function(d){ lg.busy = false; if (d && d.ok && d.token) loginDone(d, "pw", pw); else if (d && d.code === "NOPW") { sendCode(); } else { lg.err = (d && d.error) || "Chưa đăng nhập được."; render(); } },
-      function(e){ lg.busy = false; lg.err = "Không kết nối được máy chủ đăng nhập (" + e.message + ")."; render(); });
+    sendCode();
   };
   var sp = $("f-setpw");
   if (sp) sp.onsubmit = function(e){
@@ -945,7 +940,7 @@ function render(){
     (B.sumUrl ? '<a class="btn sm" href="' + esc(B.sumUrl) + '" target="_blank" rel="noopener">Sheet tổng hợp</a>' : "") +
     (B.nm && B.nm.ask ? '<button class="chip nmchip" data-a="names" title="Khách CRM có tên gần giống chủ đầu tư trên muasamcong — bấm để xác nhận">Đối chiếu tên · ' + B.nm.ask + '</button>' : "") +
     (STANDALONE ? "" : '<button class="btn sm inst2" data-a="install" title="Cài app lên máy này (điện thoại / máy tính) để mở nhanh như ứng dụng">Cài app</button>') +
-    '<button class="btn sm" data-a="acct" title="Tài khoản, mật khẩu, cài app">' + esc(a.user.pic || (a.user.email || "").split("@")[0] || "Tài khoản") + ' ▾</button></div>';
+    '<button class="btn sm" data-a="acct" title="Tài khoản, cài app">' + esc(a.user.pic || (a.user.email || "").split("@")[0] || "Tài khoản") + ' ▾</button></div>';
   if (S.tab === "map") { app.innerHTML = h + mapView(B); mapWire(); return; }
   if (S.tab === "docs") { app.innerHTML = h + docsView(B); return; }
   if (S.tab === "kw") { app.innerHTML = h + kwView(); kwWire(); return; }
@@ -2095,24 +2090,15 @@ function openWant(title, kinds, done, ptype){
 }
 function wantLabel(a){ if (!a || !a.length) return ""; return a.map(function(k){ var w = WANT.filter(function(x){ return x[0] === k; })[0]; return w ? w[1] : k; }).join(" · "); }
 
-/* ── tài khoản: mật khẩu, cài app, bot, đăng xuất ── */
+/* ── tài khoản: cài app, bot, đăng xuất (bỏ mật khẩu 14/12/2026) ── */
 function openAcct(){
   var a = auth() || { user: {} }, B = S.boot || {}, em = a.user.email || "", loc = em.split("@")[0], has = false;
   try { has = localStorage.getItem("tm_haspw:" + loc) === "1"; } catch (_) {}
   var fresh = a.at && Date.now() - a.at < 25 * 60e3;
   $("dlg").innerHTML = '<h4>Tài khoản</h4><div class="bd"><div><b>' + esc(a.user.pic || loc) + '</b><div class="hint" style="margin:2px 0 0">' + esc(em) + '</div></div>' +
-    '<form id="f-acpw" autocomplete="on" novalidate><span class="lb">' + (has ? "Đổi mật khẩu" : "Đặt mật khẩu") + '</span><input type="email" name="username" autocomplete="username" value="' + esc(em) + '" style="display:none">' +
-    (has && !fresh ? '<input class="inp" id="a-old" type="password" autocomplete="current-password" placeholder="Mật khẩu hiện tại" style="width:100%;margin-bottom:8px">' : "") +
-    '<input class="inp" id="a-pw" type="password" autocomplete="new-password" placeholder="Mật khẩu mới (ít nhất 8 ký tự)" style="width:100%;margin-bottom:8px"><input class="inp" id="a-pw2" type="password" autocomplete="new-password" placeholder="Nhập lại mật khẩu mới" style="width:100%">' +
-    '<div class="hint">Dùng chung cho Report Hub, CRM, Tender Map. Quên mật khẩu ⇒ đăng xuất, đăng nhập lại bằng mã email rồi đặt mật khẩu mới.</div>' +
-    '<div style="display:flex;gap:8px;margin-top:8px;align-items:center"><span class="msg" id="a-msg" style="color:var(--bad);font-size:12.5px;margin-right:auto"></span><button class="btn pri sm" type="submit">Lưu mật khẩu</button></div></form>' +
     '<div class="acl"><button class="btn sm" data-a="install">Cài app lên máy này</button><button class="btn sm" data-a="names">Đối chiếu tên với CRM</button>' + (amAdmin() ? '<button class="btn sm" data-a="bot">Cài đặt bot</button>' : "") + '<button class="btn sm dng" data-a="out">Đăng xuất</button></div></div>' +
     '<div class="ft"><button class="btn" data-f="close">Đóng</button></div>';
   $("ov").classList.add("show");
-  $("f-acpw").onsubmit = function(e){
-    e.preventDefault(); var o = $("a-old"), m = $("a-msg"); m.style.color = "var(--t2)"; m.textContent = "Đang lưu…";
-    setPw($("a-pw").value, $("a-pw2").value, o ? o.value : "", function(err, msg){ m.style.color = err ? "var(--bad)" : "var(--ok)"; m.textContent = err || msg; if (!err) { $("a-pw").value = ""; $("a-pw2").value = ""; if (o) o.value = ""; } });
-  };
 }
 
 /* ── thêm / sửa theo dõi ── */

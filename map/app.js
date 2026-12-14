@@ -1933,7 +1933,6 @@ var FU=(function(){
     lg={step:"pw", email:lg.email, busy:false, err:"", wait:0, open:false, pwTmp:""}; user(); load(); obRun();
     if(PEND){ var o2=PEND; PEND=null; setTimeout(function(){ open(o2); }, 60); }
     ONL.forEach(function(fn){ try{ fn(); }catch(_){} });
-    if(how==="code" && d.hasPw===false) setTimeout(function(){ PWD.offer(); }, 500);
   }
   function lgPw(){
     if(lg.busy) return;
@@ -1976,6 +1975,7 @@ var FU=(function(){
   /* tự đăng nhập bằng mật khẩu trình duyệt đã lưu (Chrome / Edge / Android — 1 lần mỗi lần mở trang, không hỏi) */
   var autoTried=false;
   function autoLogin(){
+    return;   /* 14/12/2026: bỏ đăng nhập bằng mật khẩu */
     if(autoTried || auth() || !(window.PasswordCredential && navigator.credentials && navigator.credentials.get)) return;
     autoTried=true;
     navigator.credentials.get({password:true, mediation:"silent"}).then(function(c){
@@ -2009,13 +2009,13 @@ var FU=(function(){
     if(lg.step==="code"){
       h+='<form class="lgf" data-lgf="verify" novalidate><p style="margin-bottom:6px">Mã 6 số đã gửi tới <b>'+esc(lg.email)+'</b>.</p>'+
         '<div class="row"><input class="inp" id="lg-code" name="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 số"><button class="btn pri" type="submit"'+(lg.busy?" disabled":"")+'>'+(lg.busy?"Đang kiểm tra…":"Đăng nhập")+'</button></div></form>'+
-        '<div class="lgalt"><button class="lnk" data-lg="resend" type="button">Gửi lại mã</button> · <button class="lnk" data-lg="back" type="button">Đăng nhập bằng mật khẩu</button></div>';
+        '<div class="lgalt"><button class="lnk" data-lg="resend" type="button">Gửi lại mã</button> · <button class="lnk" data-lg="back" type="button">Đổi email</button></div>';
     } else {
-      h+='<form class="lgf" data-lgf="pw" autocomplete="on" novalidate>'+
+      /* 14/12/2026 (người dùng): bỏ mật khẩu — email ⇒ mã 6 số qua email, mỗi máy nhập 1 lần, sau tự nhớ (phiên 365 ngày, tự gia hạn) */
+      h+='<form class="lgf" data-lgf="send" autocomplete="on" novalidate>'+
         '<label class="lgl" for="lg-email">Email</label><input class="inp" id="lg-email" name="username" type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="ten@manimedicalhanoi.com" value="'+esc(em)+'">'+
-        '<label class="lgl" for="lg-pw">Mật khẩu</label><div class="lgpw"><input class="inp" id="lg-pw" name="password" type="password" autocomplete="current-password" placeholder="Mật khẩu"><button class="lgeye" type="button" data-lg="eye" aria-label="Hiện / ẩn mật khẩu" title="Hiện / ẩn mật khẩu">'+EYE+'</button></div>'+
-        '<button class="btn pri lgsub" type="submit"'+(lg.busy?" disabled":"")+'>'+(lg.busy?(lg.auto?"Đang tự đăng nhập…":"Đang đăng nhập…"):"Đăng nhập")+'</button></form>'+
-        '<div class="lgalt">Chưa có hoặc quên mật khẩu? <button class="lnk" data-lg="send" type="button">Nhận mã qua email</button></div>';
+        '<button class="btn pri lgsub" type="submit"'+(lg.busy?" disabled":"")+'>'+(lg.busy?"Đang gửi mã…":"Gửi mã đăng nhập")+'</button></form>'+
+        '<div class="lgalt">Mã 6 số gửi về email công ty. Mỗi máy chỉ nhập mã 1 lần, sau đó tự nhớ.</div>';
     }
     return h+'<div class="lgerr" role="alert">'+esc(lg.err)+'</div></div>';
   }
@@ -2032,7 +2032,6 @@ var FU=(function(){
       var b=e.currentTarget, r=b.getBoundingClientRect();
       UM=document.createElement("div"); UM.className="umenu"; UM.setAttribute("role","menu");
       UM.innerHTML='<div class="umh"><b>'+esc(n)+'</b><span>'+esc(a.user.email||"")+'</span></div>'+
-        '<button type="button" role="menuitem" data-um="pw">'+(hasPw()?"Đổi mật khẩu":"Đặt mật khẩu đăng nhập")+'</button>'+
         (typeof PUSH!=="undefined" && PUSH.can() ? '<button type="button" role="menuitem" data-um="push">'+(PUSH.on()?"Tắt thông báo thầu trên máy này":"Bật thông báo thầu trên máy này")+'</button>' : '')+
         '<button type="button" role="menuitem" data-um="out">Đăng xuất</button>';
       document.body.appendChild(UM);
@@ -2840,7 +2839,7 @@ var FU=(function(){
   function ensure(){ if(auth() && !S.loaded && !S.loading) load(); }
   function lgAct(k, b){
     if(k==="pw") lgPw(); else if(k==="send") lgSend(); else if(k==="resend") lgSend(true); else if(k==="verify") lgVerify();
-    else if(k==="back"){ lg.step="pw"; lg.err=""; lgUi(); var ie=document.getElementById("lg-pw"); if(ie) ie.focus(); }
+    else if(k==="back"){ lg.step="pw"; lg.err=""; lgUi(); var ie=document.getElementById("lg-email"); if(ie) ie.focus(); }
     else if(k==="eye"){ var pi=document.getElementById("lg-pw"); if(pi){ pi.type = pi.type==="password" ? "text" : "password"; if(b) b.classList.toggle("on", pi.type==="text"); pi.focus(); } }
   }
   setTimeout(renew, 4000); setInterval(renew, 6*3600*1000);
@@ -4892,7 +4891,7 @@ var GATE=(function(){
     f.dataset.st=st;
     f.innerHTML=FU.loginHtml("gate");
     if(keep){ var k2=document.getElementById(keep); if(k2){ k2.focus(); return; } }
-    var em=document.getElementById("lg-email"), nx = FU.lgStep()==="code" ? document.getElementById("lg-code") : (em && em.value ? document.getElementById("lg-pw") : em);
+    var em=document.getElementById("lg-email"), nx = FU.lgStep()==="code" ? document.getElementById("lg-code") : em;
     if(nx && (!ae || ae===document.body || keep)) nx.focus();
   }
   function show(){ on=true; el.hidden=false; document.body.classList.add("gated"); art(); paint(); FU.autoLogin(); }

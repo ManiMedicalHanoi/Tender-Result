@@ -6,7 +6,7 @@ let DRAW=null,BUSY=null;
 let PEND=null,OPENH=null;
 window.KQ_TS={openHosp(n,p){const UI=window.KQ_UI;if(OPENH)return OPENH(n,p);PEND=[n,p];if(UI.nav)UI.nav();UI.go('cd')},render(mode){if(DRAW)return DRAW(mode);const UI=window.KQ_UI,$=s=>document.querySelector(s),ttl=mode==='tc'?'Thông số kỹ thuật':'Địa bàn';
   $('#bar').innerHTML=UI.TT(ttl);const fl=$('#flt');if(fl){fl.innerHTML='';fl.hidden=true}$('#main').className='main';$('#main').innerHTML='<div class="colx"><div class="note">Đang tải dữ liệu…</div></div>';$('#foot').innerHTML='';
-  if(!BUSY)BUSY=window.KQ_TS_DATA().then(D=>{DRAW=boot(D);if(PEND){const x=PEND;PEND=null;OPENH(x[0],x[1],1)}else UI.render()}).catch(e=>{BUSY=null;const m=$('#main');if(m&&(UI.mode()==='tc'||UI.mode()==='cd'))m.innerHTML='<div class="colx"><div class="note">Chưa tải được dữ liệu tiêu chí kỹ thuật. '+String(e&&e.message||'').replace(/[<>&]/g,'')+'</div></div>'})}};
+  if(!BUSY)BUSY=window.KQ_TS_DATA().then(D=>{DRAW=boot(D);if(PEND){const x=PEND;PEND=null;OPENH(x[0],x[1],1)}else UI.render()}).catch(e=>{BUSY=null;const m=$('#main');if(m&&(UI.mode()==='tc'||UI.mode()==='cd'))m.innerHTML='<div class="colx"><div class="note" title="'+KQ_ERRT(e)+'">Chưa tải được dữ liệu thông số kỹ thuật: '+KQ_ERR(e)+'. Bấm Làm mới để thử lại.</div></div>'})}};
 function boot(D){
 const $=(s,r)=>(r||document).querySelector(s),$$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));

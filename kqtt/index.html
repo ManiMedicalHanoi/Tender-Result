@@ -177,7 +177,7 @@ body.tmo .bar,body.tmo .flt,body.tmo .main,body.tmo .foot{display:none!important
 .rk .n span{overflow:hidden;text-overflow:ellipsis}
 .rk .v{text-align:right;color:var(--txt);white-space:nowrap}
 .rk .p{text-align:right;font-weight:600;color:var(--ink);white-space:nowrap}
-.rk .tr{height:10px;position:relative}
+.rk .tr{height:10px;position:relative;overflow:hidden}
 .rk .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:0 4px 4px 0;min-width:2px;animation:gx .5s cubic-bezier(.2,.7,.2,1) both;transform-origin:left}
 .rk .hd{display:grid;gap:10px;padding:0 6px 3px;font-size:11.5px;color:var(--muted);white-space:nowrap}
 .rk.br button,.rk.br .hd{grid-template-columns:minmax(0,10.5em) 1fr 5.4em 3.4em}
@@ -544,6 +544,7 @@ button.tl{border:1px solid var(--line);border-radius:8px;padding:4px 10px}
   .colx{min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
   .colx.np{padding:0;overflow:hidden}
   .sec.grow{flex:1;min-height:0}
+  .sec.grow.fit{flex:1 0 auto}   /* 15/12/2026: biểu đồ Cơ cấu hãng không co nhỏ hơn nội dung (trước đè lên mục Cơ cấu theo loại) */
 }
 @media (max-width:1159px){
   .top{padding:0 16px;gap:8px}.bar,.flt,.foot{padding-left:16px;padding-right:16px}.colx{padding:14px 16px}
@@ -737,6 +738,20 @@ tr[data-chg]{cursor:pointer}.shb{font:inherit;font-size:12px;color:#2F5B8A;backg
 .pkk{border:1px solid #E6EAEF;border-radius:10px;background:#FBFCFD;padding:10px 12px;margin:10px 0}.pkk>b{color:var(--ink);font-size:14px}.pkk ul{margin:4px 0 2px 18px;padding:0;font-size:13px;line-height:1.55}.pkh{font-size:11.5px;color:var(--steel);text-transform:uppercase;letter-spacing:.04em;margin-top:8px}
 .swl{font:inherit;font-weight:700;color:#2F5B8A;background:none;border:0;border-bottom:1px dashed #2F5B8A;padding:0;cursor:pointer}.swb{border-top:1px solid var(--line);padding:10px 0}.swh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-bottom:4px}.swh>span:not(.chs){color:var(--muted);font-size:12.5px}tr[data-chg]:hover td{background:#F6F9FB}
 @media (max-width:720px){.chr{grid-template-columns:1fr}}
+/* 15/12/2026 (rà soát UI): phần đầu trang gọn hơn — nội dung chiếm nhiều màn hình hơn; điện thoại: thanh trên cùng 1 dòng, bỏ dòng đặc tính trang (vẫn ở title của nút trang) */
+@media (min-width:1160px){
+  .modes{padding-top:8px;padding-bottom:2px}.modes button{padding:6px 12px 6px 8px}.modes button .ti{width:24px;height:24px}
+  .tinfo{padding-top:4px;padding-bottom:6px;min-height:0}
+  .bar{min-height:0;padding-top:6px;padding-bottom:6px}
+}
+@media (max-width:720px){
+  .tinfo{display:none}
+  .top{padding:0 10px;gap:5px}
+  #curB{padding:5px 6px;font-size:12px}
+  .top .inst{font-size:0;padding:5px 7px}.top .inst::after{content:'Cài';font-size:12.5px}
+  #whoB[data-i]:not([data-ok]){font-size:0;width:30px;height:30px;padding:0;border-radius:50%;display:grid;place-items:center}
+  #whoB[data-i]:not([data-ok])::after{content:attr(data-i);font-size:13px;font-weight:700}
+}
 </style>
 </head>
 <body>
@@ -765,8 +780,8 @@ tr[data-chg]{cursor:pointer}.shb{font:inherit;font-size:12px;color:#2F5B8A;backg
   <div class="tools" id="drTools"></div><div class="sc" id="drSc"></div></aside>
 <div class="hc" id="hc"></div>
 <script src="vn-geo.js?v=1"></script>
-<script src="core.js?v=18"></script>
-<script src="app.js?v=30"></script>
-<script src="spec.js?v=13"></script>
+<script src="core.js?v=19"></script>
+<script src="app.js?v=31"></script>
+<script src="spec.js?v=14"></script>
 </body>
 </html>

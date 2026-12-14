@@ -59,7 +59,7 @@ function sendCode() {
   lg.busy = true; lg.err = ''; gate();
   const p = LIVE ? hub('rhAuthStart', { email: lg.email }) : new Promise(r => setTimeout(() => r({ ok: true }), 500));
   p.then(d => { lg.busy = false; if (d && (d.ok || d.code === 'WAIT')) { lg.step = 'code'; lg.err = d.ok ? '' : (d.error || ''); } else lg.err = (d && d.error) || 'Chưa gửi được mã.'; gate(); },
-    e => { lg.busy = false; lg.err = 'Không kết nối được máy chủ đăng nhập (' + e.message + ').'; gate(); });
+    e => { lg.busy = false; lg.err = 'Không kết nối được máy chủ đăng nhập (' + KQ_ERR(e) + ').'; gate(); });
 }
 function verify() {
   if (lg.busy) return; const code = String((document.getElementById('gCode') || {}).value || '').replace(/\D/g, '');
@@ -69,7 +69,7 @@ function verify() {
   p.then(d => { lg.busy = false;
     if (d && d.ok && d.token && d.user) { try { localStorage.setItem(LS_TK, JSON.stringify({ tk: d.token, exp: d.exp, user: d.user, at: Date.now() })); localStorage.setItem(LS_MAIL, lg.email); } catch (e) {}
       lg.step = LIVE ? 'mail' : 'code'; document.getElementById('gate').hidden = true; boot(); return; }
-    lg.err = (d && d.error) || 'Mã chưa đúng.'; gate(); }, e => { lg.busy = false; lg.err = e.message; gate(); });
+    lg.err = (d && d.error) || 'Mã chưa đúng.'; gate(); }, e => { lg.busy = false; lg.err = KQ_ERR(e) + '.'; gate(); });
 }
 function renew() { if (!LIVE) return; const a = session(); if (!a || (a.exp || 0) - Date.now() > 25 * 864e5) return;
   hubPost('rhAuthRenew', { tk: a.tk }).then(d => { const b = session(); if (d && d.ok && d.token && b && b.tk === a.tk) localStorage.setItem(LS_TK, JSON.stringify({ tk: d.token, exp: d.exp, user: Object.assign({}, d.user, a.user), at: a.at || Date.now() })); }, () => {}); }
@@ -107,6 +107,13 @@ window.KQ_TS_DATA = async function () {
 let BIP = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); BIP = e; showInst(); });
 const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+/* 15/12/2026 (rà soát): câu lỗi kỹ thuật ("Unexpected token '<'", "Failed to fetch"…) ⇒ câu thường; chi tiết để ở title cho người kiểm tra */
+window.KQ_ERR = e => { const m = String((e && e.message) || e || '').replace(/[<>&"]/g, '').trim();
+  if (/failed to fetch|networkerror|load failed|network|err_/i.test(m)) return 'Không có mạng hoặc máy chủ không trả lời';
+  if (/timeout|timed out|aborted|hết giờ/i.test(m)) return 'Máy chủ trả lời quá lâu';
+  if (!m || /json|unexpected|doctype|undefined|null|typeerror|is not|cannot read|syntaxerror/i.test(m)) return 'Máy chủ trả về dữ liệu chưa đọc được';
+  return m.slice(0, 160); };
+window.KQ_ERRT = e => String((e && e.message) || e || '').replace(/[<>&"]/g, '').slice(0, 300);
 function showInst() { document.querySelectorAll('.inst').forEach(b => b.hidden = standalone()); }
 function install() {
   if (BIP) { BIP.prompt(); BIP.userChoice.finally(() => { BIP = null; }); return; }
@@ -117,7 +124,7 @@ function install() {
   document.body.appendChild(m); const x = () => m.remove(); m.querySelector('#mX').onclick = x; m.onclick = e => { if (e.target === m) x(); }; m.querySelector('#mX').focus();
 }
 function tools() { const a = session(), who = document.getElementById('whoB'); document.querySelectorAll('.inst').forEach(b => { b.onclick = install; }); showInst();
-  if (who && a) { const nm = String(a.user.pic || a.user.name || a.user.email || ''); who.textContent = nm; who.hidden = false; who.title = 'Bấm để đăng xuất';
+  if (who && a) { const nm = String(a.user.pic || a.user.name || a.user.email || ''); who.textContent = nm; who.dataset.i = nm.replace(/[^A-Za-zÀ-ỹ0-9]/g, '').slice(0, 1).toUpperCase() || '·'; who.hidden = false; who.title = 'Bấm để đăng xuất';
     who.onclick = () => { if (who.dataset.ok) return logout(); who.dataset.ok = 1; who.textContent = 'Bấm lần nữa để đăng xuất'; setTimeout(() => { delete who.dataset.ok; who.textContent = nm; }, 4000); }; } }
 /* Kho nghiên cứu đối thủ (Training Hub ▸ mc*). Ngoài github.io: dữ liệu giả lập trên máy để thử giao diện. */
 const MCD = { items: [], data: {} };

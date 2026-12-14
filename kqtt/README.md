@@ -107,3 +107,11 @@ Mọi số tiền đi qua `window.KQ_CUR` (core.js): `num` (tổng, không kèm 
 Dữ liệu gốc: giá trị trúng thầu = đồng, giá MMH bán NPP (dung lượng "Giá MMH", doanh số MMH ước tính, tab Hợp đồng) = USD ⇒ quy đổi theo tỷ giá đang chọn.
 Tender Map (`map/app.js` v67) đọc cùng khoá + nhận `postMessage {tm:'cur'}`; đổi ở Tender Map thì Tender Result cũng đổi (sự kiện `storage`). Xuất Excel nghiên cứu giữ cột "(đồng)".
 **Số tiền mới trên giao diện: dùng `KQ_CUR` (app.js: `fmtV` / `fmtU` / `U` / `PZ`), không viết cứng "USD", "đồng", "đ".**
+
+### v34 (14/12/2026) — danh mục hàng hóa đầy đủ của kế hoạch / HSMT
+- Người dùng: bấm thông báo "Kế hoạch LCNT" mà không thấy gói đó có sản phẩm gì.
+- Gói dữ liệu có thêm `ia[chỉ số gói]` = `[{k: loại tài liệu, s: phần, u: link file, n: số mặt hàng, t: tổng tiền, r: [[tên, hãng, ĐVT, SL, đơn giá, thành tiền, nhóm SP MMH, phần / lô]]}]`
+  (mmh-backend ▸ tender-info `MMH_WatchItems.gs` + `tools/msc/doc_items.py`: Claude dựng lại bảng từ QĐ phê duyệt KHLCNT / HSMT, bản scan đọc thẳng ảnh trang).
+- Khung Gói thầu (kế hoạch / mời thầu): bảng "Danh mục hàng hóa", dòng thuộc nhóm hàng MMH tô vàng; ý chính ghi "n mặt hàng · có / không có sản phẩm thuộc nhóm hàng MMH".
+  Gói mời thầu chưa đọc HSMT ⇒ dùng danh mục của gói kế hoạch cùng địa bàn, tên gói giống (`pkSib`), và ngược lại; gói kế hoạch ghi "Đã có thông báo mời thầu …".
+- Dải tin / Thông báo: gói đã có danh mục chỉ vào trang 1 nhóm sản phẩm MMH khi danh mục có dòng của nhóm đó ("Danh mục có: …"); chưa đọc ⇒ "Chưa đọc danh mục". Trang nhóm liên quan giữ như cũ.

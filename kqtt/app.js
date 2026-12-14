@@ -886,8 +886,35 @@ function START(DT) {
      Nguồn: KQTT mới (gói có kết quả mới vào dữ liệu — máy nhớ gói đã thấy ở IndexedDB, chưa từng thấy ⇒ ngày đầu thấy; lần đầu dùng ngày phê duyệt) · gói mời thầu / kế hoạch mới (DT.packs)
      · nghiên cứu đối thủ (mcList) · KQTT theo từ khoá (tender-info wNews). */
   const NW = { first: new Map(), kw: null, open: false, kind: '', scope: 'g', lo: 0, hi: 0, seen: new Set(JSON.parse(localStorage.getItem('kq_nw_seen') || '[]')) };
-  const NWK = { kq: 'KQTT mới', pk: 'Gói thầu mới', rs: 'Nghiên cứu đối thủ', kw: 'KQTT theo từ khoá' };
-  const NWP = { mk: ['kq', 'kw', 'rs', 'pk'], ct: ['kq', 'kw', 'rs', 'pk'], tp: ['pk', 'kq', 'kw', 'rs'], cd: ['kq', 'pk', 'kw', 'rs'], nt: ['kq', 'rs', 'kw', 'pk'], cp: ['rs', 'kq', 'kw', 'pk'], tc: ['rs', 'kq', 'kw', 'pk'], map: ['pk', 'kq', 'kw', 'rs'] };
+  const NWK = { kq: 'KQTT mới', pk: 'Gói thầu mới', sa: 'Sales cập nhật thầu', vs: 'Đi địa bàn', rs: 'Nghiên cứu đối thủ', kw: 'KQTT theo từ khoá' };
+  const NWP = { mk: ['kq', 'sa', 'kw', 'vs', 'rs', 'pk'], ct: ['kq', 'sa', 'vs', 'kw', 'rs', 'pk'], tp: ['pk', 'sa', 'kq', 'vs', 'kw', 'rs'], cd: ['kq', 'sa', 'vs', 'pk', 'kw', 'rs'], nt: ['kq', 'rs', 'sa', 'kw', 'pk', 'vs'], cp: ['rs', 'kq', 'sa', 'kw', 'pk', 'vs'], tc: ['rs', 'kq', 'kw', 'sa', 'pk', 'vs'], map: ['sa', 'vs', 'pk', 'kq', 'kw', 'rs'] };
+  /* Sales cập nhật thầu + đi địa bàn: team surg (Nhãn + Ngoại khoa) · dent (Nha khoa); nhóm SP của dòng theo loại hàng / Product group */
+  const CRMD = { surg: { fu: null, vs: null }, dent: { fu: null, vs: null } };
+  const FUK = { dao: 'MK-DAO', chi: 'MK-CHI', ghim: 'NG-MANIPLER', hook: 'MK-MOC-BE', forcep: 'MK-KEP', diaburs: 'NK-MUI-KHOAN', carbide: 'NK-MUI-KHOAN', handfile: 'NK-TRAM-TAY', jizai: 'NK-TRAM-MAY', rotary: 'NK-TRAM-MAY', suture: 'NK-CHI', composite: 'NK-COMPOSITE', bond: 'NK-KEO-DAN', bleach: 'NK-TAY-TRANG' };
+  const PGRX = [[/manipler|ghim|staple/, 'NG-MANIPLER'], [/forcep|kim vi phau|\bkim\b/, 'MK-KEP'], [/hook|moc/, 'MK-MOC-BE'], [/knife|\bdao\b|mst|msl|mvr|mcu/, 'MK-DAO'], [/eyeless|kim khau/, 'NG-KIM'],
+    [/jizai|rotary|niti|tram may/, 'NK-TRAM-MAY'], [/hand ?file|k-?file|h-?file|tram tay|reamer/, 'NK-TRAM-TAY'], [/dia|bur|mui khoan|carbide|ipr/, 'NK-MUI-KHOAN'], [/composite/, 'NK-COMPOSITE'], [/bond|keo dan/, 'NK-KEO-DAN'], [/bleach|tay trang/, 'NK-TAY-TRANG'], [/suture|chi khau|\bchi\b/, '*CHI']];
+  const teamsOf = sp => sp === 'rang' ? ['dent'] : sp ? ['surg'] : ['surg', 'dent'];
+  function pgOf(t, team) { const f = fo(t); if (!f) return []; const out = []; for (const [rx, g] of PGRX) if (rx.test(f)) out.push(g === '*CHI' ? (team === 'dent' ? 'NK-CHI' : 'MK-CHI') : g); return out; }
+  const relG = (gs, gid, g) => g.all || !gs.length || gs.includes(gid);
+  async function crmLoad() { const lo = shiftDays(TODAY, -60), iso = d => toIso(d);
+    for (const t of ['surg', 'dent']) {
+      try { const r = await window.KQ_CRM(t, 'fuList'); if (r && r.ok && Array.isArray(r.rows)) CRMD[t].fu = r.rows; } catch (e) { }
+      try { const r = await window.KQ_CRM(t, 'visitFeed', { from: iso(lo), to: iso(TODAY), pic: '' }); if (r && r.ok && Array.isArray(r.rows)) CRMD[t].vs = r.rows; } catch (e) { } }
+    nwPaint(); if (NW.open) nwRender(); }
+  function crmItems(gid, g, lo, hi, out) { const sp = spOfG(g);
+    for (const t of teamsOf(sp)) { const D = CRMD[t];
+      for (const r of D.fu || []) { const d = isoN(r[0]); if (d < lo || d > hi || /^hệ thống/i.test(String(r[21] || '')) || /^hệ thống$/i.test(String(r[3] || ''))) continue;
+        let it = []; try { it = JSON.parse(r[19] || '[]'); } catch (e) { } const gs = [...new Set((Array.isArray(it) ? it : []).map(x => FUK[x.kind || x.g] || '').filter(Boolean))];
+        if (sp === 'mat' && gs.length && !gs.some(x => x.startsWith('MK'))) continue; if (sp === 'ngoai' && gs.length && !gs.some(x => x.startsWith('NG'))) continue; if (!relG(gs, gid, g)) continue;
+        const note = String(r[18] || '').replace(/\s+/g, ' ').trim();
+        out.push({ k: 'sa', id: 'sa' + r[1] + '_' + r[2], d, txt: `${r[3]} cập nhật ${title(r[6])}: ${r[16] || 'giai đoạn ' + r[15]}`, sub: (note ? note.slice(0, 110) + (note.length > 110 ? '…' : '') : r[7]) + (r[17] ? ' · mốc ' + dmy(isoN(r[17])) : ''), hot: [5, 7].includes(+r[15]),
+          go: () => { nwClose(); tmOpen(r[7], r[6]); } }); }
+      const day = new Map();
+      for (const v of D.vs || []) { const d = isoN(v.start); if (d < lo || d > hi || !/^complete/i.test(String(v.status || '')) || /tbd/i.test(String(v.account || ''))) continue;
+        const gs = pgOf(v.product, t); if (!relG(gs, gid, g)) continue; const k = d + '|' + v.pic; let o = day.get(k); if (!o) day.set(k, o = { d, pic: v.pic, l: [] }); o.l.push(v); }
+      for (const o of day.values()) { const acc = [...new Set(o.l.map(v => title(v.accName || v.account)))];
+        out.push({ k: 'vs', id: 'vs' + t + o.d + o.pic, d: o.d, txt: `${o.pic} đi địa bàn · ${N(o.l.length)} lượt`, sub: acc.slice(0, 3).join(', ') + (acc.length > 3 ? ' và ' + (acc.length - 3) + ' khách khác' : ''),
+          go: () => { nwClose(); drawer('Đi địa bàn · ' + o.pic, dmy(o.d) + ' · ' + N(o.l.length) + ' lượt', '', `<table><thead><tr><th>Khách hàng</th><th>Hoạt động</th><th>Kết quả</th><th>Phản hồi</th></tr></thead><tbody>` + o.l.map(v => `<tr><td>${esc(title(v.accName || v.account))}<div class="s2">${esc(v.accProv || '')}</div></td><td>${esc(v.typeAction || '')}<div class="s2">${esc(v.product || '')}</div></td><td style="white-space:pre-line">${esc(String(v.result || '').slice(0, 600))}</td><td>${esc(v.feedback || '')}</td></tr>`).join('') + `</tbody></table>`); } }); } } }
   const isoN = s => { const m = /(\d{4})-(\d\d)-(\d\d)/.exec(String(s || '')); return m ? +(m[1] + m[2] + m[3]) : 0; };
   const nwH = s => { let h = 2166136261; s = String(s); for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); };
   async function nwSeed() { const I = window.KQ_IDB; if (!I) return; try { const o = await I.get('nwseen'), hs = DT.pkgs.map(nwH);
@@ -915,9 +942,10 @@ function START(DT) {
       if (gid !== '*' && !gs.includes(gid) && !(g.all ? (!sp || gs.some(c => c.startsWith({ mat: 'MK', rang: 'NK', ngoai: 'NG' }[sp]))) : gs.some(c => c === (sp === 'mat' ? 'MK-ALL' : sp === 'rang' ? 'NK-ALL' : '')))) continue;
       out.push({ k: 'kw', id: 'kw' + x[0], d, txt: `Cập nhật KQTT theo từ khoá từ ${dmy(isoN(x[2]))} đến ${dmy(isoN(x[3]))}`, sub: `${N(x[1])} từ khoá · ${N(x[4])} dòng mới`, hot: x[4] > 0,
         go: () => { nwOpen('kw'); } }); }
+    crmItems(gid, g, lo, hi, out);
     return out.sort((a, b) => b.d - a.d); }
   /* dòng chữ chạy: 14 ngày gần nhất, ưu tiên loại tin theo trang đang xem */
-  function nwPaint() { const el = $('#tkrIn'); if (!el || !R.length) return; const lo = shiftDays(TODAY, -14), all = nwItems(ST.g, lo, TODAY), pri = NWP[MODE] || NWP.mk, cap0 = [6, 4, 3, 3];
+  function nwPaint() { const el = $('#tkrIn'); if (!el || !R.length) return; const lo = shiftDays(TODAY, -14), all = nwItems(ST.g, lo, TODAY), pri = NWP[MODE] || NWP.mk, cap0 = [6, 4, 3, 3, 3, 3];
     let L = []; pri.forEach((k, i) => { L = L.concat(all.filter(x => x.k === k).slice(0, cap0[i])); });
     const gname = (ALLG.find(x => x.id === ST.g) || GR[GIX.get(ST.g)] || {}).short || '';
     if (!L.length) L = [{ k: '', id: '', txt: `Chưa có thông tin mới trong 14 ngày qua · ${gname}`, sub: '' }];
@@ -971,7 +999,7 @@ function START(DT) {
     await Promise.race([tm, (async () => { try { const g = await navigator.serviceWorker.getRegistration(); if (g) await g.update(); } catch (e) { } try { await window.KQ_DATA_CHECK(); } catch (e) { } })()]);
     location.reload(); }
   { const b = $('#ntfB'), r = $('#rfB'); if (b) b.onclick = () => nwOpen(); if (r) r.onclick = nwRefresh; }
-  nwSeed(); rsLoad(); window.KQ_NEWS().then(d => { if (d && d.ok) { NW.kw = d; nwPaint(); if (NW.open) nwRender(); } }, () => { });
+  nwSeed(); rsLoad(); setTimeout(crmLoad, 2500); setInterval(crmLoad, 10 * 60000); window.KQ_NEWS().then(d => { if (d && d.ok) { NW.kw = d; nwPaint(); if (NW.open) nwRender(); } }, () => { });
   setTimeout(nwCheck, 60000); setInterval(nwCheck, 10 * 60000); setInterval(() => { rsLoad(true); }, 5 * 60000);
   let rzT = 0; addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(render, 150); });
   render();

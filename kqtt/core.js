@@ -111,6 +111,10 @@ window.KQ_MC = { list: () => { const a = session(); return LIVE ? hub('mcList', 
 const TI = 'https://script.google.com/macros/s/AKfycbwv3R7EACqtt3pQZfMWRQFilC4E0W7td8Z8xWxQW6P7UckqFjWFJSFxcOWBZknHplhQuQ/exec';
 window.KQ_IDB = IDB;
 window.KQ_NEWS = () => { const a = session(); return LIVE ? getJSON(TI + '?' + new URLSearchParams({ action: 'wNews', tk: a ? a.tk : '', days: 60 }), 60000) : Promise.resolve(window.KQ_NEWS_DEMO || { ok: true, runs: [], items: [] }); };
+/* Sales cập nhật thầu (fuList: Theo dõi thầu Surgical · cơ hội thầu Dental) + đi địa bàn (visitFeed) — đọc thẳng backend CRM bằng phiên email */
+const CRM = { surg: 'https://script.google.com/macros/s/AKfycbxxckrqwkfhE0fszm1XVdpYyEHU_PCKQWMKE_2wBnMTgoJCZ-1nRZ_fhOCPXXsVfEE/exec', dent: 'https://script.google.com/macros/s/AKfycbyzmhECZZfbOZUyXOK5O70ukwTgQ9DHp70MN-HUAL0wMpOptdTTbaGcvMEmcnCrCji6/exec' };
+window.KQ_CRM = (team, action, q) => { const a = session(); if (!LIVE) { const D = window.KQ_CRM_DEMO || {}; return Promise.resolve((D[team] || {})[action] || { ok: true, rows: [] }); }
+  return getJSON(CRM[team] + '?' + new URLSearchParams(Object.assign({ action, tk: a ? a.tk : '' }, q || {})), 90000); };
 window.KQ_DATA_CHECK = async function () { if (!LIVE) return false; const a = session(), cache = await IDB.get('bundle');
   try { const d = await hub('hsData', { kind: 'kq', tk: a ? a.tk : '', since: cache ? cache.gen : '' }); if (d && d.gz) { const text = await gunzipB64(d.gz); await IDB.put('bundle', { gen: d.gen, text }); return true; } } catch (e) {} return false; };
 function boot() { document.querySelector('.app').hidden = false; tools(); renew(); setInterval(renew, 6 * 36e5); window.KQ_BOOT(); }

@@ -50,7 +50,7 @@ App phân tích thị trường thầu của MMH, bốn màn hình: **Thị trư
 - **Thanh trang dạng khối nổi** (biểu tượng + tên, trang đang mở tô đậm) và dòng **đặc tính chính** của trang đang xem (`MINFO`) ngay dưới thanh trang. Trang mới ⇒ thêm vào `MODES` + `MINFO` + `MICO`.
 
 ## Thông tin mới · Thông báo · Làm mới (v22, 14/12/2026)
-- Thanh trên cùng: dòng chữ chạy chậm (14 ngày gần nhất, CHỈ tin của trang + nhóm sản phẩm đang xem; rê chuột để dừng, bấm để mở): KQTT mới · Gói thầu mới (kế hoạch / mời thầu; gói đã đọc HSMT phải có dòng của nhóm) · Nghiên cứu đối thủ (mcList) · KQTT theo từ khoá (tender-info `wNews`).
+- Thanh trên cùng: dòng chữ chạy chậm (14 ngày gần nhất, CHỈ tin của trang + nhóm sản phẩm đang xem; rê chuột để dừng, bấm để mở): KQTT mới · Sales cập nhật thầu (fuList của CRM Surgical / Dental, bỏ dòng hệ thống tự ghi, nhóm SP theo loại hàng) · Đi địa bàn (visitFeed 60 ngày, lượt Completed, gom theo PIC × ngày, nhóm SP theo Product group) · Gói thầu mới (kế hoạch / mời thầu; gói đã đọc HSMT phải có dòng của nhóm) · Nghiên cứu đối thủ (mcList) · KQTT theo từ khoá (tender-info `wNews`).
 - "KQTT mới" = gói có kết quả lần đầu xuất hiện trong dữ liệu trên máy này (IndexedDB `nwseen`); lần đầu dùng ngày phê duyệt.
 - Nút chuông = trang Thông báo (nền mờ): Từ ngày – Đến ngày (mặc định từ lần xem trước), nhóm đang xem / tất cả sản phẩm, lọc theo loại; số đỏ = tin chưa xem.
 - Nút Làm mới = kiểm bản app mới (index.html) + dữ liệu mới (hsData) rồi tải lại; tự kiểm 10 phút / lần, có bản mới ⇒ chấm xanh.

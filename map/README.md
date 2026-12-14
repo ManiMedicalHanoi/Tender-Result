@@ -22,6 +22,14 @@ Trang tĩnh (GitHub Pages): `https://manimedicalhanoi.github.io/Tender-Result/ma
 - Lọc: FY (từ FY67) + quý, NPP, Dao / Chỉ khâu, Trúng thầu / mọi gói tham dự. `2d.html` = chuyển hướng về `index.html` (link cũ).
 - Bản 3D (deck.gl) thử ngày 03/11/2026 đã bỏ theo yêu cầu người dùng (xem lịch sử git nếu cần). Dòng ghi chú nguồn dữ liệu cuối trang đã bỏ (người dùng yêu cầu).
 
+## Cập nhật 14/12/2026 — phần giữa = danh sách cần follow up (v68)
+- Người dùng: "phần giữa phải đập vào mắt địa bàn nào cần follow up sát sườn, mang lại bao nhiêu tiền; bỏ Tổng hợp Sales / Xếp hạng BV; bản đồ thu nhỏ; có Smart Search".
+- Tab đầu tiên **Cần follow up** (mặc định, khối `V66` trong `app.js`, CSS `v66.css`): 3 ô mức Gấp · Sớm · Chuẩn bị (tiền / năm, số cơ sở, số chưa cập nhật) ·
+  bảng **Theo Sales** (quản lý, toàn quốc) · danh sách chủ đầu tư xếp theo mức gấp rồi số tiền: lý do (đang mời thầu / kế hoạch mới / NPP đang dự / HĐ hết hạn),
+  dòng hàng + nhu cầu / năm, tiền / năm theo giá MMH (cơ hội = phần hãng khác giữ, `wMkFac ▸ opp`; + doanh số MANI cần giữ khi HĐ sắp hết), tình trạng Sales (đã cập nhật · lần gặp khách gần nhất).
+- Tìm thông minh `#v66q` (bỏ dấu, viết tắt bv / ttyt / hcm…, khớp tên · tỉnh · PIC · hãng; gợi ý tỉnh ⇒ chọn tỉnh). Bấm tỉnh trên bản đồ ⇒ danh sách cùng tỉnh. Bấm 1 dòng ⇒ chi tiết cơ sở.
+- Máy tính: cột bản đồ thu nhỏ (`minmax(240px,22%)`); nút `#v43-btn` / `#v56-btn` ẩn. Kiểm thử: `tools/map_test_v66.js`.
+
 ## Cập nhật 04/11/2026 — KQTT toàn quốc · tra cứu cơ sở y tế · Theo dõi thầu
 
 - **Nguồn thứ 3 — KQTT thị trường** (file tender tổng `1lI1s1nE…` ▸ sheet *Data xử lý*: KQTT dao nhãn khoa MỌI hãng trên bệnh viện công lập, từ 01/2023):

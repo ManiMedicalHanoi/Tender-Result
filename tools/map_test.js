@@ -18,6 +18,7 @@ async function boot(b, ctxOpt, mopt, urlTail) {
   if (!(mopt && mopt.tour)) await ctx.addInitScript(() => { try { localStorage.setItem('tm_tour_v1', '1'); if (localStorage.getItem('tm_rv_min') == null) localStorage.setItem('tm_rv_min', '0'); } catch (e) {} });   // không tự mở hướng dẫn lần đầu
   /* v67: đơn vị tiền dùng chung Tender Result (mmh_cur, mặc định USD · 26.000) — bài kiểm thử giữ mốc cũ VND · 26.400 */
   await ctx.addInitScript(() => { try { if (localStorage.getItem('mmh_cur') == null) localStorage.setItem('mmh_cur', JSON.stringify({ u: 'vnd', r: 26400 })); } catch (e) { } });
+  await ctx.addInitScript(() => { try { sessionStorage.setItem('tm_v66tab', 'ov'); } catch (e) { } });   /* v68: tab mặc định là Cần follow up — bài này kiểm Tổng quan */
   const page = await ctx.newPage(), errs = [];
   if (process.env.THROTTLE) { const cdp = await ctx.newCDPSession(page); await cdp.send('Emulation.setCPUThrottlingRate', { rate: +process.env.THROTTLE }); }   // giả lập máy CI chậm
   page.on('pageerror', e => errs.push(e.message));

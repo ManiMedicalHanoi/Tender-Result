@@ -72,6 +72,10 @@ App phân tích thị trường thầu của MMH, bốn màn hình: **Thị trư
 - Nhà thầu: thanh chuyên khoa · nhóm SP · hãng · địa bàn mua nhiều nhất bấm ra mặt hàng; "Gói gần đây đã tham dự" bấm ra gói.
 - Chữ: "Bệnh viện chuyển sang hãng khác so với năm trước" (thay "Địa bàn đổi hãng đứng đầu").
 
+## v28 (14/12/2026) — Đối thủ: MANI luôn có trong Xếp hạng hãng
+
+- Danh sách Xếp hạng hãng ở màn hình Đối thủ luôn có dòng MANI (tô vàng, nền `--sel`), kể cả khi MANI ngoài 16 hãng đầu. Bấm dòng MANI không đổi hãng đang so sánh.
+
 ## v27 (14/12/2026) — Thông số kỹ thuật: nhóm Ghim da (kìm đính da)
 - Tab Thông số kỹ thuật có thêm nhóm **Ghim da**: 16 tiêu chí MANI Manipler AZ / DSX / S-2 (số ghim, kích thước ghim sau khi bấm, đường kính dây, thép 316L, MRI, chống kẹt ghim, tầm nhìn, lực bóp, kích thước, góc bấm, đầu xoay, tiệt trùng, đóng gói, hạn dùng, kìm tháo ghim) + xuất xứ, chứng nhận; nguồn MANI = MMH Library.
 - 16 hãng đã trúng thầu ghim da 2024–2026 (Covidien, Teleflex, Meril, Healthium, Sunmedix, Ningbo Advan, Lookmed, Coopwin, Sinolinks…): thông số đọc trên trang hãng / GUDID / PMDA / EUDAMED, mọi link đã được máy mở và đối chiếu. Integra / Codman là kẹp cầm máu da đầu ⇒ không tính vào nhóm này.

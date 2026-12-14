@@ -90,3 +90,8 @@ Danh sách hãng (Đối thủ, Thị trường, Thông số kỹ thuật) và �
 (`kqtt/logo/*.png` 64 px + `logo/index.json` = tệp + URL nguồn; rê chuột thấy tên miền nguồn). 63 hãng; hãng chưa có website / logo trang chủ không phải của chính hãng
 (3M ⇒ Solventum, Covidien ⇒ Medtronic, Nexcomp ⇒ Meta Biomed) giữ chấm màu / chữ cái đầu. Nhà thầu (công ty Việt Nam) chưa có logo — dữ liệu không có website nhà thầu.
 Gắn bằng `core.js` (MutationObserver: phần tử có `data-b` / `data-k` + `i.dot`). Thêm logo: đặt PNG vào `kqtt/logo/`, thêm dòng vào `index.json` kèm nguồn.
+
+### v31 (14/12/2026) — Thông số kỹ thuật · Địa bàn: số lượng đã làm sạch như các tab khác
+Gói thông số (`hsData kind=ts`) dựng riêng, chưa qua bước làm sạch của `tools/kqtt/build3.mjs` ⇒ gói composite BV Việt - Hàn Đà Nẵng (IB2500589553) ghi đơn vị **mg**
+(100.000 mg × 3 + 70.000 mg) bị cộng thành 370 nghìn tuýp, Prevest Denpro 71.202 tuýp · 18%. `spec.js` nay làm sạch lúc mở gói, GIỐNG HỆT build3: composite giá trị ÷ SL < 1.500 đ ⇒ mg ⇒ tuýp
+(2 g lỏng · 4 g đặc), giá / đơn vị < 1/20 mức thấp nhất của nhóm ⇒ bỏ giá, giữ số lượng. Sửa luật làm sạch ở build3 ⇒ chép sang `spec.js` (khối `LO`). Thị phần mọi tab tính theo số lượng.

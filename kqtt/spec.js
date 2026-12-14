@@ -19,6 +19,12 @@ let PR={lo:0,hi:1e9};const UI=window.KQ_UI;
 const ST={view:'sp',sv:'m',all:0,g:'MK-DAO',sel:new Set(),cf:'',bf:'',q:'',reg:'',prov:'',grp:'',by:'q',hs:-1,opp:'',n:30,jump:0,av:'y'};
 const GI=g=>D.G.findIndex(x=>x.id===g),I=D.items,bn=i=>D.brands[i],GS={'MK-DAO':'Dao','MK-CHI':'Chỉ khâu','NG-MANIPLER':'Ghim da','NK-TRAM-TAY':'Trâm tay','NK-TRAM-MAY':'Trâm máy','NK-TRAM-BIT':'Trám bít ống tủy','NK-MUI-KHOAN':'Mũi khoan','NK-COMPOSITE':'Composite','NK-KEO-DAN':'Keo dán','NK-TAY-TRANG':'Tẩy trắng'};
 const inP=d=>d>PR.lo&&d<=PR.hi;
+/* LÀM SẠCH số lượng (14/12/2026, người dùng: composite BV Việt - Hàn Đà Nẵng ra 370 nghìn tuýp) — GIỐNG HỆT mmh-backend ▸ tools/kqtt/build3.mjs (gói kq của các tab khác), vì gói thông số (kind=ts) dựng riêng, chưa qua bước này:
+   ① composite ghi đơn vị mg (giá trị ÷ SL < 1.500 đ) ⇒ quy về tuýp (2 g lỏng · 4 g đặc) · ② giá / đơn vị < 1/20 mức thấp nhất của nhóm ⇒ giữ số lượng, bỏ giá + giá trị. Thị phần luôn tính theo số lượng. */
+{const LO={'MK-DAO':4e4,'MK-CHI':15e3,'NG-MANIPLER':6e4,'NK-TRAM-TAY':6e3,'NK-TRAM-MAY':15e3,'NK-TRAM-BIT':12e3,'NK-MUI-KHOAN':12e3,'NK-CHI':5e3,'NK-COMPOSITE':7e4,'NK-KEO-DAN':2e5,'NK-TAY-TRANG':8e4};
+  for(const r of I){if(r[18])continue;const G=D.G[r[1]],g=G&&G.id,lo=LO[g],q=r[4],v=r[6];if(!lo||!(q>0&&v>0))continue;const u=v/q;
+    if(g==='NK-COMPOSITE'&&u<1500){const per=/long|flow/.test(fo(D.types[r[2]]))?2:4;r[4]=Math.max(1,Math.round(q/1000/per));r[5]=Math.round(v/r[4])}
+    else if(u<lo/20){r[5]=0;r[6]=0}r[18]=1}}
 /* Trung bình 1 năm (tab Địa bàn): số lượng, giá trị ÷ số năm hợp đồng — thời hạn lấy theo số TBMT từ gói kết quả thầu; chưa rõ hoặc dưới 12 tháng ⇒ giữ nguyên */
 let AV=0;for(const r of I){const du=UI.durOf?UI.durOf(r[10]||D.pkgs[r[9]]):0;r[14]=du>12?12/du:1;r[15]=du||0}
 const q4=r=>AV?r[4]*r[14]:r[4],v6=r=>AV?r[6]*r[14]:r[6],kDur=a=>new Set(a.filter(r=>r[15]>0).map(r=>r[9])).size;

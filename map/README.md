@@ -408,3 +408,9 @@ Quần đảo Hoàng Sa (Đà Nẵng) và Trường Sa (Khánh Hòa) vẽ bằng
 - Mỗi thẻ: nhãn loại + giờ · tiêu đề (bỏ tiền tố "Thông tin thầu MANI:") · nội dung gom theo GÓI (bệnh viện + số TBMT, bấm tên bệnh viện ⇒ mở trên bản đồ)
   ⇒ mỗi NPP 1 dòng: Trúng / Không trúng / Đang dự thầu · n phần + danh sách tên phần (≤ 4). Dòng "Trúng thầu MANI" / "Mời thầu" gom theo bệnh viện; thông báo khác ≤ 3 dòng + "Xem thêm".
 - Dòng thông báo do máy chủ ghi (tender-info `MMH_WatchBook.gs` v1.3 thêm tên phần): `rhParse` trong `NEWS` — đổi định dạng dòng ở máy chủ thì sửa cả bộ đọc này.
+
+## Cập nhật 14/12/2026 — v65: Việc ưu tiên của Sales (người dùng yêu cầu)
+Chế độ **Theo dõi thầu** có khung **Việc ưu tiên của Sales** ngay dưới số tổng (`prio` / `prioHtml`):
+- **Cần cập nhật ngay**: gói đã có kết quả thầu mà Sales chưa cập nhật · gói đang theo dõi ≥ 30 ngày chưa cập nhật · đã quá mốc dự kiến · hợp đồng MANI sắp hết hạn chưa có gói theo dõi.
+- **Sắp đến mốc**: mốc dự kiến trong 14 ngày tới. **Nên mở theo dõi**: hợp đồng hãng khác sắp hết hạn, chưa có gói theo dõi.
+Toàn quốc ⇒ bảng theo tỉnh (số cơ sở mỗi loại, tỉnh nhiều việc cần làm lên đầu), bấm tỉnh ⇒ từng cơ sở kèm lý do; bấm cơ sở ⇒ chi tiết bệnh viện. Sales chỉ thấy địa bàn của mình. Test `tools/map_test_v65.js`.

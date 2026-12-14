@@ -54,3 +54,10 @@ App phân tích thị trường thầu của MMH, bốn màn hình: **Thị trư
 - "KQTT mới" = gói có kết quả lần đầu xuất hiện trong dữ liệu trên máy này (IndexedDB `nwseen`); lần đầu dùng ngày phê duyệt.
 - Nút chuông = trang Thông báo (nền mờ): Từ ngày – Đến ngày (mặc định từ lần xem trước), nhóm đang xem / tất cả sản phẩm, lọc theo loại; số đỏ = tin chưa xem.
 - Nút Làm mới = kiểm bản app mới (index.html) + dữ liệu mới (hsData) rồi tải lại; tự kiểm 10 phút / lần, có bản mới ⇒ chấm xanh.
+
+## v24 (14/12/2026, người dùng yêu cầu)
+- Link nguồn: `KQ_SRCFIX` (core.js) đổi link api.fda.gov (JSON thô) sang trang tra cứu FDA (Establishment Registration & Device Listing theo tên / số đăng ký / tên thương mại; 510(k) theo số K…); ghép lại đường dẫn có dấu cách.
+- Tab "Chủ đầu tư" đổi tên **Địa bàn** (mọi chữ "chủ đầu tư" trên app ⇒ "địa bàn").
+- Địa bàn: chuỗi hãng trúng qua các năm theo từng loại (MANI 2024 → Feather 2025 → MANI 2026, dùng toàn bộ lịch sử, không theo bộ lọc năm) dưới tên địa bàn + dòng gọn trong danh sách; bấm 1 mốc ⇒ cửa sổ các gói của mốc đó (nhà thầu không trúng + lý do).
+- "Địa bàn đổi hãng đứng đầu" bấm ⇒ gói năm trước / năm sau + "Vì sao đổi hãng" (hãng cũ có chào không, trượt vì giá / kỹ thuật…, khi có danh sách nhà thầu).
+- Đối thủ ▸ Điểm chính: "B thay MANI tại n địa bàn" / "MANI thay B" bấm ⇒ từng địa bàn, gói 2 năm, NPP của MMH có dự không, giá so bên trúng.

@@ -61,3 +61,8 @@ App phân tích thị trường thầu của MMH, bốn màn hình: **Thị trư
 - Địa bàn: chuỗi hãng trúng qua các năm theo từng loại (MANI 2024 → Feather 2025 → MANI 2026, dùng toàn bộ lịch sử, không theo bộ lọc năm) dưới tên địa bàn + dòng gọn trong danh sách; bấm 1 mốc ⇒ cửa sổ các gói của mốc đó (nhà thầu không trúng + lý do).
 - "Địa bàn đổi hãng đứng đầu" bấm ⇒ gói năm trước / năm sau + "Vì sao đổi hãng" (hãng cũ có chào không, trượt vì giá / kỹ thuật…, khi có danh sách nhà thầu).
 - Đối thủ ▸ Điểm chính: "B thay MANI tại n địa bàn" / "MANI thay B" bấm ⇒ từng địa bàn, gói 2 năm, NPP của MMH có dự không, giá so bên trúng.
+
+## v25 (14/12/2026) — kiểm chứng nguồn thông số kỹ thuật
+- Mọi link nguồn của kho thông số được máy mở thật (vượt trang xác nhận nhân viên y tế), lưu chữ trang, đối chiếu với nội dung thông số. Gói dữ liệu ts có `ck` từng thông số:
+  v đã thấy nội dung trên trang · g trang cần xác nhận nhân viên y tế (kèm ảnh chụp `D.shots[sh]`, nút "Ảnh trang nguồn") · w mở được nhưng nội dung trong ảnh / PDF quét, chưa đối chiếu tự động
+  · b trang chặn máy truy cập · x link chết / nguồn không phải link ⇒ hạ về "Chưa xác minh" (không còn tính Đáp ứng / Không đáp ứng) · l tài liệu MMH Library (MANI).

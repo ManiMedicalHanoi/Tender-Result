@@ -100,3 +100,10 @@ Gói thông số (`hsData kind=ts`) dựng riêng, chưa qua bước làm sạch
 Hồ sơ hãng (Đối thủ): "Nhà thầu phân phối chính" ⇒ hồ sơ ở tab Nhà thầu; "Địa bàn mua nhiều nhất của hãng" ⇒ hồ sơ bệnh viện ở tab Địa bàn (`KQ_UI.hdOpen` ⇒ `KQ_TS.openHosp`,
 khớp tên + tỉnh sau khi bỏ dấu; bệnh viện không có trong gói thông số ⇒ Tender Map). Thông số kỹ thuật ▸ Từng hãng: "Nhà thầu trúng", bảng Không trúng thầu, danh sách nhà thầu dự từng phần ⇒ hồ sơ nhà thầu.
 Tên nhà thầu từ gói khác viết khác ⇒ `ntName` tìm tên đúng (bỏ "công ty, TNHH, cổ phần…", rồi chứa nhau). Mọi liên kết mới dùng `data-nt="<tên>"` / `data-hd="<bệnh viện>|<tỉnh>"` (bắt chung ở `document`), nút Quay lại về đúng tab trước.
+
+### v33 (14/12/2026) — một đơn vị tiền cho mọi tab: USD / VNĐ + tỷ giá
+Nút **USD · 26.000** trên thanh trên cùng (`#curB`): chọn USD hoặc VNĐ, sửa tỷ giá (mặc định 26.000 đồng / 1 USD), lưu trên máy (`localStorage.mmh_cur` {u, r}).
+Mọi số tiền đi qua `window.KQ_CUR` (core.js): `num` (tổng, không kèm đơn vị) · `short` · `price` (đơn giá) · `money` (kèm đơn vị) · `unit()` "đồng" / "USD" · `su()` "đ" / "USD".
+Dữ liệu gốc: giá trị trúng thầu = đồng, giá MMH bán NPP (dung lượng "Giá MMH", doanh số MMH ước tính, tab Hợp đồng) = USD ⇒ quy đổi theo tỷ giá đang chọn.
+Tender Map (`map/app.js` v67) đọc cùng khoá + nhận `postMessage {tm:'cur'}`; đổi ở Tender Map thì Tender Result cũng đổi (sự kiện `storage`). Xuất Excel nghiên cứu giữ cột "(đồng)".
+**Số tiền mới trên giao diện: dùng `KQ_CUR` (app.js: `fmtV` / `fmtU` / `U` / `PZ`), không viết cứng "USD", "đồng", "đ".**

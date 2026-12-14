@@ -98,7 +98,11 @@ function sameName(a,b){
 }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
 /* đơn vị tiền (người dùng 11/11/2026): VND ⇄ USD, tỷ giá CỐ ĐỊNH 1 USD = 26.400 VND — nút ở thanh trên, nhớ lựa chọn (localStorage tm_cur) */
-var USD_RATE=26400, CUR="vnd"; try{ CUR=localStorage.getItem("tm_cur")==="usd"?"usd":"vnd"; }catch(_){}
+/* v67 (14/12/2026, người dùng): dùng CHUNG lựa chọn + tỷ giá với Tender Result (localStorage mmh_cur {u, r}, mặc định USD · 26.000, sửa được ở nút đơn vị tiền của Tender Result) */
+var USD_RATE=26000, CUR="usd";
+function curLoad(){ try{ var o=JSON.parse(localStorage.getItem("mmh_cur")||"null"); if(o){ CUR=o.u==="vnd"?"vnd":"usd"; if(+o.r>=1000&&+o.r<=100000) USD_RATE=Math.round(+o.r); } else CUR=localStorage.getItem("tm_cur")==="vnd"?"vnd":"usd"; }catch(_){} }
+curLoad();
+window.addEventListener("storage",function(e){ if(e.key==="mmh_cur"){ curLoad(); try{ renderFilters(); refresh(); }catch(_){} } });
 function usd(v){ var u=(+v||0)/USD_RATE, a=Math.abs(u);
   if(a>=1e6) return "$"+(u/1e6).toFixed(a>=1e7?1:2).replace(/\.?0+$/,"")+"M";
   if(a>=1e4) return "$"+(u/1e3).toFixed(a>=1e5?0:1).replace(/\.0$/,"")+"K";
@@ -659,9 +663,9 @@ function fchips(){
 function hdrH(){ var t=document.getElementById("top"); if(t) document.documentElement.style.setProperty("--hdr", t.offsetHeight+"px"); }
 function curSeg(hide){
   var el=document.getElementById("f-cur"); if(!el) return; el.hidden=!!hide; var fs=document.getElementById("fs-cur"); if(fs) fs.hidden=!!hide;
-  el.title="Đơn vị tiền · tỷ giá cố định 1 USD = "+nfmt(USD_RATE)+" VND";
+  el.title="Đơn vị tiền · tỷ giá 1 USD = "+nfmt(USD_RATE)+" VND";
   el.innerHTML=[["vnd","VND"],["usd","USD"]].map(function(o){ var on=CUR===o[0]; return '<button type="button" data-v="'+o[0]+'" class="'+(on?"on":"")+'" aria-pressed="'+on+'">'+o[1]+'</button>'; }).join("");
-  el.onclick=function(e){ var b=e.target.closest("button"); if(!b || b.dataset.v===CUR) return; CUR=b.dataset.v; try{ localStorage.setItem("tm_cur",CUR); }catch(_){} renderFilters(); refresh(); };
+  el.onclick=function(e){ var b=e.target.closest("button"); if(!b || b.dataset.v===CUR) return; CUR=b.dataset.v; try{ localStorage.setItem("tm_cur",CUR); localStorage.setItem("mmh_cur",JSON.stringify({u:CUR,r:USD_RATE})); }catch(_){} renderFilters(); refresh(); };
 }
 /* nút chọn nhóm (30/11/2026): hiện khi đã đăng nhập; Sales Nha khoa chưa chọn lần nào ⇒ tự chuyển sang Nha khoa 1 lần */
 /* v58 (06/12/2026, người dùng: "bỏ phần Gói thầu, giữ 3 chế độ, đặt tên khớp nội dung") — máy tính tên đủ, điện thoại tên ngắn */
@@ -4968,7 +4972,7 @@ function tmOpenName(pv, hn){
   return true;
 }
 var TMLP=load();
-window.addEventListener("message",function(e){ if(e.origin!==location.origin) return; var d=e.data||{}; if(d.tm==="open") TMLP.then(function(){ tmOpenName(d.prov||"", d.hosp||""); }); });
+window.addEventListener("message",function(e){ if(e.origin!==location.origin) return; var d=e.data||{}; if(d.tm==="cur"){ curLoad(); try{ renderFilters(); refresh(); }catch(_){} return; } if(d.tm==="open") TMLP.then(function(){ tmOpenName(d.prov||"", d.hosp||""); }); });
 TMLP.then(function(){
   var hp=decodeURIComponent(location.hash.slice(1)).split("/"), h=hp[0], nwq=false;
   try{ nwq=new URLSearchParams(location.search).get("new")==="1" || new URLSearchParams(location.search).get("nt")==="1";   /* ?nt=1 = bấm thông báo đẩy nhiều tin */ }catch(_){}

@@ -414,3 +414,7 @@ Chế độ **Theo dõi thầu** có khung **Việc ưu tiên của Sales** ngay
 - **Cần cập nhật ngay**: gói đã có kết quả thầu mà Sales chưa cập nhật · gói đang theo dõi ≥ 30 ngày chưa cập nhật · đã quá mốc dự kiến · hợp đồng MANI sắp hết hạn chưa có gói theo dõi.
 - **Sắp đến mốc**: mốc dự kiến trong 14 ngày tới. **Nên mở theo dõi**: hợp đồng hãng khác sắp hết hạn, chưa có gói theo dõi.
 Toàn quốc ⇒ bảng theo tỉnh (số cơ sở mỗi loại, tỉnh nhiều việc cần làm lên đầu), bấm tỉnh ⇒ từng cơ sở kèm lý do; bấm cơ sở ⇒ chi tiết bệnh viện. Sales chỉ thấy địa bàn của mình. Test `tools/map_test_v65.js`.
+
+## Cập nhật 14/12/2026 — v67: đơn vị tiền + tỷ giá dùng chung với Tender Result
+Đọc `localStorage.mmh_cur` {u: usd | vnd, r: tỷ giá} (nút "USD · 26.000" của Tender Result; mặc định USD · 26.000, trước đây cố định 26.400), nghe sự kiện `storage` và `postMessage {tm:'cur'}`
+⇒ vẽ lại. Nút VND / USD của Tender Map ghi cùng khoá. Máy đã chọn VND ở Tender Map trước đây (`tm_cur`) vẫn giữ VND.

@@ -4,6 +4,26 @@
 const HUB = 'https://script.google.com/macros/s/AKfycbwsX4cQEoH4LNlmcNfe8qWIM9K6EiDEXy7PjhP9bHY2citL6xHn5L1unsAlQJHyL9EP/exec';
 const LIVE = /(^|\.)github\.io$/.test(location.hostname);
 const LS_TK = LIVE ? 'mmh_tk' : 'kq_demo_tk', LS_MAIL = 'mmh_last_email';
+/* ĐƠN VỊ TIỀN CHUNG (14/12/2026, người dùng: "lúc USD lúc VNĐ, cần nhất quán + chọn USD / VNĐ / tỷ giá, để sẵn 26.000, sửa được").
+   Mọi số tiền của các tab đi qua đây: dữ liệu gốc giá trị trúng thầu = đồng, giá MMH bán NPP = USD ⇒ quy đổi theo tỷ giá đang chọn.
+   Lưu localStorage mmh_cur {u:'usd'|'vnd', r} — dùng chung Tender Map (map/app.js đọc cùng khoá). */
+window.KQ_CUR = (() => { let u = 'usd', r = 26000; const L = [];
+  try { const o = JSON.parse(localStorage.getItem('mmh_cur') || 'null'); if (o) { u = o.u === 'vnd' ? 'vnd' : 'usd'; if (+o.r >= 1000 && +o.r <= 100000) r = Math.round(+o.r); } else if (localStorage.getItem('tm_cur') === 'vnd') u = 'vnd'; } catch (e) {}
+  const n0 = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 0 }), n1 = new Intl.NumberFormat('vi-VN', { minimumFractionDigits: 1, maximumFractionDigits: 1 }), n2 = new Intl.NumberFormat('vi-VN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const N = v => n0.format(Math.round(v || 0)), t1 = v => n1.format(v).replace(/,0$/, '');
+  const M = { get u() { return u; }, get r() { return r; }, on(f) { L.push(f); },
+    set(nu, nr) { u = nu === 'vnd' ? 'vnd' : 'usd'; if (+nr >= 1000 && +nr <= 100000) r = Math.round(+nr); try { localStorage.setItem('mmh_cur', JSON.stringify({ u, r })); localStorage.setItem('tm_cur', u); } catch (e) {} L.forEach(f => { try { f(); } catch (e) {} }); },
+    unit: () => u === 'usd' ? 'USD' : 'đồng',                   /* đơn vị đầy đủ: "… đồng" / "… USD" */
+    su: () => u === 'usd' ? 'USD' : 'đ',                        /* đơn vị ngắn (đơn giá, tiêu đề cột) */
+    num(vnd) { const v = +vnd || 0; if (u === 'usd') { const x = v / r; return Math.abs(x) >= 1e6 ? t1(x / 1e6) + ' triệu' : N(x); }
+      return Math.abs(v) >= 1e9 ? n1.format(v / 1e9) + ' tỷ' : Math.abs(v) >= 1e6 ? n0.format(v / 1e6) + ' triệu' : N(v); },     /* tổng tiền, không kèm đơn vị */
+    short(vnd) { const v = +vnd || 0; if (u === 'usd') { const x = v / r, a = Math.abs(x); return a >= 1e6 ? t1(x / 1e6) + ' triệu' : a >= 1e4 ? n0.format(x / 1e3) + ' nghìn' : N(x); }
+      return Math.abs(v) >= 1e9 ? n1.format(v / 1e9) + ' tỷ' : n0.format(v / 1e6) + ' tr'; },
+    price(vnd) { const v = +vnd || 0; if (u === 'usd') { const x = v / r; return Math.abs(x) < 100 ? n2.format(x) : N(x); } return N(v); },   /* đơn giá, không kèm đơn vị */
+    money(vnd) { return M.num(vnd) + ' ' + M.unit(); },
+    label: () => (u === 'usd' ? 'USD' : 'VND') + ' · ' + N(r) };
+  addEventListener('storage', e => { if (e.key !== 'mmh_cur') return; try { const o = JSON.parse(e.newValue || 'null'); if (!o) return; u = o.u === 'vnd' ? 'vnd' : 'usd'; if (+o.r >= 1000 && +o.r <= 100000) r = Math.round(+o.r); L.forEach(f => { try { f(); } catch (x) {} }); } catch (x) {} });   /* đổi ở Tender Map / tab khác */
+  return M; })();
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const lsGet = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
 function session() { const o = lsGet(LS_TK); if (!o || !o.tk || !o.user) return null; if (o.exp && Date.now() > o.exp) return null; return o; }
@@ -160,4 +180,19 @@ document.addEventListener('DOMContentLoaded', () => { if (session()) boot(); els
   };
   fetch('logo/index.json').then(r => r.ok ? r.json() : null).then(j => { if (!j) return; L = j; fix(document);
     new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) fix(n.parentNode || n); }).observe(document.body, { childList: true, subtree: true }); }).catch(() => {});
+/* nút đơn vị tiền trên thanh trên cùng */
+(function curUI() { const b = document.getElementById('curB'); if (!b) return; const C = window.KQ_CUR; const paint = () => { b.textContent = C.label(); b.title = 'Đơn vị tiền · tỷ giá 1 USD = ' + C.label().split(' · ')[1] + ' đồng'; };
+  paint(); C.on(paint);
+  b.onclick = e => { e.stopPropagation(); let p = document.getElementById('curP'); if (p) { p.remove(); return; }
+    p = document.createElement('div'); p.id = 'curP'; p.className = 'curp'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'Đơn vị tiền');
+    p.innerHTML = `<div class="cl">Hiện số tiền theo</div><div class="seg" id="curU"><button data-u="usd" aria-pressed="${C.u === 'usd'}">USD</button><button data-u="vnd" aria-pressed="${C.u === 'vnd'}">VNĐ</button></div>
+      <label class="cl" for="curR">Tỷ giá (đồng / 1 USD)</label><input id="curR" type="number" min="1000" max="100000" step="100" value="${C.r}">
+      <div class="cb"><button class="tl" id="curD" type="button">Về 26.000</button><button class="tl pri" id="curOk" type="button">Áp dụng</button></div>`;
+    document.body.appendChild(p); const rc = b.getBoundingClientRect(); p.style.top = (rc.bottom + 6 + scrollY) + 'px'; p.style.left = Math.max(8, Math.min(innerWidth - 268, rc.right - 260)) + 'px';
+    let nu = C.u; p.querySelectorAll('#curU button').forEach(x => x.onclick = () => { nu = x.dataset.u; p.querySelectorAll('#curU button').forEach(y => y.setAttribute('aria-pressed', y === x)); });
+    const ok = () => { const v = +p.querySelector('#curR').value; if (!(v >= 1000 && v <= 100000)) { p.querySelector('#curR').focus(); return; } C.set(nu, v); p.remove(); };
+    p.querySelector('#curOk').onclick = ok; p.querySelector('#curR').onkeydown = e2 => { if (e2.key === 'Enter') ok(); if (e2.key === 'Escape') p.remove(); };
+    p.querySelector('#curD').onclick = () => { p.querySelector('#curR').value = 26000; };
+    p.onclick = e2 => e2.stopPropagation(); setTimeout(() => document.addEventListener('click', function cl() { const q = document.getElementById('curP'); if (q) q.remove(); document.removeEventListener('click', cl); }), 0); };
+})();
 })();

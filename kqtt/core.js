@@ -107,6 +107,12 @@ window.KQ_MC = { list: () => { const a = session(); return LIVE ? hub('mcList', 
     if (window.KQ_MC_DEMO) setTimeout(() => { it.st = 'Xong'; it.pct = 100; it.has = true; it.nsrc = 6; it.doneAt = '2026-12-11 21:40'; MCD.data[o.g + '|' + o.brand] = window.KQ_MC_DEMO; }, 1500); return Promise.resolve({ ok: true, item: it }); },
   setup: o => { const a = session(); if (LIVE) return hubPost('mcSetup', Object.assign({ tk: a ? a.tk : '' }, o)); MCD.rt = o.rm !== 'rt'; return Promise.resolve({ ok: true, rt: MCD.rt, msg: o.rm === 'rt' ? 'Đã gỡ Routine.' : 'Đã lưu Routine nghiên cứu đối thủ.' }); },
   get: (g, brand) => { const a = session(); return LIVE ? hub('mcGet', { tk: a ? a.tk : '', g, brand }) : Promise.resolve({ ok: true, data: MCD.data[g + '|' + brand] || null }); } };
+/* 14/12/2026 — Thông báo + Làm mới (app.js ▸ khối NW): nhật ký KQTT theo từ khoá (tender-info wNews), kiểm dữ liệu mới không tải lại trang. */
+const TI = 'https://script.google.com/macros/s/AKfycbwv3R7EACqtt3pQZfMWRQFilC4E0W7td8Z8xWxQW6P7UckqFjWFJSFxcOWBZknHplhQuQ/exec';
+window.KQ_IDB = IDB;
+window.KQ_NEWS = () => { const a = session(); return LIVE ? getJSON(TI + '?' + new URLSearchParams({ action: 'wNews', tk: a ? a.tk : '', days: 60 }), 60000) : Promise.resolve(window.KQ_NEWS_DEMO || { ok: true, runs: [], items: [] }); };
+window.KQ_DATA_CHECK = async function () { if (!LIVE) return false; const a = session(), cache = await IDB.get('bundle');
+  try { const d = await hub('hsData', { kind: 'kq', tk: a ? a.tk : '', since: cache ? cache.gen : '' }); if (d && d.gz) { const text = await gunzipB64(d.gz); await IDB.put('bundle', { gen: d.gen, text }); return true; } } catch (e) {} return false; };
 function boot() { document.querySelector('.app').hidden = false; tools(); renew(); setInterval(renew, 6 * 36e5); window.KQ_BOOT(); }
 if (LIVE && 'serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 document.addEventListener('DOMContentLoaded', () => { if (session()) boot(); else gate(); });

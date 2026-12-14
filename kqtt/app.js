@@ -535,7 +535,7 @@ function START(DT) {
   const srcL = x => { const l = [].concat((x && x.src) || []).filter(okUrl); return l.length ? `<span class="srcs">` + l.map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener">${l.length > 1 ? 'Nguồn ' + (i + 1) : 'Nguồn'}</a>`).join('') + `</span>` : ''; };
   async function rsLoad(force) { if (!window.KQ_MC || RS.busy) return; if (!force && RS.items && Date.now() - RS.at < 20000) return; RS.busy = true;
     try { const r = await window.KQ_MC.list(); if (r && r.ok) { RS.items = r.items || []; RS.rt = !!r.rt; RS.admin = !!r.admin; RS.at = Date.now(); } } catch (e) { } RS.busy = false;
-    if (MODE === 'cp' && RS.cur) rsPaint(RS.cur[0], RS.cur[1]); if (NTM.cur) ntRs(); }
+    if (MODE === 'cp' && RS.cur) rsPaint(RS.cur[0], RS.cur[1]); if (NTM.cur) ntRs(); if (typeof nwPaint === 'function') nwPaint(); }
   function rsPaint(g, B) { RS.cur = [g, B]; const st = $('#rsSt'), go = $('#rsGo'), pg = $('#rsProg'), bd = $('#rsBody'); if (!st || !go) return; clearTimeout(RS.tm);
     const it = rsItem(g.id, B), run = it && (it.st === 'Chờ' || it.st === 'Đang chạy');
     go.disabled = !!run || !window.KQ_MC; go.style.opacity = go.disabled ? .45 : 1; go.textContent = it && it.has ? 'Cập nhật lại nghiên cứu' : 'Cập nhật nghiên cứu';
@@ -878,10 +878,101 @@ function START(DT) {
       ti.innerHTML = `<b>${esc(nm)}</b><span class="tf">${MINFO[MODE].map((x, i) => `<span style="animation-delay:${i * 60}ms">${esc(x)}</span>`).join('')}</span>`; }
     document.body.classList.toggle('tmo', MODE === 'map'); $('#tmw').hidden = MODE !== 'map'; $$('#modes button').forEach(b => b.onclick = () => { if (b.dataset.k === MODE) return; nPush({ k: 'tab', m: MODE, y: scrollY }); MODE = b.dataset.k; hc.classList.remove('on'); render(); scrollTo(0, 0); });
     { const nav = $('#modes'), ab = $('#modes button[aria-selected="true"]'); if (nav && ab && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = Math.max(0, ab.offsetLeft - nav.offsetLeft - (nav.clientWidth - ab.offsetWidth) / 2); }
-    $('#upd').textContent = 'Dữ liệu đến ' + dmy(ANCHOR); hc.classList.remove('on');
+    $('#upd').textContent = 'Dữ liệu đến ' + dmy(ANCHOR); hc.classList.remove('on'); nwPaint();
     document.body.classList.remove('hasselb'); const sb0 = $('#selb'); if (sb0) sb0.classList.remove('on');
     if (MODE === 'map') { tmFrame(); $('#upd').textContent = 'Dữ liệu đến ' + dmy(ANCHOR); bkPaint(); return; }
     ({ mk: mkRender, ct: ctRender, tp: tpRender, cp: cpRender, nt: ntRender, tc: () => window.KQ_TS.render('tc'), cd: () => window.KQ_TS.render('cd') })[MODE](); timeWire(); bkPaint(); }
+  /* ═════════ THÔNG TIN MỚI (14/12/2026, người dùng yêu cầu): dòng chữ chạy chậm theo trang + nhóm SP đang xem · nút Thông báo (trang nổi, nền mờ) · nút Làm mới ═════════
+     Nguồn: KQTT mới (gói có kết quả mới vào dữ liệu — máy nhớ gói đã thấy ở IndexedDB, chưa từng thấy ⇒ ngày đầu thấy; lần đầu dùng ngày phê duyệt) · gói mời thầu / kế hoạch mới (DT.packs)
+     · nghiên cứu đối thủ (mcList) · KQTT theo từ khoá (tender-info wNews). */
+  const NW = { first: new Map(), kw: null, open: false, kind: '', scope: 'g', lo: 0, hi: 0, seen: new Set(JSON.parse(localStorage.getItem('kq_nw_seen') || '[]')) };
+  const NWK = { kq: 'KQTT mới', pk: 'Gói thầu mới', rs: 'Nghiên cứu đối thủ', kw: 'KQTT theo từ khoá' };
+  const NWP = { mk: ['kq', 'kw', 'rs', 'pk'], ct: ['kq', 'kw', 'rs', 'pk'], tp: ['pk', 'kq', 'kw', 'rs'], cd: ['kq', 'pk', 'kw', 'rs'], nt: ['kq', 'rs', 'kw', 'pk'], cp: ['rs', 'kq', 'kw', 'pk'], tc: ['rs', 'kq', 'kw', 'pk'], map: ['pk', 'kq', 'kw', 'rs'] };
+  const isoN = s => { const m = /(\d{4})-(\d\d)-(\d\d)/.exec(String(s || '')); return m ? +(m[1] + m[2] + m[3]) : 0; };
+  const nwH = s => { let h = 2166136261; s = String(s); for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); };
+  async function nwSeed() { const I = window.KQ_IDB; if (!I) return; try { const o = await I.get('nwseen'), hs = DT.pkgs.map(nwH);
+      if (!o || !o.ks) { await I.put('nwseen', { ks: hs, f: {} }); return; }
+      const ks = new Set(o.ks), f = o.f || {}; let add = 0; hs.forEach(h => { if (!ks.has(h)) { ks.add(h); f[h] = TODAY; add++; } });
+      for (const h in f) { if (f[h] < shiftDays(TODAY, -120)) delete f[h]; } if (add) await I.put('nwseen', { ks: [...ks], f });
+      for (const h in f) NW.first.set(h, f[h]); } catch (e) { } nwPaint(); }
+  const spOfG = g => g.sp || '';
+  /* tin của 1 nhóm (g = nhóm đang xem; '*' = mọi nhóm MMH) trong khoảng [lo, hi] */
+  function nwItems(gid, lo, hi) { const g = ALLG.find(x => x.id === gid) || GR[GIX.get(gid)] || ALLG[2], sp = spOfG(g), out = [];
+    const rows = gid === '*' ? RG.get('*') : RG.get(gid) || [], byK = new Map();
+    for (const r of rows) { let l = byK.get(r.ki); if (!l) byK.set(r.ki, l = []); l.push(r); }
+    for (const [ki, l] of byK) { const f = NW.first.get(nwH(DT.pkgs[ki])), d0 = Math.max(...l.map(r => r.d)), d = f || d0; if (d < lo || d > hi) continue;
+      const r = l[0], mani = l.some(x => x.mani), gs = [...new Set(l.map(x => GR[x.gi].short))].slice(0, 2).join(', '), w = [...new Set(l.map(x => x.w))];
+      out.push({ k: 'kq', id: 'kq' + ki, d, txt: `${r.hn} · ${N(l.length)} mặt hàng ${gs}`, sub: (mani ? 'MANI trúng' : 'Trúng: ' + w.slice(0, 2).join(', ')) + (f ? ' · mới vào dữ liệu' : ' · phê duyệt ' + dmy(d0)), hot: mani, go: () => mkDrawer(l, r.hn + ' · ' + (r.k || '')) }); }
+    for (const p of PK) { if (p.st === 2 || !p.d || p.d < lo || p.d > hi || p.cat !== 0) continue; if (sp && !(p.sp & SPBIT[sp])) continue;
+      const L = DL[p.ki], hit = L && !g.all ? L.filter(x => x[0] === gid) : null; if (L && hit && !hit.length) continue;   // HSMT đã đọc mà không có dòng của nhóm ⇒ bỏ
+      out.push({ k: 'pk', id: 'pk' + p.ki, d: p.d, txt: `${p.st === 0 ? 'Kế hoạch LCNT' : 'Mời thầu'} · ${p.hn}`, sub: (hit && hit.length ? 'HSMT có: ' + cap(hit[0][2]) + (hit.length > 1 ? ' và ' + (hit.length - 1) + ' dòng khác' : '') + ' · ' : '') + cap(p.nm) + (p.st === 1 && p.close ? ' · đóng thầu ' + dmy(p.close) : ''), hot: !!(hit && hit.length) || (p.st === 1 && p.close >= TODAY),
+        go: () => { p.stg = stageOf(p) || (p.st === 0 ? 'kh' : 'tb'); pkDrawer(p); } }); }
+    for (const it of RS.items || []) { const d = isoN(it.doneAt); const run = it.st === 'Chờ' || it.st === 'Đang chạy'; if (!run && (it.st !== 'Xong' || d < lo || d > hi)) continue;
+      const nt = it.g === 'NT'; if (gid !== '*' && !nt && it.g !== gid && !(g.all && (!sp || it.sp === sp))) continue; if (nt && gid !== '*' && MODE !== 'nt') continue;
+      out.push({ k: 'rs', id: 'rs' + it.g + it.brand + (it.doneAt || ''), d: run ? TODAY : d, txt: run ? `Đang nghiên cứu ${it.brand}${it.pct ? ' · ' + N(it.pct) + '%' : ''}` : `Cập nhật nghiên cứu về ${it.brand}`, sub: nt ? 'Hồ sơ nhà thầu' : (it.gname || ''), hot: !run,
+        go: () => { nwClose(); if (nt) { MODE = 'nt'; render(); ntOpen(it.brand); } else { ST.g = it.g; ST.brand = ST.prov = ST.type = ST.hosp = ''; CP.b = it.brand; MODE = 'cp'; render(); } } }); }
+    for (const x of (NW.kw && NW.kw.runs) || []) { const d = isoN(x[0]); if (d < lo || d > hi) continue; const gs = x[5] || [];
+      if (gid !== '*' && !gs.includes(gid) && !(g.all ? (!sp || gs.some(c => c.startsWith({ mat: 'MK', rang: 'NK', ngoai: 'NG' }[sp]))) : gs.some(c => c === (sp === 'mat' ? 'MK-ALL' : sp === 'rang' ? 'NK-ALL' : '')))) continue;
+      out.push({ k: 'kw', id: 'kw' + x[0], d, txt: `Cập nhật KQTT theo từ khoá từ ${dmy(isoN(x[2]))} đến ${dmy(isoN(x[3]))}`, sub: `${N(x[1])} từ khoá · ${N(x[4])} dòng mới`, hot: x[4] > 0,
+        go: () => { nwOpen('kw'); } }); }
+    return out.sort((a, b) => b.d - a.d); }
+  /* dòng chữ chạy: 14 ngày gần nhất, ưu tiên loại tin theo trang đang xem */
+  function nwPaint() { const el = $('#tkrIn'); if (!el || !R.length) return; const lo = shiftDays(TODAY, -14), all = nwItems(ST.g, lo, TODAY), pri = NWP[MODE] || NWP.mk, cap0 = [6, 4, 3, 3];
+    let L = []; pri.forEach((k, i) => { L = L.concat(all.filter(x => x.k === k).slice(0, cap0[i])); });
+    const gname = (ALLG.find(x => x.id === ST.g) || GR[GIX.get(ST.g)] || {}).short || '';
+    if (!L.length) L = [{ k: '', id: '', txt: `Chưa có thông tin mới trong 14 ngày qua · ${gname}`, sub: '' }];
+    const sig = MODE + '|' + ST.g + '|' + L.map(x => x.id).join(','); NW.tk = L;
+    if (el.dataset.sig !== sig) { el.dataset.sig = sig;
+      const one = L.map((x, i) => `<button type="button" class="tki${x.hot ? ' hot' : ''}" data-i="${i}">${x.k ? `<i class="tk-${x.k}">${NWK[x.k]}</i>` : ''}<b>${esc(x.txt)}</b>${x.sub ? `<span>${esc(x.sub)}</span>` : ''}</button>`).join('<em>·</em>');
+      el.innerHTML = `<div class="tkr-r">${one}<em>·</em></div><div class="tkr-r" aria-hidden="true">${one}<em>·</em></div>`;
+      $$('.tki', el).forEach(b => b.onclick = () => { const x = NW.tk[+b.dataset.i]; if (x && x.go) x.go(); else nwOpen(); });
+      requestAnimationFrame(() => { const w = el.firstElementChild ? el.firstElementChild.offsetWidth : 0; el.style.setProperty('--tkd', Math.max(30, Math.round(w / 32)) + 's'); }); }
+    const nb = $('#ntfN'); if (nb) { const n = nwItems(ST.g, shiftDays(TODAY, -14), TODAY).filter(x => x.k && !NW.seen.has(x.id)).length; nb.textContent = n > 99 ? '99+' : n; nb.hidden = !n; } }
+  /* trang Thông báo: từ ngày … đến ngày …, nhóm đang xem / mọi nhóm, lọc theo loại */
+  function nwOpen(kind) { NW.kind = kind || ''; if (!NW.lo) { const last = +(localStorage.getItem('kq_nw_at') || 0); NW.lo = last && last >= shiftDays(TODAY, -60) ? shiftDays(last, -1) : shiftDays(TODAY, -14); NW.hi = TODAY; }
+    let m = $('#nwM'); if (!m) { m = document.createElement('div'); m.id = 'nwM'; m.className = 'nwm'; document.body.appendChild(m); m.onclick = e => { if (e.target === m) nwClose(); }; }
+    if (!NW.open) { NW.open = true; history.pushState({ kq: NS.length, nw: 1 }, ''); NS.push({ k: 'nw' }); } document.body.classList.add('nwo'); nwRender(); }
+  function nwClose() { if (!NW.open) return; NW.open = false; document.body.classList.remove('nwo'); const m = $('#nwM'); if (m) m.remove();
+    const t = NS[NS.length - 1]; if (t && t.k === 'nw') { t.dead = true; } localStorage.setItem('kq_nw_at', String(TODAY)); nwPaint(); }
+  const toIso = d => String(d).replace(/(\d{4})(\d\d)(\d\d)/, '$1-$2-$3');
+  function nwRender() { const m = $('#nwM'); if (!m) return; const gid = NW.scope === 'g' ? ST.g : '*', gname = (ALLG.find(x => x.id === ST.g) || GR[GIX.get(ST.g)] || {}).name || '';
+    const all = nwItems(gid, NW.lo, NW.hi), L = NW.kind ? all.filter(x => x.k === NW.kind) : all, cnt = k => all.filter(x => x.k === k).length;
+    const byD = new Map(); L.forEach(x => { let l = byD.get(x.d); if (!l) byD.set(x.d, l = []); l.push(x); });
+    const wd = d => ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'][ymd2date(d).getDay()];
+    const kwL = NW.kind === 'kw' && NW.kw && NW.kw.items ? NW.kw.items.filter(x => { const d = isoN(x[0]); return d >= NW.lo && d <= NW.hi; }) : [];
+    m.innerHTML = `<div class="nwp" role="dialog" aria-modal="true" aria-label="Thông báo cập nhật"><header><div><h2>Thông báo cập nhật</h2><span>Từ ${dmy(NW.lo)} đến ${dmy(NW.hi)} · ${esc(NW.scope === 'g' ? gname : 'Tất cả sản phẩm')}</span></div><button class="x" id="nwX" aria-label="Đóng">×</button></header>
+      <div class="nwf"><label>Từ ngày <input type="date" id="nwLo" value="${toIso(NW.lo)}"></label><label>Đến ngày <input type="date" id="nwHi" value="${toIso(NW.hi)}"></label>
+        <span class="nwq"><button data-q="7">7 ngày</button><button data-q="30">30 ngày</button><button data-q="90">90 ngày</button></span>
+        <span class="nws"><button aria-pressed="${NW.scope === 'g'}" data-s="g">${esc(gname)}</button><button aria-pressed="${NW.scope !== 'g'}" data-s="*">Tất cả sản phẩm</button></span></div>
+      <div class="nwk"><button aria-pressed="${!NW.kind}" data-k="">Tất cả <b>${N(all.length)}</b></button>${Object.keys(NWK).map(k => `<button aria-pressed="${NW.kind === k}" data-k="${k}"><i class="tk-${k}"></i>${NWK[k]} <b>${N(cnt(k))}</b></button>`).join('')}</div>
+      <div class="nwl">${L.length ? [...byD].map(([d, l]) => `<h4>${wd(d)} ${dmy(d)}</h4>` + l.map(x => `<button class="nwi${NW.seen.has(x.id) ? '' : ' un'}" data-id="${esc(x.id)}"><i class="tk-${x.k}">${NWK[x.k]}</i><span><b>${esc(x.txt)}</b>${x.sub ? `<em>${esc(x.sub)}</em>` : ''}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>`).join('')).join('')
+        : `<p class="nwe">Không có thông tin mới trong khoảng này.</p>`}
+        ${kwL.length ? `<h4>Từng lượt tải theo từ khoá</h4><div class="tw"><table><thead><tr><th>Thời gian</th><th>Từ khoá</th><th>Từ ngày</th><th>Đến ngày</th><th class="r">Dòng mới</th></tr></thead><tbody>${kwL.slice(0, 200).map(x => `<tr><td>${esc(x[0].slice(0, 16))}</td><td>${esc(x[1])}</td><td>${dmy(isoN(x[2]))}</td><td>${dmy(isoN(x[3]))}</td><td class="r">${N(x[4])}</td></tr>`).join('')}</tbody></table></div>` : ''}</div>
+      <footer>Dữ liệu kết quả thầu đến ${dmy(ANCHOR)}${NW.kw && NW.kw.oldest ? ` · KQTT theo từ khoá: mọi từ khoá đã có dữ liệu tới ít nhất ${dmy(isoN(NW.kw.oldest))}` : ''}</footer></div>`;
+    $('#nwX').onclick = () => { if (history.state && history.state.nw) history.back(); else nwClose(); };
+    const setR = () => { const a = isoN($('#nwLo').value), b = isoN($('#nwHi').value); if (a && b) { NW.lo = Math.min(a, b); NW.hi = Math.max(a, b); nwRender(); } };
+    $('#nwLo').onchange = setR; $('#nwHi').onchange = setR;
+    $$('.nwq button', m).forEach(b => b.onclick = () => { NW.lo = shiftDays(TODAY, -+b.dataset.q); NW.hi = TODAY; nwRender(); });
+    $$('.nws button', m).forEach(b => b.onclick = () => { NW.scope = b.dataset.s; nwRender(); });
+    $$('.nwk button', m).forEach(b => b.onclick = () => { NW.kind = b.dataset.k; nwRender(); });
+    $$('.nwi', m).forEach(b => b.onclick = () => { const x = L.find(y => y.id === b.dataset.id); if (!x) return; nwMark([x.id]); if (x.k === 'kw') return; nwClose(); setTimeout(() => x.go(), 30); });
+    nwMark(all.map(x => x.id)); }
+  function nwMark(ids) { ids.forEach(i => NW.seen.add(i)); try { localStorage.setItem('kq_nw_seen', JSON.stringify([...NW.seen].slice(-1500))); } catch (e) { } }
+  addEventListener('popstate', () => { if (NW.open && !(history.state && history.state.nw)) { NW.open = false; document.body.classList.remove('nwo'); const m = $('#nwM'); if (m) m.remove(); localStorage.setItem('kq_nw_at', String(TODAY)); nwPaint(); } });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && NW.open) { if (history.state && history.state.nw) history.back(); else nwClose(); } });
+  /* Làm mới: kiểm bản app + dữ liệu mới, rồi tải lại trang (máy cài app cũng nhận bản mới) */
+  const curV = (() => { const s = [...document.scripts].map(x => x.src).find(u => /app\.js\?v=/.test(u)); return s ? s.split('v=')[1] : ''; })();
+  async function nwCheck() { const b = $('#rfB'); if (!b) return; let app = false, data = false;
+    try { const t = await (await fetch('index.html', { cache: 'no-store' })).text(), m = /app\.js\?v=([\w.]+)/.exec(t); app = !!(m && curV && m[1] !== curV); } catch (e) { }
+    try { data = await window.KQ_DATA_CHECK(); } catch (e) { }
+    if (app || data) { b.classList.add('new'); b.title = app ? 'Có bản app mới — bấm để làm mới' : 'Có dữ liệu mới — bấm để làm mới'; } }
+  async function nwRefresh() { const b = $('#rfB'); if (b.classList.contains('spin')) return; b.classList.add('spin'); b.title = 'Đang làm mới…';
+    const tm = new Promise(r => setTimeout(r, 9000));
+    await Promise.race([tm, (async () => { try { const g = await navigator.serviceWorker.getRegistration(); if (g) await g.update(); } catch (e) { } try { await window.KQ_DATA_CHECK(); } catch (e) { } })()]);
+    location.reload(); }
+  { const b = $('#ntfB'), r = $('#rfB'); if (b) b.onclick = () => nwOpen(); if (r) r.onclick = nwRefresh; }
+  nwSeed(); rsLoad(); window.KQ_NEWS().then(d => { if (d && d.ok) { NW.kw = d; nwPaint(); if (NW.open) nwRender(); } }, () => { });
+  setTimeout(nwCheck, 60000); setInterval(nwCheck, 10 * 60000); setInterval(() => { rsLoad(true); }, 5 * 60000);
   let rzT = 0; addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(render, 150); });
   render();
   const hs = /^#nt=(.+)$/.exec(location.hash || ''); if (hs) { try { ntOpen(decodeURIComponent(hs[1])); } catch (e) { } }

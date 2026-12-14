@@ -31,7 +31,8 @@ const views = p => p.evaluate(() => [...document.querySelectorAll('#f-view butto
   const V = await views(page);
   ok(V.join('|') === 'Bản đồ thị trường|Cơ hội Sales cập nhật|Hoạt động Sales', '3 chế độ, tên theo nội dung, không còn "Gói thầu": ' + V.join(' · '));
   const T = await page.evaluate(() => [...document.querySelectorAll('.stabs .tab')].map(x => x.textContent));
-  ok(T[1] === 'Ưu tiên tiếp cận' && T.indexOf('Hiệu quả NPP') > 0 && T.indexOf('Nhà thầu') < 0, 'tab Thị trường thầu: ' + T.join(' · '));
+  ok(T[0] === 'Cần follow up' && T[2] === 'Ưu tiên tiếp cận' && T.indexOf('Hiệu quả NPP') > 0 && T.indexOf('Nhà thầu') < 0, 'tab Thị trường thầu: ' + T.join(' · '));
+  await page.click('.stabs .tab[data-tab="ov"]');   /* v66: tab mặc định là Cần follow up */
   await page.waitForSelector('.v58mini .v58mr', { timeout: 10000 }).catch(() => {});
   const mini = await page.evaluate(() => { const x = document.querySelector('.v58mini'); return x ? { t: x.querySelector('.hd b').textContent, r: [...x.querySelectorAll('.v58mr')].map(r => r.innerText.replace(/\s+/g, ' ')) } : null; });
   ok(mini && /Địa bàn nên tiếp cận trước/.test(mini.t) && mini.r.length >= 2 && /Hà Nội|Nghệ An/.test(mini.r[0]), 'Tổng quan có thẻ "Địa bàn nên tiếp cận trước": ' + (mini ? mini.r.join(' | ') : '—'));
@@ -85,7 +86,7 @@ const views = p => p.evaluate(() => [...document.querySelectorAll('#f-view butto
   console.log('— máy tính · Nha khoa —');
   ({ ctx, page, errs } = await boot(b, { team: 'dent' }));
   const TD = await page.evaluate(() => [...document.querySelectorAll('.stabs .tab')].map(x => x.textContent));
-  ok(TD.slice(0, 3).join('|') === 'Tổng quan|Ưu tiên tiếp cận|Nhà thầu' && TD.indexOf('Hiệu quả NPP') < 0, 'tab nhóm Nha khoa: ' + TD.join(' · '));
+  ok(TD.slice(0, 4).join('|') === 'Cần follow up|Tổng quan|Ưu tiên tiếp cận|Nhà thầu' && TD.indexOf('Hiệu quả NPP') < 0, 'tab nhóm Nha khoa: ' + TD.join(' · '));
   await page.click('.stabs [data-tab="nt"]'); await page.waitForTimeout(800);
   const N = await page.evaluate(() => ({ rows: [...document.querySelectorAll('.v58tb tbody tr')].map(r => r.innerText.replace(/\s+/g, ' ')), reg: [...document.querySelectorAll('.v58rg>div')].map(d => d.innerText.replace(/\s+/g, ' ')),
     lg: document.getElementById('legend').innerText, fills: [...document.querySelectorAll('#map .prov')].map(p => p.getAttribute('fill')).filter(f => /^#/.test(f)).length }));

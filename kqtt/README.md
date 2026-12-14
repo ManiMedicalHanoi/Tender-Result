@@ -95,3 +95,8 @@ Gắn bằng `core.js` (MutationObserver: phần tử có `data-b` / `data-k` + 
 Gói thông số (`hsData kind=ts`) dựng riêng, chưa qua bước làm sạch của `tools/kqtt/build3.mjs` ⇒ gói composite BV Việt - Hàn Đà Nẵng (IB2500589553) ghi đơn vị **mg**
 (100.000 mg × 3 + 70.000 mg) bị cộng thành 370 nghìn tuýp, Prevest Denpro 71.202 tuýp · 18%. `spec.js` nay làm sạch lúc mở gói, GIỐNG HỆT build3: composite giá trị ÷ SL < 1.500 đ ⇒ mg ⇒ tuýp
 (2 g lỏng · 4 g đặc), giá / đơn vị < 1/20 mức thấp nhất của nhóm ⇒ bỏ giá, giữ số lượng. Sửa luật làm sạch ở build3 ⇒ chép sang `spec.js` (khối `LO`). Thị phần mọi tab tính theo số lượng.
+
+### v32 (14/12/2026) — tên nhà thầu, bệnh viện bấm được
+Hồ sơ hãng (Đối thủ): "Nhà thầu phân phối chính" ⇒ hồ sơ ở tab Nhà thầu; "Địa bàn mua nhiều nhất của hãng" ⇒ hồ sơ bệnh viện ở tab Địa bàn (`KQ_UI.hdOpen` ⇒ `KQ_TS.openHosp`,
+khớp tên + tỉnh sau khi bỏ dấu; bệnh viện không có trong gói thông số ⇒ Tender Map). Thông số kỹ thuật ▸ Từng hãng: "Nhà thầu trúng", bảng Không trúng thầu, danh sách nhà thầu dự từng phần ⇒ hồ sơ nhà thầu.
+Tên nhà thầu từ gói khác viết khác ⇒ `ntName` tìm tên đúng (bỏ "công ty, TNHH, cổ phần…", rồi chứa nhau). Mọi liên kết mới dùng `data-nt="<tên>"` / `data-hd="<bệnh viện>|<tỉnh>"` (bắt chung ở `document`), nút Quay lại về đúng tab trước.

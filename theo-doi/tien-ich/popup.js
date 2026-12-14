@@ -2,7 +2,8 @@ const $ = id => document.getElementById(id);
 const APP = 'https://manimedicalhanoi.github.io/Tender-Result/theo-doi/';
 function paint(st, c) {
   st = st || {}; c = c || {};
-  $('who').textContent = c.tk ? 'Đăng nhập: ' + (st.me || c.pic || 'tài khoản MMH') + ' · v' + (st.v || '') : 'Chưa đăng nhập — mở app Theo dõi gói thầu 1 lần';
+  $('who').textContent = c.tk ? 'Đăng nhập: ' + (st.me || c.pic || 'tài khoản MMH') + ' · v' + (st.v || '') : c.pwk ? 'Mã kích hoạt: ' + c.pwk.slice(0, 8) + '… · ' + (st.me || 'khách') : 'Chưa đăng nhập — nhập Mã kích hoạt bên dưới';
+  $('pwRow').hidden = !!c.tk; document.querySelectorAll('.kqs').forEach(e => { e.hidden = !c.tk; });   // KQTT theo từ khoá chỉ cho tài khoản MMH if (document.activeElement !== $('pwk')) $('pwk').value = c.pwk || '';
   $('d1').className = 'dot ' + (st.agent ? 'on' : 'bad');
   $('s1').textContent = st.agent ? 'VNeGP Client Agent đang chạy — tải được cả file cần Agent' : 'VNeGP Client Agent chưa chạy — vẫn tải TBMT, Excel; file cần Agent chờ bật Agent';
   $('d2').className = 'dot ' + (st.busy ? 'on' : st.n ? '' : 'on');
@@ -17,7 +18,8 @@ function paint(st, c) {
   paintKq(st.kq || {}, c);
   $('log').innerHTML = (st.log || []).map(x => '<li>' + x.replace(/[<>&]/g, '') + '</li>').join('');
 }
-async function load() { const x = await chrome.storage.local.get(['st', 'tk', 'pic', 'off', 'show', 'dev']); paint(x.st, x); }
+async function load() { const x = await chrome.storage.local.get(['st', 'tk', 'pwk', 'pic', 'off', 'show', 'dev']); paint(x.st, x); }
+$('pwk').onchange = e => chrome.runtime.sendMessage({ t: 'set', v: { pwk: e.target.value.trim().slice(0, 40) } }, () => chrome.runtime.sendMessage({ t: 'kick' }, load));
 $('go').onclick = () => chrome.runtime.sendMessage({ t: 'kick' }, () => setTimeout(load, 300));
 $('off').onclick = async () => { const x = await chrome.storage.local.get('off'); chrome.runtime.sendMessage({ t: 'set', v: { off: !x.off } }, load); };
 $('show').onchange = e => chrome.runtime.sendMessage({ t: 'set', v: { show: e.target.checked } }, load);

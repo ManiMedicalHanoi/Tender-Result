@@ -40,3 +40,6 @@ declarativeNetRequest (quyền `declarativeNetRequestWithHostAccess`) đặt Ori
 đăng nhập xong tiện ích tự tải) · **Cập nhật KQTT mới nhất** · **Dừng** · **Danh mục** · ô thêm từ khoá (kiểm đã có chưa; mới ⇒ chọn sản phẩm + ngày bắt đầu, mặc định 01/01/2024).
 `bg.js` ▸ `kqRound`: mỗi từ khoá tải từ "đã có dữ liệu tới ngày" − 2 ngày tới hôm nay (khoảng ≤ 92 ngày, nhiều quá ⇒ chia đôi) ⇒ `botKqtt put` (mmh-backend `MMH_WatchKqtt.gs`).
 `page.js` ▸ `W.kqOpen` / `W.kqRun` / `W.xlsx`: sửa thân lệnh search / export của trang (từ khoá + khoảng ngày `ngay_dang_tai_kqlcnt`), đọc file Excel trang tự dựng. Quyền mới: `cookies` (biết đã đăng nhập muasamcong).
+
+**v1.9 (14/12/2026) — dùng được NGOÀI MMH**: popup có ô **Mã kích hoạt** (in trong email xác nhận của file công khai "Theo dõi gói thầu muasamcong — đăng ký nhận tin",
+mmh-backend `MMH_PubWatch.gs`). Không có phiên email công ty ⇒ tiện ích gửi `pwk` thay `tk`; máy chủ chỉ cho các lệnh tải (WTX.ACTIONS, trừ KQTT theo từ khoá).

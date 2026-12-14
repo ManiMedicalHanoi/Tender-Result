@@ -27,7 +27,7 @@ const now = () => new Date().toLocaleString('vi-VN', { hour12: false });
 function say(m) { ST.log.unshift(now().slice(0, 8) + ' ' + m); ST.log = ST.log.slice(0, 40); console.log('[MMH]', m); save(); }
 function set(o) { Object.assign(ST, o); save(); }
 function save() { chrome.storage.local.set({ st: ST }).catch(() => {}); chrome.action.setBadgeText({ text: ST.busy ? '…' : ST.err ? '!' : ST.n ? String(Math.min(ST.n, 99)) : '' }).catch(() => {}); chrome.action.setBadgeBackgroundColor({ color: ST.err ? '#B3261E' : '#2C4A5E' }).catch(() => {}); }
-const cfg = () => chrome.storage.local.get(['tk', 'pic', 'api', 'off', 'dev', 'show']);
+const cfg = () => chrome.storage.local.get(['tk', 'pwk', 'pic', 'api', 'off', 'dev', 'show']);
 /* đếm trong ngày (popup hiện "Hôm nay: …") */
 function count(k, n) {
   const d = new Date().toLocaleDateString('vi-VN');
@@ -40,8 +40,9 @@ const plainErr = m => String(m || '').replace(/Failed to fetch|NetworkError|Load
 /* ───────── máy chủ ───────── */
 async function api(action, body, tries) {
   const c = await cfg();
-  if (!c.tk) throw new Error('NOTK');
-  const payload = JSON.stringify(Object.assign({ action, tk: c.tk, v: VER, dev: c.dev || '' }, body || {}));
+  if (!c.tk && !c.pwk) throw new Error('NOTK');
+  // v1.9 (14/12/2026): người ngoài MMH dùng Mã kích hoạt trong email xác nhận theo dõi công khai (pwk) thay phiên email công ty
+  const payload = JSON.stringify(Object.assign(c.tk ? { action, tk: c.tk } : { action, pwk: c.pwk }, { v: VER, dev: c.dev || '' }, body || {}));
   const big = payload.length > 2e6;   // gửi file: chờ lâu hơn
   let last;
   for (let i = 0; i < (tries || 3); i++) {
@@ -489,14 +490,14 @@ async function round(why) {
   const c = await cfg();
   if (c.off) { set({ msg: 'Đang tạm dừng', busy: false, err: '' }); return; }
   if ((await chrome.storage.local.get('kqWant')).kqWant) return;   // v1.8: người dùng vừa bấm Cập nhật KQTT ⇒ để KQTT chạy trước
-  if (!c.tk) { attachApps(); set({ msg: 'Chưa đăng nhập — mở app Theo dõi gói thầu 1 lần để tiện ích nhận đăng nhập', err: 'login', busy: false }); return; }
+  if (!c.tk && !c.pwk) { attachApps(); set({ msg: 'Chưa đăng nhập — nhập Mã kích hoạt (email xác nhận theo dõi) hoặc mở app Theo dõi gói thầu MMH 1 lần', err: 'login', busy: false }); return; }
   const agent = await agentAlive();
   let h;
   try { h = await api('botHello', { agent: agent ? 1 : 0, job: ST.job || '' }, 2); } catch (e) { return; }
   if (!h.ok) {
     const auth = h.code === 'AUTH';
-    if (auth) { await chrome.storage.local.remove('tk'); attachApps(); }
-    set({ msg: auth ? 'Phiên đăng nhập hết hạn — mở app Theo dõi gói thầu để đăng nhập lại' : (h.error || 'Máy chủ lỗi'), err: auth ? 'login' : 'server', busy: false, agent });
+    if (auth && c.tk) { await chrome.storage.local.remove('tk'); attachApps(); }
+    set({ msg: auth ? (c.tk ? 'Phiên đăng nhập hết hạn — mở app Theo dõi gói thầu để đăng nhập lại' : 'Mã kích hoạt: ' + (h.error || 'không đúng')) : (h.error || 'Máy chủ lỗi'), err: auth ? 'login' : 'server', busy: false, agent });
     return;
   }
   set({ agent, n: h.n || 0, ag: h.ag || 0, me: h.me || c.pic || '', err: '' });

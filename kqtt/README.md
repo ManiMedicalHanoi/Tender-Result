@@ -108,6 +108,15 @@ Dữ liệu gốc: giá trị trúng thầu = đồng, giá MMH bán NPP (dung l
 Tender Map (`map/app.js` v67) đọc cùng khoá + nhận `postMessage {tm:'cur'}`; đổi ở Tender Map thì Tender Result cũng đổi (sự kiện `storage`). Xuất Excel nghiên cứu giữ cột "(đồng)".
 **Số tiền mới trên giao diện: dùng `KQ_CUR` (app.js: `fmtV` / `fmtU` / `U` / `PZ`), không viết cứng "USD", "đồng", "đ".**
 
+### v35 (14/12/2026) — góp ý của người dùng
+- **Địa bàn ▸ Smart Search** (`spec.js` ▸ `smMatch` / `sgWire`): gõ không dấu, khớp đầu từ, hiểu viết tắt (bv, tp, hcm, rhm, ttyt, dk, tw…); "mắt" không khớp "hàm mặt" trừ khi gõ "ham".
+  Hộp gợi ý: tỉnh (lọc tỉnh) · địa bàn của nhóm đang xem (mở hồ sơ) · địa bàn chưa mua nhóm này (mở Tender Map); ↑ ↓ Enter Esc.
+- **Tiến độ thầu**: mỗi lần xem 1 bước (bấm ô bước), mỗi gói 1 dòng rộng: thời điểm (còn n ngày / n ngày từ khi mở thầu) · địa bàn + gói · đường tiến độ 4 bước có ngày
+  (Kế hoạch ⇄ mời thầu ghép theo `pkSib`, mời thầu ⇄ kết quả theo cùng số gói) · giá gói · tình trạng. Điện thoại: dòng xếp chồng.
+- **Hợp đồng đang cung cấp**: bỏ 2 thanh "Bên trúng thầu" + "Thời hạn hợp đồng"; thêm khối **Doanh số Sales cập nhật** (Kỳ vọng · Đang dự thầu · Chưa cập nhật,
+  cả Ngoại & Nhãn khoa + Nha khoa, theo bộ lọc chuyên khoa / nhóm SP) chia Theo nhóm sản phẩm · Theo tỉnh · Theo cơ sở (bấm ⇒ lọc nhóm / mở Tender Map).
+  Dữ liệu `DT.sales.det` = `[tier, nhóm, cơ sở, tỉnh, PIC, USD, bước, SL, surg|dent, tư nhân]` (mmh-backend build3 ▸ crm-surgical `fuRevSum.det` + crm-dental `fuRevSum`).
+
 ### v34 (14/12/2026) — danh mục hàng hóa đầy đủ của kế hoạch / HSMT
 - Người dùng: bấm thông báo "Kế hoạch LCNT" mà không thấy gói đó có sản phẩm gì.
 - Gói dữ liệu có thêm `ia[chỉ số gói]` = `[{k: loại tài liệu, s: phần, u: link file, n: số mặt hàng, t: tổng tiền, r: [[tên, hãng, ĐVT, SL, đơn giá, thành tiền, nhóm SP MMH, phần / lô]]}]`

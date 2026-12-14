@@ -15,6 +15,11 @@ const CUR=window.KQ_CUR,fmtV=v=>CUR.num(v),PZ=v=>CUR.price(v);
 const dmy=d=>{d=String(d);return d.slice(6,8)+'/'+d.slice(4,6)+'/'+d.slice(0,4)},yr=d=>Math.floor(d/10000);
 const iso=d=>{d=String(d);return d.slice(0,4)+'-'+d.slice(4,6)+'-'+d.slice(6,8)},unIso=s=>+String(s).replace(/-/g,'');
 const fo=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase();
+/* 14/12/2026 Smart Search địa bàn: bỏ dấu, khớp đầu từ, hiểu viết tắt (bv, tp, hcm, rhm, ttyt, dk…) */
+const SAB={bv:'benh vien',bvdk:'benh vien da khoa',bvm:'benh vien mat',tp:'thanh pho',hcm:'ho chi minh',tphcm:'thanh pho ho chi minh',sg:'ho chi minh',hn:'ha noi',rhm:'rang ham mat',ttyt:'trung tam y te',dk:'da khoa',dhyd:'dai hoc y duoc',tw:'trung uong',syt:'so y te',dn:'da nang'};
+const smTok=q=>fo(q).replace(/[^a-z0-9 ]+/g,' ').split(/\s+/).filter(Boolean).flatMap(t=>(SAB[t]||t).split(' '));
+const smHay=s=>' '+fo(s).replace(/[^a-z0-9]+/g,' ').trim()+' ';
+function smMatch(q){const T=smTok(q);if(!T.length)return null;const rhm=T.includes('ham');return h=>{if(!rhm)h=h.replace(/ ham mat /g,' hammat ');return T.every(t=>h.includes(' '+t))}}
 const cut=(s,n)=>{s=String(s||'');return s.length>n?s.slice(0,n-1).trimEnd()+'…':s};
 let PR={lo:0,hi:1e9};const UI=window.KQ_UI;
 const ST={view:'sp',sv:'m',all:0,g:'MK-DAO',sel:new Set(),cf:'',bf:'',q:'',reg:'',prov:'',grp:'',by:'q',hs:-1,opp:'',n:30,jump:0,av:'y'};
@@ -135,13 +140,13 @@ function opp(S,g){const inc=S.inc.filter(o=>o.k!==UNK),top=inc[0];if(!top)return
   const sgAll=[...new Set(sigOfH(S.h,g).flatMap(s=>s.c.sg))],nd=sgAll.filter(i=>D.sig[i].disc).length,bs=bSeg(riv.k,g);return{k:bs===0?(nd<=1?'k':'c'):bs===2?'h':'s',riv:riv.k,rq:riv.q}}
 function cdt(){const g=ST.g,G=D.G[GI(g)],a0=gItems(g);$('#selb').classList.remove('on');document.body.classList.remove('hasselb');
   const provs=[...new Set(a0.map(r=>D.hosps[r[7]][2]))].map(i=>[i,D.provs[i]]).filter(x=>x[1]&&(!ST.reg||D.hosps.some(H=>H[2]===x[0]&&H[3]===ST.reg))).sort((x,y)=>x[1].localeCompare(y[1],'vi'));
-  bar('Địa bàn','Tìm địa bàn',`<div class="ctl">Miền <div class="seg" id="sR"></div></div><div class="ctl">Tỉnh <select id="sP" aria-label="Tỉnh"><option value="">Tất cả</option>${provs.map(([i,n])=>`<option value="${i}" ${String(i)===ST.prov?'selected':''}>${esc(n)}</option>`).join('')}</select></div><div class="ctl">Nhóm <div class="seg" id="sN"></div></div><div class="ctl">Xếp theo <div class="seg" id="sB"></div></div><div class="ctl">Tính theo <div class="seg" id="sA"></div></div>`);
+  bar('Địa bàn','Tìm bệnh viện, tỉnh · vd. bv mắt hcm',`<div class="ctl">Miền <div class="seg" id="sR"></div></div><div class="ctl">Tỉnh <select id="sP" aria-label="Tỉnh"><option value="">Tất cả</option>${provs.map(([i,n])=>`<option value="${i}" ${String(i)===ST.prov?'selected':''}>${esc(n)}</option>`).join('')}</select></div><div class="ctl">Nhóm <div class="seg" id="sN"></div></div><div class="ctl">Xếp theo <div class="seg" id="sB"></div></div><div class="ctl">Tính theo <div class="seg" id="sA"></div></div>`);
   seg($('#sA'),[['y','Trung bình 1 năm'],['t','Cả hợp đồng']],ST.av,k=>{ST.av=k;render()});
   seg($('#sR'),[['','Cả nước'],['Miền Bắc','Bắc'],['Miền Trung','Trung'],['Miền Nam','Nam']],ST.reg,k=>{ST.reg=k;ST.prov='';ST.hs=-1;ST.n=30;render()});$('#sP').onchange=e=>{ST.prov=e.target.value;ST.hs=-1;ST.n=30;render()};
   seg($('#sN'),[['','Tất cả'],['m','MANI đang giữ'],['o','Hãng khác giữ']],ST.grp,k=>{ST.grp=k;ST.opp='';ST.n=30;render()});seg($('#sB'),[['q','Số lượng'],['v','Giá trị'],['k','Số gói']],ST.by,k=>{ST.by=k;render()});
   const a=a0.filter(r=>{const H=D.hosps[r[7]];return(!ST.reg||H[3]===ST.reg)&&(!ST.prov||String(H[2])===ST.prov)});
   const f=fo(ST.q),all=agg(a,r=>r[7]).map(o=>{const S=hStat(o.k,o.a),O=opp(S,g);return{k:o.k,S,O,q:S.tq,v:S.tv,pk:S.pk,mq:sumQ(o.a.filter(r=>bn(r[3])==='MANI'))}});
-  const Lst=all.filter(o=>(!f||fo(D.hosps[o.k][1]).includes(f))&&(ST.grp==='m'?o.O.k==='m':ST.grp==='o'?o.O.k!=='m'&&o.O.k!=='u':true)&&(!ST.opp||o.O.k===ST.opp)).sort((x,y)=>ST.by==='v'?y.v-x.v:ST.by==='k'?y.pk-x.pk||y.q-x.q:y.q-x.q);
+  const M=smMatch(ST.q),Lst=all.filter(o=>(!M||M(smHay(D.hosps[o.k][1]+' '+(D.provs[D.hosps[o.k][2]]||''))))&&(ST.grp==='m'?o.O.k==='m':ST.grp==='o'?o.O.k!=='m'&&o.O.k!=='u':true)&&(!ST.opp||o.O.k===ST.opp)).sort((x,y)=>ST.by==='v'?y.v-x.v:ST.by==='k'?y.pk-x.pk||y.q-x.q:y.q-x.q);
   Lst.forEach((o,i)=>o.rank=i+1);if(ST.hs>=0&&!Lst.some(o=>o.k===ST.hs))ST.hs=-1;
   const X=o=>ST.by==='v'?o.v:ST.by==='k'?o.pk:o.q,mx=Math.max(1,...Lst.map(X)),top=Lst.slice(0,ST.n),sel=Lst.find(o=>o.k===ST.hs);if(sel&&!top.includes(sel))top.push(sel);const GT='grid-template-columns:1.6em minmax(0,1fr) 30px 4.6em 3.4em';
   $('#main').className='main g2 g4';
@@ -149,9 +154,35 @@ function cdt(){const g=ST.g,G=D.G[GI(g)],a0=gItems(g);$('#selb').classList.remov
     <button class="all" style="grid-template-columns:1fr" aria-pressed="${ST.hs<0}" data-k="-1"><span class="n">Tất cả địa bàn</span></button>${top.map(o=>{const x=X(o),wm=pc(o.mq,o.q||1);return `<button style="${GT}" aria-pressed="${o.k===ST.hs}" data-k="${o.k}"><span class="p" style="text-align:left">${o.rank}</span><span class="n ntn"><i class="dot" style="background:${o.O.k==='m'?'var(--mani)':'transparent'}"></i><span>${esc(D.hosps[o.k][1])}${chainMini(hAll(o.k))}</span></span><span class="tr"><i style="width:${pc(x,mx)}%;background:linear-gradient(90deg,var(--mani) ${wm}%,var(--oth) ${wm}%)"></i></span><span class="v">${ST.by==='v'?fmtV(x):nf(x)}</span><span class="p">${P(o.mq,o.q)}</span></button>`}).join('')}
     ${Lst.length>ST.n?`<button id="more" style="grid-template-columns:1fr;justify-items:center;color:var(--steel)">Xem thêm ${Math.min(30,Lst.length-ST.n)} địa bàn</button>`:''}${Lst.length?`<div class="note"><i style="display:inline-block;width:9px;height:9px;border-radius:3px;background:var(--mani);margin-right:5px"></i>MANI đang giữ · cột MANI là thị phần theo số lượng${AV?' · số lượng, giá trị chia theo số năm hợp đồng':''}</div>`:'<div class="note">Không có địa bàn nào khớp.</div>'}</div></div></div><div class="colx" id="R"></div>`;
   $$('#hL button[data-k]').forEach(b=>b.onclick=()=>{ST.hs=+b.dataset.k;ST.jump=1;render()});const mo=$('#more');if(mo)mo.onclick=()=>{ST.n+=30;render()};
+  sgWire(all,Lst);
   const la=Lst.flatMap(o=>o.S.a),tq=sumQ(la),tv=sumV(la),mq=Lst.reduce((s,o)=>s+o.mq,0);
   $('#foot').innerHTML=`<span>Đang xem: <b>${esc(G.name)}</b> · <b>${nf(Lst.length)}</b> địa bàn · <b>${nf(tq)}</b> ${G.unit} · giá trị <b>${fmtV(tv)}</b> ${CUR.unit()} · MANI <b>${P(mq,tq)}</b> · ${perTxt()}</span>${SRC()}`;
   if(sel)cdtOne(sel,Lst.length,g);else cdtAll(Lst,la,g)}
+/* gợi ý khi gõ: tỉnh · địa bàn của nhóm đang xem (xếp theo số lượng) · địa bàn chỉ có ở nhóm sản phẩm khác (mở Tender Map) */
+function sgWire(all,Lst){const q=$('#q');if(!q)return;let box=$('#sgx');if(!box){box=document.createElement('div');box.id='sgx';box.className='sgx';box.setAttribute('role','listbox');box.hidden=true;document.body.appendChild(box)}
+  const hide=()=>{box.hidden=true;box.textContent='';box._it=null;ST.sgi=-1};
+  const pos=()=>{const r=q.getBoundingClientRect();box.style.left=Math.max(8,Math.min(r.left,innerWidth-8-Math.min(innerWidth-16,Math.max(r.width,440))))+'px';box.style.top=(r.bottom+4)+'px';box.style.width=Math.min(innerWidth-16,Math.max(r.width,440))+'px'};
+  const U=D.G[GI(ST.g)].unit,GN=D.G[GI(ST.g)].name.toLowerCase();
+  const paint=()=>{const v=q.value.trim(),M=smMatch(v);if(!M||document.activeElement!==q){hide();return}
+    const inG=new Set(all.map(o=>o.k)),rk=new Map(Lst.map(o=>[o.k,o])),hay=i=>smHay(D.hosps[i][1]+' '+(D.provs[D.hosps[i][2]]||''));
+    const pv=new Map();for(const o of all){const P=D.hosps[o.k][2];if(D.provs[P]&&M(smHay(D.provs[P]))){const x=pv.get(P)||{n:0,q:0};x.n++;x.q+=o.q;pv.set(P,x)}}
+    const H=all.filter(o=>M(hay(o.k))).sort((x,y)=>y.q-x.q).slice(0,8);
+    const O=[];for(let i=0;i<D.hosps.length&&O.length<4;i++)if(!inG.has(i)&&D.hosps[i][1]&&M(hay(i)))O.push(i);
+    const it=[...[...pv].sort((x,y)=>y[1].q-x[1].q).slice(0,3).map(([P,x])=>({k:'p',P,h:`<span class="sk">Tỉnh</span><b>${esc(D.provs[P])}</b><em>${nf(x.n)} địa bàn · ${nf(x.q)} ${U}</em>`})),
+      ...H.map(o=>({k:'h',i:o.k,h:`<span class="sk${o.O.k==='m'?' m':''}">${o.O.k==='m'?'MANI giữ':'Địa bàn'}</span><b>${esc(D.hosps[o.k][1])}</b><em>${esc(D.provs[D.hosps[o.k][2]]||'')} · ${nf(o.q)} ${U}${rk.has(o.k)?' · hạng '+rk.get(o.k).rank:''}</em>`})),
+      ...O.map(i=>({k:'o',i,h:`<span class="sk o">Nhóm khác</span><b>${esc(D.hosps[i][1])}</b><em>${esc(D.provs[D.hosps[i][2]]||'')} · chưa có kết quả ${esc(GN)} · mở Tender Map</em>`}))];
+    box._it=it;
+    if(!it.length){box.innerHTML='<div class="sgn">Không có tỉnh hay địa bàn nào khớp “'+esc(v)+'”.</div>';box.hidden=false;pos();return}
+    if(ST.sgi==null||ST.sgi>=it.length)ST.sgi=-1;
+    box.innerHTML=it.map((x,i)=>`<button type="button" role="option" data-i="${i}" aria-selected="${i===ST.sgi}">${x.h}</button>`).join('')+'<div class="sgf">↑ ↓ chọn · Enter mở · Esc đóng</div>';box.hidden=false;pos();
+    $$('button',box).forEach(b=>{b.onmousedown=e=>e.preventDefault();b.onclick=()=>pick(it[+b.dataset.i])})};
+  const pick=x=>{hide();if(x.k==='p'){ST.prov=String(x.P);ST.reg='';ST.hs=-1;ST.q='';ST.n=30;render()}else if(x.k==='h'){ST.q='';goHosp(x.i)}else{ST.q='';UI.tmOpen(D.provs[D.hosps[x.i][2]]||'',D.hosps[x.i][1])}};
+  q.onfocus=paint;q.onblur=()=>setTimeout(()=>{const n=$('#q');if(!n||document.activeElement!==n)hide()},150);q.addEventListener('input',()=>{ST.sgi=-1;paint()});
+  q.onkeydown=e=>{const it=box._it||[];if(box.hidden||!it.length)return;
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const n=it.length+1;ST.sgi=(((ST.sgi==null?-1:ST.sgi)+1+(e.key==='ArrowDown'?1:-1))%n+n)%n-1;$$('button',box).forEach((b,i)=>b.setAttribute('aria-selected',i===ST.sgi));const s=$('button[aria-selected=true]',box);if(s)s.scrollIntoView({block:'nearest'})}
+    else if(e.key==='Enter'){const x=it[ST.sgi>=0?ST.sgi:0];if(x){e.preventDefault();pick(x)}}else if(e.key==='Escape')hide()};
+  if(!sgWire.on){sgWire.on=1;addEventListener('scroll',()=>{const b=$('#sgx'),qq=$('#q');if(b&&!b.hidden&&qq){const r=qq.getBoundingClientRect();b.style.top=(r.bottom+4)+'px'}},{passive:true});addEventListener('resize',()=>{const b=$('#sgx');if(b){b.hidden=true}})}
+  if(document.activeElement===q)paint()}
 function cdtAll(Lst,a,g){const G=D.G[GI(g)],col=colorOf(g),tq=sumQ(a),tv=sumV(a),mq=sumQ(a.filter(r=>bn(r[3])==='MANI')),hset=new Set(Lst.map(o=>o.k));
   const byB=agg(a,r=>bn(r[3])).slice(0,8),byP=agg(a,r=>D.hosps[r[7]][2]).slice(0,8),byT=agg(a,r=>r[2]).slice(0,8),sg=[0,0,0];for(const r of a){const s=segOf(r[5],r[2]);if(s>=0)sg[s]+=r[4]}const sgT=sg[0]+sg[1]+sg[2];
   const oc={};for(const o of Lst){const x=oc[o.O.k]||(oc[o.O.k]={k:o.O.k,n:0,q:0});x.n++;x.q+=o.q}const ol=Object.values(oc).sort((x,y)=>y.q-x.q);

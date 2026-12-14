@@ -109,6 +109,25 @@ window.KQ_MC = { list: () => { const a = session(); return LIVE ? hub('mcList', 
   get: (g, brand) => { const a = session(); return LIVE ? hub('mcGet', { tk: a ? a.tk : '', g, brand }) : Promise.resolve({ ok: true, data: MCD.data[g + '|' + brand] || null }); } };
 /* 14/12/2026 — Thông báo + Làm mới (app.js ▸ khối NW): nhật ký KQTT theo từ khoá (tender-info wNews), kiểm dữ liệu mới không tải lại trang. */
 const TI = 'https://script.google.com/macros/s/AKfycbwv3R7EACqtt3pQZfMWRQFilC4E0W7td8Z8xWxQW6P7UckqFjWFJSFxcOWBZknHplhQuQ/exec';
+/* 14/12/2026 — link nguồn: api.fda.gov (dữ liệu JSON thô, người dùng không đọc được) ⇒ trang tra cứu FDA tương ứng; đường dẫn có dấu cách (…/COMUNICARI PRIVIND SIGURANTA/x.pdf) ⇒ ghép lại.
+   ctx = chữ chi tiết đi kèm (lấy số đăng ký / số 510(k) nếu có). Trả '' khi không có URL. */
+window.KQ_SRCFIX = function (raw, ctx, brand) {
+  raw = String(raw || ''); ctx = String(ctx || ''); const bh = String(brand || '').split(/[(/]/)[0].trim();
+  const sp = /https?:\/\/\S[^|]*?\.(?:pdf|png|jpe?g|docx?|xlsx?)(?=\s*(?:\||\(|$))/i.exec(raw), m = sp || /https?:\/\/[^\s|)]+/.exec(raw); if (!m) return '';
+  let u = m[0].trim().replace(/ /g, '%20');
+  if (!/^https?:\/\/api\.fda\.gov\//i.test(u)) return u;
+  const RL = 'https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfRL/rl.cfm?start_search=1&showFirst=1&', q = (k, v) => RL + k + '=' + encodeURIComponent(String(v).replace(/^"|"$/g, '').trim());
+  let sq = ''; try { sq = decodeURIComponent((new URL(u.replace(/"/g, '%22'))).searchParams.get('search') || ''); } catch (e) { sq = ''; } sq = sq.replace(/\+/g, ' ');
+  const kn = /\bK\d{6}\b/.exec(ctx), rg = /(?:registration|đăng ký)[^0-9]{0,40}?(\d{7,10})/i.exec(ctx);
+  if (/\/510k/i.test(u) && kn) return 'https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfPMN/pmn.cfm?ID=' + kn[0];
+  let x = /registration\.registration_number:"?(\d+)/i.exec(sq); if (x) return q('RegistrationNumber', x[1]);
+  x = /registration\.name:("[^"]+"|[^\s]+)/i.exec(sq); if (x) return q('establishmentName', x[1].replace(/,?\s*(CO\.?|LTD\.?|INC\.?|LLC|CORP\.?)\s*,?/gi, ' ').replace(/\s+/g, ' '));
+  x = /proprietary_name:("[^"]+"|[^\s]+)/i.exec(sq); if (x) return q('ProprietaryName', x[1]);
+  x = /applicant:("[^"]+"|[^\s]+)/i.exec(sq); if (x) return q('establishmentName', x[1]);
+  if (rg && !/fei_number/i.test(sq)) return q('RegistrationNumber', rg[1]);
+  if (bh) return q('ProprietaryName', bh);
+  return 'https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfRL/rl.cfm';
+};
 window.KQ_IDB = IDB;
 window.KQ_NEWS = () => { const a = session(); return LIVE ? getJSON(TI + '?' + new URLSearchParams({ action: 'wNews', tk: a ? a.tk : '', days: 60 }), 60000) : Promise.resolve(window.KQ_NEWS_DEMO || { ok: true, runs: [], items: [] }); };
 /* Sales cập nhật thầu (fuList: Theo dõi thầu Surgical · cơ hội thầu Dental) + đi địa bàn (visitFeed) — đọc thẳng backend CRM bằng phiên email */

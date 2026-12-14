@@ -314,6 +314,14 @@ function START(DT) {
     $('#tmln').innerHTML = ST.prov ? `<a href="#" data-tm="${esc(ST.prov)}">Xem ${esc(ST.prov)} trên Tender Map</a>` : ``; }
   /* dòng mặt hàng: SL · thời hạn hợp đồng · nhu cầu / tháng · đơn giá trúng (% so giá kế hoạch) · nhà thầu trúng */
   let PKI = null; const pkOf = ki => { if (!PKI) { PKI = new Map(); for (const p of (typeof PK !== 'undefined' ? PK : [])) { const o = PKI.get(p.ki); if (!o || p.st > o.st || (p.st === o.st && p.win && !o.win)) PKI.set(p.ki, p); } } return PKI.get(ki); };
+  const IA = DT.ia || {};   /* 14/12/2026: toàn bộ danh mục hàng hóa đọc được trong QĐ KHLCNT / HSMT (Claude dựng lại bảng) */
+  /* gói kế hoạch ⇄ gói mời thầu cùng địa bàn, tên gói giống (≥ 60 % từ) — mời thầu chưa đọc HSMT thì dùng danh mục của kế hoạch và ngược lại */
+  const pkNm = p => String(p.nm || '').replace(/^\s*mã\s*(tbmt|khlcnt)\s*:?\s*[A-Z]{2}\d+(-\d+)?-?/i, '');
+  function pkSib(p, st) { if (typeof PK === 'undefined') return null; const A = wds(pkNm(p)); let best = null, bs = 0;
+    for (const q of PK) { if (q.st !== st || q.hi !== p.hi || q.ki === p.ki || (st === 0 ? q.d > shiftDays(p.d, 7) : q.d < shiftDays(p.d, -7))) continue; const B = wds(pkNm(q)); let o = 0; for (const w of A) if (B.has(w)) o++;
+      const ov = A.size && B.size ? o / Math.min(A.size, B.size) : 0; if (ov >= .6 && ov - Math.abs(q.d - p.d) / 1e6 > bs) { bs = ov - Math.abs(q.d - p.d) / 1e6; best = q; } } return best; }
+  const iaOf = p => { if (IA[p.ki]) return { A: IA[p.ki] }; if (p.st === 2) return null; const q = pkSib(p, p.st === 1 ? 0 : 1); return q && IA[q.ki] ? { A: IA[q.ki], via: q } : null; };
+  const iaRows = o => o ? o.A.flatMap(d => d.r || []) : [], iaGroups = o => new Set(iaRows(o).map(x => x[6]).filter(Boolean));
   const DL = DT.dl || {}, wds = s => new Set(fo(s).split(/[^a-z0-9]+/).filter(w => w.length >= 3));
   function planOf(r) { const L = DL[r.ki];
     if (L && r.p > 0) { const A = wds(r.nm); let best = null, bs = 0;
@@ -491,6 +499,14 @@ function START(DT) {
       `<div class="vz">${p.price ? `<span class="vb"><i style="width:${w.toFixed(1)}%">${ww ? `<u style="width:${ww.toFixed(1)}%"></u>` : ''}</i></span><b>${fmtV(p.price)}</b>` : '<span class="mu">Chưa rõ giá gói</span>'}<span class="pv">${esc(p.prov)}</span></div>` +
       (meta.length ? `<div class="mt">${meta.join(' · ')}</div>` : '') + (ch.length ? `<div class="chs">${ch.join('')}</div>` : '') + `</div>`; }
   /* gói chưa có kết quả: phần có thể có hàng MANI — dòng HSMT / QĐ KHLCNT đã đọc; chưa đọc ⇒ nhóm hàng MMH địa bàn đã mua ở gói gần nhất */
+  const iaKind = d => { const t = String((d && d.k) || ''); return /khlcnt|kế hoạch/i.test(t) || d.s === 'kh' || d.s === 'khmt' ? 'Quyết định phê duyệt kế hoạch' : /chương|yêu cầu|kỹ thuật/i.test(t) ? 'Yêu cầu kỹ thuật (HSMT)' : /hsmt|hồ sơ mời thầu/i.test(t) ? 'Hồ sơ mời thầu' : (t || 'Hồ sơ'); };
+  /* danh mục hàng hóa đầy đủ của từng tài liệu; dòng thuộc nhóm hàng MMH tô vàng */
+  function pkAllHtml(p) { const io = iaOf(p), A = io ? io.A : []; if (!A.length) return '';
+    return A.map(d => { const rs = (d.r || []).slice().sort((x, y) => (y[6] ? 1 : 0) - (x[6] ? 1 : 0)), more = (d.n || 0) - rs.length;
+      return `<h4 class="dh">Danh mục hàng hóa · ${esc(iaKind(d))}${io.via ? ` (gói ${esc(io.via.k || '')})` : ''}<small>${N(d.n || rs.length)} mặt hàng${d.t ? ' · tổng ' + fmtV(d.t) + ' ' + CUR.unit() : ''}${d.u ? ` · <a href="${esc(d.u)}" target="_blank" rel="noopener">Xem file</a>` : ''}</small></h4>`
+        + (rs.length ? `<table class="itm ia"><thead><tr><th>Mặt hàng</th><th class="r">Số lượng</th><th class="r">Đơn giá (${CUR.su()})</th><th class="r">Thành tiền (${CUR.unit()})</th></tr></thead><tbody>`
+        + rs.map(x => { const G = x[6] ? GR[GIX.get(x[6])] : null; return `<tr class="${x[6] ? 'iam' : ''}"><td class="w2">${esc(cap(x[0]))}<div class="s2">${[x[1], x[7]].filter(Boolean).map(esc).join(' · ')}${G ? `${x[1] || x[7] ? ' · ' : ''}<b>nhóm hàng MMH: ${esc(G.short || G.name)}</b>` : ''}</div></td><td class="r" data-l="Số lượng">${x[3] ? N(x[3]) : '–'}${x[2] ? `<div class="s2">${esc(x[2])}</div>` : ''}</td><td class="r" data-l="Đơn giá">${x[4] ? PZ(x[4]) : '–'}</td><td class="r" data-l="Thành tiền">${x[5] ? fmtV(x[5]) : '–'}</td></tr>`; }).join('') + '</tbody></table>'
+        + (more > 0 ? `<p class="s2">Còn ${N(more)} mặt hàng khác trong file.</p>` : '') : '<p class="s2">Tài liệu không có bảng danh mục hàng hóa.</p>'); }).join(''); }
   function pkMayHtml(p) { const L = DL[p.ki];
     if (L && L.length) { const ev = { ok: 'Có mã MANI đáp ứng', no: 'Cấu hình lệch MANI', gen: 'Thông số chung' };
       return `<h4 class="dh">Danh sách hàng hóa mời thầu<small>${N(L.length)} mặt hàng thuộc nhóm hàng MMH</small></h4><table class="itm"><thead><tr><th>Mặt hàng</th><th class="r">Số lượng</th><th class="r">Giá kế hoạch (${CUR.su()})</th><th>Mã MANI</th></tr></thead><tbody>`
@@ -524,9 +540,14 @@ function START(DT) {
     /* ý chính theo bước */
     const K = [];
     if (p.stg === 'kh') K.push(`Kế hoạch đăng ${dmy(p.d)}${p.price ? `, giá gói <b>${fmtV(p.price)}</b> ${CUR.unit()}` : ''}. Chưa có hồ sơ mời thầu.`);
-    if (p.stg === 'tb') { K.push(`Đóng thầu <b>${dmy(p.close)}</b> · còn <b>${days(TODAY, p.close)}</b> ngày${p.price ? ` · giá gói ${fmtV(p.price)} ${CUR.unit()}` : ''}.`);
+    { const io = iaOf(p), A = io ? io.A : [], rs = iaRows(io);
+      if (p.stg === 'kh') { const t = pkSib(p, 1); if (t) { K[0] = K[0].replace(' Chưa có hồ sơ mời thầu.', ''); K.push(`Đã có thông báo mời thầu <b>${esc(t.k || '')}</b> ngày ${dmy(t.d)}${t.close ? ` · đóng thầu ${dmy(t.close)}` : ''}.`); } }
+      if (A.length && (p.stg === 'kh' || p.stg === 'tb')) { const gs = [...new Set(rs.map(x => x[6]).filter(Boolean))], n = A.reduce((t, d) => t + (d.n || (d.r || []).length), 0);
+        K.push(`Đã đọc ${esc(A.map(d => iaKind(d)).filter((x, i, a) => a.indexOf(x) === i).join(', '))}${io.via ? ` của gói ${io.via.st === 0 ? 'kế hoạch' : 'mời thầu'} ${esc(io.via.k || '')}` : ''}: <b>${N(n)}</b> mặt hàng · ${gs.length ? `có sản phẩm thuộc nhóm hàng MMH: <b>${esc(gs.map(g => (GR[GIX.get(g)] || {}).short || g).join(', '))}</b>` : '<b>không có sản phẩm thuộc nhóm hàng MMH</b>'}.`); }
+      else if (p.stg === 'kh') K.push('Chưa đọc được danh mục hàng hóa trong hồ sơ kế hoạch.'); }
+    if (p.stg === 'tb') { K.push(p.close ? `Đóng thầu <b>${dmy(p.close)}</b> · còn <b>${days(TODAY, p.close)}</b> ngày${p.price ? ` · giá gói ${fmtV(p.price)} ${CUR.unit()}` : ''}.` : `Mời thầu đăng ${dmy(p.d)}${p.price ? ` · giá gói ${fmtV(p.price)} ${CUR.unit()}` : ''} · chưa có ngày đóng thầu trong dữ liệu.`);
       if (L.length) { const ok = L.filter(x => x[7] === 'ok').length, no = L.filter(x => x[7] === 'no').length; K.push(`Hồ sơ mời thầu có <b>${N(L.length)}</b> mặt hàng thuộc nhóm hàng MMH${ok ? ` · <b>${N(ok)}</b> có mã MANI đáp ứng` : ''}${no ? ` · ${N(no)} cấu hình lệch MANI` : ''}.`); }
-      else K.push('Chưa đọc được danh mục hàng hóa trong hồ sơ mời thầu.'); }
+      else if (!iaOf(p)) K.push('Chưa đọc được danh mục hàng hóa trong hồ sơ mời thầu.'); }
     if (p.stg === 'mo') { if (bs.length) { const npp = bs.filter(b => b.wn), top = bs[0]; K.push(`<b>${N(bs.length)}</b> nhà thầu tham dự · giá thấp nhất: <b>${esc(top.w)}</b>${top.p ? ` ${fmtV(top.p)} ${CUR.unit()}` : ''}.`);
         K.push(npp.length ? npp.map(b => `NPP của MMH <b>${esc(b.w)}</b> xếp hạng giá <b>${bs.indexOf(b) + 1}/${bs.length}</b>${b.p && top.p && b !== top ? ` (cao hơn hạng 1 ${nf0.format((b.p / top.p - 1) * 100)}%)` : ''}.`).join('<br>') : 'Không có NPP / đại lý của MMH trong danh sách nhà thầu.'); }
       else K.push(`Đóng thầu ${dmy(p.close)} · chưa có danh sách nhà thầu tham dự.`); }
@@ -542,6 +563,7 @@ function START(DT) {
     if ((p.stg === 'mo' || p.stg === 'kq') && bs.length) h += `<h4 class="dh">Nhà thầu tham dự<small>${N(bs.length)}</small></h4><table><thead><tr><th>#</th><th>Nhà thầu</th><th class="r">Giá dự thầu (${CUR.unit()})</th><th>Kết quả</th></tr></thead><tbody>` + bs.slice(0, 30).map((b, i) => `<tr class="${b.wn ? 'npp' : ''}"><td>${i + 1}</td><td>${ntA(b.w)}${b.wn ? ' <span class="s2">· NPP của MMH</span>' : ''}</td><td class="r">${b.p ? fmtV(b.p) : ''}${b.x ? '<div class="s2">tổng giá trúng các mặt hàng</div>' : ''}</td><td>${b.won ? 'Trúng' : p.stg === 'kq' ? 'Không trúng' : ''}</td></tr>`).join('') + '</tbody></table>';
     if (p.stg === 'kq' && s.rows.length) { const rs = s.rows.slice().sort((x, y) => (y.mani - x.mani) || (y.v - x.v));
       h += `<h4 class="dh">Mặt hàng trúng thầu<small>${N(rs.length)}</small></h4><table class="itm"><thead><tr><th>Mặt hàng</th>${itHeadF()}</tr></thead><tbody>` + rs.slice(0, 60).map(r => `<tr><td class="w2">${esc(cap(r.nm))}<div class="s2"><span class="${r.mani ? 'mn' : ''}">${esc(r.b)}</span> · ${esc(GR[r.gi].short)} · ${esc(r.t)}</div></td>${itCells(r)}</tr>`).join('') + '</tbody></table>'; }
+    if (p.stg === 'tb' || p.stg === 'kh') h += pkAllHtml(p);
     if ((p.stg === 'tb' || p.stg === 'kh') && L.length) h += pkMayHtml(p);
     drawer('Gói thầu', p.hn, '', h + `<p style="margin-top:14px"><a href="#" data-tm="${esc(p.prov || '')}|${esc(p.hn || '')}" style="color:var(--ink)">Mở địa bàn này trên Tender Map</a></p>`); }
 
@@ -980,7 +1002,10 @@ function START(DT) {
       out.push({ k: 'kq', id: 'kq' + ki, d, txt: `${r.hn} · ${N(l.length)} mặt hàng ${gs}`, sub: (mani ? 'MANI trúng' : 'Trúng: ' + w.slice(0, 2).join(', ')) + (f ? ' · mới vào dữ liệu' : ' · phê duyệt ' + dmy(d0)), hot: mani, go: () => mkDrawer(l, r.hn + ' · ' + (r.k || '')) }); }
     for (const p of PK) { if (p.st === 2 || !p.d || p.d < lo || p.d > hi || p.cat !== 0) continue; if (sp && !(p.sp & SPBIT[sp])) continue;
       const L = DL[p.ki], hit = L && !g.all ? L.filter(x => x[0] === gid) : null; if (L && hit && !hit.length) continue;   // HSMT đã đọc mà không có dòng của nhóm ⇒ bỏ
-      out.push({ k: 'pk', id: 'pk' + p.ki, d: p.d, txt: `${p.st === 0 ? 'Kế hoạch LCNT' : 'Mời thầu'} · ${p.hn}`, sub: (hit && hit.length ? 'HSMT có: ' + cap(hit[0][2]) + (hit.length > 1 ? ' và ' + (hit.length - 1) + ' dòng khác' : '') + ' · ' : '') + cap(p.nm) + (p.st === 1 && p.close ? ' · đóng thầu ' + dmy(p.close) : ''), hot: !!(hit && hit.length) || (p.st === 1 && p.close >= TODAY),
+      const io = iaOf(p), iaG = io ? iaGroups(io) : null;   // 14/12/2026: danh mục đầy đủ đã dựng ⇒ chỉ giữ gói có dòng thuộc nhóm đang xem
+      if (iaG && (gid === '*' ? !iaG.size : g.mmh ? !iaG.has(gid) : g.all ? ![...iaG].some(x => !sp || ((GR[GIX.get(x)] || {}).sp === sp)) : false)) continue;
+      const iaHit = iaG ? iaRows(io).find(x => x[6] && (gid === '*' || g.all || x[6] === gid)) : null;
+      out.push({ k: 'pk', id: 'pk' + p.ki, d: p.d, txt: `${p.st === 0 ? 'Kế hoạch LCNT' : 'Mời thầu'} · ${p.hn}`, sub: (hit && hit.length ? 'HSMT có: ' + cap(hit[0][2]) + (hit.length > 1 ? ' và ' + (hit.length - 1) + ' dòng khác' : '') + ' · ' : iaHit ? 'Danh mục có: ' + cap(iaHit[0]) + ' · ' : !iaG && !L ? 'Chưa đọc danh mục · ' : '') + cap(p.nm) + (p.st === 1 && p.close ? ' · đóng thầu ' + dmy(p.close) : ''), hot: !!(hit && hit.length) || !!iaHit || (p.st === 1 && p.close >= TODAY),
         go: () => { p.stg = stageOf(p) || (p.st === 0 ? 'kh' : 'tb'); pkDrawer(p); } }); }
     for (const it of RS.items || []) { const d = isoN(it.doneAt); const run = it.st === 'Chờ' || it.st === 'Đang chạy'; if (!run && (it.st !== 'Xong' || d < lo || d > hi)) continue;
       const nt = it.g === 'NT'; if (gid !== '*' && !nt && it.g !== gid && !(g.all && (!sp || it.sp === sp))) continue; if (nt && gid !== '*' && MODE !== 'nt') continue;

@@ -131,3 +131,7 @@ Tender Map (`map/app.js` v67) đọc cùng khoá + nhận `postMessage {tm:'cur'
 - Phần đầu trang gọn hơn (khối CSS 15/12 cuối `<style>`): máy tính thấp hơn ~26 px; điện thoại thanh trên cùng 1 dòng (Cài app ⇒ "Cài", tên ⇒ chữ cái đầu `#whoB[data-i]`, bấm vẫn đăng xuất 2 lần), ẩn dòng đặc tính trang.
 - Kỳ xem dùng chung: chọn n tháng gần nhất · tự chọn ngày · Tất cả ở 1 trang ⇒ mọi trang cùng kỳ (`setPer`). Năm dương lịch / năm tài chính / quý vẫn riêng theo nhóm trang.
 - Câu lỗi kỹ thuật ⇒ câu thường (`KQ_ERR`, chi tiết ở title `KQ_ERRT`, core.js). Lỗi mới hiện cho người dùng: dùng `KQ_ERR(e)`.
+
+### v37 (15/12/2026) — thị phần trong hợp đồng đang hiệu lực + mức thiếu dữ liệu
+- Thị trường sản phẩm: ô **Thị phần MANI trong hợp đồng đang hiệu lực** tại ngày cuối kỳ (`liveAt` / `liveBlk`: bắt đầu tháng sau ngày có kết quả, hết sau thời hạn; chưa rõ thời hạn ⇒ tạm tính 12 tháng như trang Hợp đồng; tính theo số lượng / giá trị mỗi năm). Thị phần "trúng trong kỳ" nhảy mạnh theo vài gói lớn nhiều năm, ô này ổn định hơn.
+- Cơ cấu hãng theo năm tài chính: dòng cam "chưa rõ hãng x% · thời hạn y%" (`dqOf`, khi hãng ≥ 5% / thời hạn ≥ 30% số lượng), rê chuột xem đủ 2 tỷ lệ.

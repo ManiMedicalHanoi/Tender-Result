@@ -25,7 +25,7 @@ Trang tĩnh (GitHub Pages): `https://manimedicalhanoi.github.io/Tender-Result/ma
 ## Cập nhật 17/12/2026 — mục "Theo dõi KQ" + xem hồ sơ từng bước Chuyển đổi (v69)
 
 - Gói đã ra hồ sơ mời thầu (kho: Mã nhóm M, hoặc K có tín hiệu TBMT) hoặc NPP của MMH đang dự / đã mở thầu (B) ⇒ mức 6 **Theo dõi KQ**, không còn gắn Gấp / Sớm.
-  Gấp chỉ còn: có kế hoạch LCNT mới, HĐ đã hết / hết trong 3 tháng mà chưa ra hồ sơ. `V43.isFk` · `V43.rk` (thứ tự Gấp ⇒ Theo dõi KQ ⇒ Sớm…) · `V43.mx` (gộp mức nhiều dòng hàng — không dùng Math.max).
+  Cũng tính Theo dõi KQ khi Theo dõi thầu của dòng hàng đang ở "Đang dự thầu" (cột fu của kho). Gấp chỉ còn: có kế hoạch LCNT mới, HĐ đã hết / hết trong 3 tháng mà chưa ra hồ sơ. `V43.isFk` · `V43.rk` (thứ tự Gấp ⇒ Theo dõi KQ ⇒ Sớm…) · `V43.mx` (gộp mức nhiều dòng hàng — không dùng Math.max).
   Cần follow up: ô + nút lọc "Theo dõi KQ"; cơ sở vừa có dòng Gấp / Sớm vừa có dòng đang thầu ⇒ hiện ở mức Gấp / Sớm, dòng đang thầu gắn chữ "theo dõi KQ".
 - Thẻ dòng hàng (Tiến trình): mức theo tiến trình thật (bước 5–6 ⇒ Theo dõi KQ). Gói của dòng hàng: gói đang chạy bắt đầu sau gói đã có kết quả = chu kỳ mới, được chọn làm gói hiện tại.
 - Dải "Hồ sơ gốc · Chuyển đổi": tên bước là nút ⇒ khung chi tiết (tài liệu + thông tin đã đọc: kế hoạch, HSMT, biên bản / nhà thầu, kết quả — `MSCX.pane`).

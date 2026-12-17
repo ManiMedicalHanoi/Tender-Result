@@ -5363,7 +5363,8 @@ var V43=(function(){
   /* v57 (06/12/2026, người dùng: "xếp hạng không ghi theo số sao — theo hiệu lực và demand, dùng từ dễ hiểu"): mức 1–5 vẫn tính như cũ (theo hạn HĐ),
      nhưng hiện bằng CHỮ: Gấp · Sớm · Chuẩn bị · Còn xa · Chưa rõ hạn; trong cùng mức xếp theo nhu cầu / năm. */
   var PRL={6:"Theo dõi KQ",5:"Gấp",4:"Sớm",3:"Chuẩn bị",2:"Còn xa",1:"Chưa rõ hạn"};
-  function isFk(o){ return o.st==="M" || o.st==="B" || (o.st==="K" && /^TBMT\b/.test(String(o.sig||""))); }
+  /* + Theo dõi thầu của dòng hàng đang ở "Đang dự thầu" (hệ thống tự ghi khi thấy TBMT / biên bản — cột fu của kho: "bước · ngày · người") */
+  function isFk(o){ return o.st==="M" || o.st==="B" || (o.st==="K" && /^TBMT\b/.test(String(o.sig||""))) || /^Đang dự thầu\b/.test(String(o.fu||"")); }
   function rk(n){ return n===6 ? 4.5 : (n||0); }
   function mx(a,b){ a=a||0; b=b||0; return rk(b)>rk(a) ? b : a; }   /* mức cao hơn theo thứ tự rk (không dùng Math.max: 6 không cao hơn Gấp) */   /* thứ tự: Gấp ⇒ Theo dõi KQ ⇒ Sớm ⇒ … */
   function nmG(k){ return GKV[k] ? GKV[k].n : (k||""); }

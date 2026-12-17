@@ -42,6 +42,9 @@ async function boot(b, vp, mopt) {
     await page.evaluate(() => WINMAP.select(WINMAP.provIx('Nghệ An'))); await page.waitForTimeout(400);
     await page.evaluate(() => WINMAP.hosp('Mắt Nghệ An'));
     await page.waitForSelector('#mscx .v51c', { timeout: 15000, state: 'attached' }); await page.waitForTimeout(1200);
+    /* ③ v69: đang xem 1 cơ sở ⇒ khung "Số lượng trúng thầu · thị phần MANI" theo CƠ SỞ, không theo tỉnh */
+    const S1 = await page.evaluate(() => { const b = document.getElementById('fabox'); const t = b ? b.innerText : ''; return t; });
+    ok(/Mắt Nghệ An|ở cơ sở/.test(S1) && !/· Nghệ An ·/.test(S1), `[${vp.tag}] thị phần theo cơ sở: ${S1.replace(/\s+/g, ' ').slice(0, 150)}`);
     const T = await page.evaluate(() => (document.getElementById('sh-t') || {}).textContent || '');
     ok(/Chỉ.*Theo dõi KQ/.test(T) && !/Chỉ\s*Gấp/.test(T), `[${vp.tag}] tiêu đề cơ sở: ${T.replace(/\s+/g, ' ').slice(0, 120)}`);
     await page.click('#v56tt [data-p8sel="chi"]'); await page.waitForTimeout(300);
@@ -56,6 +59,24 @@ async function boot(b, vp, mopt) {
     await page.click('#v56tt .v56c[data-k="chi"] .v69sb >> nth=-1'); await page.waitForTimeout(250);
     ok(!(await page.$('#v56tt .v69pv')), `[${vp.tag}] bấm lại ⇒ đóng khung`);
     ok(!errs.length, `[${vp.tag}] không lỗi JS` + (errs.length ? ': ' + errs.join(' | ') : ''));
+    await ctx.close();
+  }
+  /* ④ v69: ô tìm thông minh — gõ không dấu, đảo thứ tự, viết tắt; gõ tên tỉnh ⇒ tỉnh đứng đầu, chọn = mở tỉnh */
+  {
+    const { ctx, page, errs } = await boot(b, { width: 1500, height: 920 });
+    await page.fill('#qs', 'nghe an mat'); await page.waitForTimeout(250);
+    const r1 = await page.$$eval('#qsr .it .nm', x => x.map(e => e.textContent));
+    ok(r1.some(t => /Mắt Nghệ An/.test(t)), 'tìm "nghe an mat" (đảo thứ tự, không dấu) ra BV Mắt Nghệ An — ' + r1.slice(0, 4).join(' | '));
+    await page.fill('#qs', 'hn'); await page.waitForTimeout(250);
+    const r2 = await page.$$eval('#qsr .it', x => x.map(e => (e.classList.contains('pv') ? 'Tỉnh:' : '') + e.querySelector('.nm').textContent));
+    ok(/^Tỉnh:Hà Nội/.test(r2[0] || ''), 'tìm "hn" ⇒ tỉnh Hà Nội đứng đầu — ' + r2.slice(0, 3).join(' | '));
+    await page.click('#qsr .it.pv'); await page.waitForTimeout(500);
+    const t2 = await page.evaluate(() => (document.getElementById('sh-t') || {}).textContent || '');
+    ok(/Hà Nội/.test(t2), 'chọn tỉnh ⇒ mở Hà Nội — ' + t2.replace(/\s+/g, ' ').slice(0, 60));
+    await page.fill('#qs', 'bv bach'); await page.waitForTimeout(250);
+    const r3 = await page.$$eval('#qsr .it .nm', x => x.map(e => e.textContent));
+    ok(r3.some(t => /Bạch Mai/.test(t)), 'tìm "bv bach" (viết tắt + gõ dở) ra BV Bạch Mai — ' + r3.slice(0, 3).join(' | '));
+    ok(!errs.length, 'không lỗi JS' + (errs.length ? ': ' + errs.join(' | ') : ''));
     await ctx.close();
   }
   /* ③ wFac lỗi ⇒ "Chưa đọc được dữ liệu gói thầu" + Thử lại (không quay mãi) */

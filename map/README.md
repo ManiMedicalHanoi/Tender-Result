@@ -30,6 +30,12 @@ Trang tĩnh (GitHub Pages): `https://manimedicalhanoi.github.io/Tender-Result/ma
 - Thẻ dòng hàng (Tiến trình): mức theo tiến trình thật (bước 5–6 ⇒ Theo dõi KQ). Gói của dòng hàng: gói đang chạy bắt đầu sau gói đã có kết quả = chu kỳ mới, được chọn làm gói hiện tại.
 - Dải "Hồ sơ gốc · Chuyển đổi": tên bước là nút ⇒ khung chi tiết (tài liệu + thông tin đã đọc: kế hoạch, HSMT, biên bản / nhà thầu, kết quả — `MSCX.pane`).
   Bỏ vòng quay "đang tải" vô hạn: chỉ quay khi app đang đọc gói thầu; còn lại ghi rõ (đã đọc HSMT, chờ tải biên bản, chờ máy Agent, chưa thấy gói, lỗi đọc + Thử lại) và luôn kèm link trang gói.
+- Khung "Số lượng trúng thầu · thị phần MANI" (thẻ trên bản đồ + viên thu gọn): đang mở 1 cơ sở ⇒ số lượng trúng + thị phần CHỈ của cơ sở đó (`COV.winH`, hrows của kho khớp tên / tên cũ);
+  xem tỉnh ⇒ theo tỉnh; không chọn ⇒ địa bàn / toàn quốc.
+- Tìm thông minh dùng chung `SM` (bỏ dấu, từ theo thứ tự bất kỳ, khớp đầu từ, viết tắt bv · bvdk · ttyt · rhm · tw · hn · hcm · sg · dn · hp · ct · brvt, số TBMT / mã khớp mọi đoạn):
+  ô tìm chính (gõ tên tỉnh / tên tỉnh cũ ⇒ tỉnh hiện đầu danh sách, chọn = mở cả tỉnh), ô tìm bệnh viện trong tỉnh, Theo dõi thầu, khách hàng (Hoạt động), gói thầu + chủ đầu tư, nhà thầu, ô chọn tỉnh.
+  Ô tìm mới ⇒ dùng `SM.ok(q, chữ)` / `SM.provs(q)`, không so chuỗi con `indexOf`.
+- Tender Result (kqtt v38): cùng luật `smOk` cho ô tìm nhóm sản phẩm, danh sách hàng hóa, Tiến độ thầu, Nhà thầu, bảng chi tiết; Thông số kỹ thuật dùng `smMatch` của spec.js.
 - Kiểm thử: `tools/map_test_v69.js` (+ sửa v59 / v61 / v66 theo cách mới).
 
 ## Cập nhật 14/12/2026 — phần giữa = danh sách cần follow up (v68)

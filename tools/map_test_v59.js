@@ -25,6 +25,7 @@ async function run(b, mobile) {
   m.db.fu.push(ROW('FU1', 3, '2026-11-20 09:00:00', 'Viet Ha', 'Bệnh viện Mắt Nghệ An', 'Nghệ An', 4, 'Đã gửi báo giá', [{ code: 'AZ35WS', qty: 300, kind: 'ghim' }]));
   m.db.fu.push(ROW('FU2', 1, '2026-11-15 09:00:00', 'Viet Ha', 'Bệnh viện Mắt Nghệ An', 'Nghệ An', 5, 'Đang dự thầu', [{ code: '1406', qty: 800, kind: 'chi' }], 'IB2600599999'));
   m.db.fu.push(ROW('FU2', 2, '2026-12-01 07:00:00', 'Hệ thống', 'Bệnh viện Mắt Nghệ An', 'Nghệ An', 7, 'Đã trúng thầu', [{ code: '1406', qty: 800, kind: 'chi' }], 'IB2600599999'));
+  m.db.facHook = o => { (o.pipe || []).forEach(e => { if (e.b === 'IB2600611111') { e.tb.date = '2026-09-01'; e.date = '2026-09-01'; } }); return o; };   /* v69: giữ gói dao đã có kết quả là gói hiện tại */
   await page.addInitScript(o => { try { localStorage.setItem('mmh_tk', JSON.stringify({ tk: o.tk, exp: Date.now() + 864e5, user: { pic: 'Giang', email: 'mmh.product@manimedicalhanoi.com' } })); } catch (e) {} }, { tk: m.db.tk });
   await page.goto(BASE + '/map/index.html');
   await page.waitForFunction(() => window.WINMAP && WINMAP.pkgs().length > 0 && document.getElementById('load').style.display === 'none', null, { timeout: 20000 });
@@ -36,19 +37,19 @@ async function run(b, mobile) {
     const ph = [...c.querySelectorAll('.v57ph')];
     return { cls: ph.map(p => p.className.replace('v57ph ', '')), q: ph[0].querySelectorAll('.v59q').length, dots: [...ph[0].querySelectorAll('.v56n .dot')].map(d => d.textContent),
       sm: ph[0].querySelector('.lb small').textContent, cur: c.querySelector('.cur').textContent,
-      docs: ['Kế hoạch LCNT', 'Mời thầu (HSMT)', 'Mở thầu', 'Kết quả'].map(lb => { const r = [...c.querySelectorAll('.v59hs>div')].find(d => d.querySelector('b').textContent === lb);
-        return r ? [...r.querySelectorAll('.v59a,.v59w,.v59na')].map(a => (a.tagName === 'A' ? 'a:' : '') + a.textContent.trim() + (a.href ? '@' + a.href.split('/').pop() : '')).join(', ') : ''; }),
-      ind: [...ph[1].querySelectorAll('.v56n')].map(n => { const x = n.querySelector('.v59ni'); return x ? (x.classList.contains('w') ? 'w' : x.textContent) : ''; }),
+      docs: ['Kế hoạch LCNT', 'Mời thầu (HSMT)', 'Mở thầu', 'Kết quả'].map(lb => { const r = [...c.querySelectorAll('.v59hs>div')].find(d => (d.querySelector('.v69sb') || d.querySelector('b')).textContent.replace('▾', '').trim() === lb);
+        return r ? [...r.querySelectorAll('.v59a,.v59w,.v59na,.v69t')].map(a => (a.tagName === 'A' ? 'a:' : '') + a.textContent.trim() + (a.href ? '@' + a.href.split('/').pop() : '')).join(', ') : ''; }),
+      ind: [...ph[1].querySelectorAll('.v56n')].map(n => { const x = n.querySelector('.v59ni'); return x ? (x.classList.contains('w') || x.querySelector('.v56ic.wait') ? 'w' : x.textContent) : ''; }),
       strip: (c.querySelector('.v59hs') || {}).innerText || '' }; }, k);
   /* ① chỉ khâu: Tiếp cận chưa điền ⇒ "?" */
   await page.click('#v56tt [data-p8sel="chi"]'); await page.waitForTimeout(300);
   const C = await card('chi');
   ok(C && /miss/.test(C.cls[0]) && C.q === 1 && C.dots.join('') === '???' && /chưa cập nhật/.test(C.sm), 'chỉ khâu: giai đoạn Tiếp cận chưa điền ⇒ dấu ? (' + (C && C.cls[0] + ' · ' + C.dots.join(' ') + ' · ' + C.sm) + ')');
   /* ② link hồ sơ từng bước Chuyển đổi */
-  ok(C && /đang tải/.test(C.docs[1]), 'Mời thầu (HSMT): gói chưa có file HSMT ⇒ "đang tải" — ' + (C && C.docs[1]));
-  ok(C && /đang tải/.test(C.docs[2]) && C.ind[2] === 'w', 'Mở thầu: chưa có biên bản ⇒ "đang tải" (cả biểu tượng ở nút bước) — ' + (C && C.docs[2]));
-  ok(C && /đang tải/.test(C.docs[3]), 'Kết quả: hệ thống báo trúng nhưng chưa tải file ⇒ "đang tải" — ' + (C && C.docs[3]));
-  ok(C && /^(chưa thấy|)$/.test(C.docs[0].replace(/, a:Trang gói.*/, '')), 'Kế hoạch LCNT: gói không có KHLCNT riêng ⇒ "chưa thấy" — ' + (C && C.docs[0]));
+  ok(C && /Đã đọc HSMT/.test(C.docs[1]) && !/đang tải/.test(C.docs[1]), 'Mời thầu (HSMT): chưa có file nhưng đã đọc HSMT ⇒ ghi "Đã đọc HSMT…" (v69: không quay mãi) — ' + (C && C.docs[1]));
+  ok(C && /Đã đọc biên bản/.test(C.docs[2]), 'Mở thầu: đã đọc bảng nhà thầu ⇒ ghi số nhà thầu, không quay — ' + (C && C.docs[2]));
+  ok(C && /chưa tải hồ sơ kết quả/.test(C.docs[3]), 'Kết quả: hệ thống báo trúng nhưng chưa tải file ⇒ ghi tình trạng — ' + (C && C.docs[3]));
+  ok(C && /^(Gói không có kế hoạch LCNT riêng.*|chưa thấy|)$/.test(C.docs[0].replace(/, a:Trang gói.*/, '')), 'Kế hoạch LCNT: gói không có KHLCNT riêng ⇒ ghi rõ — ' + (C && C.docs[0]));
   /* ghim: đủ 3 bước Sales ⇒ không có "?" */
   await page.click('#v56tt [data-p8sel="ghim"]'); await page.waitForTimeout(300);
   const G = await card('ghim');

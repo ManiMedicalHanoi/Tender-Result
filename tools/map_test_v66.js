@@ -35,7 +35,7 @@ async function boot(b, ctxOpt, mopt) {
       first: (document.querySelector('#sb .v66r') || {}).textContent }));
     ok(/Cần follow up/.test(s0.tab || '') && s0.n > 0, `[${vp.tag}] tab mặc định "${s0.tab}" · ${s0.n} cơ sở · đầu: ${(s0.first || '').replace(/\s+/g, ' ').slice(0, 90)}`);
     ok(s0.btn.every(x => x === 'none'), `[${vp.tag}] ẩn nút Tổng hợp Sales / Xếp hạng BV (${s0.btn.join(',')})`);
-    ok(s0.tiles.length === 3, `[${vp.tag}] 3 ô mức: ${s0.tiles.join(' | ')}`);
+    ok(s0.tiles.length === 4 && /Theo dõi KQ/.test(s0.tiles[1]), `[${vp.tag}] 4 ô mức (v69: + Theo dõi KQ): ${s0.tiles.join(' | ')}`);
     await page.screenshot({ path: path.join(OUT, `v66_${vp.tag}0.png`) });
     if (vp.tag === 'd') {
       const mw = await page.evaluate(() => { const m = document.querySelector('.mapcard').getBoundingClientRect(), s = document.querySelector('.side').getBoundingClientRect(); return [Math.round(s.width), Math.round(m.width)]; });

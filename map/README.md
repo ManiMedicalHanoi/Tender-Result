@@ -22,6 +22,22 @@ Trang tĩnh (GitHub Pages): `https://manimedicalhanoi.github.io/Tender-Result/ma
 - Lọc: FY (từ FY67) + quý, NPP, Dao / Chỉ khâu, Trúng thầu / mọi gói tham dự. `2d.html` = chuyển hướng về `index.html` (link cũ).
 - Bản 3D (deck.gl) thử ngày 03/11/2026 đã bỏ theo yêu cầu người dùng (xem lịch sử git nếu cần). Dòng ghi chú nguồn dữ liệu cuối trang đã bỏ (người dùng yêu cầu).
 
+## Cập nhật 17/12/2026 — mục "Theo dõi KQ" + xem hồ sơ từng bước Chuyển đổi (v69)
+
+- Gói đã ra hồ sơ mời thầu (kho: Mã nhóm M, hoặc K có tín hiệu TBMT) hoặc NPP của MMH đang dự / đã mở thầu (B) ⇒ mức 6 **Theo dõi KQ**, không còn gắn Gấp / Sớm.
+  Cũng tính Theo dõi KQ khi Theo dõi thầu của dòng hàng đang ở "Đang dự thầu" (cột fu của kho). Gấp chỉ còn: có kế hoạch LCNT mới, HĐ đã hết / hết trong 3 tháng mà chưa ra hồ sơ. `V43.isFk` · `V43.rk` (thứ tự Gấp ⇒ Theo dõi KQ ⇒ Sớm…) · `V43.mx` (gộp mức nhiều dòng hàng — không dùng Math.max).
+  Cần follow up: ô + nút lọc "Theo dõi KQ"; cơ sở vừa có dòng Gấp / Sớm vừa có dòng đang thầu ⇒ hiện ở mức Gấp / Sớm, dòng đang thầu gắn chữ "theo dõi KQ".
+- Thẻ dòng hàng (Tiến trình): mức theo tiến trình thật (bước 5–6 ⇒ Theo dõi KQ). Gói của dòng hàng: gói đang chạy bắt đầu sau gói đã có kết quả = chu kỳ mới, được chọn làm gói hiện tại.
+- Dải "Hồ sơ gốc · Chuyển đổi": tên bước là nút ⇒ khung chi tiết (tài liệu + thông tin đã đọc: kế hoạch, HSMT, biên bản / nhà thầu, kết quả — `MSCX.pane`).
+  Bỏ vòng quay "đang tải" vô hạn: chỉ quay khi app đang đọc gói thầu; còn lại ghi rõ (đã đọc HSMT, chờ tải biên bản, chờ máy Agent, chưa thấy gói, lỗi đọc + Thử lại) và luôn kèm link trang gói.
+- Khung "Số lượng trúng thầu · thị phần MANI" (thẻ trên bản đồ + viên thu gọn): đang mở 1 cơ sở ⇒ số lượng trúng + thị phần CHỈ của cơ sở đó (`COV.winH`, hrows của kho khớp tên / tên cũ);
+  xem tỉnh ⇒ theo tỉnh; không chọn ⇒ địa bàn / toàn quốc.
+- Tìm thông minh dùng chung `SM` (bỏ dấu, từ theo thứ tự bất kỳ, khớp đầu từ, viết tắt bv · bvdk · ttyt · rhm · tw · hn · hcm · sg · dn · hp · ct · brvt, số TBMT / mã khớp mọi đoạn):
+  ô tìm chính (gõ tên tỉnh / tên tỉnh cũ ⇒ tỉnh hiện đầu danh sách, chọn = mở cả tỉnh), ô tìm bệnh viện trong tỉnh, Theo dõi thầu, khách hàng (Hoạt động), gói thầu + chủ đầu tư, nhà thầu, ô chọn tỉnh.
+  Ô tìm mới ⇒ dùng `SM.ok(q, chữ)` / `SM.provs(q)`, không so chuỗi con `indexOf`.
+- Tender Result (kqtt v38): cùng luật `smOk` cho ô tìm nhóm sản phẩm, danh sách hàng hóa, Tiến độ thầu, Nhà thầu, bảng chi tiết; Thông số kỹ thuật dùng `smMatch` của spec.js.
+- Kiểm thử: `tools/map_test_v69.js` (+ sửa v59 / v61 / v66 theo cách mới).
+
 ## Cập nhật 14/12/2026 — phần giữa = danh sách cần follow up (v68)
 - Người dùng: "phần giữa phải đập vào mắt địa bàn nào cần follow up sát sườn, mang lại bao nhiêu tiền; bỏ Tổng hợp Sales / Xếp hạng BV; bản đồ thu nhỏ; có Smart Search".
 - Tab đầu tiên **Cần follow up** (mặc định, khối `V66` trong `app.js`, CSS `v66.css`): 3 ô mức Gấp · Sớm · Chuẩn bị (tiền / năm, số cơ sở, số chưa cập nhật) ·

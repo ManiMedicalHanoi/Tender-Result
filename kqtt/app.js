@@ -42,6 +42,14 @@ function START(DT) {
   const dmy = d => String(d).replace(/(\d{4})(\d\d)(\d\d)/, '$3/$2/$1');
   const CUR = window.KQ_CUR, fmtV = v => CUR.num(v), fmtU = v => CUR.money(v * CUR.r), U = v => CUR.num(v * CUR.r), PZ = v => CUR.price(v);   /* tiền: đồng (giá trị trúng) · USD (giá MMH) ⇒ đơn vị đang chọn (core.js KQ_CUR) */
   const fo = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
+  /* 17/12/2026 (người dùng: "mọi ô tìm kiếm phải work và phải Smart Search"): bỏ dấu, từ gõ theo thứ tự bất kỳ, khớp ĐẦU từ (gõ dở vẫn ra),
+     hiểu viết tắt (bv, bvdk, ttyt, rhm, tw, hn, hcm, sg, dn, hp, ct…); từ có chữ số (số TBMT, mã) khớp bất kỳ đoạn nào. smOk(q, chữ) — trùng luật smMatch của spec.js. */
+  const SAB2 = { bv: 'benh vien', bvdk: 'benh vien da khoa', bvm: 'benh vien mat', tp: 'thanh pho', hcm: 'ho chi minh', tphcm: 'thanh pho ho chi minh', sg: 'ho chi minh', hn: 'ha noi', rhm: 'rang ham mat',
+    ttyt: 'trung tam y te', dk: 'da khoa', dhyd: 'dai hoc y duoc', tw: 'trung uong', syt: 'so y te', dn: 'da nang', hp: 'hai phong', ct: 'can tho', cty: 'cong ty', tnhh: 'trach nhiem huu han' };
+  const smT = q => fo(q).replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter(Boolean).flatMap(t => (SAB2[t] || t).split(' '));
+  const smH = t => { const h = ' ' + fo(t).replace(/[^a-z0-9]+/g, ' ').trim() + ' '; return h + h.replace(/ rhm /g, ' rang ham mat ').replace(/ ttyt /g, ' trung tam y te ').replace(/ bv /g, ' benh vien ') + ' '; };
+  const smOkT = (T, h) => T.every(t => /\d/.test(t) ? h.replace(/ /g, '').includes(t) : h.includes(' ' + t));
+  const smOk = (q, text) => { const T = smT(q); return !T.length || smOkT(T, smH(text)); };
   const nk = s => fo(s).replace(/[^a-z0-9]+/g, ' ').replace(/\b(tp|thanh pho|tinh|benh vien|bv)\b/g, ' ').replace(/\s+/g, ' ').trim();
   const GR = DT.groups, GIX = new Map(GR.map((g, i) => [g.id, i])), SPN = Object.fromEntries(DT.spec.map(s => [s.id, s.name]));
   const mi = d => Math.floor(d / 1e4) * 12 + Math.floor(d / 100) % 100 - 1, miLb = i => 'T' + (i % 12 + 1) + '/' + String(Math.floor(i / 12)).slice(2);
@@ -101,7 +109,7 @@ function START(DT) {
     const paint = q => { const f = fo(q || '');
       pn.innerHTML = `<div class="hd"><h3>Chọn nhóm sản phẩm</h3><input id="ppQ" type="search" placeholder="Tìm nhóm sản phẩm" value="${esc(q || '')}" aria-label="Tìm nhóm sản phẩm"><button class="x" id="ppX" aria-label="Đóng">×</button></div><div class="spc">` +
         (MODE === 'mk' && !f ? `<div style="grid-column:1/-1"><h4>Xem tổng</h4><div class="tiles">` + ALLG.map((g, i) => { const o = G12.get(g.id); return `<button class="tile" data-g="${g.id}" aria-pressed="${g.id === ST.g}" style="animation-delay:${i * 30}ms"><div class="ph">${mos(g)}</div><div class="tx"><div class="n">${esc(g.short)}</div><div class="f"><b>${CUR.short(o.q * CUR.r)}</b> ${CUR.unit()} / năm</div><div class="f">MANI <b>${P1(o.sh)}</b></div></div></button>`; }).join('') + `</div></div>` : '') +
-        DT.spec.map(s => { const all = GR.filter(g => g.sp === s.id && (!f || fo(g.name + ' ' + g.short).includes(f))), mm = all.filter(g => g.mmh), rel = all.filter(g => !g.mmh);
+        DT.spec.map(s => { const all = GR.filter(g => g.sp === s.id && (!f || smOk(q, g.name + ' ' + g.short + ' ' + (g.id || '')))), mm = all.filter(g => g.mmh), rel = all.filter(g => !g.mmh);
           if (!all.length) return ''; return `<div><h4>${esc(s.name)}</h4><div class="tiles">` + mm.map((g, i) => { const o = G12.get(g.id); return `<button class="tile" data-g="${g.id}" aria-pressed="${g.id === ST.g}" style="animation-delay:${i * 30}ms"><div class="ph" ${img(g)}>${ico(g)}</div><div class="tx"><div class="n">${esc(g.short)}</div><div class="f"><b>${kq(o.q)}</b> ${esc(g.unit)} / năm</div><div class="f">MANI <b>${P1(o.sh)}</b></div></div></button>`; }).join('') + `</div>` +
             (rel.length ? `<div class="rel"><span class="lab">Nhóm liên quan (MMH chưa có sản phẩm)</span>` + rel.map(g => `<button data-g="${g.id}" aria-pressed="${g.id === ST.g}"><svg viewBox="0 0 24 24">${GLY(g)}</svg>${esc(g.short)}</button>`).join('') + `</div>` : '') + `</div>`; }).join('') + `</div>`;
       $$('[data-g]', pn).forEach(b => b.onclick = () => { ST.g = b.dataset.g; ST.brand = ST.prov = ST.type = ST.hosp = ''; CP.b = ''; $('#pp').classList.remove('on'); render(); });
@@ -353,7 +361,7 @@ function START(DT) {
       + `<td data-l="Nhà thầu trúng" class="${r.wn ? 'nppc' : ''}">${ntA(r.w)}${r.via ? `<div class="s2">hàng của ${esc(r.via)}</div>` : r.wn ? '<div class="s2">NPP của MMH</div>' : ''}</td>`; };
   const itHeadF = () => `<th class="r">Số lượng</th><th class="r">Đơn giá trúng (${CUR.su()})</th><th>Nhà thầu trúng</th>`;
   function mkDrawer(a, ttl) { let by = 'time', q = '';
-    const paint = () => { const f = fo(q), l = a.filter(r => !f || fo(r.hn + ' ' + r.nm + ' ' + r.b + ' ' + r.w + ' ' + r.k + ' ' + r.prov).includes(f));
+    const paint = () => { const f = fo(q), l = a.filter(r => !f || smOk(q, r.hn + ' ' + r.nm + ' ' + r.b + ' ' + r.w + ' ' + r.k + ' ' + r.prov));
       const key = by === 'time' ? r => 'Tháng ' + (r.ym % 100) + '/' + Math.floor(r.ym / 100) : by === 'hosp' ? r => r.hn : r => r.b;
       const gs = new Map(); for (const r of l.slice().sort((x, y) => y.d - x.d)) { const k = key(r); if (!gs.has(k)) gs.set(k, []); gs.get(k).push(r); }
       let grp = [...gs.entries()]; if (by !== 'time') grp.sort((x, y) => y[1].reduce((s, r) => s + r.qy, 0) - x[1].reduce((s, r) => s + r.qy, 0));
@@ -484,7 +492,7 @@ function START(DT) {
   function splitOf(p) { const s = sigOf(p); if (p.stg === 'kh') return s.cust ? 0 : s.ever ? 1 : 2; if (p.stg === 'tb') { const d = days(TODAY, p.close); return d <= 7 ? 0 : d <= 30 ? 1 : 2; }
     if (p.stg === 'mo') return s.npp === 1 ? 0 : s.npp === -1 ? 1 : 2; return s.mani ? 0 : s.mmh ? 1 : 2; }
   const pkName = p => cap(String(p.nm || '').replace(/^\s*mã\s*tbmt\s*:?\s*IB[\d-]+\s*[-–:]*\s*/i, '').replace(/^\s*gói\s*thầu(\s*số)?\s*[\dIVX.]*\s*[:\-–]\s*/i, '').trim() || p.nm || '');
-  const hayOf = p => p._hay || (p._hay = fo([p.hn, p.prov, p.nm, p.k, p.w, (BID.get(p.ki) || []).map(b => b.w).join(' ')].join(' ')));
+  const hayOf = p => p._hay || (p._hay = smH([p.hn, p.prov, p.nm, p.k, p.w, (BID.get(p.ki) || []).map(b => b.w).join(' ')].join(' ')));
   function tpRender() { if (!TP.sg) { TP.sg = {}; TP.more = {}; TP.q = ''; TP.stg = ''; }
     $('#bar').innerHTML = TT('Tiến độ thầu') + `<input id="tQ" class="tq" type="search" placeholder="${innerWidth < 700 ? 'Tìm gói, địa bàn, tỉnh' : 'Tìm địa bàn, tên gói, tỉnh, số thông báo, nhà thầu'}" value="${esc(TP.q)}" aria-label="Tìm gói thầu"><div class="sp"></div><div class="ctl nl c-sp">Chuyên khoa <div class="seg" id="tSp"></div></div><div class="ctl nl c-cat">Loại gói <div class="seg" id="tCat"></div></div>` + timeCtl();
     seg($('#tSp'), [['', 'Tất cả'], ...DT.spec.map(s => [s.id, s.name])], TP.sp, k => { TP.sp = k; TP.more = {}; render(); }); seg($('#tCat'), [[0, 'Vật tư'], [-1, 'Tất cả']], TP.cat, k => { TP.cat = +k; TP.more = {}; render(); });
@@ -493,7 +501,7 @@ function START(DT) {
     tpPaint(); }
   function tpPaint() {
     const pr = perRange(), phi = pr.hi === ANCHOR ? 1e9 : pr.hi, base = PK.filter(p => (!p.d || (p.d > pr.lo && p.d <= phi)) && (!TP.sp || (p.sp & SPBIT[TP.sp])) && (TP.cat < 0 || p.cat === TP.cat)).map(p => (p.stg = stageOf(p), p)).filter(p => p.stg);
-    const qs = fo(TP.q).split(/\s+/).filter(Boolean), P = qs.length ? base.filter(p => { const h = hayOf(p); return qs.every(t => h.includes(t)); }) : base;
+    const qs = smT(TP.q), P = qs.length ? base.filter(p => smOkT(qs, hayOf(p))) : base;
     const S = { kh: [], tb: [], mo: [], kq: [] }; for (const p of P) S[p.stg].push(p);
     const AL = [
       ['d7', S.tb.filter(p => days(TODAY, p.close) <= 7), 'Đóng thầu trong 7 ngày', 1, 'tb'],
@@ -686,7 +694,7 @@ function START(DT) {
       return { k: o.k, wn: o.wn, a, va, v, md, m: md + vm, vv, vm, kn: ks.size }; })
       .filter(o => o.a.length && (NT.kind === 'npp' ? o.wn : NT.kind === 'mani' ? o.m > 0 : NT.kind === 'oth' ? o.m === 0 : true))
       .sort((x, y) => NT.by === 'm' ? y.m - x.m || y.v - x.v : NT.by === 'k' ? y.kn - x.kn || y.v - x.v : y.v - x.v);
-    L0.forEach((o, i) => o.rank = i + 1); const L = f ? L0.filter(o => fo(o.k).includes(f)) : L0; if (!L.some(o => o.k === NT.sel)) NT.sel = L[0] ? L[0].k : '';
+    L0.forEach((o, i) => o.rank = i + 1); const L = f ? L0.filter(o => smOk(NT.q, o.k)) : L0; if (!L.some(o => o.k === NT.sel)) NT.sel = L[0] ? L[0].k : '';
     const mx = Math.max(1, ...L.map(o => NT.by === 'k' ? o.kn : NT.by === 'm' ? o.m : o.v)), top = L.slice(0, NT.n), sel = L.find(o => o.k === NT.sel); if (sel && !top.includes(sel)) top.push(sel);
     $('#main').className = 'main g3 ntx';
     $('#main').innerHTML = `<div class="colx"><div class="sec"><h2>Xếp hạng nhà thầu<small>${N(L.length)} nhà thầu</small></h2><div class="rk br" id="ntL"></div></div></div><div class="colx" id="ntR"></div><div class="colx" id="ntG"></div>`;
@@ -887,7 +895,7 @@ function START(DT) {
         $$('a[data-s]', ix).forEach(a => a.onclick = () => { const t = document.getElementById(a.dataset.s); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }); $$('a[data-t]', ix).forEach(a => a.onclick = () => { RF.tab = +a.dataset.t; rsFullPaint(); $('#rsF').scrollTop = 0; }); }
       return; }
     const s = S[RF.tab - 1]; if (!s) { RF.tab = 0; return rsFullPaint(); } m.className = 'rsb rsft';
-    const q = fo(RF.q).trim(), rows = q ? s.rows.filter(r => fo(r.join(' ')).includes(q)) : s.rows, more = (s.total || s.rows.length) > s.rows.length;
+    const q = fo(RF.q).trim(), rows = q ? s.rows.filter(r => smOk(RF.q, r.join(' '))) : s.rows, more = (s.total || s.rows.length) > s.rows.length;
     m.innerHTML = `<div class="rsfh"><div><h3>${esc(s.title || s.name)}</h3>${s.note ? `<p>${esc(s.note)}</p>` : ''}</div><input id="rsFq" type="search" placeholder="Tìm trong bảng" value="${esc(RF.q)}" aria-label="Tìm trong bảng"></div>
       <div class="rsfc">${q ? N(rows.length) + ' trên ' : ''}${N(s.rows.length)} dòng${more ? ` · bảng trên app hiện ${N(s.rows.length)} dòng đầu, file Excel có đủ ${N(s.total)} dòng` : ''}</div>
       <div class="tw rsfw"><table><thead><tr>${s.head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.slice(0, 600).map(r => `<tr>${s.head.map((_, j) => cellH(r[j])).join('')}</tr>`).join('') || `<tr><td colspan="${s.head.length}" class="s2">Không có dòng nào khớp.</td></tr>`}</tbody></table></div>`;

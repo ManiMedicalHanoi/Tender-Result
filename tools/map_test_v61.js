@@ -17,7 +17,8 @@ const ok = (c, m) => { console.log((c ? '✅ ' : '❌ ') + m); if (!c) fails++; 
   page.on('pageerror', e => errs.push(e.message));
   const m = await mock.install(page, {});
   /* gói dao IB2600512222: có kết quả nhưng phần dao không ai trúng — bỏ hàng trúng + NPP trúng */
-  m.db.facHook = o => { o.pipe.forEach(e => { if (e.b === 'IB2600512222') { e.win = []; e.npp = []; e.kq.winner = ''; e.kq.win = 0; } }); if (o.book) { o.book.win = []; o.book.npp = []; } return o; };
+  m.db.facHook = o => { o.pipe.forEach(e => { if (e.b === 'IB2600611111') { e.tb.date = '2026-09-01'; e.date = '2026-09-01'; }   /* v69: gói mới bắt đầu sau gói đã có kết quả = chu kỳ mới ⇒ để gói này cũ hơn, giữ kịch bản kết quả */
+    if (e.b === 'IB2600512222') { e.win = []; e.npp = []; e.kq.winner = ''; e.kq.win = 0; } }); if (o.book) { o.book.win = []; o.book.npp = []; } return o; };
   m.db.mkfHook = R => R.forEach(r => { if (r[1] === 'Bệnh viện Mắt Nghệ An' && /Dao/.test(r[5])) { r[6] = 'D'; r[21] = 0; } });   /* kho: hãng khác giữ, MANI không cung cấp (như Sở Y tế Quảng Ngãi) */
   m.db.bidHook = p => ({ ok: true, bid: { IB2600512222: { n: 3, lots: { PP2600427996: { n: 1, w: 1, nm: 'Chỉ phẫu thuật', min: 1, npp: [], top: [] }, PP2600427997: { n: 1, w: 0, nm: 'Thuỷ tinh thể (các loại)', why: 'Không đạt kỹ thuật', min: 1, npp: [], top: [] } } }, IB2600599999: { n: 0, lots: {} } } });
   await page.addInitScript(o => { try { localStorage.setItem('mmh_tk', JSON.stringify({ tk: o.tk, exp: Date.now() + 864e5, user: { pic: 'Giang', email: 'mmh.product@manimedicalhanoi.com' } })); } catch (e) {} }, { tk: m.db.tk });

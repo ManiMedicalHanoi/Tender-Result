@@ -7138,13 +7138,13 @@ var V66=(function(){
     var T=toks(FL.q);
     return L.filter(function(it){ var x=it.x;
       if(sel>=0 && x.ni!==sel) return false;
-      if(FL.only && x.u) return false;
+      if(FL.only && (x.u || AUTO[it.st])) return false;
       if(FL.lv!=="all" && it.st!==FL.lv) return false;
       if(FL.ex!=="all" && it.st==="pre" && (FL.ex==="6" ? EXO[it.ex]>2 : it.ex!==FL.ex)) return false;
       if(T.length && !match(T, hay([x.name, NEW[x.ni]&&NEW[x.ni][0], x.pic, it.rows.map(function(o){ return o.holder+" "+gName(gk(o)); }).join(" ")].join(" ")))) return false;
       return true; });
   }
-  var SO={ tb:0, kq:1, kh:2, pre:3 };
+  var SO={ tb:0, kq:1, kh:2, pre:3 }, AUTO={ tb:1, kq:1 };
   function cmp(a,b){ return SO[a.st]-SO[b.st] || (a.st==="pre" && FL.so==="exp" ? EXO[a.ex]-EXO[b.ex] : 0) || (FL.so==="need" ? b.needV-a.needV || b.val-a.val : b.val-a.val || b.needV-a.needV); }
   function badge(it){ var S=STG.filter(function(t){ return t[0]===it.st; })[0];
     if(it.st!=="pre") return [S[1], S[3]];
@@ -7154,7 +7154,9 @@ var V66=(function(){
     var lines=it.rows.slice().sort(function(a,b){ return (b.opp||0)-(a.opp||0) || b.need-a.need; }).map(function(o){ var ex=it.st==="pre"?expOf(o):"";
       return '<span class="ln">'+esc(gName(gk(o)).replace(/ nhãn khoa| nha khoa/,""))+' <b>'+nfmt(Math.round(o.need||0))+'</b> '+esc(gUnit(gk(o)))+'/năm'+(o.st==="A"&&o.qMani?' · <i class="mn">MANI</i>':'')+(ex&&ex!==it.ex?' · <i class="gt">'+esc((EXP.filter(function(t){ return t[0]===ex; })[0]||[])[1]||"")+'</i>':'')+'</span>'; }).join("");
     var oth=x.rows.length>it.rows.length ? '<span class="ln o7">+ '+(x.rows.length-it.rows.length)+' dòng hàng ở giai đoạn khác</span>' : '';
-    var sal = x.u ? '<span class="sx ok">Đã cập nhật · '+esc(x.u.st)+(x.u.at?' · '+dd(x.u.at):'')+'</span>' : '<span class="sx no">Chưa cập nhật</span>';
+    /* v70b (18/12/2026, người dùng: "mấy cái này là sales cập nhật à, tưởng luồng auto rồi?"): Đang mời thầu · Chờ kết quả = hệ thống tự cập nhật từ muasamcong
+       (Sales không chuyển được bước dự thầu / trúng / trượt — MMH_TenderAuto) ⇒ không báo "Chưa cập nhật"; Có kế hoạch LCNT · Chưa ra hồ sơ vẫn cần Sales tiếp cận + ghi bước. */
+    var sal = AUTO[it.st] ? '<span class="sx au">Hệ thống tự cập nhật</span>' : x.u ? '<span class="sx ok">Đã cập nhật · '+esc(x.u.st)+(x.u.at?' · '+dd(x.u.at):'')+'</span>' : '<span class="sx no">Chưa cập nhật</span>';
     var rch = x.r ? '<span class="sx '+(x.rc?'ok2':'')+'">Gặp khách '+(x.ra===0?'hôm nay':x.ra+' ngày trước')+(x.r.pic&&!SCOPE.pic()?' · '+esc(x.r.pic):'')+'</span>' : '<span class="sx mu">Chưa có lượt gặp khách</span>';
     var opp=it.rows.reduce(function(a,o){ return a+(o.opp||0); },0), rev=it.val-opp;
     return '<button type="button" class="v66r '+B[1]+'" data-v66h="'+x.ni+'|'+esc(x.name)+'"><span class="bd">'+esc(B[0])+'</span>'+
@@ -7168,9 +7170,9 @@ var V66=(function(){
     if(!FU.tk()) return '<div class="empty">Cần đăng nhập email công ty để xem danh sách cần follow up.</div>';
     if(!all){ V43.load(); return '<div class="empty">Đang đọc kho thị trường thầu…</div>'; }
     var IT=items(all.filter(function(x){ return sel<0 || x.ni===sel; }));
-    var tiles=STG.map(function(t){ var l=IT.filter(function(it){ return it.st===t[0]; }), v=l.reduce(function(a,it){ return a+it.val; },0), no=l.filter(function(it){ return !it.x.u; }).length,
+    var tiles=STG.map(function(t){ var l=IT.filter(function(it){ return it.st===t[0]; }), v=l.reduce(function(a,it){ return a+it.val; },0), no=AUTO[t[0]] ? 0 : l.filter(function(it){ return !it.x.u; }).length,
         sub=t[0]==="pre" ? l.filter(function(it){ return EXO[it.ex]<=2; }).length : -1;
-      return '<button type="button" class="v66t '+t[3]+(FL.lv===t[0]?' on':'')+'" data-v66lv="'+(FL.lv===t[0]?"all":t[0])+'" title="'+esc(t[2])+'"><span class="l">'+t[1]+'</span><b>'+money(v)+'</b><small>'+l.length+' cơ sở'+(sub>=0?' · '+sub+' HĐ hết ≤ 6 tháng':'')+(no?' · <em>'+no+' chưa cập nhật</em>':'')+'</small></button>'; }).join("");
+      return '<button type="button" class="v66t '+t[3]+(FL.lv===t[0]?' on':'')+'" data-v66lv="'+(FL.lv===t[0]?"all":t[0])+'" title="'+esc(t[2])+'"><span class="l">'+t[1]+'</span><b>'+money(v)+'</b><small>'+l.length+' cơ sở'+(sub>=0?' · '+sub+' HĐ hết ≤ 6 tháng':'')+(AUTO[t[0]]?' · tự cập nhật':no?' · <em>'+no+' Sales chưa cập nhật</em>':'')+'</small></button>'; }).join("");
     var G=[["","Tất cả"]].concat(DENT ? Object.keys((rawRows()||[]).reduce(function(a,o){ a[gk(o)]=1; return a; },{})).sort().map(function(k){ return [k, k.replace(/ nha khoa/,"")]; })
       : (COV.G5||[]).map(function(g){ return [g[0], g[1].replace(/ nhãn khoa| nha khoa/,"")]; }));
     var showEx=FL.lv==="pre"||FL.lv==="all";
@@ -7190,12 +7192,12 @@ var V66=(function(){
         h+=rowHtml(it); n++; });
       body='<div class="v66cap">'+L.length+' dòng (bệnh viện × giai đoạn)'+(sel>=0?' ở '+esc(NEW[sel][0]):'')+' · tổng <b>'+money(tot)+'</b> / năm · '+(FL.so==="need"?'xếp theo nhu cầu / năm':'chưa ra hồ sơ xếp theo hạn HĐ gần trước, rồi số tiền')+'</div><div class="v66l">'+h+'</div>'+
         (L.length>FL.n?'<button type="button" class="lnk v66more" data-v66more="1">Xem thêm '+Math.min(40,L.length-FL.n)+' cơ sở (còn '+(L.length-FL.n)+')</button>':''); }
-    return head+picHtml(IT)+'<div id="v66body">'+body+'</div>'+'<div class="v66nt">Tiền / năm theo giá MMH bán cho nhà phân phối: cơ hội = phần hãng khác đang giữ; MANI cần giữ = doanh số MANI của dòng hàng đang trong quy trình thầu hoặc HĐ hết ≤ 6 tháng. Đã cập nhật = Sales đã ghi bước trên Tender Map.</div>';
+    return head+picHtml(IT)+'<div id="v66body">'+body+'</div>'+'<div class="v66nt">Tiền / năm theo giá MMH bán cho nhà phân phối: cơ hội = phần hãng khác đang giữ; MANI cần giữ = doanh số MANI của dòng hàng đang trong quy trình thầu hoặc HĐ hết ≤ 6 tháng. Giai đoạn tự xác định từ muasamcong (kế hoạch LCNT, HSMT, biên bản, kết quả). Đang mời thầu · Chờ kết quả: hệ thống tự cập nhật. Có kế hoạch LCNT · Chưa ra hồ sơ: Sales tiếp cận rồi ghi bước trên Tender Map (Đã cập nhật / Chưa cập nhật).</div>';
   }
   /* quản lý: theo Sales — khách cần follow up = đang mời thầu · chờ kết quả · có kế hoạch · HĐ hết ≤ 6 tháng (đếm theo bệnh viện, không trùng) */
   function picHtml(IT){
     if(SCOPE.pic() || sel>=0) return '';
-    var P={}, seen={}; IT.filter(function(it){ return it.st!=="pre" || EXO[it.ex]<=2; }).forEach(function(it){ var x=it.x, p=P[x.pic||"—"]=P[x.pic||"—"]||{ p:x.pic||"—", n:0, no:0, nr:0, v:0 }; p.v+=it.val; if(seen[x.k]) return; seen[x.k]=1; p.n++; if(!x.u) p.no++; if(!x.rc) p.nr++; });
+    var P={}, seen={}; IT.filter(function(it){ return it.st!=="pre" || EXO[it.ex]<=2; }).forEach(function(it){ var x=it.x, p=P[x.pic||"—"]=P[x.pic||"—"]||{ p:x.pic||"—", n:0, no:0, nr:0, v:0 }; p.v+=it.val; if(!AUTO[it.st] && !x.u && !seen["u"+x.k]){ seen["u"+x.k]=1; p.no++; } if(seen[x.k]) return; seen[x.k]=1; p.n++; if(!x.rc) p.nr++; });
     var L=Object.keys(P).map(function(k){ return P[k]; }).sort(function(a,b){ return b.v-a.v; }); if(L.length<2) return '';
     return '<details class="v66pic"'+(localStorage.getItem("tm_v66pic")==="0"?'':' open')+'><summary>Theo Sales · đang mời thầu, chờ KQ, có kế hoạch, HĐ hết ≤ 6 tháng</summary><table><thead><tr><th>Sales</th><th class="r">Cơ sở</th><th class="r">Chưa cập nhật</th><th class="r">Chưa gặp ≤ 60 ngày</th><th class="r">Tiền / năm</th></tr></thead><tbody>'+
       L.map(function(p){ return '<tr><td><b>'+esc(p.p)+'</b></td><td class="r">'+p.n+'</td><td class="r'+(p.no?' rd':'')+'">'+p.no+'</td><td class="r">'+p.nr+'</td><td class="r"><b>'+money(p.v)+'</b></td></tr>'; }).join("")+'</tbody></table></details>';

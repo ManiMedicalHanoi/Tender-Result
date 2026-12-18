@@ -451,4 +451,5 @@ Toàn quốc ⇒ bảng theo tỉnh (số cơ sở mỗi loại, tỉnh nhiều 
   xếp hạn gần trước rồi tiền, hoặc theo nhu cầu / năm. Danh sách "Tất cả giai đoạn" chia mục theo thứ tự trên; ô / tiền các giai đoạn không chồng nhau.
   Lựa chọn lưu `localStorage.tm_v70[d]`.
 - Nút **‹ Toàn quốc / Địa bàn <PIC>** (đang xem tỉnh) · **‹ <tỉnh>** (đang xem bệnh viện) ở đầu khung danh sách (`#v70bk`, cùng `goUp()` của bản đồ / phím Esc).
+- v70b: giai đoạn tự xác định từ muasamcong; Đang mời thầu · Chờ kết quả ghi "Hệ thống tự cập nhật" (không báo Sales chưa cập nhật, `AUTO`); Có kế hoạch LCNT · Chưa ra hồ sơ mới đếm "Sales chưa cập nhật".
 - Chưa đổi: nhãn Gấp / Sớm trong chi tiết bệnh viện và tab "Ưu tiên tiếp cận" (V43.star).

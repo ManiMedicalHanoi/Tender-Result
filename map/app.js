@@ -408,7 +408,7 @@ function placeHosp(){
 
 /* ═════════ BỘ LỌC ═════════ */
 var F = { fy:String(FY_NOW), q:0, pk:"fy"+FY_NOW, rng:null, npp:"all", cat:"all", res:"win", sub:null, m:"v", type:"all", brand:"all", view:"win", color:"src", own:"all" };
-try{ var tv0=localStorage.getItem("tm_view"); if(tv0==="fu"||tv0==="act") F.view=tv0; F.color = localStorage.getItem("tm_color")==="src" ? "src" : "mani";   /* v43 (04/12/2026, người dùng): mặc định tô tỉnh theo thị phần MANI (vàng mật ong) */
+try{ /* v71 (18/12/2026, người dùng): mở Tender Map luôn vào Bản đồ thị trường (không nhớ chế độ lần trước; link ?v= vẫn mở đúng chế độ) */ F.color = localStorage.getItem("tm_color")==="src" ? "src" : "mani";   /* v43 (04/12/2026, người dùng): mặc định tô tỉnh theo thị phần MANI (vàng mật ong) */
   var ow0=localStorage.getItem("tm_own"); if(ow0==="cl"||ow0==="tn") F.own=ow0; }catch(_){}
 
 /* ═════════ ĐỊA BÀN PHỤ TRÁCH (người dùng 05/11/2026) ═════════
@@ -7068,10 +7068,10 @@ var V66=(function(){
     /* opp · needV (wMkFac v1.2): đọc thẳng dòng gốc theo id + nhóm (V43.idx không giữ 2 cột mới) */
     if(M && C.opp!=null && !I._v66){ var by={}; M.rows.forEach(function(r){ by[(r[C.id]||"")+"|"+r[C.name]+"|"+r[C.grp]]=r; }); I.rows.forEach(function(o){ var r=by[o.id+"|"+o.name+"|"+o.gr]; o.opp=r?+r[C.opp]||0:0; o.needV=r?+r[C.needV]||0:0; }); I._v66=1; }
     return I.rows; }
-  function hosps(){
+  function hosps(allG){
     var R=rawRows(); if(!R) return null;
     var H={};
-    R.forEach(function(o){ if(!SCOPE.inProv(o.ni,"")) return; if(SCOPE.pic() && o.pic && o.pic!==SCOPE.pic()) return; if(FL.g && gk(o)!==FL.g) return;
+    R.forEach(function(o){ if(!SCOPE.inProv(o.ni,"")) return; if(SCOPE.pic() && o.pic && o.pic!==SCOPE.pic()) return; if(!allG && FL.g && gk(o)!==FL.g) return;
       var k=o.ni+"|"+o.hk, x=H[k]||(H[k]={ k:k, ni:o.ni, name:o.name, pic:o.pic, rows:[], star:0, opp:0, rev:0, needV:0 });
       x.rows.push(o); x.star=V43.mx(x.star, o.star||0); x.opp+=o.opp||0; x.rev+=o.rev||0; x.needV+=o.needV||0; });
     return Object.keys(H).map(function(k){ var x=H[k];
@@ -7149,6 +7149,24 @@ var V66=(function(){
   function badge(it){ var S=STG.filter(function(t){ return t[0]===it.st; })[0];
     if(it.st!=="pre") return [S[1], S[3]];
     var e=EXP.filter(function(t){ return t[0]===it.ex; })[0]; return [e[1], it.ex==="0"||it.ex==="3" ? "b5" : it.ex==="6" ? "b4" : it.ex==="12" ? "b3" : "b1"]; }
+  var PIMG=DENT ? [[/trâm.*(cầm tay|tay)|trâm tay|k-?file|h-?file/i,"nk-tram-tay"],[/trâm máy|niti|jizai/i,"nk-tram-may"],[/trám bít|côn|gutta/i,"nk-tram-bit"],[/mũi khoan|bur/i,"nk-mui-khoan"],[/composite/i,"nk-composite"],[/keo|bond/i,"nk-keo-dan"],[/tẩy trắng|bleach/i,"nk-tay-trang"],[/chỉ/i,"nk-chi"]]
+    : [[/^dao$/,"mk-dao"],[/^chi$/,"mk-chi"],[/^ghim$/,"ng-manipler"],[/^kep$/,"mk-kep"],[/^moc$/,"mk-moc-be"]];
+  function pImg(k){ for(var i=0;i<PIMG.length;i++) if(PIMG[i][0].test(k)) return "img/"+PIMG[i][1]+".webp"; return ""; }
+  /* thị phần MANI từng sản phẩm theo phần đang lọc (mọi điều kiện trừ chính sản phẩm): SL đang hiệu lực MANI ÷ SL đang hiệu lực (qA / qAM; thiếu ⇒ gói gần nhất qAct / qMani) */
+  function prodStrip(){
+    var all=hosps(true); if(!all) return '';
+    var g0=FL.g; FL.g=""; var L=filt(items(all)); FL.g=g0;
+    var S={}, keys=[]; L.forEach(function(it){ it.rows.forEach(function(o){ var k=gk(o); if(!S[k]){ S[k]={ t:0, m:0, h:{}, v:0 }; keys.push(k); } var x=S[k], q=o.qA||o.qAct||0, qm=o.qA?(o.qAM||0):(o.qMani||0); x.t+=q; x.m+=Math.min(qm,q); x.h[it.x.k]=1; x.v+=valOf(o, it.st, it.st==="pre"?expOf(o):""); }); });
+    var order=DENT ? keys.sort() : (COV.G5||[]).map(function(g){ return g[0]; }).filter(function(k){ return S[k] || k===FL.g; });
+    var T={ t:0, m:0, n:0 }; order.forEach(function(k){ var x=S[k]; if(!x) return; T.t+=x.t; T.m+=x.m; }); T.n=Object.keys(L.reduce(function(a,it){ a[it.x.k]=1; return a; },{})).length;
+    function card(k, nm, img, x, n){ var sh=x && x.t ? Math.round(x.m/x.t*100) : null;
+      return '<button type="button" class="v71p'+(FL.g===k?' on':'')+'" data-v66g="'+esc(FL.g===k&&k?"":k)+'" title="'+esc(nm)+(sh!=null?' · MANI '+sh+'% SL đang hiệu lực ('+nfmt(Math.round(x.m))+' / '+nfmt(Math.round(x.t))+')':' · chưa có SL đang hiệu lực')+'">'+
+        (img?'<img src="'+img+'" alt="" loading="lazy">':'<span class="ph">'+esc(nm.slice(0,1))+'</span>')+
+        '<span class="t"><b>'+esc(nm)+'</b><span class="sh">'+(sh!=null?'MANI <b>'+sh+'%</b>':'MANI —')+'</span><i class="br"><i style="width:'+(sh||0)+'%"></i></i><small>'+n+' cơ sở</small></span></button>'; }
+    /* "Tất cả": không cộng thị phần giữa các sản phẩm khác đơn vị (cái / sợi) */
+    return '<div class="v71ps" role="group" aria-label="Sản phẩm"><button type="button" class="v71p'+(FL.g?'':' on')+'" data-v66g="" title="Mọi sản phẩm"><span class="ph"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg></span><span class="t"><b>Tất cả sản phẩm</b><span class="sh">'+order.filter(function(k){ return S[k]; }).length+' sản phẩm</span><small>'+T.n+' cơ sở</small></span></button>'+
+      order.map(function(k){ var x=S[k]; return card(k, gName(k).replace(/ nhãn khoa| nha khoa| \(MMG\)/g,"").replace(/^Ghim da Manipler$/,"Ghim da"), pImg(k), x, x?Object.keys(x.h).length:0); }).join("")+'</div>';
+  }
   function rowHtml(it){
     var x=it.x, B=badge(it), why=it.why;
     var lines=it.rows.slice().sort(function(a,b){ return (b.opp||0)-(a.opp||0) || b.need-a.need; }).map(function(o){ var ex=it.st==="pre"?expOf(o):"";
@@ -7173,17 +7191,14 @@ var V66=(function(){
     var tiles=STG.map(function(t){ var l=IT.filter(function(it){ return it.st===t[0]; }), v=l.reduce(function(a,it){ return a+it.val; },0), no=AUTO[t[0]] ? 0 : l.filter(function(it){ return !it.x.u; }).length,
         sub=t[0]==="pre" ? l.filter(function(it){ return EXO[it.ex]<=2; }).length : -1;
       return '<button type="button" class="v66t '+t[3]+(FL.lv===t[0]?' on':'')+'" data-v66lv="'+(FL.lv===t[0]?"all":t[0])+'" title="'+esc(t[2])+'"><span class="l">'+t[1]+'</span><b>'+money(v)+'</b><small>'+l.length+' cơ sở'+(sub>=0?' · '+sub+' HĐ hết ≤ 6 tháng':'')+(AUTO[t[0]]?' · tự cập nhật':no?' · <em>'+no+' Sales chưa cập nhật</em>':'')+'</small></button>'; }).join("");
-    var G=[["","Tất cả"]].concat(DENT ? Object.keys((rawRows()||[]).reduce(function(a,o){ a[gk(o)]=1; return a; },{})).sort().map(function(k){ return [k, k.replace(/ nha khoa/,"")]; })
-      : (COV.G5||[]).map(function(g){ return [g[0], g[1].replace(/ nhãn khoa| nha khoa/,"")]; }));
-    var showEx=FL.lv==="pre"||FL.lv==="all";
-    var head='<div class="v66hd"><div class="v66q"><input id="v66q" type="search" autocomplete="off" placeholder="Tìm bệnh viện, tỉnh, PIC, hãng · vd. bv mắt hcm" value="'+esc(FL.q)+'" aria-label="Tìm chủ đầu tư"><div class="v66sg" id="v66sg" hidden></div></div>'+
-      '<div class="v66tl">'+tiles+'</div>'+
-      '<div class="v66f"><div class="seg sm" role="group" aria-label="Dòng hàng">'+G.map(function(g){ return '<button type="button" data-v66g="'+g[0]+'" class="'+(FL.g===g[0]?"on":"")+'">'+esc(g[1])+'</button>'; }).join("")+'</div>'+
-      '<div class="seg sm" role="group" aria-label="Giai đoạn">'+[["all","Tất cả giai đoạn"]].concat(STG.map(function(t){ return [t[0],t[1]]; })).map(function(x){ return '<button type="button" data-v66lv="'+x[0]+'" class="'+(FL.lv===x[0]?"on":"")+'">'+x[1]+'</button>'; }).join("")+'</div>'+
-      '<label class="v66ck"><input type="checkbox" id="v66only"'+(FL.only?' checked':'')+'> Chỉ chưa cập nhật</label></div>'+
-      (showEx?'<div class="v66f v70x"><span class="v70l">Chưa ra hồ sơ · hạn HĐ</span><div class="seg sm" role="group" aria-label="Hạn hợp đồng">'+[["all","Tất cả"],["6","≤ 6 tháng"]].concat(EXP).map(function(x){ return '<button type="button" data-v70ex="'+x[0]+'" class="'+(FL.ex===x[0]?"on":"")+'">'+esc(x[1])+'</button>'; }).join("")+'</div>'+
-        '<span class="v70l">Xếp</span><div class="seg sm" role="group" aria-label="Xếp theo">'+[["exp","Hạn HĐ gần trước"],["need","Nhu cầu / năm"]].map(function(x){ return '<button type="button" data-v70so="'+x[0]+'" class="'+(FL.so===x[0]?"on":"")+'">'+x[1]+'</button>'; }).join("")+'</div></div>':'')+
-      '</div>';
+    /* v71 (18/12/2026, người dùng: "quá nhiều nút, bố cục gọn lại; chọn sản phẩm phải dùng hình ảnh, kèm thị phần từng sản phẩm theo phần đang lọc"):
+       1 hàng: ô tìm + Hạn HĐ (chỉ áp cho Chưa ra hồ sơ) + Xếp + Chỉ chưa cập nhật · 1 dải ảnh sản phẩm (thị phần MANI theo SL đang hiệu lực của các bệnh viện
+       đang lọc: tỉnh / PIC / giai đoạn / hạn HĐ / chưa cập nhật / tìm) · 4 ô giai đoạn = bộ lọc giai đoạn (bấm lại = bỏ lọc). */
+    var head='<div class="v66hd"><div class="v71r"><div class="v66q"><input id="v66q" type="search" autocomplete="off" placeholder="Tìm bệnh viện, tỉnh, PIC, hãng · vd. bv mắt hcm" value="'+esc(FL.q)+'" aria-label="Tìm chủ đầu tư"><div class="v66sg" id="v66sg" hidden></div></div>'+
+      '<label class="v71s" title="Chỉ áp cho giai đoạn Chưa ra hồ sơ"><span>Hạn HĐ</span><select id="v71ex">'+[["all","Mọi hạn"],["6","Hết ≤ 6 tháng"]].concat(EXP).map(function(x){ return '<option value="'+x[0]+'"'+(FL.ex===x[0]?' selected':'')+'>'+esc(x[1])+'</option>'; }).join("")+'</select></label>'+
+      '<label class="v71s"><span>Xếp</span><select id="v71so">'+[["exp","Hạn HĐ gần trước"],["need","Nhu cầu / năm"]].map(function(x){ return '<option value="'+x[0]+'"'+(FL.so===x[0]?' selected':'')+'>'+x[1]+'</option>'; }).join("")+'</select></label>'+
+      '<label class="v66ck"><input type="checkbox" id="v66only"'+(FL.only?' checked':'')+'> Chỉ Sales chưa cập nhật</label></div>'+
+      prodStrip()+'<div class="v66tl">'+tiles+'</div></div>';
     var L=filt(IT).sort(cmp), tot=L.reduce(function(a,it){ return a+it.val; },0), body;
     if(!L.length) body='<div class="empty">'+(FL.q?'Không có cơ sở nào khớp “'+esc(FL.q)+'”.':'Không có cơ sở nào ở giai đoạn này.')+'</div>';
     else { var n=0, cur="", h='';
@@ -7210,7 +7225,10 @@ var V66=(function(){
     if(!P.length){ box.hidden=true; return; }
     box.innerHTML=P.map(function(x){ return '<button type="button" data-v66p="'+x[0]+'"><span class="k">Tỉnh</span>'+esc(x[1])+'</button>'; }).join(""); box.hidden=false; }
   document.addEventListener("input", function(e){ if(!e.target || e.target.id!=="v66q") return; FL.q=e.target.value; FL.n=40; clearTimeout(FL.t); FL.t=setTimeout(function(){ paintBody(); sugg(); }, 150); });
-  document.addEventListener("change", function(e){ if(e.target && e.target.id==="v66only"){ FL.only=e.target.checked; save(); paintBody(); } });
+  document.addEventListener("change", function(e){ var t=e.target; if(!t) return;
+    if(t.id==="v66only"){ FL.only=t.checked; save(); renderSide(); }
+    if(t.id==="v71ex"){ FL.ex=t.value; if(FL.ex!=="all") FL.lv="pre"; FL.n=40; save7(); renderSide(); }
+    if(t.id==="v71so"){ FL.so=t.value; FL.n=40; save7(); renderSide(); } });
   document.addEventListener("click", function(e){
     var b=e.target.closest("[data-v66h],[data-v66g],[data-v66lv],[data-v66more],[data-v66p],[data-v70ex],[data-v70so]"); if(!b) return;
     e.preventDefault(); e.stopPropagation(); var d=b.dataset;

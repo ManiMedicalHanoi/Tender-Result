@@ -453,3 +453,10 @@ Toàn quốc ⇒ bảng theo tỉnh (số cơ sở mỗi loại, tỉnh nhiều 
 - Nút **‹ Toàn quốc / Địa bàn <PIC>** (đang xem tỉnh) · **‹ <tỉnh>** (đang xem bệnh viện) ở đầu khung danh sách (`#v70bk`, cùng `goUp()` của bản đồ / phím Esc).
 - v70b: giai đoạn tự xác định từ muasamcong; Đang mời thầu · Chờ kết quả ghi "Hệ thống tự cập nhật" (không báo Sales chưa cập nhật, `AUTO`); Có kế hoạch LCNT · Chưa ra hồ sơ mới đếm "Sales chưa cập nhật".
 - Chưa đổi: nhãn Gấp / Sớm trong chi tiết bệnh viện và tab "Ưu tiên tiếp cận" (V43.star).
+
+## Cập nhật 18/12/2026 — v71: bộ lọc gọn, chọn sản phẩm bằng ảnh + thị phần, mở app vào Bản đồ thị trường (người dùng yêu cầu)
+- Tab "Cần follow up": bỏ 3 hàng nút (Tất cả giai đoạn… / Hạn HĐ / Xếp) ⇒ 1 hàng: ô tìm + ô chọn **Hạn HĐ** (chỉ áp cho Chưa ra hồ sơ) + ô chọn **Xếp** + "Chỉ Sales chưa cập nhật".
+  4 ô giai đoạn là bộ lọc giai đoạn (bấm lại = bỏ lọc).
+- Dải **ảnh sản phẩm** (`prodStrip`, ảnh `map/img/*.webp` = ảnh nhóm SP của Tender Result, `tools/kqtt/thumbs.json` ở mmh-backend): mỗi sản phẩm ghi **thị phần MANI** = SL đang hiệu lực MANI ÷ SL đang hiệu lực
+  (qA / qAM, thiếu ⇒ gói gần nhất) của các bệnh viện theo bộ lọc đang chọn (tỉnh, PIC, giai đoạn, hạn HĐ, chưa cập nhật) + số cơ sở. Ô "Tất cả sản phẩm" không cộng thị phần (khác đơn vị).
+- Mở Tender Map luôn vào **Bản đồ thị trường** (không nhớ chế độ lần trước `tm_view`; link `?v=fu|act|pk` vẫn mở đúng chế độ).

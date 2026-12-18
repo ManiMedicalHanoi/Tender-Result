@@ -48,3 +48,13 @@
 .v66t.b6,.v66r.b6 .bd{border-left-color:#2C4A5E}.v66r.b6 .bd{background:#EAF1FB;color:#1F3442;font-size:10.5px;line-height:1.2}
 .v66r .why.w-f{color:#1F3442}
 .v66r .ln.fk{background:#EAF1FB}.v66r .ln i.fkt{font-style:normal;color:#2C4A5E;font-weight:700}.v66r .ln i.gt{font-style:normal;color:#C2410C;font-weight:700}
+
+/* v70 (18/12/2026): giai đoạn theo hồ sơ thầu + hạn HĐ, nút quay lại */
+.v66t.on{background:#F1F6FB;box-shadow:inset 0 0 0 1px #5A84A6}
+.v66t.b1,.v66r.b1 .bd{border-left-color:#94A3B8}
+.v70x{margin-top:7px}.v70l{font-size:12px;font-weight:700;color:#5A84A6;text-transform:uppercase;letter-spacing:.04em}
+.v70sec{margin:12px 0 2px;padding:6px 8px;background:#F4F7FA;border-radius:8px;font-size:13px;font-weight:800;color:#0F2A3D}
+.v70sec span{font-weight:500;font-size:12px;color:#64748B;margin-left:6px}
+.v66r .ln.o7{background:none;color:#94A3B8;font-style:italic}
+.v70bk{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:4px;margin:0 0 6px;padding:4px 12px;border:1px solid #BCD4E6;border-radius:999px;font-size:13px;font-weight:600;color:#2C4A5E;background:#fff}
+.v70bk:hover{background:#F1F6FB}.v70bk:focus-visible{outline:2px solid #5A84A6;outline-offset:2px}

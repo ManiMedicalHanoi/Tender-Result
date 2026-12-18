@@ -442,3 +442,14 @@ Toàn quốc ⇒ bảng theo tỉnh (số cơ sở mỗi loại, tỉnh nhiều 
 ## Cập nhật 14/12/2026 — v67: đơn vị tiền + tỷ giá dùng chung với Tender Result
 Đọc `localStorage.mmh_cur` {u: usd | vnd, r: tỷ giá} (nút "USD · 26.000" của Tender Result; mặc định USD · 26.000, trước đây cố định 26.400), nghe sự kiện `storage` và `postMessage {tm:'cur'}`
 ⇒ vẽ lại. Nút VND / USD của Tender Map ghi cùng khoá. Máy đã chọn VND ở Tender Map trước đây (`tm_cur`) vẫn giữ VND.
+
+## Cập nhật 18/12/2026 — v70: "Cần follow up" chia theo giai đoạn hồ sơ thầu, nút quay lại (người dùng yêu cầu)
+- Trước: 4 ô Gấp · Theo dõi KQ · Sớm · Chuẩn bị tính theo BỆNH VIỆN ⇒ bệnh viện có 1 dòng hàng "Gấp" + 1 dòng hàng "Theo dõi KQ" nằm ở cả 2 ô, tiền cộng 2 lần;
+  "Gấp" lại trộn cả kế hoạch LCNT lẫn hạn hợp đồng.
+- Nay mỗi DÒNG HÀNG (bệnh viện × loại SP) thuộc đúng 1 giai đoạn (`V66 ▸ stgOf`): **Đang mời thầu** (đã ra HSMT, chưa đóng thầu) · **Chờ kết quả**
+  (đã đóng / mở thầu, NPP của MMH đang dự) · **Có kế hoạch LCNT** · **Chưa ra hồ sơ** — chia theo hạn HĐ (`expOf`: đã hết · ≤ 3 · 3–6 · 6–12 · > 12 tháng · chưa rõ),
+  xếp hạn gần trước rồi tiền, hoặc theo nhu cầu / năm. Danh sách "Tất cả giai đoạn" chia mục theo thứ tự trên; ô / tiền các giai đoạn không chồng nhau.
+  Lựa chọn lưu `localStorage.tm_v70[d]`.
+- Nút **‹ Toàn quốc / Địa bàn <PIC>** (đang xem tỉnh) · **‹ <tỉnh>** (đang xem bệnh viện) ở đầu khung danh sách (`#v70bk`, cùng `goUp()` của bản đồ / phím Esc).
+- v70b: giai đoạn tự xác định từ muasamcong; Đang mời thầu · Chờ kết quả ghi "Hệ thống tự cập nhật" (không báo Sales chưa cập nhật, `AUTO`); Có kế hoạch LCNT · Chưa ra hồ sơ mới đếm "Sales chưa cập nhật".
+- Chưa đổi: nhãn Gấp / Sớm trong chi tiết bệnh viện và tab "Ưu tiên tiếp cận" (V43.star).

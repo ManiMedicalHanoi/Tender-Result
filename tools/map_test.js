@@ -117,9 +117,10 @@ async function pickPer(page, v) {
   await page.click('#rvbar [data-rv-ch="all"]');
   // v36: 3 con số — Khả thi · đã trúng · Đang dự thầu · Kỳ vọng theo cập nhật Sales, bảng theo nhóm sản phẩm
   /* v64: máy tính = cột số chính bên trái (.c64): 4 dòng Chắc chắn · Đang dự thầu · Kỳ vọng · Chưa cập nhật; "Theo nhóm sản phẩm" mở danh sách nhóm */
-  const fa3n = () => page.evaluate(() => [...document.querySelectorAll('#rvbar .c64r:not(.c64m) b')].map(e => e.textContent).join('|').replace(/—/g, '0 đ') + '|');
+  /* v71: khung trái = Existing · Renew · New (Renew / New tách Đang dự thầu · Kỳ vọng · Chưa cập nhật) ⇒ so tổng 4 tầng như trước qua WINMAP.fa4() (đã trúng | dự thầu | kỳ vọng | chưa cập nhật) */
+  const fa3n = () => page.evaluate(() => WINMAP.fa4().map(WINMAP.vnd).join('|') + '|');
   if (!(await page.$('#rvbar .c64g'))) await page.click('#rvbar [data-c64g]');
-  const fa1 = await page.evaluate(() => { const b = document.getElementById('rvbar'); return { v: [...b.querySelectorAll('.c64r:not(.c64m) b')].map(e => e.textContent).join('|').replace(/—/g, '0 đ') + '|', nw: ((b.querySelector('.c64c') || {}).textContent || '').replace(/ · trúng mới (FY\d+) /, ' · trúng mới $1: '), t: [...b.querySelectorAll('.c64g>div')].map(r => r.textContent).join(' / '), inMap: !b.closest('.mapcard') && !b.hidden, hd: (b.querySelector('.c64r') || {}).textContent || '' }; });
+  const fa1 = await page.evaluate(() => { const b = document.getElementById('rvbar'), E = b.querySelector('.v71g.E'); return { v: WINMAP.fa4().map(WINMAP.vnd).join('|') + '|', nw: ((b.querySelector('.v71g.E .v71c') || {}).textContent || '').replace(/ · trúng mới (FY\d+) /, ' · trúng mới $1: '), t: [...b.querySelectorAll('.c64g>div')].map(r => r.textContent).join(' / '), inMap: !b.closest('.mapcard') && !b.hidden && !!E && (E.querySelector('.v71h b') || {}).textContent === WINMAP.vnd(WINMAP.fa4()[0]), hd: b.textContent }; });
   console.log('   fabox Tất cả:', JSON.stringify(fa1));
   ok(fa1.inMap && fa1.v.indexOf('212 tr|0 đ|' + EXP_ALL + '|') === 0 && /Chưa cập nhật/.test(fa1.hd) && /trúng mới FY68: 112 tr/.test(fa1.nw) && /Dao/.test(fa1.t) && /Chỉ khâu/.test(fa1.t) && /Ghim da/.test(fa1.t),
     `Doanh số ước tính (khung trên bản đồ, không đè): đã trúng · dự thầu · kỳ vọng ${fa1.v} · ${fa1.nw} · theo nhóm ${fa1.t}`);
@@ -159,12 +160,12 @@ async function pickPer(page, v) {
   await page.evaluate(() => { WINMAP.select(-1); });
   // ── đơn vị tiền VND ⇄ USD (tỷ giá cố định 26.400) ──
   await page.click('#rvbar [data-rv-ch="all"]');
-  const vd = await page.$eval('#rvbar .c64r b', e => e.textContent);
+  const vd = await page.$eval('#rvbar .v71g.E .v71h b', e => e.textContent);
   await page.click('#f-more'); await page.click('#f-cur [data-v="usd"]'); await page.click('#fdrw-ok');   /* v53: VND / USD nằm trong Bộ lọc */
-  const ud = await page.evaluate(() => ({ v: document.querySelector('#rvbar .c64r b').textContent, kpi: [...document.querySelectorAll('#sb .kpi b')].map(e => e.textContent).filter(t => /\$/.test(t)).length, ls: localStorage.getItem('tm_cur') }));
+  const ud = await page.evaluate(() => ({ v: document.querySelector('#rvbar .v71g.E .v71h b').textContent, kpi: [...document.querySelectorAll('#sb .kpi b')].map(e => e.textContent).filter(t => /\$/.test(t)).length, ls: localStorage.getItem('tm_cur') }));
   ok(/^\$[\d.,]+K?$/.test(ud.v) && ud.kpi > 0 && ud.ls === 'usd', `VND ⇄ USD: ${vd} ⇒ ${ud.v} (doanh số ước tính + ô số bảng bên), nhớ lựa chọn`);
   await page.click('#f-more'); await page.click('#f-cur [data-v="vnd"]'); await page.click('#fdrw-ok');
-  ok(await page.$eval('#rvbar .c64r b', e => e.textContent) === vd, 'chuyển lại VND ⇒ số cũ');
+  ok(await page.$eval('#rvbar .v71g.E .v71h b', e => e.textContent) === vd, 'chuyển lại VND ⇒ số cũ');
   // ── Mới cập nhật (fuNews + gói theo dõi có kết quả + Sales 7 ngày) ──
   const nbg = await page.$eval('#news .n', e => e.hidden ? '' : e.textContent);
   await page.click('#news');
@@ -381,7 +382,7 @@ async function pickPer(page, v) {
   await page.screenshot({ path: path.join(OUT, 'd6_theodoi_bv.png') });
   await page.click('.sbk');
   await page.waitForFunction(() => /Theo dõi thầu/.test(document.getElementById('sh-t').textContent));
-  await page.click('#zhome');
+  await page.evaluate(() => document.getElementById('zhome').click());   /* v71: nút ⌂ ẩn (bỏ phóng to / thu nhỏ) */
   await page.waitForTimeout(800);
   const badge = await page.$$eval('.bdg text', e => e.map(x => x.textContent));
   ok(badge.includes('1'), 'bản đồ theo dõi: huy hiệu số gói ở tỉnh');

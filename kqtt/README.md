@@ -135,3 +135,12 @@ Tender Map (`map/app.js` v67) đọc cùng khoá + nhận `postMessage {tm:'cur'
 ### v37 (15/12/2026) — thị phần trong hợp đồng đang hiệu lực + mức thiếu dữ liệu
 - Thị trường sản phẩm: ô **Thị phần MANI trong hợp đồng đang hiệu lực** tại ngày cuối kỳ (`liveAt` / `liveBlk`: bắt đầu tháng sau ngày có kết quả, hết sau thời hạn; chưa rõ thời hạn ⇒ tạm tính 12 tháng như trang Hợp đồng; tính theo số lượng / giá trị mỗi năm). Thị phần "trúng trong kỳ" nhảy mạnh theo vài gói lớn nhiều năm, ô này ổn định hơn.
 - Cơ cấu hãng theo năm tài chính: dòng cam "chưa rõ hãng x% · thời hạn y%" (`dqOf`, khi hãng ≥ 5% / thời hạn ≥ 30% số lượng), rê chuột xem đủ 2 tỷ lệ.
+
+### v39 (22/12/2026, người dùng) — Thị trường sản phẩm gọn lại, Tender Map dùng chung thanh chọn sản phẩm
+- Thanh chọn sản phẩm (mọi trang + Tender Map) = MỘT hàng ảnh (`prodBar` ▸ `.pst`, tên ngắn dưới ảnh, "Tất cả …", "Nhóm khác" mở bảng chọn đầy đủ); bỏ nút lớn + tiêu đề trang cạnh ảnh; dòng đặc tính trang không lặp tên trang.
+- Đầu Thị trường sản phẩm: 3 số lớn (gói thầu theo số TBMT không trùng · địa bàn mua · tỉnh thành); Dung lượng thị trường 3 dòng — Số lượng · Giá trị theo giá trúng thầu · Giá trị theo giá MMH bán NPP, mỗi dòng có thị phần MANI ngay dưới.
+  Thay đổi thị phần ghi "tăng từ a% lên b% so với cùng kỳ năm trước" (không dùng "điểm"). Thị phần theo giá MMH gần bằng theo số lượng vì mọi hãng tính cùng một giá (ghi ở chú thích).
+- Ô "MANI đang cung cấp" (= thị phần trong MỌI hợp đồng của cả thị trường còn hiệu lực tại ngày cuối kỳ, kể cả hợp đồng trúng trước kỳ) thay "Thị phần MANI trong hợp đồng đang hiệu lực".
+- Mục giữa: **Thị phần** (Theo hãng = biểu đồ tròn + bảng so cùng kỳ năm trước · Theo khoảng giá = biểu đồ tròn cả thị trường và của MANI, giá cao / trung bình / thấp so giá giữa từng loại) · **Địa bàn tiềm năng**.
+  Bỏ "Theo thời gian (FY / quý)", "Phân khúc giá" riêng; "Đến hạn thầu lại" chuyển sang Tender Map. **Mọi phần theo kỳ đang chọn ở trên (năm / khoảng ngày)**.
+- Tender Map trong Tender Result: `?embed=1&team=&g=<nhóm>` + `postMessage {tm:'prod', g, name}` khi đổi nhóm; đổi chuyên khoa ⇒ nạp lại khung.

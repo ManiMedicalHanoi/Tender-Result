@@ -408,7 +408,7 @@ function placeHosp(){
 
 /* ═════════ BỘ LỌC ═════════ */
 var F = { fy:String(FY_NOW), q:0, pk:"fy"+FY_NOW, rng:null, npp:"all", cat:"all", res:"win", sub:null, m:"v", type:"all", brand:"all", view:"win", color:"src", own:"all" };
-try{ var tv0=localStorage.getItem("tm_view"); if(tv0==="fu"||tv0==="act") F.view=tv0; F.color = localStorage.getItem("tm_color")==="src" ? "src" : "mani";   /* v43 (04/12/2026, người dùng): mặc định tô tỉnh theo thị phần MANI (vàng mật ong) */
+try{ var tv0=localStorage.getItem("tm_view"); /* v71b (22/12/2026, người dùng: "bỏ cả trang riêng"): một chế độ xem (bỏ Cơ hội Sales cập nhật · Hoạt động Sales) */ F.color = localStorage.getItem("tm_color")==="src" ? "src" : "mani";   /* v43 (04/12/2026, người dùng): mặc định tô tỉnh theo thị phần MANI (vàng mật ong) */
   var ow0=localStorage.getItem("tm_own"); if(ow0==="cl"||ow0==="tn") F.own=ow0; }catch(_){}
 
 /* ═════════ ĐỊA BÀN PHỤ TRÁCH (người dùng 05/11/2026) ═════════
@@ -477,7 +477,7 @@ var SCOPE=(function(){
   }
   return { terr:terr, pic:pic, inProv:inProv, ownerOf:ownerOf, place:place, bbox:bbox, set:set, ui:ui, apply:apply, me:me, locked:function(){ return !!lockT(); } };
 })();
-try{ var qv0=new URLSearchParams(location.search).get("v"); if(qv0==="fu"||qv0==="win"||qv0==="act"||qv0==="pk") F.view=qv0; }catch(_){}   // link từ nút "Nhắc tôi" / email: ?v=fu#<Tỉnh>/<Cơ sở>
+try{ var qv0=new URLSearchParams(location.search).get("v"); /* v71b: ?v=fu / act / pk (link cũ) ⇒ bản đồ thị trường, #Tỉnh/Cơ sở vẫn mở đúng cơ sở */ }catch(_){}   // link từ nút "Nhắc tôi" / email: ?v=fu#<Tỉnh>/<Cơ sở>
 function setType(t){ F.type=t; if(t==="all"){ F.cat="all"; F.sub=null; } else if(t==="dao"||t==="chi"){ F.cat=t; F.sub=null; } else { F.cat=GK[t].top; F.sub=t; } }
 function unitNow(){ return F.sub ? GK[F.sub].u : DENT ? "SP" : F.cat==="dao" ? "cái" : F.cat==="chi" ? "sợi" : "SP"; }
 function typeLabel(){ return F.sub ? GK[F.sub].name : F.cat==="dao" ? (DENT?"Dụng cụ":"Dao") : F.cat==="chi" ? (DENT?"Vật liệu":"Chỉ khâu") : "mọi sản phẩm"; }
@@ -4883,7 +4883,6 @@ var TOUR=(function(){
       mob ? null : {el:"#va-per", t:"Kỳ và chỉ số", x:"Mặc định là kỳ hiện tại (FY"+FY_NOW+"); bấm để xem theo tuần, tháng, quý hoặc kỳ trước (‹ › chuyển nhanh). Giá trị / Số lượng và VND / USD ở ngay cạnh."},
       {el:"#f-more", t:"Bộ lọc", x: mob ? "Nhóm (Ngoại & Nhãn khoa · Nha khoa), kỳ FY / quý, Giá trị / Số lượng, nguồn, hãng, loại sản phẩm và tô màu theo thị phần MANI đều ở đây."
         : "Nguồn (Hùng Vĩ · iCare · KQTT thị trường), hãng, loại sản phẩm, gói trúng / mọi gói, tô màu theo thị phần MANI. Bộ lọc đang bật hiện thành nhãn dưới thanh này — bấm × để bỏ."},
-      {el:"#f-view", t:"3 chế độ xem", x:"Bản đồ thị trường (gói trúng, thị phần MANI, ưu tiên tiếp cận"+(DENT?", nhà thầu":"")+") · Cơ hội Sales cập nhật (công lập theo giai đoạn thầu, tư nhân theo hợp đồng mua sắm) · Hoạt động Sales (lượt chăm sóc khách hàng từ CRM)."},
       FU.auth() ? {el:"#news", t:"Mới cập nhật", x:"Chuông có số = kết quả thầu mới (file Hùng Vĩ, iCare, KQTT toàn quốc đối chiếu mỗi giờ) và gói bạn đang theo dõi vừa có kết quả. Bấm để xem theo ngày, mở cơ sở, ghi kết quả."} : null,
       mob ? null : {el:"#f-pic", t:"Địa bàn", x: SCOPE.locked() ? "Bạn đang xem địa bàn phụ trách của mình ("+SCOPE.place()+"): bản đồ, gói thầu, theo dõi và hoạt động chỉ trong địa bàn này." : "Cả nhóm · Viet Ha (miền Bắc → Đà Nẵng cũ) · Khang (Quảng Nam cũ → miền Nam): chọn 1 PIC để chỉ xem địa bàn và hoạt động của PIC đó."},
       {el:".side", t:"Bảng chi tiết", x: mob ? "Kéo thanh trên cùng của bảng lên / xuống (hoặc bấm vào) để xem thêm: sản phẩm trúng, bệnh viện dẫn đầu, hợp đồng sắp hết hạn."
@@ -7368,7 +7367,7 @@ if(window.WINMAP){ WINMAP.v58=V58; WINMAP.goTab=function(t){ TAB=t; paintMap(); 
   }
   try{ var q=new URLSearchParams(location.search); if(q.get("g")) setG(q.get("g"), q.get("gn")||""); }catch(_){}
   /* ① một chế độ xem */
-  try{ if(document.documentElement.classList.contains("tm-embed") && F.view!=="win"){ F.view="win"; } }catch(_){}   /* chỉ khi nhúng trong Tender Result: 1 chế độ xem; Tender Map riêng giữ đủ 3 chế độ */
+  try{ if(F.view!=="win") F.view="win"; localStorage.setItem("tm_view","win"); }catch(_){}   /* v71b (người dùng 22/12/2026): 1 chế độ xem cả khi mở Tender Map riêng */
   /* ② sự kiện từ Tender Result */
   window.addEventListener("message", function(e){ if(e.origin!==location.origin) return; var d=e.data||{};
     if(d.tm==="prod"){ setG(d.g, d.name); try{ refresh(); }catch(_){ try{ renderSide(); }catch(__){} } }

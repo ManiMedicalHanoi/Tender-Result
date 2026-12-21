@@ -1,5 +1,5 @@
 /* Tender Map v71 (22/12/2026): 1 chế độ xem · bỏ nút phóng to / thu nhỏ · Existing / Renew / New · hợp đồng hết hạn 12 tháng tới */
-html.tm-embed #f-view{display:none!important}
+#f-view{display:none!important}
 .mapui{display:none!important}
 html.tm-embed #news,html.tm-embed #reload,html.tm-embed #f-team,html.tm-embed .v71g5,html.tm-embed #uchip,html.tm-embed #fchips{display:none!important}
 html.tm-embed .load{display:none!important}

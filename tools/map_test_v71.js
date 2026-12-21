@@ -25,7 +25,7 @@ async function boot(b, vp, q) {
   const b = await chromium.launch();
   /* ① Tender Map riêng: vẫn đủ 3 chế độ, bảng bên 4 mục */
   let { ctx, page, errs } = await boot(b, { width: 1500, height: 920 });
-  ok(await page.$eval('#f-view', e => getComputedStyle(e).display !== 'none'), 'Tender Map riêng: vẫn có nút chế độ xem');
+  ok(await page.$eval('#f-view', e => getComputedStyle(e).display === 'none') && await page.evaluate(() => WINMAP.F.view === 'win'), 'Tender Map riêng: 1 chế độ xem (bỏ Cơ hội Sales · Hoạt động Sales)');
   const T = await page.$$eval('#sb .v71t .l', l => l.map(x => x.textContent));
   ok(T.join('|') === 'Existing · đang cung cấp|Renew · thầu lại hàng MANI|New · hãng khác đang giữ|Đang dự thầu', 'bảng bên 4 mục: ' + T.join(' | '));
   ok(await page.$eval('.mapui', e => getComputedStyle(e).display === 'none'), 'bỏ nút phóng to / thu nhỏ');

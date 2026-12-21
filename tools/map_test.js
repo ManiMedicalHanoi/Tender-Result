@@ -92,8 +92,6 @@ async function pickPer(page, v) {
   const cv1 = await page.evaluate(() => ({ h: (document.querySelector('#fabox .cov .fah') || {}).textContent || '', n: document.querySelectorAll('#fabox .cov .cvx').length,
     t: [...document.querySelectorAll('#fabox .cov .cvx')].map(e => e.querySelector('.nm').textContent + ' ' + (e.querySelector('.q') || {}).textContent), ms: document.querySelectorAll('#fabox .cov .cvx .ms').length }));
   ok(/Số lượng trúng thầu · thị phần MANI/.test(cv1.h) && cv1.n >= 2 && cv1.ms >= 2 && cv1.t.some(t => /^Dao .*[\d.]+\s*cái/.test(t)) && cv1.t.some(t => /^Chỉ khâu .*[\d.]+\s*sợi/.test(t)), `số lượng trúng thầu + thị phần MANI theo nhóm SP (v43: dao · chỉ khâu · ghim da · kìm · móc): ${cv1.t.join(' · ')}`);
-  const bars = await page.$$eval('.mon .c', e => e.length);
-  ok(bars >= 36, `Mọi năm: biểu đồ tháng ${bars} cột (từ 2023)`);
   /* kỳ hiện tại chưa có gói ở 1 tỉnh (đầu FY, KQTT cập nhật chậm) ⇒ nói rõ + nút xem kỳ trước (rà soát 11/11/2026) */
   const pk0 = await page.evaluate(() => WINMAP.F.pk);
   await page.evaluate(n => { WINMAP.setF({ period: 'fy' + n }); }, fyNow);
@@ -107,9 +105,8 @@ async function pickPer(page, v) {
   await page.evaluate(p => { WINMAP.setF({ period: p }); WINMAP.select(-1); }, pk0);
   ok(await page.$eval('#f-view', e => /^Bản đồ thị trường(Bản đồ)?Cơ hội Sales cập nhật(Cơ hội)?\d*Hoạt động Sales(Hoạt động)?$/.test(e.textContent)), 'chế độ (v58): Thị trường thầu | Cơ hội đang theo dõi | Hoạt động Sales');
   ok(!(await page.$eval('#sb', e => /trùng số TBMT/.test(e.textContent))), 'không còn ghi chú kỹ thuật bỏ trùng TBMT');
-  const rk = await page.$$eval('.rank li', l => ({ n: l.length, fua: l.filter(x => x.querySelector('.fua')).length, cmp: !!document.querySelector('.cmpn') }));
-  ok(rk.n > 0 && rk.fua === rk.n && rk.cmp, `top bệnh viện: ${rk.n} dòng, có ▲▼ so kỳ trước + nút "+ Theo dõi"`);
-  ok(await page.$$eval('.rank li .pv', l => l.every(x => /MANI/.test(x.textContent) && !/KQTT thị trường|Hùng Vĩ|iCare/.test(x.textContent))), 'top bệnh viện: dòng phụ ghi hãng (MANI x% · hãng khác), không ghi nguồn');
+  /* v72: Tổng quan bỏ các mục lặp với Thị trường sản phẩm (bệnh viện · hãng · tháng · miền · tỉnh · sắp hết hạn) */
+  ok(await page.$$eval('#sb details.sec', l => l.every(d => !/^ov-(mix|top|mon|brand|reg|prov|exp)$/.test(d.dataset.sec))), 'Tổng quan không còn mục lặp với Thị trường sản phẩm');
   await page.screenshot({ path: path.join(OUT, 'd1_toanquoc.png') });
   // ── Doanh số ước tính (sheet Follow up by Account) trong khung bản đồ ──
   await page.waitForFunction(() => window.WINMAP && WINMAP.fa && WINMAP.fa._S.loaded && !document.getElementById('fabox').hidden, null, { timeout: 8000 });
@@ -163,7 +160,7 @@ async function pickPer(page, v) {
   const vd = await page.$eval('#rvbar .v71g.E .v71h b', e => e.textContent);
   await page.click('#f-more'); await page.click('#f-cur [data-v="usd"]'); await page.click('#fdrw-ok');   /* v53: VND / USD nằm trong Bộ lọc */
   const ud = await page.evaluate(() => ({ v: document.querySelector('#rvbar .v71g.E .v71h b').textContent, kpi: [...document.querySelectorAll('#sb .kpi b')].map(e => e.textContent).filter(t => /\$/.test(t)).length, ls: localStorage.getItem('tm_cur') }));
-  ok(/^\$[\d.,]+K?$/.test(ud.v) && ud.kpi > 0 && ud.ls === 'usd', `VND ⇄ USD: ${vd} ⇒ ${ud.v} (doanh số ước tính + ô số bảng bên), nhớ lựa chọn`);
+  ok(/^\$[\d.,]+K?$/.test(ud.v) && ud.ls === 'usd', `VND ⇄ USD: ${vd} ⇒ ${ud.v} (doanh số ước tính), nhớ lựa chọn`);
   await page.click('#f-more'); await page.click('#f-cur [data-v="vnd"]'); await page.click('#fdrw-ok');
   ok(await page.$eval('#rvbar .v71g.E .v71h b', e => e.textContent) === vd, 'chuyển lại VND ⇒ số cũ');
   // ── Mới cập nhật (fuNews + gói theo dõi có kết quả + Sales 7 ngày) ──
@@ -211,7 +208,7 @@ async function pickPer(page, v) {
   const ps = await page.$eval('.facts', e => e.innerText.replace(/\s+/g, ' '));
   ok(/Cơ sở y tế \d+ BV công lập · \d+ TTYT/.test(ps) && /Thầu dao \d+ chủ đầu tư có kết quả · [\d.]+ cái trúng · MANI \d+%/.test(ps) && /Chủ đầu tư dẫn đầu .+ · [\d.]+ cái/.test(ps) && /Hãng dẫn đầu 1\. \S+ (<1|\d+)%/.test(ps),
     'tóm tắt tỉnh (dòng điểm chính, không còn đoạn văn): ' + ps.slice(0, 260));
-  ok(await page.evaluate(() => { const k = document.querySelector('#sb .kpis'), f = document.querySelector('#sb .facts'); return !!k && !!f && (k.compareDocumentPosition(f) & Node.DOCUMENT_POSITION_FOLLOWING) && !document.querySelector('.psum'); }), 'bảng bên tỉnh: ô số ở trên cùng, rồi dòng điểm chính');
+  ok(await page.evaluate(() => !document.querySelector('#sb .kpis') && !document.querySelector('.psum')), 'bảng bên tỉnh: không còn ô số gói của riêng file NPP');
   const bm = await page.$$eval('.hcard .bm', e => e.map(x => x.textContent));
   ok(bm.length > 0 && bm.every(t => /MANI/.test(t) && !/KQTT|Hùng Vĩ|iCare/.test(t)), 'thẻ bệnh viện ghi theo hãng (MANI + hãng lớn nhất), không ghi tên nguồn: ' + bm[0]);
   await page.screenshot({ path: path.join(OUT, 'd1d_tinh.png') });
@@ -580,23 +577,7 @@ async function pickPer(page, v) {
   // tab phân tích (Kết quả thầu)
   await page.evaluate(() => { WINMAP.view('win'); WINMAP.setF({ period: 'every' }); WINMAP.select(-1); });
   await page.waitForTimeout(300);
-  await page.click('.stabs [data-tab="re"]');
-  const re = await page.evaluate(() => ({ n: WINMAP.re().length, ri: document.querySelectorAll('#sb .ri').length, btn: document.querySelectorAll('#sb [data-re]').length }));
-  ok(re.n === re.ri && re.btn === re.ri, `Lịch thầu lại: ${re.n} hợp đồng hết hạn trong 12 tháng / vừa hết hạn`);
-  await page.screenshot({ path: path.join(OUT, 'd9_thaulai.png') });
-  if (re.btn) {
-    await page.click('#sb [data-re]');
-    await page.waitForSelector('#fm-pkg');
-    const pre = await page.evaluate(() => ({ pkg: document.getElementById('fm-pkg').value, due: document.getElementById('fm-due').value, q: document.querySelector('[data-ln="qty"]').value, note: document.getElementById('fm-note').value }));
-    ok(/^Thầu lại/.test(pre.pkg) && pre.due && +pre.q > 0 && /hết hạn/.test(pre.note), '+ Theo dõi thầu lại ⇒ điền sẵn tên gói, SL, mốc dự kiến, ghi chú hợp đồng');
-    await page.click('[data-fm="cancel"]');
-  }
-  await page.click('.stabs [data-tab="px"]');
-  const px = await page.$$eval('#sb .tb2', t => t.map(x => x.querySelectorAll('tbody tr').length));
-  ok(px.length >= 2 && px[0] > 0, `Giá trúng: bảng loại dao (${px[0]} dòng) + theo hãng + theo FY`);
-  await page.screenshot({ path: path.join(OUT, 'd10_gia.png') });
-  await page.click('#sb tr[data-pxk]');
-  ok(await page.$eval('#sb', e => /Theo hãng · Dao/.test(e.textContent)), 'bấm 1 loại dao ⇒ bảng hãng của loại đó');
+  /* v72: bỏ tab Thầu lại · Giá trúng (lặp nội dung) */
   await page.click('.stabs [data-tab="npp"]');
   ok(await page.$$eval('#sb .ncard', e => e.length) === 2, 'Hiệu quả NPP: thẻ Hùng Vĩ + iCare (tỉ lệ trúng, trượt, chờ)');
   await page.screenshot({ path: path.join(OUT, 'd11_npp.png') });

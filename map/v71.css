@@ -61,3 +61,47 @@ html.tm-embed .load{display:none!important}
 .v71gap small{color:#6B7785}
 .v66f [data-v71b] small{color:#6B7785;margin-left:2px}
 @media (max-width:820px){.v71tl{grid-template-columns:repeat(2,minmax(0,1fr))}.v71k3{grid-template-columns:1fr 1fr 1fr}.v71k3 b{font-size:16px}}
+/* v71c: hợp đồng hết hạn 12 tháng tới ở tab Tổng quan */
+.v71e{border:1px solid #E6EAEF;border-radius:12px;padding:12px 14px;margin:10px 0 12px;background:#fff}
+.v71eh b{font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:#2C4A5E}
+.v71eh span{display:block;font-size:12px;color:#6B7785;margin-top:2px}
+.v71et{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0}
+.v71et button{all:unset;box-sizing:border-box;cursor:pointer;padding:7px 10px;border:1px solid #E6EAEF;border-top:3px solid #9AA6B2;border-radius:9px;display:flex;flex-direction:column;gap:1px}
+.v71et button.m{border-top-color:#C2410C}.v71et button.o{border-top-color:#7C9BBA}.v71et button.all{border-top-color:#2C4A5E}
+.v71et button.on{background:#F0F7FF;border-color:#BCD4E6}
+.v71et span{font-size:11.5px;font-weight:700;color:#2C4A5E}
+.v71et b{font-size:20px;color:#1F3442}
+.v71et small{font-size:11px;color:#6B7785}
+.v71ec{display:grid;grid-template-columns:repeat(12,1fr);gap:6px;align-items:end;height:170px}
+.v71ec .c{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;height:100%;min-width:0;border-radius:6px;padding:2px 0}
+.v71ec .c:hover{background:#F7FAFC}
+.v71ec .c.on{background:#F0F7FF;outline:1px solid #BCD4E6}
+.v71ec .t{font-size:12px;color:#1F3442;font-weight:700;height:16px}
+.v71ec .s{flex:1;width:72%;display:flex;flex-direction:column-reverse;border-radius:4px 4px 0 0;overflow:hidden}
+.v71ec .s i{display:block;width:100%}
+.v71ec .s i.m,.v71er.m .h{background:transparent}
+.v71ec .s i.m{background:#C2410C}
+.v71ec .s i.o{background:#9DB3C8}
+.v71ec .x{font-size:11px;color:#6B7785;margin-top:3px;white-space:nowrap}
+.v71ecap{font-size:12px;color:#6B7785;margin:8px 0 4px}
+.v71el{display:flex;flex-direction:column}
+.v71er{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) 9em 7.5em;gap:10px;align-items:center;padding:7px 6px;border-top:1px solid #F0F2F5;border-left:3px solid #9DB3C8;border-radius:4px}
+.v71er.m{border-left-color:#C2410C}
+.v71er:hover{background:#F7FAFC}
+.v71er .a b{display:block;font-size:13px;color:#1F3442;font-weight:600}
+.v71er small{display:block;font-size:11.5px;color:#6B7785}
+.v71er .h{font-size:12.5px;color:#2C4A5E;font-weight:600}
+.v71er .v{text-align:right}
+.v71er .v b{font-size:13.5px;color:#1F3442}
+.v71seg{flex-wrap:wrap}
+.v71so{font-size:11.5px;color:#6B7785;margin-right:4px;align-self:center}
+@media (max-width:820px){.v71ec{height:130px;gap:3px}.v71ec .x{font-size:9.5px}.v71et b{font-size:16px}.v71er{grid-template-columns:minmax(0,1fr) 6.5em}.v71er .h{display:none}}
+.v71pt{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+.v43gh small{font-weight:400;color:#6B7785;margin-left:4px}
+.v43gh i.o{background:#9DB3C8}
+.v43prov .v43r .q b{display:block;font-size:12.5px;color:#1F3442;text-align:right}
+.v43prov .v43r .q small{display:block;font-size:10.5px;color:#6B7785;text-align:right}
+.v43seg.v71seg{display:flex!important;flex-wrap:wrap}
+.v43seg.v71seg button{flex:1 1 0;min-width:120px}
+.v43list .v43r .q b,.v43list .v43r .q small{display:block;text-align:right;white-space:nowrap}
+.v71er{grid-template-columns:minmax(0,1fr) 9em 9.5em}

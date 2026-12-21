@@ -29,8 +29,8 @@ async function boot(b, vp, q) {
   const T = await page.$$eval('#sb .v71t .l', l => l.map(x => x.textContent));
   ok(T.join('|') === 'Existing · đang cung cấp|Renew · thầu lại hàng MANI|New · hãng khác đang giữ|Đang dự thầu', 'bảng bên 4 mục: ' + T.join(' | '));
   ok(await page.$eval('.mapui', e => getComputedStyle(e).display === 'none'), 'bỏ nút phóng to / thu nhỏ');
-  const L = await page.$eval('#rvbar', e => ({ g: [...e.querySelectorAll('.v71g .v71h>span')].map(x => x.textContent), x: !!e.querySelector('.v71x .v71b') }));
-  ok(L.g.length === 3 && /Existing/.test(L.g[0]) && /Renew/.test(L.g[1]) && /New/.test(L.g[2]) && L.x, 'khối doanh số bên trái: ' + L.g.join(' · ') + (L.x ? ' + hợp đồng hết hạn 12 tháng tới' : ''));
+  const L = await page.$eval('#rvbar', e => ({ g: [...e.querySelectorAll('.v71g .v71h>span')].map(x => x.textContent), x: !e.querySelector('.v71x') }));
+  ok(L.g.length === 3 && /Existing/.test(L.g[0]) && /Renew/.test(L.g[1]) && /New/.test(L.g[2]) && L.x, 'khối doanh số bên trái: ' + L.g.join(' · ') + (L.x ? ' (biểu đồ hết hạn đã chuyển sang Tổng quan)' : ' — biểu đồ hết hạn vẫn ở khối trái'));
   for (const k of ['E', 'R', 'N', 'D']) { await page.click(`#sb [data-v71s="${k}"]`); await page.waitForTimeout(300);
     const s = await page.$eval('#sb', e => ({ on: (e.querySelector('.v71t.on .l') || {}).textContent, n: e.querySelectorAll('.v66r').length, tb: e.querySelectorAll('.v71tb').length }));
     ok(s.n > 0 || s.tb > 0, `mục ${k}: ${s.on} · ${s.n} dòng${s.tb ? ' · ' + s.tb + ' bảng (miền / tỉnh)' : ''}`); }
@@ -41,6 +41,17 @@ async function boot(b, vp, q) {
   ok(rows <= before && after === rows, `New ▸ Cần follow up: ${rows}/${before} dòng, đều "Chưa cập nhật"`);
   await page.click('#rvbar [data-v71seg="R"]'); await page.waitForTimeout(300);
   ok(await page.$eval('#sb .v71t.on .l', e => /Renew/.test(e.textContent)), 'bấm Renew ở khối bên trái ⇒ mở mục Renew ở bảng bên');
+  /* v71c: hợp đồng hết hạn 12 tháng tới ở tab Tổng quan (3 tab) · mục phủ hết bệnh viện khi bấm 1 nhóm SP */
+  await page.click('.stabs [data-tab="ov"]'); await page.waitForTimeout(500);
+  const ex = await page.evaluate(() => ({ t: [...document.querySelectorAll('#v71exp [data-v71et] span')].map(e => e.textContent), c: document.querySelectorAll('#v71exp .v71ec .c').length, l: !document.querySelector('#rvbar .v71x') }));
+  ok(ex.t.length === 3 && ex.c === 12 && ex.l, 'Tổng quan: hợp đồng hết hạn 12 tháng tới, tab ' + ex.t.join(' | ') + ' (không còn ở khối bên trái)');
+  const n0 = await page.$$eval('#v71exp .v71er', l => l.length); await page.click('#v71exp [data-v71et="m"]'); await page.waitForTimeout(200);
+  const n1 = await page.$$eval('#v71exp .v71er', l => l.length), allM = await page.$$eval('#v71exp .v71er', l => l.every(x => x.classList.contains('m')));
+  ok(n1 <= n0 && allM, `tab MANI đang giữ: ${n1}/${n0} dòng, đều MANI`);
+  await page.evaluate(() => WINMAP.select(WINMAP.provIx('Hồ Chí Minh'))); await page.waitForTimeout(500);
+  await page.click('[data-v43pt="oth"]'); await page.waitForTimeout(400);
+  const dr = await page.evaluate(() => ({ t: [...document.querySelectorAll('.v71seg button')].map(b => b.textContent.replace(/^\d+/, '')), on: (document.querySelector('.v71seg button.on') || {}).textContent || '', ex: !!document.querySelector('#v71exp') }));
+  ok(dr.t.join('|') === 'Tất cả|MANI đang cung cấp|Hãng khác đang cung cấp|Đang thầu lại|HĐ đã hết, chưa ra thầu' && /Hãng khác/.test(dr.on) && !dr.ex, 'bấm ô tỉnh ⇒ danh sách theo mục: ' + dr.t.join(' | '));
   await page.screenshot({ path: path.join(OUT, 'v71_d.png') });
   ok(!errs.length, 'không lỗi trang: ' + errs.join(' | '));
   await ctx.close();

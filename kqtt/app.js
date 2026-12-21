@@ -75,7 +75,7 @@ function START(DT) {
     const x = val ? val(r) : xOf(r); o.q += r.qy; o.v += r.vy; o.e += r.ey; o.x += x; o.n++; o.hs.add(r.hi); o.ks.add(r.ki); if (r.eu) o.uq += r.qy; if (r.b === foc) { o.mq += r.qy; o.mv += r.vy; o.me += r.ey; o.mx += x; } } return [...m.values()].sort((x, y) => y.x - x.x); }
   const tot = (a, foc) => agg(a, () => 1, foc)[0] || { q: 0, v: 0, e: 0, mq: 0, mv: 0, me: 0, uq: 0, x: 0, mx: 0, n: 0, hs: new Set(), ks: new Set() };
   function xOf(r) { return ST.mea === 'q' ? r.qy : ST.mea === 'm' ? r.ey : r.vy; }
-  const meaN = () => ST.mea === 'q' ? 'Số lượng' : ST.mea === 'm' ? 'Giá MMH' : 'Giá trị', meaL = () => ST.mea === 'q' ? 'số lượng' : ST.mea === 'm' ? 'giá MMH' : 'giá trị';
+  const meaN = () => ST.mea === 'q' ? 'Số lượng' : ST.mea === 'm' ? 'Giá trị' : 'Giá trị', meaL = () => ST.mea === 'q' ? 'số lượng' : ST.mea === 'm' ? 'giá MMH bán NPP' : 'giá trúng thầu';
   /* thẻ chi tiết khi rê chuột */
   const hc = $('#hc');
   function hov(el, fn) { el.addEventListener('mousemove', e => { if (el._hc !== 1) { hc.innerHTML = fn(); el._hc = 1; } hc.classList.add('on'); const w = hc.offsetWidth, h = hc.offsetHeight; let x = e.clientX + 16, y = e.clientY + 14; if (x + w > innerWidth - 8) x = e.clientX - w - 16; if (y + h > innerHeight - 8) y = Math.max(8, innerHeight - h - 8); hc.style.left = x + 'px'; hc.style.top = y + 'px'; });
@@ -100,7 +100,7 @@ function START(DT) {
 
   /* ───────── chọn sản phẩm bằng hình ───────── */
   const g0 = () => GR[GIX.get(ST.g)] || ALLG.find(x => x.id === ST.g) || GR[0];
-  const mos = g => { const ls = GR.filter(x => x.mmh && (!g.sp || x.sp === g.sp) && DT.img[x.id]).slice(0, 4); return `<span class="mos">${ls.map(x => `<i style="background-image:url(${DT.img[x.id]})"></i>`).join('')}</span>`; };
+  const mos = g => { const L = GR.filter(x => x.mmh && (!g.sp || x.sp === g.sp) && DT.img[x.id]), ls = g.sp ? L.slice(0, 4) : ['MK-DAO', 'NK-MUI-KHOAN', 'NG-MANIPLER', 'NK-COMPOSITE'].map(k => L.find(x => x.id === k)).filter(Boolean); return `<span class="mos">${ls.map(x => `<i style="background-image:url(${DT.img[x.id]})"></i>`).join('')}</span>`; };
   const imgG = g => g.all ? '' : img(g), icoG = g => g.all ? mos(g) : ico(g);
   const G12 = new Map(GR.map(g => { const a = (RG.get(g.id) || []).filter(r => r.d > ANCHOR - 10000), q = a.reduce((s, r) => s + r.qy, 0), m = a.filter(r => r.mani).reduce((s, r) => s + r.qy, 0); return [g.id, { q, sh: pct(m, q), n: (RG.get(g.id) || []).length }]; }));
   for (const g of ALLG) { const a = RG.get(g.id).filter(r => r.d > ANCHOR - 10000), q = a.reduce((s, r) => s + r.ey, 0), m = a.filter(r => r.mani).reduce((s, r) => s + r.ey, 0); G12.set(g.id, { q, sh: pct(m, q), n: RG.get(g.id).length }); }
@@ -108,7 +108,7 @@ function START(DT) {
   function openPP() { const pn = $('#ppPn');
     const paint = q => { const f = fo(q || '');
       pn.innerHTML = `<div class="hd"><h3>Chọn nhóm sản phẩm</h3><input id="ppQ" type="search" placeholder="Tìm nhóm sản phẩm" value="${esc(q || '')}" aria-label="Tìm nhóm sản phẩm"><button class="x" id="ppX" aria-label="Đóng">×</button></div><div class="spc">` +
-        (MODE === 'mk' && !f ? `<div style="grid-column:1/-1"><h4>Xem tổng</h4><div class="tiles">` + ALLG.map((g, i) => { const o = G12.get(g.id); return `<button class="tile" data-g="${g.id}" aria-pressed="${g.id === ST.g}" style="animation-delay:${i * 30}ms"><div class="ph">${mos(g)}</div><div class="tx"><div class="n">${esc(g.short)}</div><div class="f"><b>${CUR.short(o.q * CUR.r)}</b> ${CUR.unit()} / năm</div><div class="f">MANI <b>${P1(o.sh)}</b></div></div></button>`; }).join('') + `</div></div>` : '') +
+        (ALLOK(MODE) && MODE !== 'map' && !f ? `<div style="grid-column:1/-1"><h4>Xem tổng</h4><div class="tiles">` + ALLG.map((g, i) => { const o = G12.get(g.id); return `<button class="tile" data-g="${g.id}" aria-pressed="${g.id === ST.g}" style="animation-delay:${i * 30}ms"><div class="ph">${mos(g)}</div><div class="tx"><div class="n">${esc(g.short)}</div><div class="f"><b>${CUR.short(o.q * CUR.r)}</b> ${CUR.unit()} / năm</div><div class="f">MANI <b>${P1(o.sh)}</b></div></div></button>`; }).join('') + `</div></div>` : '') +
         DT.spec.map(s => { const all = GR.filter(g => g.sp === s.id && (!f || smOk(q, g.name + ' ' + g.short + ' ' + (g.id || '')))), mm = all.filter(g => g.mmh), rel = all.filter(g => !g.mmh);
           if (!all.length) return ''; return `<div><h4>${esc(s.name)}</h4><div class="tiles">` + mm.map((g, i) => { const o = G12.get(g.id); return `<button class="tile" data-g="${g.id}" aria-pressed="${g.id === ST.g}" style="animation-delay:${i * 30}ms"><div class="ph" ${img(g)}>${ico(g)}</div><div class="tx"><div class="n">${esc(g.short)}</div><div class="f"><b>${kq(o.q)}</b> ${esc(g.unit)} / năm</div><div class="f">MANI <b>${P1(o.sh)}</b></div></div></button>`; }).join('') + `</div>` +
             (rel.length ? `<div class="rel"><span class="lab">Nhóm liên quan (MMH chưa có sản phẩm)</span>` + rel.map(g => `<button data-g="${g.id}" aria-pressed="${g.id === ST.g}"><svg viewBox="0 0 24 24">${GLY(g)}</svg>${esc(g.short)}</button>`).join('') + `</div>` : '') + `</div>`; }).join('') + `</div>`;
@@ -117,11 +117,16 @@ function START(DT) {
     paint(''); $('#pp').classList.add('on'); $('#ppSc').onclick = () => $('#pp').classList.remove('on'); }
   /* 22/12/2026 (người dùng: "bên trái đã có chọn sản phẩm, đưa hết hình ảnh sản phẩm sang một chỗ, bỏ thông tin lặp"): MỘT hàng ảnh sản phẩm (tên ngắn dưới ảnh),
      nhóm đang chọn tô viền; "Tất cả …" và "Nhóm khác" (đổi chuyên khoa / nhóm liên quan) cùng hàng. Dùng chung mọi trang + Tender Map. */
-  function prodBar() { const g = g0(), sp = g.sp || '', al = MODE === 'mk' ? ALLG : MODE === 'map' ? ALLG.filter(x => x.sp && x.sp === sp) : [];
-    let sib = sp ? GR.filter(x => x.sp === sp && x.mmh) : []; if (!g.all && !g.mmh) sib = [g, ...sib];
-    return `<div class="pst" role="group" aria-label="Nhóm sản phẩm">${al.map(x => `<button class="pa" data-g="${x.id}" aria-pressed="${x.id === g.id}">${esc(x.id === '*' ? 'Tất cả' : x.id === '*mat' ? 'Tất cả nhãn khoa' : 'Tất cả nha khoa')}</button>`).join('')}` +
-      sib.map(x => `<button class="pi" data-g="${x.id}" aria-pressed="${x.id === g.id}" title="${esc(x.name)}"><span class="im" ${imgG(x)}>${icoG(x)}</span><span class="pn">${esc(x.short || x.name)}</span></button>`).join('') +
-      `<button class="pi more" id="pbtn" title="Đổi chuyên khoa hoặc xem nhóm hàng liên quan"><span class="im"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="18" cy="12" r="1.6" fill="currentColor"/></svg></span><span class="pn">Nhóm khác</span></button></div>`; }
+  /* v40 (22/12/2026, người dùng: "phần chọn tất cả vẫn chưa có hình sản phẩm, thay bằng ảnh được không"): mọi lựa chọn đều là ô ảnh — Tất cả · Nhãn khoa · Nha khoa là ô ghép 4 ảnh sản phẩm;
+     CÙNG một thanh ở mọi trang, chọn 1 lần, đổi trang vẫn giữ (trước: 3 trang có nút Chuyên khoa riêng, không theo nhóm sản phẩm). */
+  const ALLOK = m => ['mk', 'ct', 'tp', 'nt', 'map'].includes(m);
+  function prodBar() { const g = g0(), sp = g.sp === 'ngoai' ? 'mat' : g.sp || '', all = ALLOK(MODE);
+    const al = ALLG.filter(x => x.id !== '*' || (all && MODE !== 'map')).sort((a, b) => (a.id === '*' ? 0 : a.sp === 'mat' ? 1 : 2) - (b.id === '*' ? 0 : b.sp === 'mat' ? 1 : 2));
+    let sib = sp ? GR.filter(x => x.mmh && (x.sp === sp || (sp === 'mat' && x.sp === 'ngoai'))) : []; if (!g.all && !g.mmh) sib = [g, ...sib];
+    const tl = (x, cl, nm, pr) => `<button class="pi${cl}" data-g="${x.id}" aria-pressed="${pr}" title="${esc(x.name)}"><span class="im" ${imgG(x)}>${icoG(x)}</span><span class="pn">${esc(nm)}</span></button>`;
+    return `<div class="pst" role="group" aria-label="Nhóm sản phẩm">` + al.map(x => tl(x, ' al' + (!x.sp || g.all || x.sp !== sp ? '' : ' in'), x.id === '*' ? 'Tất cả' : (all ? 'Tất cả n' : 'N') + (x.sp === 'mat' ? 'hãn khoa' : 'ha khoa'), x.id === g.id)).join('') + (sib.length ? '<span class="pv0" aria-hidden="true"></span>' : '') +
+      sib.map(x => tl(x, '', x.short || x.name, x.id === g.id)).join('') +
+      `<button class="pi more" id="pbtn" title="Nhóm hàng liên quan, tìm nhóm sản phẩm"><span class="im"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="18" cy="12" r="1.6" fill="currentColor"/></svg></span><span class="pn">Nhóm khác</span></button></div>`; }
   function prodBarWire() { $('#pbtn').onclick = openPP; $$('.pst button[data-g]').forEach(b => { b.onclick = () => { ST.g = b.dataset.g; ST.brand = ST.prov = ST.type = ST.hosp = ''; CP.b = ''; render(); }; const x = GR[GIX.get(b.dataset.g)] || ALLG.find(z => z.id === b.dataset.g), o = G12.get(x.id);
       if (o) hov(b, () => `<h5>${esc(x.name)}</h5><div class="kv"><span>Dung lượng 12 tháng</span><b>${x.all ? CUR.short(o.q * CUR.r) + ' ' + CUR.unit() + ' theo giá MMH' : kq(o.q) + ' ' + esc(x.unit)}</b><span>Thị phần MANI</span><b>${P1(o.sh)}</b></div>`); });
     const a = $('.pst button[aria-pressed="true"]'); if (a && a.scrollIntoView && innerWidth < 760) a.scrollIntoView({ block: 'nearest', inline: 'center' }); }
@@ -132,7 +137,7 @@ function START(DT) {
   /* Địa bàn · Nhà thầu · Đối thủ · Thông số kỹ thuật xem theo NĂM (dương lịch); năm tài chính chỉ ở 3 màn hình kết quả thầu */
   const YM = new Set(['cd', 'nt', 'cp', 'tc']), YNOW = Math.floor(ANCHOR / 1e4), curPer = () => YM.has(MODE) ? (ST.perY || 'y:' + YNOW) : ST.per, setPer = v => { if (/^(\d+m|d:\d+:\d+|all)$/.test(v)) { ST.per = ST.perY = v; return; } if (YM.has(MODE)) ST.perY = v; else ST.per = v; };
   /* 15/12/2026 (rà soát): kỳ dùng chung được (n tháng gần nhất · tự chọn ngày · tất cả) ⇒ áp cho MỌI trang, số giữa các trang khớp nhau. Năm dương lịch (4 trang phân tích) và năm tài chính / quý (3 trang kết quả thầu) vẫn giữ riêng như người dùng chốt 12/12/2026. */
-  const TT = n => `<div class="tph"><div class="tt">${n}</div></div>`;
+  const TT = () => '';   /* v40: tên trang đã sáng ở thanh trên, không lặp lại */
   const perDates = () => { const pr = perRange(); return [pr.lo ? shD(pr.lo, 1) : DMIN, pr.hi]; }, perTxt = () => { const [a, b] = perDates(); return dmy(a) + ' đến ' + dmy(b); };
   function timeCtl() { const pr = perRange(), [a, b] = perDates(); return `<div class="ctl dts"><span>Từ ngày</span><input type="date" id="tcA" value="${iso(a)}" aria-label="Từ ngày"><span>đến</span><input type="date" id="tcB" value="${iso(b)}" aria-label="Đến ngày"><button class="perb" id="perb">${esc(pr.btn)}<span class="pr"> · ${dmy(a)} – ${dmy(b)}</span></button></div>`; }
   function timeWire() { const A = $('#tcA'), B = $('#tcB'), pb = $('#perb'); if (!pb) return; pb.onclick = e => { e.stopPropagation(); perPop(e.currentTarget); };
@@ -184,24 +189,23 @@ function START(DT) {
     prodBarWire(); timeWire();
     seg($('#sReg'), [['', 'Cả nước'], ['Miền Bắc', 'Bắc'], ['Miền Trung', 'Trung'], ['Miền Nam', 'Nam']], ST.reg, k => { ST.reg = k; ST.prov = ''; render(); });
     seg($('#sMea'), MEAS(), ST.mea, k => { ST.mea = k; render(); }); }
-  function MEAS() { const g = g0(), m = HASE.has(g.id) ? [['m', 'Giá MMH']] : []; return g.all ? [['v', 'Giá trị'], ...m] : [['q', 'Số lượng'], ['v', 'Giá trị'], ...m]; }
+  function MEAS() { const g = g0(), m = HASE.has(g.id) ? [['m', 'Giá MMH']] : []; return g.all ? [['v', 'Giá trúng thầu'], ...m] : [['q', 'Số lượng'], ['v', 'Giá trúng thầu'], ...m]; }
   function fltBar(f, clear) { $('#flt').innerHTML = f.length ? `<span class="lab">Đang lọc</span>` + f.map(([k, n]) => `<span class="f">${esc(n)}<button data-k="${k}" aria-label="Bỏ lọc ${esc(n)}">×</button></span>`).join('') + (f.length > 1 ? `<button class="clr">Bỏ tất cả</button>` : '') : ''; $('#flt').hidden = !f.length;
     $$('#flt .f button').forEach(b => b.onclick = () => clear(b.dataset.k)); const c = $('#flt .clr'); if (c) c.onclick = () => clear('*'); }
   function mkRender() { const g = g0(), all = RG.get(g.id) || [], pr = perRange();
-    if (!MEAS().some(([k]) => k === ST.mea)) ST.mea = g.all ? (HASE.has(g.id) ? 'm' : 'v') : 'q'; if (!['sh', 'hosp'].includes(ST.view)) ST.view = 'sh'; if (g.all || !g.mmh) ST.shBy = 'b';
+    if (!MEAS().some(([k]) => k === ST.mea)) ST.mea = g.all ? (HASE.has(g.id) ? 'm' : 'v') : 'q'; if (g.all || !g.mmh) ST.shBy = 'b';
     TOP3 = agg(all, r => r.b, 'MANI', g.all ? null : r => r.qy).filter(o => o.k !== 'MANI' && o.k !== 'Chưa rõ hãng').slice(0, 3).map(o => o.k);
     mkBar();
     const f = []; if (ST.brand) f.push(['brand', 'Hãng: ' + ST.brand]); if (ST.type) f.push(['type', 'Loại: ' + ST.type]); if (ST.prov) f.push(['prov', 'Tỉnh: ' + ST.prov]); if (ST.hosp) f.push(['hosp', 'Địa bàn: ' + ST.hosp]);
     fltBar(f, k => { if (k === '*') ST.brand = ST.type = ST.prov = ST.hosp = ''; else ST[k] = ''; render(); });
-    const F = FOC(), VIEWS = [['sh', 'Thị phần'], ['hosp', 'Địa bàn tiềm năng']];   /* 22/12/2026 (người dùng): bỏ Theo thời gian · Phân khúc giá (gộp vào Thị phần) · Đến hạn thầu lại (chuyển sang Tender Map) */
+    const F = FOC();   /* v40: bỏ khối Cơ cấu theo hãng (cùng số với Thị phần ▸ Theo hãng) ⇒ bản đồ + địa bàn mua nhiều nhất hiện sẵn, không phải đổi tab */
     $('#main').className = 'main g3';
     $('#main').innerHTML = `<div class="colx"><div class="sec hero" id="hero"></div><div class="sec"><h2>Điểm chính</h2><ol class="pts" id="pts"></ol></div></div>
-      <div class="colx"><div class="sec grow fit"><h2><span id="cTtl"></span><small><span class="seg sm" id="sView"></span></small></h2><div id="cSub" class="lgd" style="margin-bottom:6px"></div><div id="cv" class="cv"></div></div>
+      <div class="colx"><div class="sec grow fit"><h2><span id="cTtl"></span></h2><div id="cSub" class="lgd" style="margin-bottom:6px"></div><div id="cv" class="cv"></div></div>
         <div class="sec"><h2>${g.all ? 'Cơ cấu theo nhóm sản phẩm' : 'Cơ cấu theo loại'}</h2><div class="rk ty" id="types"></div></div></div>
-      <div class="colx"><div class="sec"><h2>Cơ cấu theo hãng<small id="brN"></small></h2><div class="rk br" id="brands"></div></div>
-        <div class="sec grow"><h2>Phân bố theo địa bàn<small><button class="mini" id="mQ">Dung lượng</button><button class="mini" id="mS">Thị phần ${esc(F)}</button></small></h2><div class="geo"><div class="mapw"><div class="map" id="map"></div><div class="mlg" id="mlg"></div></div><div class="side"><div class="rk pv" id="provs"></div><div class="tmln" id="tmln"></div></div></div></div></div>`;
-    seg($('#sView'), VIEWS, ST.view, k => { ST.view = k; render(); });
-    mkHero(); mkPoints(); mkCenter(); mkBrands(); mkTypes(); mkGeo();
+      <div class="colx"><div class="sec"><h2>Phân bố theo tỉnh<small><button class="mini" id="mQ">Dung lượng</button><button class="mini" id="mS">Thị phần ${esc(F)}</button></small></h2><div class="geo"><div class="mapw"><div class="map" id="map"></div><div class="mlg" id="mlg"></div></div><div class="side"><div class="rk pv" id="provs"></div><div class="tmln" id="tmln"></div></div></div></div>
+        <div class="sec grow"><h2>Địa bàn mua nhiều nhất<small id="hoN"></small></h2><div class="hbx" id="hosB"></div></div></div>`;
+    mkHero(); mkPoints(); mkCenter(); mkHosp(); mkTypes(); mkGeo();
     const a = rows(), T = tot(a);
     $('#foot').innerHTML = `<span>Đang xem: <b>${N(T.n)}</b> mặt hàng trúng thầu trong <b>${N(T.ks.size)}</b> gói thầu · ${perTxt()}</span><button class="open" id="open">Xem danh sách hàng hóa trúng thầu</button><span class="nt">Nguồn: muasamcong, đến ${dmy(ANCHOR)}</span>`;
     $('#open').onclick = () => mkDrawer(rows(), pr.name); }
@@ -256,15 +260,15 @@ function START(DT) {
   function legend() { const F = FOC(); return [['MANI', 'm'], ...TOP3.map(b => [b, cls(b)]), ...(ST.brand && cls(ST.brand) === 'f' ? [[ST.brand, 'f']] : []), ['Hãng khác', 'o'], ['Chưa rõ hãng', 'u']].map(([b, c]) => `<span><i style="background:${COL[c]}"></i>${esc(b)}</span>`).join(''); }
   function linkHover(root) { $$('[data-b]', root).forEach(el => { el.addEventListener('mouseenter', () => { const b = el.dataset.b; $$('[data-b]').forEach(x => x.classList.toggle('dim', x.dataset.b !== b)); }); el.addEventListener('mouseleave', () => $$('.dim').forEach(x => x.classList.remove('dim'))); }); }
   function mkCenter() { const g = g0(), F = FOC(), cv = $('#cv'), pr = perRange();
-    if (ST.view === 'sh') { const sub = !g.all && g.mmh ? [['b', 'Theo hãng'], ['p', 'Theo khoảng giá']] : [['b', 'Theo hãng']];
+    { const sub = !g.all && g.mmh ? [['b', 'Theo hãng'], ['p', 'Theo khoảng giá']] : [['b', 'Theo hãng']];
       $('#cTtl').textContent = 'Thị phần'; $('#cSub').innerHTML = `<span class="seg sm" id="sShBy"></span><span style="margin-left:auto">${esc(pr.name)} · theo ${meaL()}</span>`;
-      seg($('#sShBy'), sub, ST.shBy, k => { ST.shBy = k; mkCenter(); });
+      if (sub.length < 2) $('#sShBy').hidden = true; seg($('#sShBy'), sub, ST.shBy, k => { ST.shBy = k; mkCenter(); });
       cv.style.display = 'block'; cv.style.justifyContent = '';
-      if (ST.shBy === 'p' && !g.all && g.mmh) shPrice(cv, g, F, pr); else shBrand(cv, g, F, pr); }
-    else if (ST.view === 'hosp') { $('#cTtl').textContent = 'Địa bàn tiềm năng · mua nhiều nhất trong kỳ'; $('#cSub').innerHTML = legend();
-      const a = rows(['brand', 'hosp']), hs = agg(a, r => r.hn).slice(0, innerHeight < 800 ? 8 : 11), mx = hs[0] ? hs[0].x : 1, T = a.reduce((s, r) => s + xOf(r), 0);
-      cv.style.justifyContent = 'flex-start';
-      cv.innerHTML = hs.map((o, i) => { const ar = a.filter(r => r.hn === o.k), s = stack(ar, 14), lead = s.by.filter(x => x.k !== 'Chưa rõ hãng')[0]; o.ar = ar; o.s = s;
+      if (ST.shBy === 'p' && !g.all && g.mmh) shPrice(cv, g, F, pr); else shBrand(cv, g, F, pr); } }
+  function mkHosp() { const cv = $('#hosB'); {
+      const a = rows(['brand', 'hosp']), hA = agg(a, r => r.hn), hs = hA.slice(0, innerWidth < 1160 ? 8 : 10), mx = hs[0] ? hs[0].x : 1, T = a.reduce((s, r) => s + xOf(r), 0);
+      $('#hoN').textContent = N(hA.length) + ' địa bàn';
+      cv.innerHTML = `<div class="lgd" style="margin-bottom:4px">${legend()}</div>` + hs.map((o, i) => { const ar = a.filter(r => r.hn === o.k), s = stack(ar, 14), lead = s.by.filter(x => x.k !== 'Chưa rõ hãng')[0]; o.ar = ar; o.s = s;
         return `<button class="hrow" data-i="${i}" aria-pressed="${ST.hosp === o.k}"><span class="n">${esc(o.k)}<small>${esc(ar[0].prov)}</small></span><span style="display:block;width:${Math.max(3, pct(o.x, mx)).toFixed(1)}%">${s.html}</span><span class="v">${short(o.x)}</span><span class="w">${lead ? esc(lead.k) + ' ' + nf0.format(pct(lead.x, s.T)) + '%' : ''}</span></button>`; }).join('') + `<div class="note">${N(hs.length)} địa bàn này chiếm ${P1(pct(hs.reduce((s, o) => s + o.x, 0), T))} dung lượng trong kỳ.</div>`;
       $$('.hrow', cv).forEach(el => { const o = hs[+el.dataset.i]; el.onclick = () => { ST.hosp = ST.hosp === o.k ? '' : o.k; render(); };
         hov(el, () => { const last = o.ar.slice().sort((x, y) => y.d - x.d)[0], end = last.dur ? miLb(mi(last.d) + last.dur) : ''; return `<h5>${esc(o.k)}</h5><div class="s">${esc(o.ar[0].prov)} · ${esc(o.ar[0].ht || '')}</div><div class="kv"><span>Dung lượng trong kỳ</span><b>${fmtX(o.x)} ${esc(unit())}</b><span>Số gói thầu</span><b>${N(o.ks.size)}</b><span>Kết quả gần nhất</span><b>${dmy(last.d)}</b>${end ? `<span>Hợp đồng gần nhất đến</span><b>${end}</b>` : ''}</div>${hcList('Hãng đang trúng', o.s.by.slice(0, 5), o.s.T, colB)}${hcList('Nhà thầu', agg(o.ar, r => r.w).slice(0, 3), o.s.T)}`; }); }); linkHover(cv); } }
@@ -278,7 +282,7 @@ function START(DT) {
   function shBrand(cv, g, F, pr) { const a = rows('brand'), by = agg(a, r => r.b), T = by.reduce((s, o) => s + o.x, 0), aP = rows('brand', true), pB = agg(aP, r => r.b), pT = pB.reduce((s, o) => s + o.x, 0), pX = new Map(pB.map(o => [o.k, o.x]));
     if (!T) { cv.innerHTML = '<div class="note">Chưa có kết quả trúng thầu trong kỳ đang chọn.</div>'; return; }
     const keys = ['MANI', ...TOP3]; if (ST.brand && !keys.includes(ST.brand) && ST.brand !== 'Chưa rõ hãng') keys.push(ST.brand);
-    const parts = [], oth = []; let ox = 0;
+    const parts = [], oth = []; let ox = 0; { const nT = innerWidth < 1160 ? 5 : 8; for (const o of by) { if (keys.length >= nT) break; if (o.k !== 'Chưa rõ hãng' && !keys.includes(o.k)) keys.push(o.k); } }
     for (const o of by) { if (o.k === 'Chưa rõ hãng') continue; if (keys.includes(o.k)) parts.push({ k: o.k, x: o.x, c: colB(o.k) }); else { ox += o.x; oth.push(o); } }
     parts.sort((x, y) => x.k === 'MANI' ? -1 : y.k === 'MANI' ? 1 : y.x - x.x);
     const pOth = oth.reduce((s, o) => s + (pX.get(o.k) || 0), 0);
@@ -310,18 +314,6 @@ function START(DT) {
         return `<div class="sgr2${top[0] === k && TM ? ' me' : ''}"><span class="n"><i class="dot" style="background:${c}"></i><span>${n}<small>${one && o.x ? PZ(o.pl) + ' – ' + PZ(o.ph) + ' / ' + esc(g.unit) : d}</small></span></span><span class="p">${P1(pct(o.x, T))}</span><span class="p">${o.x ? P1(pct(o.m, o.x)) : '—'}</span><span class="bn">${bs.length ? bs.slice(0, 4).map(([b, x]) => (b === F ? `<em>${esc(b)}</em>` : esc(b)) + ' ' + nf0.format(pct(x, o.x)) + '%').join(' · ') + (bs.length > 4 ? ' …' : '') : 'Không có hãng'}</span></div>`; }).join('') +
       `<div class="shx">${one ? 'Giá giữa: <b>' + PZ(m0) + '</b> / ' + esc(g.unit) + ' · ' : ''}Giá giữa tính riêng cho từng loại sản phẩm trong kỳ đang chọn (theo số lượng); "${esc(F)} trong khoảng" = thị phần của ${esc(F)} trong từng khoảng giá.</div></div></div>`;
     cv.innerHTML = h; }
-  function mkBrands() { const a = rows('brand'), all = agg(a, r => r.b), T = all.reduce((s, o) => s + o.x, 0), unk = all.find(o => o.k === 'Chưa rõ hãng'), named = all.filter(o => o.k !== 'Chưa rõ hãng');
-    const nTop = innerHeight < 800 && innerWidth >= 1160 ? 5 : 8, top = named.slice(0, nTop), max = Math.max(1, ...all.map(o => o.x));
-    if (ST.brand && !top.some(o => o.k === ST.brand)) { const s = named.find(o => o.k === ST.brand); if (s) top[top.length - 1] = s; }
-    const rx = named.filter(o => !top.includes(o)).reduce((s, o) => s + o.x, 0); $('#brN').textContent = N(named.length) + ' hãng';
-    let h = `<div class="hd"><span>Hãng</span><span></span><span>${meaN()}</span><span>Thị phần</span></div>`;
-    h += top.map(o => `<button aria-pressed="${ST.brand === o.k}" data-k="${esc(o.k)}" data-b="${esc(cls(o.k) === 'o' ? '·' : o.k)}"><span class="n"><i class="dot" style="background:${colB(o.k)}"></i><span>${esc(o.k)}</span></span><span class="tr"><i style="width:${pct(o.x, max).toFixed(1)}%;background:${colB(o.k)}"></i></span><span class="v">${short(o.x)}</span><span class="p">${P1(pct(o.x, T))}</span></button>`).join('');
-    if (rx > 0) h += `<button disabled style="cursor:default"><span class="n" style="color:var(--muted)"><i class="dot" style="background:var(--oth)"></i><span>${N(named.length - top.length)} hãng còn lại</span></span><span class="tr"><i style="width:${pct(rx, max).toFixed(1)}%;background:var(--oth)"></i></span><span class="v">${short(rx)}</span><span class="p">${P1(pct(rx, T))}</span></button>`;
-    if (unk) h += `<button aria-pressed="${ST.brand === unk.k}" data-k="Chưa rõ hãng"><span class="n" style="color:var(--muted)"><i class="dot" style="background:var(--unk)"></i><span>Chưa rõ hãng</span></span><span class="tr"><i style="width:${pct(unk.x, max).toFixed(1)}%;background:var(--unk)"></i></span><span class="v">${short(unk.x)}</span><span class="p">${P1(pct(unk.x, T))}</span></button>`;
-    $('#brands').innerHTML = h;
-    $$('#brands button[data-k]').forEach(b => { const k = b.dataset.k; b.onclick = () => { ST.brand = ST.brand === k ? '' : k; render(); };
-      hov(b, () => { const ar = a.filter(r => r.b === k), t = tot(ar, k); return `<h5>${esc(k)}</h5><div class="kv"><span>Dung lượng</span><b>${fmtX(t.x)} ${esc(unit())}</b><span>Tỷ trọng</span><b>${P1(pct(t.x, T))}</b><span>Số địa bàn mua</span><b>${N(t.hs.size)}</b><span>Số gói thầu</span><b>${N(t.ks.size)}</b></div>${hcList('Địa bàn chính', agg(ar, r => r.prov).slice(0, 3), t.x)}${hcList('Loại sản phẩm', agg(ar, r => r.t).slice(0, 3), t.x)}${hcList('Nhà thầu phân phối', agg(ar, r => r.w).slice(0, 3), t.x)}<div class="ft">Bấm để đối chiếu hãng này với thị trường${g0().mmh && k !== 'MANI' && k !== 'Chưa rõ hãng' ? ' · xem hồ sơ ở màn hình Đối thủ' : ''}</div>`; }); });
-    linkHover($('#brands')); }
   function tyK() { return g0().all ? r => GR[r.gi].short : r => r.t; }
   function mkTypes() { const F = FOC(), a = rows(['brand', 'type']), K = tyK(), GA = g0().all, all0 = agg(a, K, F), NT = all0.length > 6 ? 5 : 6, all = all0.slice(0, NT), max = Math.max(1, ...all.map(o => o.x));
     let h = `<div class="hd"><span>${GA ? 'Nhóm' : 'Loại'}</span><span></span><span>${meaN()}</span><span>Thị phần ${esc(F)}</span><span></span></div>`;
@@ -386,37 +378,32 @@ function START(DT) {
   const CON = R.filter(r => r.mani).map(r => { const da = r.dur || 12, s = mi(r.d) + 1, e = s + da - 1, est = r.est > 0 ? r.est : 0; return { r, s, e, da, asm: !r.dur, est, bad: r.est < 0 ? r.est : 0, pm: est / da, live: s <= nowI && nowI <= e, fy: est / da * ov(s, e, fyA, fyB) }; });
   const SPC = { mat: 'var(--c1)', rang: 'var(--c2)', ngoai: 'var(--c3)' };
   function ctRows(skip) { const pr = perRange(), pa = pr.lo ? mi(shD(pr.lo, 1)) : 0, pb = pr.hi === ANCHOR ? 1e9 : mi(pr.hi); return CON.filter(c => ov(c.s, c.e, pa, pb) > 0 && (!CT.sp || c.r.sp === CT.sp) && (CT.asm || !c.asm) && (skip === 'npp' || !CT.npp || c.r.w === CT.npp) && (skip === 'g' || !CT.g || c.r.g === CT.g)); }
-  function ctRender() { const FYN = 'FY' + fyNo(FY0);
-    $('#bar').innerHTML = TT('Hợp đồng đang cung cấp') + `<div class="sp"></div><div class="ctl">Chuyên khoa <div class="seg" id="cSp"></div></div><div class="ctl">Chưa rõ thời hạn <div class="seg" id="cAsm"></div></div>` + timeCtl();
-    seg($('#cSp'), [['', 'Tất cả'], ...DT.spec.map(s => [s.id, s.name])], CT.sp, k => { CT.sp = k; CT.g = ''; render(); }); seg($('#cAsm'), [[1, 'Tạm tính 12 tháng'], [0, 'Không tính']], CT.asm, k => { CT.asm = +k; render(); });
-    const f = []; if (CT.npp) f.push(['npp', 'Nhà phân phối: ' + CT.npp]); if (CT.g) f.push(['g', 'Sản phẩm: ' + GR[GIX.get(CT.g)].name]);
-    fltBar(f, k => { if (k === '*') CT.npp = CT.g = ''; else CT[k] = ''; render(); });
-    const all = ctRows(), live = all.filter(c => c.live && c.est), inFy = all.filter(c => c.fy > 0), vLive = live.reduce((s, c) => s + c.est, 0), vFy = inFy.reduce((s, c) => s + c.fy, 0);
+  function ctRender() { const FYN = 'FY' + fyNo(FY0), sg = g0(); CT.sp = sg.sp || ''; CT.g = sg.all ? '' : sg.mmh ? sg.id : '';
+    $('#bar').innerHTML = prodBar() + `<div class="sp"></div><div class="ctl">Chưa rõ thời hạn <div class="seg" id="cAsm"></div></div>` + timeCtl();
+    prodBarWire(); seg($('#cAsm'), [[1, 'Tạm tính 12 tháng'], [0, 'Không tính']], CT.asm, k => { CT.asm = +k; render(); });
+    const f = []; if (CT.npp) f.push(['npp', 'Nhà phân phối: ' + CT.npp]);
+    fltBar(f, () => { CT.npp = ''; render(); });
+    const all = ctRows(), live = all.filter(c => c.live && c.est), inFy = all.filter(c => c.fy > 0), vLive = live.reduce((s, c) => s + c.est, 0), vWin = live.reduce((s, c) => s + (c.r.v || 0), 0), vFy = inFy.reduce((s, c) => s + c.fy, 0);
     const done = inFy.reduce((s, c) => s + c.pm * ov(c.s, c.e, fyA, Math.min(fyB, nowI)), 0), bad = all.filter(c => c.bad && c.live), asmV = inFy.filter(c => c.asm).reduce((s, c) => s + c.fy, 0);
     const S = DT.sales && DT.sales.surg, showT = S && (!CT.sp || CT.sp === 'mat') && !CT.npp && !CT.g;
     const SD = sdOf();
     $('#main').className = 'main g3';
     $('#main').innerHTML = `<div class="colx"><div class="sec hero">
-        <div class="blk"><div class="lab">Giá trị hợp đồng đang hiệu lực</div><div class="big"><span id="cV1"></span></div><div class="chg"><b style="color:var(--ink)">${N(new Set(live.map(c => c.r.ki)).size)}</b> gói thầu · <b style="color:var(--ink)">${N(new Set(live.map(c => c.r.hi)).size)}</b> địa bàn · <b style="color:var(--ink)">${N(new Set(live.map(c => c.r.w)).size)}</b> nhà phân phối, đại lý</div></div>
+        <div class="blk"><div class="lab">Giá trị hợp đồng đang hiệu lực</div><div class="v2p"><div><span>Theo giá trúng thầu</span><b id="cV0"></b></div><div><span>Theo giá MMH bán NPP</span><b id="cV1"></b></div></div><div class="chg"><b style="color:var(--ink)">${N(new Set(live.map(c => c.r.ki)).size)}</b> gói thầu · <b style="color:var(--ink)">${N(new Set(live.map(c => c.r.hi)).size)}</b> địa bàn · <b style="color:var(--ink)">${N(new Set(live.map(c => c.r.w)).size)}</b> nhà phân phối, đại lý</div></div>
         <div class="blk"><div class="lab">Doanh số MMH ước tính ${FYN}</div><div class="big"><span id="cV2"></span></div><div class="chg">Đã qua ${ov(fyA, fyB, fyA, nowI)} tháng: <b style="color:var(--ink)">${fmtU(done)}</b> · còn lại: <b style="color:var(--ink)">${fmtU(vFy - done)}</b></div></div>
-        ${!SD.ok && showT ? `<div class="blk"><div class="lab">Cộng thêm theo Tender Map<small>Nhãn khoa · ${FYN}</small></div><div class="tier">
-          <div class="t"><i style="background:var(--c1)"></i><span>Đang dự thầu<small>Gói nhà phân phối của MMH đã nộp hồ sơ, chưa có kết quả</small></span><b>${CUR.money(S.bid)}</b></div>
-          <div class="t"><i style="background:var(--c3)"></i><span>Cơ hội cập nhật bởi Sales<small>Kỳ vọng Sales đã nhập trên Tender Map (${N(S.nExp)} cơ hội)</small></span><b>${CUR.money(S.exp)}</b></div>
-          <div class="t"><i style="background:var(--unk)"></i><span>Chưa cập nhật<small>Hợp đồng hết hạn trong năm, Sales chưa cập nhật (${N(S.nNo)} mục)</small></span><b>${CUR.money(S.no)}</b></div></div></div>` : ''}
       </div><div class="sec"><h2>Điểm chính</h2><ol class="pts" id="pts"></ol></div>
 </div>
       <div class="colx"><div class="sec"><h2>Theo nhóm sản phẩm<small>giá trị tính bằng ${CUR.unit()}</small></h2><div id="cTbl"></div></div>
-        ${SD.ok ? `<div class="sec"><h2>Doanh số Sales cập nhật<small>${esc(SD.scope)} · ${FYN}</small></h2><div class="sdn">${['exp', 'bid', 'no'].filter(t => t !== 'no' || SD.T.no.v).map(t => `<div><span><i style="background:${SDT[t][1]}"></i>${SDT[t][0]}</span><b>${fmtU(SD.T[t].v)}</b><small>${N(SD.T[t].h.size)} cơ sở</small></div>`).join('')}</div><div id="sdBody"></div></div>` : ''}
         <div class="sec"><h2>Cơ cấu doanh số ${FYN}</h2><div class="mixs" id="cMix"></div></div>
-        <div class="sec grow"><h2>Địa bàn mua nhiều nhất<small id="cHn"></small></h2><div class="rk br" id="cHos"></div></div></div></div>
+        ${SD.ok ? `<div class="sec"><h2>Cơ hội thêm ngoài hợp đồng<small>${esc(SD.scope)} · ${FYN} · theo giá MMH bán NPP</small></h2><div class="sdn">${['bid', 'exp', 'no'].filter(t => t !== 'no' || SD.T.no.v).map(t => `<div><span><i style="background:${SDT[t][1]}"></i>${SDT[t][0]}</span><b>${fmtU(SD.T[t].v)}</b><small>${N(SD.T[t].h.size)} cơ sở</small></div>`).join('')}</div><button class="tl" id="cTm">Xem từng bệnh viện ở Tender Map</button></div>` : ''}</div>
       <div class="colx"><div class="sec"><h2>Theo nhà phân phối, đại lý<small id="cNn"></small></h2><div class="rk br" id="cNpp"></div></div>
-        <div class="sec grow"><h2>Hết hạn trong 6 tháng tới<small id="cEn"></small></h2><div class="exl" id="cExp"></div></div></div>`;
-    cnt('cV1', vLive, fmtU); cnt('cV2', vFy, fmtU);
-    if (SD.ok) sdPaint(SD);
+        <div class="sec grow"><h2>Địa bàn mua nhiều nhất<small id="cHn"></small></h2><div class="rk br" id="cHos"></div></div></div>`;
+    $('#cV0').textContent = CUR.short(vWin) + ' ' + CUR.unit(); cnt('cV1', vLive, fmtU); cnt('cV2', vFy, fmtU);
+    if ($('#cTm')) $('#cTm').onclick = () => tmOpen('', '');
     /* điểm chính */
     const L = [], byN = aggC(inFy, c => c.r.w), byG = aggC(inFy, c => c.r.g), soon = live.filter(c => c.e <= nowI + 2);
     if (byN[0]) L.push(`<b>${esc(byN[0].k)}</b> mang lại <b>${P1(pct(byN[0].fy, vFy))}</b> doanh số ước tính ${FYN}${byN[1] ? `, tiếp theo là ${esc(byN[1].k)} (${P1(pct(byN[1].fy, vFy))})` : ''}.`);
-    if (byG[0]) L.push(`<b>${esc(GR[GIX.get(byG[0].k)].name)}</b> là nhóm lớn nhất: <b>${fmtU(byG[0].fy)}</b>, bằng ${P1(pct(byG[0].fy, vFy))} tổng.`);
+    if (byG.length > 1) L.push(`<b>${esc(GR[GIX.get(byG[0].k)].name)}</b> là nhóm lớn nhất: <b>${fmtU(byG[0].fy)}</b>, bằng ${P1(pct(byG[0].fy, vFy))} tổng.`);
     if (soon.length) L.push(`<b>${N(new Set(soon.map(c => c.r.ki)).size)}</b> gói hết hạn trong 3 tháng tới, tương đương <b>${fmtU(soon.reduce((s, c) => s + c.pm * 12, 0))}</b> một năm cần giữ khi thầu lại.`);
     if (asmV) L.push(`<b>${P1(pct(asmV, vFy))}</b> doanh số ${FYN} đến từ hợp đồng chưa rõ thời gian thực hiện, đang tạm tính 12 tháng.`);
     if (bad.length) L.push(`<b>${N(bad.length)}</b> mặt hàng MANI chưa tính được giá trị (chưa có giá hoặc đơn vị tính chưa khớp), cần rà lại.`);
@@ -424,11 +411,11 @@ function START(DT) {
     $('#pts').innerHTML = L.slice(0, 5).map((s, i) => `<li style="animation-delay:${i * 50}ms"><span>${s}</span></li>`).join('');
     /* bảng theo nhóm sản phẩm */
     const gA = aggC(ctRows('g').filter(c => c.fy > 0 || (c.live && c.est)), c => c.r.g), mxG = Math.max(1, ...gA.map(o => o.fy));
-    $('#cTbl').innerHTML = `<table class="tbl"><thead><tr><th>Sản phẩm</th><th>Gói thầu</th><th>Số lượng đang cung cấp</th><th class="hm">Giá trị hợp đồng (${CUR.unit()})</th><th>Doanh số ${FYN} (${CUR.unit()})</th></tr></thead><tbody>` + gA.map((o, i) => { const g = GR[GIX.get(o.k)];
-      return `<tr class="r" data-k="${o.k}" aria-pressed="${CT.g === o.k}" style="animation-delay:${i * 30}ms"><td><span class="pn2"><span class="th" ${img(g)}>${ico(g)}</span>${esc(g.name)}</span></td><td>${N(o.ksL.size)}</td><td>${N(o.qL)} <small>${esc(g.unit)}</small></td><td class="hm">${U(o.vL)}</td><td><span class="bb" style="width:${(pct(o.fy, mxG) * .7).toFixed(0)}px"></span><b style="color:var(--ink)">${U(o.fy)}</b></td></tr>`; }).join('') +
-      `</tbody><tfoot><tr><td>Tổng</td><td>${N(new Set(live.map(c => c.r.ki)).size)}</td><td></td><td class="hm">${U(vLive)}</td><td>${U(vFy)}</td></tr></tfoot></table>`;
-    $$('#cTbl tr.r').forEach(tr => { const k = tr.dataset.k, o = gA.find(x => x.k === k); tr.onclick = () => { CT.g = CT.g === k ? '' : k; render(); };
-      hov(tr, () => `<h5>${esc(GR[GIX.get(k)].name)}</h5><div class="kv"><span>Gói đang hiệu lực</span><b>${N(o.ksL.size)}</b><span>Số lượng đang cung cấp</span><b>${N(o.qL)} ${esc(GR[GIX.get(k)].unit)}</b><span>Giá trị hợp đồng</span><b>${fmtU(o.vL)}</b><span>Doanh số ${FYN}</span><b>${fmtU(o.fy)}</b></div>${hcListC('Nhà phân phối', aggC(o.cs, c => c.r.w).slice(0, 4), o.fy)}${hcListC('Loại', aggC(o.cs, c => c.r.t).slice(0, 4), o.fy)}`); });
+    $('#cTbl').innerHTML = `<table class="tbl"><thead><tr><th>Sản phẩm</th><th>Gói thầu</th><th>Số lượng</th><th class="hm">Giá trúng thầu</th><th class="hm">Giá MMH</th><th>Doanh số ${FYN}</th></tr></thead><tbody>` + gA.map((o, i) => { const g = GR[GIX.get(o.k)];
+      return `<tr class="r" data-k="${o.k}" aria-pressed="${CT.g === o.k}" style="animation-delay:${i * 30}ms"><td><span class="pn2"><span class="th" ${img(g)}>${ico(g)}</span>${esc(g.short || g.name)}</span></td><td>${N(o.ksL.size)}</td><td>${N(o.qL)} <small>${esc(g.unit)}</small></td><td class="hm">${CUR.num(o.wL)}${o.n0 >= 3 ? `<br><small>${N(o.n0)} mặt hàng chưa có giá</small>` : ''}</td><td class="hm">${U(o.vL)}</td><td><span class="bb" style="width:${(pct(o.fy, mxG) * .4).toFixed(0)}px"></span><b style="color:var(--ink)">${U(o.fy)}</b></td></tr>`; }).join('') +
+      `</tbody><tfoot><tr><td>Tổng${CT.sp ? ' ' + esc(((DT.spec.find(z => z.id === CT.sp) || {}).name || '').toLowerCase()) : ''}</td><td>${N(new Set(gA.flatMap(o => [...o.ksL])).size)}</td><td></td><td class="hm">${CUR.num(gA.reduce((s, o) => s + o.wL, 0))}</td><td class="hm">${U(gA.reduce((s, o) => s + o.vL, 0))}</td><td>${U(gA.reduce((s, o) => s + o.fy, 0))}</td></tr></tfoot></table>`;
+    $$('#cTbl tr.r').forEach(tr => { const k = tr.dataset.k, o = gA.find(x => x.k === k); tr.onclick = () => { ST.g = CT.g === k ? '*' + (CT.sp === 'ngoai' ? '' : CT.sp) : k; render(); };
+      hov(tr, () => `<h5>${esc(GR[GIX.get(k)].name)}</h5><div class="kv"><span>Gói đang hiệu lực</span><b>${N(o.ksL.size)}</b><span>Số lượng đang cung cấp</span><b>${N(o.qL)} ${esc(GR[GIX.get(k)].unit)}</b><span>Theo giá trúng thầu</span><b>${CUR.short(o.wL)} ${CUR.unit()}</b><span>Theo giá MMH</span><b>${fmtU(o.vL)}</b><span>Doanh số ${FYN}</span><b>${fmtU(o.fy)}</b></div>${hcListC('Nhà phân phối', aggC(o.cs, c => c.r.w).slice(0, 4), o.fy)}${hcListC('Loại', aggC(o.cs, c => c.r.t).slice(0, 4), o.fy)}`); });
     /* cơ cấu doanh số + địa bàn mua nhiều nhất (thay biểu đồ theo tháng, người dùng yêu cầu 12/12/2026) */
     const sumF = f => inFy.filter(f).reduce((t, c) => t + c.fy, 0), mixR = (lab, parts) => { const T = parts.reduce((t, x) => t + x[1], 0) || 1; return `<div class="mixr"><div class="ml">${lab}</div><div class="mb">${parts.filter(x => x[1] > 0).map(x => `<i style="flex:${x[1]};background:${x[2]}"></i>`).join('')}</div><div class="mk">${parts.filter(x => x[1] > 0).map(x => `<span><i style="background:${x[2]}"></i>${x[0]} <b>${P1(pct(x[1], T))}</b> · ${fmtU(x[1])}</span>`).join('')}</div></div>`; };
     $('#cMix').innerHTML = mixR('Nguồn hợp đồng', [['Trúng trong năm', sumF(c => c.s >= fyA), 'var(--mani)'], ['Chuyển tiếp từ năm trước', sumF(c => c.s < fyA), 'var(--b2)']])
@@ -445,10 +432,6 @@ function START(DT) {
       (nA.length > top.length ? `<button disabled style="cursor:default;grid-template-columns:minmax(0,13em) 1fr 5.4em 2.4em"><span class="n" style="color:var(--muted)"><i class="dot" style="background:var(--unk)"></i><span>${N(nA.length - top.length)} nhà thầu còn lại</span></span><span class="tr"></span><span class="v">${N(nA.slice(top.length).reduce((s, o) => s + o.fy, 0))}</span><span class="p"></span></button>` : '') + `<div class="note"><i style="display:inline-block;width:9px;height:9px;border-radius:3px;background:var(--mani);margin-right:5px"></i>Nhà phân phối, đại lý của MMH${CT.npp ? ` · <button class="nta" data-nt="${esc(CT.npp)}">Xem hồ sơ ${esc(CT.npp)}</button>` : ''}</div>`;
     $$('#cNpp button[data-k]').forEach(b => { const k = b.dataset.k, o = nA.find(x => x.k === k); b.onclick = () => { CT.npp = CT.npp === k ? '' : k; render(); };
       hov(b, () => `<h5>${esc(k)}</h5><div class="s">${o.cs[0].r.wn ? 'Nhà phân phối, đại lý của MMH' : 'Nhà thầu khác trúng hàng MANI'}</div><div class="kv"><span>Doanh số ${FYN}</span><b>${fmtU(o.fy)}</b><span>Tỷ trọng</span><b>${P1(pct(o.fy, vAll))}</b><span>Gói thầu</span><b>${N(o.ks.size)}</b><span>Địa bàn</span><b>${N(new Set(o.cs.map(c => c.r.hi)).size)}</b></div>${hcListC('Sản phẩm', aggC(o.cs, c => GR[c.r.gi].short).slice(0, 4), o.fy)}${hcListC('Địa bàn', aggC(o.cs, c => c.r.hn).slice(0, 4), o.fy)}`); });
-    /* sắp hết hạn */
-    const exK = new Map(); for (const c of live.filter(c => c.e <= nowI + 5)) { const k = c.r.ki + '|' + c.r.g; let o = exK.get(k); if (!o) exK.set(k, o = { c, e: c.e, yr: 0, q: 0 }); o.yr += c.pm * 12; o.q += c.r.qy; }
-    const exL = [...exK.values()].sort((x, y) => x.e - y.e || y.yr - x.yr); $('#cEn').textContent = N(exL.length) + ' hợp đồng';
-    $('#cExp').innerHTML = exL.slice(0, 40).map(o => `<div class="e"><span class="m">${miLb(o.e)}<small>${o.e - nowI <= 0 ? 'tháng này' : 'còn ' + (o.e - nowI) + ' tháng'}</small></span><span class="h">${esc(o.c.r.hn)}<small>${esc(GR[o.c.r.gi].short)} · ${esc(o.c.r.w)}${o.c.asm ? ' · tạm tính 12 tháng' : ''}</small></span><span class="v"><b style="color:var(--ink)">${U(o.yr)}</b><br><small style="color:var(--muted)">${CUR.unit()} / năm</small></span></div>`).join('') || '<div class="note">Không có hợp đồng nào hết hạn trong 6 tháng tới.</div>';
     $('#foot').innerHTML = `<span>Đang xem: <b>${N(live.length)}</b> mặt hàng đang hiệu lực trong <b>${N(new Set(live.map(c => c.r.ki)).size)}</b> gói thầu · ${perTxt()}</span><button class="open" id="open">Xem danh sách hợp đồng</button><span class="nt">Giá trị theo giá MMH bán cho nhà phân phối · ${FYN}</span>`;
     $('#open').onclick = () => ctDrawer(live, 'Hợp đồng đang hiệu lực'); }
   /* 14/12/2026: doanh số Sales cập nhật trên Tender Map — Ngoại & Nhãn khoa (Follow up by Account) + Nha khoa (cơ hội CRM Dental); theo bộ lọc chuyên khoa · nhóm SP */
@@ -459,30 +442,14 @@ function START(DT) {
       const o = { tier, g: x[1], gn: g.short || g.name, sp: g.sp, h: x[2] || '', pv: x[3] || '', pic: x[4] || '', v: x[5], st: x[6] || '', q: x[7] || 0, team: x[8], tn: x[9] }; rows.push(o); T[tier].v += o.v; T[tier].h.add(o.pv + '|' + o.h); }
     const sc = CT.g ? GR[GIX.get(CT.g)].name : CT.sp ? (DT.spec.find(z => z.id === CT.sp) || {}).name || '' : 'Ngoại & Nhãn khoa · Nha khoa';
     return { ok: rows.length > 0, rows, T, scope: sc, nH: new Set(rows.map(o => o.pv + '|' + o.h)).size }; }
-  function sdPaint(SD) { const el = $('#sdBody'); if (!el) return; SD.tab = CT.sdt || 'g';
-    const by = key => { const m = new Map(); for (const o of SD.rows) { const k = key(o); let a = m.get(k); if (!a) m.set(k, a = { k, exp: 0, bid: 0, no: 0, h: new Set(), q: 0, l: [] }); a[o.tier] += o.v; a.h.add(o.pv + '|' + o.h); if (o.tier === 'exp') a.q += o.q; a.l.push(o); } return [...m.values()].map(a => (a.t = a.exp + a.bid + a.no, a)).sort((x, y) => (y.exp + y.bid) - (x.exp + x.bid) || y.t - x.t); };
-    const A = SD.tab === 'p' ? by(o => o.pv || 'Chưa rõ tỉnh') : SD.tab === 'h' ? by(o => o.h + '|' + o.pv) : by(o => o.g), mx = Math.max(1, ...A.map(a => a.t)), top = A.slice(0, SD.tab === 'g' ? 12 : 10);
-    const lab = a => SD.tab === 'g' ? esc(GR[GIX.get(a.k)].name) : SD.tab === 'h' ? esc(title(a.k.split('|')[0])) + `<small>${esc(a.k.split('|')[1] || '')}</small>` : esc(a.k);
-    const bar = a => ['exp', 'bid', 'no'].map(t => a[t] ? `<i style="width:${(a[t] / mx * 100).toFixed(1)}%;background:${SDT[t][1]}" title="${SDT[t][0]} ${fmtU(a[t])}"></i>` : '').join('');
-    el.innerHTML = `<div class="seg sdt" id="sdT">${[['g', 'Theo nhóm sản phẩm'], ['p', 'Theo tỉnh'], ['h', 'Theo cơ sở']].map(([k, n]) => `<button aria-pressed="${SD.tab === k}" data-k="${k}">${n}</button>`).join('')}</div>
-      <div class="sdl">${top.map((a, i) => `<button class="sdr" data-i="${i}" style="animation-delay:${i * 25}ms"><span class="n">${lab(a)}</span><span class="sb">${bar(a)}</span><span class="v"><b>${fmtU(a.exp + a.bid)}</b><small>${N(a.h.size)} cơ sở</small></span></button>`).join('')}</div>
-      ${A.length > top.length ? `<div class="note">${N(A.length - top.length)} mục khác · tổng ${fmtU(A.slice(top.length).reduce((s, a) => s + a.exp + a.bid, 0))}</div>` : ''}
-      <div class="sdk">${['exp', 'bid', 'no'].filter(t => SD.T[t].v).map(t => `<span><i style="background:${SDT[t][1]}"></i>${SDT[t][0]}</span>`).join('')}<span class="nt">Số ước tính trong năm tài chính, theo giá MMH bán cho nhà phân phối</span></div>`;
-    $$('#sdT button').forEach(b => b.onclick = () => { CT.sdt = b.dataset.k; sdPaint(SD); });
-    $$('#sdBody .sdr').forEach(b => { const a = top[+b.dataset.i];
-      b.onclick = () => { if (SD.tab === 'g') { CT.g = CT.g === a.k ? '' : a.k; render(); } else if (SD.tab === 'p') tmOpen(a.k === 'Chưa rõ tỉnh' ? '' : a.k, ''); else { const [h, pv] = a.k.split('|'); tmOpen(pv, h); } };
-      hov(b, () => `<h5>${lab(a)}</h5><div class="kv">${['exp', 'bid', 'no'].filter(t => a[t]).map(t => `<span>${SDT[t][0]}</span><b>${fmtU(a[t])}</b>`).join('')}<span>Cơ sở</span><b>${N(a.h.size)}</b>${a.q ? `<span>Số lượng kỳ vọng</span><b>${N(a.q)}</b>` : ''}</div>`
-        + `<div class="t">Cơ sở lớn nhất</div>` + by2(a.l).slice(0, 4).map(o => `<div class="l"><span>${esc(title(o.h))}<small> · ${esc(o.st || SDT[o.tier][0])}${o.pic ? ' · ' + esc(o.pic) : ''}</small></span><b>${fmtU(o.v)}</b></div>`).join('')
-        + `<div class="ft">${SD.tab === 'g' ? 'Bấm để lọc theo nhóm này' : 'Bấm để mở Tender Map'}</div>`); }); }
-  const by2 = l => { const m = new Map(); for (const o of l) { const k = o.h + '|' + o.pv; let a = m.get(k); if (!a) m.set(k, a = Object.assign({}, o, { v: 0 })); a.v += o.v; } return [...m.values()].sort((x, y) => y.v - x.v); };
-  function aggC(a, key, val) { const m = new Map(); for (const c of a) { const k = key(c); let o = m.get(k); if (!o) m.set(k, o = { k, fy: 0, x: 0, vL: 0, qL: 0, ks: new Set(), ksL: new Set(), cs: [] }); o.fy += val ? val(c) : c.fy; o.x = o.fy; o.ks.add(c.r.ki); o.cs.push(c); if (c.live) { o.vL += c.est; o.qL += c.r.q; o.ksL.add(c.r.ki); } } return [...m.values()].sort((x, y) => y.fy - x.fy); }
+  function aggC(a, key, val) { const m = new Map(); for (const c of a) { const k = key(c); let o = m.get(k); if (!o) m.set(k, o = { k, fy: 0, x: 0, vL: 0, wL: 0, n0: 0, qL: 0, ks: new Set(), ksL: new Set(), cs: [] }); o.fy += val ? val(c) : c.fy; o.x = o.fy; o.ks.add(c.r.ki); o.cs.push(c); if (c.live) { o.vL += c.est; if (c.est) { o.wL += c.r.v || 0; if (!(c.r.v > 0)) o.n0++; } o.qL += c.r.q; o.ksL.add(c.r.ki); } } return [...m.values()].sort((x, y) => y.fy - x.fy); }
   const hcListC = (ttl, list, T) => hcList(ttl, list, T);
   function ctDrawer(cs, ttl) { const l = cs.slice().sort((x, y) => y.fy - x.fy);
     drawer('Hợp đồng MANI', N(l.length) + ' mặt hàng · ' + ttl, '', `<table><thead><tr><th>Địa bàn</th><th>Mặt hàng</th><th>Nhà thầu trúng</th><th class="r">Số lượng</th><th>Hiệu lực</th><th class="r">Giá trị HĐ (${CUR.unit()})</th><th class="r">FY${fyNo(FY0)} (${CUR.unit()})</th></tr></thead><tbody>` + l.slice(0, 200).map(c => `<tr><td>${esc(c.r.hn)}<div class="s2">${esc(c.r.prov)}</div></td><td>${esc(cap(c.r.nm))}<div class="s2">${esc(GR[c.r.gi].short)} · ${esc(c.r.k)}</div></td><td>${ntA(c.r.w)}${c.r.wn ? '<div class="s2">NPP của MMH</div>' : ''}</td><td class="r">${N(c.r.q)}</td><td>${miLb(c.s)} đến ${miLb(c.e)}${c.asm ? '<div class="s2">tạm tính 12 tháng</div>' : ''}</td><td class="r">${c.est ? U(c.est) : '<span class="s2">' + (c.bad === -2 ? 'đơn vị chưa khớp' : 'chưa có giá') + '</span>'}</td><td class="r">${U(c.fy)}</td></tr>`).join('') + '</tbody></table>'); }
 
   /* ═════════ 3. TIẾN ĐỘ THẦU ═════════ */
   const TP = { sp: '', cat: 0, al: '' };
-  const PK = DT.packs.map(a => { const h = DT.hosps[a[4]] || ['', 0, '', '']; return { st: a[0], d: a[1], sp: a[2], basis: a[3], hi: a[4], hn: title(h[0]), prov: DT.provs[h[1]] || '', price: a[5], win: a[6], w: a[7] >= 0 ? DT.wins[a[7]] : '', wn: a[7] >= 0 ? DT.winNpp[a[7]] : 0, form: a[8], open: a[9], nm: DT.names[a[10]], ki: a[11], k: DT.pkgs[a[11]], close: a[12], lots: a[13], cat: a[15], nb: a[16] }; });
+  const PK = DT.packs.map(a => { const h = DT.hosps[a[4]] || ['', 0, '', '']; return { st: a[0], d: a[1], sp: a[2], basis: a[3], hi: a[4], hn: title(h[0]), prov: DT.provs[h[1]] || '', price: a[5], win: a[6], w: a[7] >= 0 ? DT.wins[a[7]] : '', wn: a[7] >= 0 ? DT.winNpp[a[7]] : 0, form: a[8], open: a[9], nm: DT.names[a[10]], ki: a[11], k: DT.pkgs[a[11]], close: a[12] || (a[0] === 1 ? a[9] : 0), lots: a[13], cat: a[15], nb: a[16] }; });
   const BID = new Map(); for (const b of DT.bids) { let l = BID.get(b[0]); if (!l) BID.set(b[0], l = []); l.push({ w: DT.wins[b[2]], wn: DT.winNpp[b[2]], p: b[3], won: b[4] }); }
   const KQSET = new Set([...PK.filter(p => p.st === 2).map(p => p.ki), ...DT.kqk]), ROWK = new Map(); for (const r of R) { let l = ROWK.get(r.ki); if (!l) ROWK.set(r.ki, l = []); l.push(r); }
   const HM = { mat: new Set(), rang: new Set(), ngoai: new Set() }, HE = { mat: new Set(), rang: new Set(), ngoai: new Set() }; for (const c of CON) if (c.live) HM[c.r.sp].add(c.r.hi); for (const r of R) if (r.mani) HE[r.sp].add(r.hi);
@@ -491,27 +458,31 @@ function START(DT) {
   const fuOf = p => { const n = nk(p.hn); if (FU.has(n)) return FU.get(n); for (const [k, v] of FU) if (k.length >= 10 && (n.includes(k) || k.includes(n)) && fo(v.prov).includes(fo(p.prov).slice(0, 6))) return v; return null; };
   function sigOf(p) { if (p._s) return p._s; const bs = BID.get(p.ki) || [], npp = bs.filter(b => b.wn), s = { npp: bs.length ? (npp.length ? 1 : -1) : 0, nppN: [...new Set(npp.map(b => b.w))], cust: spOf(p).some(k => HM[k].has(p.hi)), ever: spOf(p).some(k => HE[k].has(p.hi)), fu: (p.sp & 5) ? fuOf(p) : null, fuCan: !!(p.sp & 5) && !!DT.sales, rows: ROWK.get(p.ki) || [] };
     s.mani = s.rows.some(r => r.mani); s.mmh = s.rows.some(r => GR[r.gi].mmh); return p._s = s; }
-  function stageOf(p) { if (p.st === 0) return p.d >= shiftDays(TODAY, -60) ? 'kh' : ''; if (p.st === 2) return p.d >= shiftDays(TODAY, -30) ? 'kq' : ''; if (p.close >= TODAY) return 'tb'; return p.close >= shiftDays(TODAY, -90) && !KQSET.has(p.ki) ? 'mo' : ''; }
-  const STG = [['kh', 'Kế hoạch lựa chọn nhà thầu', 'Kế hoạch', 'đăng trong 60 ngày qua', p => -p.d], ['tb', 'Đang mời thầu', 'Mời thầu', 'còn hạn nộp hồ sơ', p => p.close], ['mo', 'Đã mở thầu, chờ kết quả', 'Mở thầu', 'đóng thầu trong 90 ngày qua', p => -p.close], ['kq', 'Có kết quả', 'Kết quả', 'trong 30 ngày qua', p => -p.d]];
+  function stageOf(p) { if (p.st === 0) return p.d >= shiftDays(TODAY, -60) ? 'kh' : ''; if (p.st === 2) return p.d >= shiftDays(TODAY, -30) ? 'kq' : ''; if (!p.close) return p.d >= shiftDays(TODAY, -20) && !KQSET.has(p.ki) ? 'tb' : ''; if (p.close >= TODAY) return KQSET.has(p.ki) ? '' : 'tb'; return p.close >= shiftDays(TODAY, -90) && !KQSET.has(p.ki) ? 'mo' : ''; }
+  const STG = [['kh', 'Kế hoạch lựa chọn nhà thầu', 'Kế hoạch', 'đăng trong 60 ngày qua', p => -p.d], ['tb', 'Đang mời thầu', 'Mời thầu', 'còn hạn nộp hồ sơ; chưa rõ ngày đóng thầu thì tính gói đăng trong 20 ngày', p => p.close || 99999999], ['mo', 'Đã mở thầu, chờ kết quả', 'Mở thầu', 'đóng thầu trong 90 ngày qua', p => -p.close], ['kq', 'Có kết quả', 'Kết quả', 'trong 30 ngày qua', p => -p.d]];
   /* mỗi bước chia 3 nhóm để nhìn nhanh; bấm một nhóm để lọc */
-  const SPLIT = { kh: [['Khách đang dùng MANI', 'var(--mani)'], ['Đã từng mua MANI', 'var(--b3)'], ['Địa bàn mới', 'var(--oth)']], tb: [['Đóng trong 7 ngày', 'var(--neg)'], ['8 đến 30 ngày', 'var(--b4)'], ['Sau 30 ngày', 'var(--oth)']],
+  const SPLIT = { kh: [['Khách đang dùng MANI', 'var(--mani)'], ['Đã từng mua MANI', 'var(--b3)'], ['Địa bàn mới', 'var(--oth)']], tb: [['Đóng trong 7 ngày', 'var(--neg)'], ['Còn trên 7 ngày', 'var(--b4)'], ['Chưa rõ ngày đóng', 'var(--oth)']],
     mo: [['Nhà phân phối đã dự', 'var(--pos)'], ['Nhà phân phối không dự', 'var(--neg)'], ['Chưa có danh sách', 'var(--oth)']], kq: [['Hàng MANI trúng', 'var(--mani)'], ['Hãng khác trúng nhóm hàng MMH', 'var(--neg)'], ['Gói khác', 'var(--oth)']] };
-  function splitOf(p) { const s = sigOf(p); if (p.stg === 'kh') return s.cust ? 0 : s.ever ? 1 : 2; if (p.stg === 'tb') { const d = days(TODAY, p.close); return d <= 7 ? 0 : d <= 30 ? 1 : 2; }
+  const pkGs = p => p._gs || (p._gs = new Set([...(ROWK.get(p.ki) || []).map(r => r.g), ...(DL[p.ki] || []).map(x => x[11]), ...iaGroups(iaOf(p))].filter(x => GIX.has(x))));
+  function splitOf(p) { const s = sigOf(p); if (p.stg === 'kh') return s.cust ? 0 : s.ever ? 1 : 2; if (p.stg === 'tb') { if (!p.close) return 2; return days(TODAY, p.close) <= 7 ? 0 : 1; }
     if (p.stg === 'mo') return s.npp === 1 ? 0 : s.npp === -1 ? 1 : 2; return s.mani ? 0 : s.mmh ? 1 : 2; }
   const pkName = p => cap(String(p.nm || '').replace(/^\s*mã\s*tbmt\s*:?\s*IB[\d-]+\s*[-–:]*\s*/i, '').replace(/^\s*gói\s*thầu(\s*số)?\s*[\dIVX.]*\s*[:\-–]\s*/i, '').trim() || p.nm || '');
   const hayOf = p => p._hay || (p._hay = smH([p.hn, p.prov, p.nm, p.k, p.w, (BID.get(p.ki) || []).map(b => b.w).join(' ')].join(' ')));
   function tpRender() { if (!TP.sg) { TP.sg = {}; TP.more = {}; TP.q = ''; TP.stg = ''; }
-    $('#bar').innerHTML = TT('Tiến độ thầu') + `<input id="tQ" class="tq" type="search" placeholder="${innerWidth < 700 ? 'Tìm gói, địa bàn, tỉnh' : 'Tìm địa bàn, tên gói, tỉnh, số thông báo, nhà thầu'}" value="${esc(TP.q)}" aria-label="Tìm gói thầu"><div class="sp"></div><div class="ctl nl c-sp">Chuyên khoa <div class="seg" id="tSp"></div></div><div class="ctl nl c-cat">Loại gói <div class="seg" id="tCat"></div></div>` + timeCtl();
-    seg($('#tSp'), [['', 'Tất cả'], ...DT.spec.map(s => [s.id, s.name])], TP.sp, k => { TP.sp = k; TP.more = {}; render(); }); seg($('#tCat'), [[0, 'Vật tư'], [-1, 'Tất cả']], TP.cat, k => { TP.cat = +k; TP.more = {}; render(); });
+    { const sg = g0(); TP.sp = sg.sp || ''; TP.g = sg.all ? '' : sg.id; }
+    $('#bar').innerHTML = prodBar() + `<input id="tQ" class="tq" type="search" placeholder="${innerWidth < 700 ? 'Tìm gói, địa bàn, tỉnh' : 'Tìm địa bàn, tên gói, tỉnh, số thông báo, nhà thầu'}" value="${esc(TP.q)}" aria-label="Tìm gói thầu"><div class="sp"></div><div class="ctl nl c-cat">Loại gói <div class="seg" id="tCat"></div></div>` + timeCtl();
+    prodBarWire(); seg($('#tCat'), [[0, 'Vật tư'], [-1, 'Tất cả']], TP.cat, k => { TP.cat = +k; TP.more = {}; render(); });
     let tm = 0; $('#tQ').oninput = e => { clearTimeout(tm); const v = e.target.value; tm = setTimeout(() => { TP.q = v; TP.more = {}; tpPaint(); }, 160); };
     $('#main').className = 'main'; $('#main').innerHTML = `<div class="colx np tpx"><div class="tal" id="tAl"></div><div class="tsteps" id="tSt" role="tablist"></div><div class="board" id="tBd"></div></div>`;
     tpPaint(); }
   function tpPaint() {
-    const pr = perRange(), phi = pr.hi === ANCHOR ? 1e9 : pr.hi, base = PK.filter(p => (!p.d || (p.d > pr.lo && p.d <= phi)) && (!TP.sp || (p.sp & SPBIT[TP.sp])) && (TP.cat < 0 || p.cat === TP.cat)).map(p => (p.stg = stageOf(p), p)).filter(p => p.stg);
+    const pr = perRange(), phi = pr.hi === ANCHOR ? 1e9 : pr.hi, base0 = PK.filter(p => (!p.d || (p.d > pr.lo && p.d <= phi)) && (!TP.sp || (p.sp & SPBIT[TP.sp])) && (TP.cat < 0 || p.cat === TP.cat)).map(p => (p.stg = stageOf(p), p)).filter(p => p.stg);
+    /* v40: chọn 1 nhóm sản phẩm ⇒ gói có hàng của nhóm đó trong danh mục đã đọc; gói chưa đọc được danh mục để riêng, bấm để xem thêm */
+    const inG = TP.g ? base0.filter(p => pkGs(p).has(TP.g)) : base0, unk = TP.g ? base0.filter(p => !pkGs(p).size) : [], base = TP.unk && TP.g ? inG.concat(unk) : inG;
     const qs = smT(TP.q), P = qs.length ? base.filter(p => smOkT(qs, hayOf(p))) : base;
     const S = { kh: [], tb: [], mo: [], kq: [] }; for (const p of P) S[p.stg].push(p);
     const AL = [
-      ['d7', S.tb.filter(p => days(TODAY, p.close) <= 7), 'Đóng thầu trong 7 ngày', 1, 'tb'],
+      ['d7', S.tb.filter(p => p.close && days(TODAY, p.close) <= 7), 'Đóng thầu trong 7 ngày', 1, 'tb'],
       ['cust', [...S.tb, ...S.kh].filter(p => sigOf(p).cust), 'Gói mới của khách đang dùng MANI', 1, 'tb'],
       ['nonpp', S.mo.filter(p => sigOf(p).npp === -1), 'Đã mở thầu, nhà phân phối không dự', 1, 'mo'],
       ['nofu', [...S.tb, ...S.mo].filter(p => { const s = sigOf(p); return s.fuCan && (s.cust || s.npp === 1) && !s.fu; }), 'Sales chưa cập nhật', 1, 'tb'],
@@ -521,8 +492,9 @@ function START(DT) {
       ['new', S.kh.filter(p => !sigOf(p).ever), 'Kế hoạch của địa bàn mới', 0, 'kh']].filter(a => a[1].length);
     const pick = AL.find(a => a[0] === TP.al), only = pick ? new Set(pick[1]) : null; if (!pick) TP.al = '';
     fltBar([], () => { });
-    $('#tAl').innerHTML = `<span class="tl">Cần chú ý</span>` + (AL.map(a => `<button class="${a[3] ? 'r' : ''}" data-k="${a[0]}" aria-pressed="${TP.al === a[0]}"><b>${N(a[1].length)}</b><span>${a[2]}</span></button>`).join('') || '<span class="note">Chưa có mục cần chú ý trong phạm vi đang chọn.</span>');
-    $$('#tAl button').forEach(b => b.onclick = () => { const on = TP.al !== b.dataset.k; TP.al = on ? b.dataset.k : ''; if (on) { const a = AL.find(x => x[0] === TP.al); TP.sg = {}; TP.more = {}; const st = STG.map(x => x[0]).find(k => a[1].some(p => p.stg === k)); if (st) TP.stg = st; } tpPaint(); });
+    $('#tAl').innerHTML = (TP.g && unk.length ? `<button class="unk" id="tUnk" aria-pressed="${!!TP.unk}"><b>${N(unk.length)}</b><span>${TP.unk ? 'Ẩn gói' : 'Xem thêm gói'} chưa đọc được danh mục</span></button>` : '') + `<span class="tl">Cần chú ý</span>` + (AL.map(a => `<button class="${a[3] ? 'r' : ''}" data-k="${a[0]}" aria-pressed="${TP.al === a[0]}"><b>${N(a[1].length)}</b><span>${a[2]}</span></button>`).join('') || '<span class="note">Chưa có mục cần chú ý trong phạm vi đang chọn.</span>');
+    if ($('#tUnk')) $('#tUnk').onclick = () => { TP.unk = !TP.unk; tpPaint(); };
+    $$('#tAl button[data-k]').forEach(b => b.onclick = () => { const on = TP.al !== b.dataset.k; TP.al = on ? b.dataset.k : ''; if (on) { const a = AL.find(x => x[0] === TP.al); TP.sg = {}; TP.more = {}; const st = STG.map(x => x[0]).find(k => a[1].some(p => p.stg === k)); if (st) TP.stg = st; } tpPaint(); });
     /* từng bước */
     const L = {}; for (const [k, , , , ord] of STG) { const all = S[k].filter(p => !only || only.has(p)), cnt = [0, 0, 0]; for (const p of all) cnt[p._sp = splitOf(p)]++;
       const f = TP.sg[k], l = (f == null ? all : all.filter(p => p._sp === f)).sort((x, y) => { const sx = sigOf(x), sy = sigOf(y); return (sy.cust - sx.cust) || ord(x) - ord(y); });
@@ -546,10 +518,10 @@ function START(DT) {
   function trackOf(p) { if (p._tr) return p._tr; const kh = p.st === 0 ? p : pkSib(p, 0), tb = p.st === 1 ? p : p.st === 2 ? (tbOfK(p.ki) || null) : pkSib(p, 1), cl = tb && tb.close ? tb.close : 0,
       kq = p.st === 2 ? p : null, bs = (BID.get(p.ki) || []).length, opened = !!(cl && cl <= TODAY);
     return p._tr = { kh: kh ? kh.d : 0, tb: tb ? tb.d : 0, cl, mo: opened || bs || kq ? (cl || 0) : 0, bs, kq: kq ? kq.d : 0, has: { kh: !!kh, tb: !!tb, mo: opened || !!bs || !!kq, kq: !!kq || KQSET.has(p.ki) } }; }
-  function card(p, i, mx) { const s = sigOf(p), dl = p.stg === 'tb' ? days(TODAY, p.close) : null, ch = [], T = trackOf(p);
+  function card(p, i, mx) { const s = sigOf(p), dl = p.stg === 'tb' && p.close ? days(TODAY, p.close) : null, ch = [], T = trackOf(p);
     let when = dmy(p.d).slice(0, 5), wsub = '', wc = '', tone = '';
     if (p.stg === 'kh') wsub = 'đăng kế hoạch';
-    if (p.stg === 'tb') { if (dl > 200) { when = dmy(p.close).slice(0, 5); wsub = 'đóng thầu'; } else { when = dl <= 0 ? 'Hôm nay' : dl + ' ngày'; wsub = dl <= 0 ? 'đóng thầu' : 'còn tới đóng thầu'; wc = dl <= 7 ? ' al' : ''; if (dl <= 7) tone = ' t-al'; } }
+    if (p.stg === 'tb' && dl == null) wsub = 'đăng mời thầu'; else if (p.stg === 'tb') { if (dl > 200) { when = dmy(p.close).slice(0, 5); wsub = 'đóng thầu'; } else { when = dl <= 0 ? 'Hôm nay' : dl + ' ngày'; wsub = dl <= 0 ? 'đóng thầu' : 'còn tới đóng thầu'; wc = dl <= 7 ? ' al' : ''; if (dl <= 7) tone = ' t-al'; } }
     if (p.stg === 'mo') { const w = days(p.close, TODAY); when = w + ' ngày'; wsub = 'từ khi mở thầu'; if (w > 45) wc = ' al'; }
     if (p.stg === 'kq') wsub = 'có kết quả';
     if (s.cust) { const m = maniAt(p).live.map(o => o.s); ch.push(`<span class="c mn">Đang dùng MANI: ${esc(m.slice(0, 2).join(', '))}${m.length > 2 ? ' +' + (m.length - 2) : ''}</span>`); } else if (p.stg === 'kh' && !s.ever) ch.push(`<span class="c no">Địa bàn mới</span>`);
@@ -681,7 +653,7 @@ function START(DT) {
   const NTM = { cur: '', tm: 0 }, NTG = { id: 'NT', name: 'Hồ sơ nhà thầu', sp: 'nt' };
   const ntA = n => n ? `<button class="nta" data-nt="${esc(n)}">${esc(n)}</button>` : '';
   const fyLb = ym => { const y = Math.floor(ym / 100), m = ym % 100; return 'FY' + fyNo(m >= 9 ? y : y - 1); };
-  function ntOpen(name) { if (document.body.classList.contains('rsfo')) { document.body.classList.remove('rsfo'); const e0 = $('#rsF'); if (e0) e0.innerHTML = ''; } NT.sel = ntName(name); NT.sp = NT.kind = NT.q = ''; const prev = MODE, y = scrollY; MODE = 'nt'; drClose(); if (prev !== 'nt') nPush({ k: 'tab', m: prev, y }); render(); jump($('#ntR'), 0); }
+  function ntOpen(name) { if (document.body.classList.contains('rsfo')) { document.body.classList.remove('rsfo'); const e0 = $('#rsF'); if (e0) e0.innerHTML = ''; } NT.sel = ntName(name); NT.kind = NT.q = ''; { const sg = g0(), o = ntAll().find(x => x.k === NT.sel), has = o && o.rows.some(r => (sg.all ? !sg.sp || r.sp === sg.sp : r.g === sg.id)); if (!has) ST.g = '*'; } const prev = MODE, y = scrollY; MODE = 'nt'; drClose(); if (prev !== 'nt') nPush({ k: 'tab', m: prev, y }); render(); jump($('#ntR'), 0); }
   /* tên nhà thầu từ gói khác (gói thông số, nghiên cứu) có thể viết khác ⇒ tìm tên đúng trong danh sách: trùng sau khi bỏ dấu / chữ "công ty, TNHH, cổ phần…" ⇒ chứa nhau */
   const ntKey = s => fo(s).replace(/\b(cong ty|cty|tnhh|co phan|cp|mtv|mot thanh vien|thuong mai|tm|dich vu|dv|va|xuat nhap khau|xnk|trach nhiem huu han)\b/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim();
   function ntName(n) { const L = ntAll(); if (L.some(o => o.k === n)) return n; const k = ntKey(n); if (!k) return n; let o = L.find(x => ntKey(x.k) === k); if (!o && k.length >= 6) o = L.filter(x => { const y = ntKey(x.k); return y.length >= 6 && (y.includes(k) || k.includes(y)); }).sort((a, b) => b.rows.length - a.rows.length)[0]; return o ? o.k : n; }
@@ -689,15 +661,15 @@ function START(DT) {
   const nv = r => NT.av ? r.vy : r.v, nq = r => NT.av ? r.qy : r.q;   // Cả hợp đồng | Trung bình 1 năm (giá trị ÷ số năm hợp đồng; hợp đồng dưới 12 tháng giữ nguyên)
   const ntAll = () => { if (VNL) return VNL; const m = new Map(), get = k => { let o = m.get(k); if (!o) m.set(k, o = { k, wn: 0, rows: [], via: [] }); return o; };
     for (const r of R) { if (r.via) get(r.via).via.push(r); if (!r.w || /^chưa rõ/i.test(r.w)) continue; const o = get(r.w); if (r.wn) o.wn = 1; o.rows.push(r); } return VNL = [...m.values()]; };
-  function ntRender() { NBR.length = 0;
-    $('#bar').innerHTML = TT('Nhà thầu') + `<input class="tq" id="nQ" type="search" placeholder="Tìm nhà thầu" aria-label="Tìm nhà thầu" value="${esc(NT.q)}"><div class="sp"></div><div class="ctl">Chuyên khoa <div class="seg" id="nSp"></div></div><div class="ctl">Nhóm <div class="seg" id="nKd"></div></div><div class="ctl">Xếp theo <div class="seg" id="nBy"></div></div><div class="ctl">Tính theo <div class="seg" id="nAv"></div></div>` + timeCtl();
+  function ntRender() { NBR.length = 0; { const sg = g0(); NT.sp = sg.sp || ''; NT.g = sg.all ? '' : sg.id; }
+    $('#bar').innerHTML = prodBar() + `<input class="tq" id="nQ" type="search" placeholder="Tìm nhà thầu" aria-label="Tìm nhà thầu" value="${esc(NT.q)}"><div class="sp"></div><div class="ctl">Nhóm <div class="seg" id="nKd"></div></div><div class="ctl">Xếp theo <div class="seg" id="nBy"></div></div><div class="ctl">Tính theo <div class="seg" id="nAv"></div></div>` + timeCtl();
     seg($('#nAv'), [['', 'Cả hợp đồng'], ['y', 'Trung bình 1 năm']], NT.av, k => { NT.av = k; render(); });
-    seg($('#nSp'), [['', 'Tất cả'], ...DT.spec.map(x => [x.id, x.name])], NT.sp, k => { NT.sp = k; NT.n = 30; render(); });
+    prodBarWire();
     seg($('#nKd'), [['', 'Tất cả'], ['npp', 'Nhà phân phối của MMH'], ['mani', 'Có hàng MANI'], ['oth', 'Chỉ hãng khác']], NT.kind, k => { NT.kind = k; NT.n = 30; render(); });
     seg($('#nBy'), [['v', NT.av ? 'Giá trị 1 năm' : 'Giá trị trúng'], ['m', 'Hàng MANI'], ['k', 'Số gói']], NT.by, k => { NT.by = k; render(); });
     let qT = 0; $('#nQ').oninput = e => { clearTimeout(qT); qT = setTimeout(() => { NT.q = e.target.value; NT.n = 30; render(); const q = $('#nQ'); q.focus(); q.setSelectionRange(q.value.length, q.value.length); }, 220); };
     fltBar([], () => { });
-    const pr = perRange(), f = fo(NT.q), inP = r => r.d > pr.lo && r.d <= pr.hi && (!NT.sp || r.sp === NT.sp), L0 = ntAll().map(o => { const a = o.rows.filter(inP), va = o.via.filter(inP); let v = 0, md = 0, vv = 0, vm = 0; const ks = new Set(); for (const r of a) { v += nv(r); if (r.mani) md += nv(r); ks.add(r.ki); } for (const r of va) { vv += nv(r); if (r.mani) vm += nv(r); }
+    const pr = perRange(), f = fo(NT.q), inP = r => r.d > pr.lo && r.d <= pr.hi && (NT.g ? r.g === NT.g : !NT.sp || r.sp === NT.sp), L0 = ntAll().map(o => { const a = o.rows.filter(inP), va = o.via.filter(inP); let v = 0, md = 0, vv = 0, vm = 0; const ks = new Set(); for (const r of a) { v += nv(r); if (r.mani) md += nv(r); ks.add(r.ki); } for (const r of va) { vv += nv(r); if (r.mani) vm += nv(r); }
       return { k: o.k, wn: o.wn, a, va, v, md, m: md + vm, vv, vm, kn: ks.size }; })
       .filter(o => o.a.length && (NT.kind === 'npp' ? o.wn : NT.kind === 'mani' ? o.m > 0 : NT.kind === 'oth' ? o.m === 0 : true))
       .sort((x, y) => NT.by === 'm' ? y.m - x.m || y.v - x.v : NT.by === 'k' ? y.kn - x.kn || y.v - x.v : y.v - x.v);
@@ -705,7 +677,7 @@ function START(DT) {
     const mx = Math.max(1, ...L.map(o => NT.by === 'k' ? o.kn : NT.by === 'm' ? o.m : o.v)), top = L.slice(0, NT.n), sel = L.find(o => o.k === NT.sel); if (sel && !top.includes(sel)) top.push(sel);
     $('#main').className = 'main g3 ntx';
     $('#main').innerHTML = `<div class="colx"><div class="sec"><h2>Xếp hạng nhà thầu<small>${N(L.length)} nhà thầu</small></h2><div class="rk br" id="ntL"></div></div></div><div class="colx" id="ntR"></div><div class="colx" id="ntG"></div>`;
-    const GT = 'grid-template-columns:1.6em minmax(0,1fr) 5em 3.4em';
+    const GT = 'grid-template-columns:1.6em minmax(0,1fr) 5em 4em';
     $('#ntL').innerHTML = `<div class="hd" style="${GT}"><span>#</span><span>Nhà thầu</span><span>${NT.by === 'k' ? 'Số gói' : NT.by === 'm' ? 'Hàng MANI' : NT.av ? 'Giá trị 1 năm' : 'Giá trị trúng'}</span><span>MANI</span></div>` + top.map(o => { const x = NT.by === 'k' ? o.kn : NT.by === 'm' ? o.m : o.v, w = pct(x, mx), wm = NT.by === 'k' ? 0 : pct(NT.by === 'm' ? o.m : o.m, x || 1);
       return `<button style="${GT}" class="${o.wn ? 'npp' : ''}" aria-pressed="${o.k === NT.sel}" data-k="${esc(o.k)}"><span class="p" style="text-align:left">${o.rank}</span><span class="n ntn"><i class="dot" style="background:${o.wn ? 'var(--mani)' : 'transparent'}"></i><span>${esc(o.k)}</span></span><span class="v">${NT.by === 'k' ? N(o.kn) : fmtV(x)}</span><span class="p">${o.v ? P1(pct(o.m, o.v + o.vv)) : ''}</span></button>`; }).join('')
       + (L.length > NT.n ? `<button id="ntMore" style="grid-template-columns:1fr;justify-items:center;color:var(--steel)">Xem thêm ${N(Math.min(30, L.length - NT.n))} nhà thầu</button>` : '') + (L.length ? `<div class="note"><i style="display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--sel);border:1px solid var(--mani);margin-right:5px;vertical-align:-2px"></i>Nhà phân phối, đại lý của MMH</div>` : '<div class="note">Không có nhà thầu nào khớp.</div>');
@@ -952,9 +924,9 @@ function START(DT) {
   const MODES = [['mk', 'Thị trường sản phẩm'], ['map', 'Tender Map'], ['ct', 'Hợp đồng đang cung cấp'], ['tp', 'Tiến độ thầu'], ['cd', 'Địa bàn'], ['nt', 'Nhà thầu'], ['cp', 'Đối thủ'], ['tc', 'Thông số kỹ thuật']];
   /* đặc tính chính của từng trang (hiện dưới thanh trang khi bấm) + biểu tượng */
   const MINFO = {
-    mk: ['Dung lượng thị trường, thị phần MANI theo số lượng · giá trị · giá MMH', 'Thị phần theo hãng, khoảng giá', 'Cơ cấu loại, địa bàn tiềm năng'],
-    map: ['Existing · Renew · New theo từng bệnh viện', 'Hợp đồng hết hạn 12 tháng tới', 'Đang dự thầu, cập nhật của Sales'],
-    ct: ['Hợp đồng hàng MANI còn hiệu lực', 'Doanh số MMH ước tính trong năm tài chính', 'Cơ hội cập nhật bởi Sales'],
+    mk: ['Dung lượng thị trường, thị phần MANI theo số lượng · giá trúng thầu · giá MMH', 'Thị phần theo hãng, khoảng giá', 'Cơ cấu loại, địa bàn tiềm năng'],
+    map: ['Existing · Renew · New theo từng bệnh viện', 'Giá trị hợp đồng hết hạn 12 tháng tới', 'Đang dự thầu, cập nhật của Sales'],
+    ct: ['Hợp đồng hàng MANI còn hiệu lực, theo giá trúng thầu và giá MMH', 'Doanh số MMH ước tính trong năm tài chính', 'Theo nhà phân phối, địa bàn'],
     tp: ['Gói thầu theo bước: kế hoạch · mời thầu · mở thầu · kết quả', 'Gói cần chú ý', 'Danh sách hàng hóa mời thầu, nhà thầu tham dự'],
     cd: ['Xếp hạng địa bàn', 'Hãng trúng qua các năm, bệnh viện chuyển sang hãng khác', 'Tiêu chí trong cấu hình trúng gần nhất'],
     nt: ['Xếp hạng nhà thầu theo giá trị trúng · số gói · hàng MANI', 'Địa bàn, gói gần nhất, mặt hàng đã trúng', 'NPP và đại lý của MMH tô vàng'],
@@ -1000,7 +972,10 @@ function START(DT) {
   CUR.on(() => { render(); try { if (TMF) TMF.contentWindow.postMessage({ tm: 'cur' }, location.origin); } catch (e) { } });
   window.KQ_UI = { tmOpen, hdOpen, nav: () => nPush({ k: 'tab', m: MODE, y: scrollY }), TT, timeCtl, jump: (el, y) => jump(el, y), toList: () => toList(), timeWire, perRange, perTxt, prodBar, prodBarWire, render: () => render(), mode: () => MODE, go: k => { MODE = k; render(); }, g: () => ST.g, durOf: k => { const m = /IB\d{8,}/i.exec(String(k || '')); return m ? DURK.get(m[0].toUpperCase()) || 0 : 0; },
     setG: g => { ST.g = g; ST.brand = ST.prov = ST.type = ST.hosp = ''; CP.b = ''; render(); } };
-  function render() { if (!String(ST.g).startsWith('*')) ST.gl = ST.g; else if (MODE !== 'mk' && !(MODE === 'map' && ST.g !== '*')) { const A = ALLG.find(x => x.id === ST.g), l = GR[GIX.get(ST.gl)]; ST.g = l && (!A.sp || l.sp === A.sp) ? l.id : (GR.find(x => x.mmh && x.sp === A.sp) || GR[0]).id; }
+  let HM0 = '';
+  function render() { if ((MODE === 'ct' || MODE === 'map') && !g0().all && !g0().mmh) ST.g = '*' + g0().sp;   /* nhóm liên quan (IOL…): MMH không có hàng ⇒ xem cả chuyên khoa */
+    if (!String(ST.g).startsWith('*')) ST.gl = ST.g; else if (!ALLOK(MODE) || (MODE === 'map' && ST.g === '*')) { const A = ALLG.find(x => x.id === ST.g), l = GR[GIX.get(ST.gl)]; ST.g = l && (!A.sp || l.sp === A.sp) ? l.id : (GR.find(x => x.mmh && x.sp === A.sp) || GR[0]).id; ST.hold = A.id; ST.holdG = ST.g; }
+    if (ST.hold && MODE !== HM0) { if (ST.g !== ST.holdG) ST.hold = ''; else if (ALLOK(MODE) && !(MODE === 'map' && ST.hold === '*')) { ST.g = ST.hold; ST.hold = ''; } } HM0 = MODE;
     $('#modes').innerHTML = MODES.map(([k, n]) => `<button role="tab" aria-selected="${k === MODE}" data-k="${k}" title="${esc(MINFO[k].join(' · '))}"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${MICO[k]}</svg></span><span class="tn">${n}</span></button>`).join('');
     { const ti = $('#tinfo'), nm = (MODES.find(m => m[0] === MODE) || [])[1]; if (ti.dataset.k !== MODE) { ti.dataset.k = MODE; ti.classList.remove('in'); void ti.offsetWidth; ti.classList.add('in'); }
       ti.innerHTML = `<span class="tf">${MINFO[MODE].map((x, i) => `<span style="animation-delay:${i * 60}ms">${esc(x)}</span>`).join('')}</span>`; }

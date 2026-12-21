@@ -466,3 +466,10 @@ Toàn quốc ⇒ bảng theo tỉnh (số cơ sở mỗi loại, tỉnh nhiều 
 - Nút **‹ Toàn quốc / Địa bàn <PIC>** (đang xem tỉnh) · **‹ <tỉnh>** (đang xem bệnh viện) ở đầu khung danh sách (`#v70bk`, cùng `goUp()` của bản đồ / phím Esc).
 - v70b: giai đoạn tự xác định từ muasamcong; Đang mời thầu · Chờ kết quả ghi "Hệ thống tự cập nhật" (không báo Sales chưa cập nhật, `AUTO`); Có kế hoạch LCNT · Chưa ra hồ sơ mới đếm "Sales chưa cập nhật".
 - Chưa đổi: nhãn Gấp / Sớm trong chi tiết bệnh viện và tab "Ưu tiên tiếp cận" (V43.star).
+
+## Cập nhật 22/12/2026 — v72: hết hạn theo tiền, hai cách tính, bỏ tab lặp (người dùng yêu cầu)
+- Công tắc **Tính theo: Giá trúng thầu · Giá MMH bán NPP** (`V43.vmSeg`, `localStorage.tm_vm`) cho mọi số tiền / năm của bảng bên; dòng phụ hiện cách tính còn lại. `vmApply` ghi lại `o.opp / o.rev / o.needV` theo cách đang chọn
+  (gốc giá MMH `oM / rM / nM`; giá trúng thầu = nhu cầu / năm × đơn giá trúng TB `up`, thiếu ⇒ giá giữa cùng nhóm).
+- Một định nghĩa tiền ở mọi nơi (`potOf`): Existing / Renew = phần MANI, New = phần hãng khác ⇒ Follow up, Tổng quan, ô tỉnh, danh sách khớp nhau. Ô của tỉnh đếm theo dòng hàng như danh sách khi bấm vào.
+- Khối "Giá trị hợp đồng hết hạn 12 tháng tới": cột = tiền / năm.
+- Bỏ tab Ưu tiên tiếp cận, Thầu lại, Giá trúng, Nhà thầu (nha khoa) và 8 mục lặp ở Tổng quan (`DROP` trong khối v71).

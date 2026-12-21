@@ -48,8 +48,15 @@ async function boot(b, vp, q) {
   const n0 = await page.$$eval('#v71exp .v71er', l => l.length); await page.click('#v71exp [data-v71et="m"]'); await page.waitForTimeout(200);
   const n1 = await page.$$eval('#v71exp .v71er', l => l.length), allM = await page.$$eval('#v71exp .v71er', l => l.every(x => x.classList.contains('m')));
   ok(n1 <= n0 && allM, `tab MANI đang giữ: ${n1}/${n0} dòng, đều MANI`);
+  /* v72: hết hạn tính theo TIỀN, 2 cách tính (giá trúng thầu · giá MMH), bỏ tab lặp */
+  const mon = () => page.evaluate(() => ({ b: [...document.querySelectorAll('#v71exp .v71et b')].map(x => x.textContent), t: [...document.querySelectorAll('#v71exp .v71ec .t')].map(x => x.textContent).filter(Boolean) }));
+  const w = await mon(); await page.click('#v71exp [data-v72vm="m"]'); await page.waitForTimeout(400); const mm = await mon();
+  ok(w.b.every(x => /[$đ]|tr|tỷ/.test(x)) && w.t.length > 0 && w.t.every(x => /[$đ]|tr|tỷ/.test(x)) && w.b[0] !== mm.b[0], `hết hạn theo tiền: giá trúng thầu ${w.b[0]} · giá MMH ${mm.b[0]}`);
+  await page.click('#v71exp [data-v72vm="w"]'); await page.waitForTimeout(300);
+  const tb = await page.$$eval('.stabs [data-tab]', l => l.map(x => x.textContent)); ok(tb.join('|') === 'Follow up|Tổng quan|Hiệu quả NPP|Dự báo số lượng', 'tab con: ' + tb.join(' | '));
   await page.evaluate(() => WINMAP.select(WINMAP.provIx('Hồ Chí Minh'))); await page.waitForTimeout(500);
-  await page.click('[data-v43pt="N"]'); await page.waitForTimeout(400);
+  const tN = await page.$eval('[data-v43pt="N"] b', e => parseInt(e.textContent, 10));
+  await page.click('[data-v43pt="N"]'); await page.waitForTimeout(400); ok(await page.$$eval('.v43list .v43r', l => l.length) === tN, 'số ở ô New của tỉnh = số dòng danh sách: ' + tN);
   const dr = await page.evaluate(() => ({ t: [...document.querySelectorAll('.v71seg button')].map(b => b.textContent.replace(/^\d+/, '')), on: (document.querySelector('.v71seg button.on') || {}).textContent || '', ex: !!document.querySelector('#v71exp'), tg: [...document.querySelectorAll('.v43list .v71tg')].every(t => t.children.length === 3) && document.querySelectorAll('.v43list .v71tg').length > 0 }));
   ok(dr.t.join('|') === 'Tất cả|Existing · đang cung cấp|Renew · thầu lại hàng MANI|New · hãng khác đang giữ' && /New/.test(dr.on) && !dr.ex && dr.tg, 'bấm ô tỉnh ⇒ Existing / Renew / New + 3 nhãn (Sales · hoạt động trong kỳ · hồ sơ thầu): ' + dr.t.join(' | '));
   await page.screenshot({ path: path.join(OUT, 'v71_d.png') });

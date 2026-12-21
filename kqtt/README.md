@@ -144,3 +144,10 @@ Tender Map (`map/app.js` v67) đọc cùng khoá + nhận `postMessage {tm:'cur'
 - Mục giữa: **Thị phần** (Theo hãng = biểu đồ tròn + bảng so cùng kỳ năm trước · Theo khoảng giá = biểu đồ tròn cả thị trường và của MANI, giá cao / trung bình / thấp so giá giữa từng loại) · **Địa bàn tiềm năng**.
   Bỏ "Theo thời gian (FY / quý)", "Phân khúc giá" riêng; "Đến hạn thầu lại" chuyển sang Tender Map. **Mọi phần theo kỳ đang chọn ở trên (năm / khoảng ngày)**.
 - Tender Map trong Tender Result: `?embed=1&team=&g=<nhóm>` + `postMessage {tm:'prod', g, name}` khi đổi nhóm; đổi chuyên khoa ⇒ nạp lại khung.
+
+### v40 (22/12/2026, người dùng: "thay chữ bằng ảnh; các tab có khớp, có trùng lặp, có mạch lạc không")
+- `prodBar` = ô ảnh cho MỌI lựa chọn (Tất cả · Tất cả nhãn khoa · Tất cả nha khoa = ảnh ghép 4 sản phẩm; Ghim da nằm cùng hàng nhãn khoa) và dùng ở **mọi trang**: Hợp đồng, Tiến độ thầu, Nhà thầu bỏ nút Chuyên khoa riêng, theo `ST.g`. Đối thủ · Địa bàn · Thông số chỉ xem từng nhóm: "Tất cả" được nhớ ở `ST.hold`, quay lại trang khác thì trả về.
+- Bỏ tiêu đề lặp tên trang (`TT` = ''). Cách tính gọi thống nhất: Số lượng · Giá trúng thầu · Giá MMH.
+- Thị trường sản phẩm: bỏ khối Cơ cấu theo hãng (trùng Thị phần ▸ Theo hãng, nay liệt kê 8 hãng) và nút đổi sang Địa bàn tiềm năng; bên phải = Phân bố theo tỉnh + Địa bàn mua nhiều nhất (`mkHosp`).
+- Hợp đồng đang cung cấp: giá trị theo giá trúng thầu VÀ giá MMH; bỏ danh sách hết hạn + bảng Sales cập nhật chi tiết (đã có ở Tender Map), còn 3 số + nút sang Tender Map.
+- Tiến độ thầu: gói mời thầu thiếu ô "đóng thầu" dùng ngày mở thầu (trước bị bỏ hẳn ⇒ "Đang mời thầu 0"); chưa rõ cả hai ⇒ tính gói đăng trong 20 ngày. Chọn 1 nhóm sản phẩm ⇒ gói có nhóm đó trong danh mục đã đọc (`pkGs`); gói chưa đọc được danh mục có nút xem thêm.

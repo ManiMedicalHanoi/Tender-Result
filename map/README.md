@@ -28,7 +28,7 @@ Trang tĩnh (GitHub Pages): `https://manimedicalhanoi.github.io/Tender-Result/ma
 - Bảng bên (tab "Follow up", V66 ▸ `html`): 4 ô mục; Existing = theo miền, tỉnh (độ phủ: BV dùng MANI / BV có mua), tỉnh có mua chưa có MANI; Renew / New = lọc trạng thái + xếp theo tiềm năng (tiền / năm) hoặc hạn HĐ.
 - Khối doanh số bên trái (FA.split ▸ `sg`): Existing (gói MANI chạy trong FY, kể cả trúng từ năm trước) · Renew · New, mỗi nhóm Đang dự thầu · Kỳ vọng · Chưa cập nhật; dưới là **Hợp đồng hết hạn 12 tháng tới** (chuyển từ Thị trường sản phẩm; MANI đang giữ = Renew, hãng khác = New).
 - "Đang dự thầu" trước luôn trống: dòng NPP chưa có kết quả không có tháng bắt đầu ⇒ doanh số 0 — sửa ở mmh-backend `MMH_FcCore.gs` (tháng sau mở thầu / HĐ cũ hết / tháng hiện tại).
-- Bỏ nút phóng to / thu nhỏ bản đồ. Nhúng trong Tender Result: 1 chế độ xem (bỏ Cơ hội Sales cập nhật · Hoạt động Sales), nhóm sản phẩm theo thanh của Tender Result (`TMG`), ẩn Thông báo / Đọc lại / tên người dùng (đã có ở Tender Result). Tender Map riêng giữ đủ 3 chế độ.
+- Bỏ nút phóng to / thu nhỏ bản đồ. Nhúng trong Tender Result: 1 chế độ xem (bỏ Cơ hội Sales cập nhật · Hoạt động Sales), nhóm sản phẩm theo thanh của Tender Result (`TMG`), ẩn Thông báo / Đọc lại / tên người dùng (đã có ở Tender Result). Tender Map mở riêng cũng chỉ còn 1 chế độ xem (người dùng chốt 22/12/2026, v71b); link cũ `?v=fu|act|pk` mở bản đồ thị trường.
 - Kiểm thử: `tools/map_test_v71.js` (map_test_v66 / v69 kiểm giao diện cũ, không còn dùng).
 
 ## Cập nhật 17/12/2026 — mục "Theo dõi KQ" + xem hồ sơ từng bước Chuyển đổi (v69)

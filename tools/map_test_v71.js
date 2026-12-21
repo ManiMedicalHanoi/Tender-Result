@@ -37,21 +37,21 @@ async function boot(b, vp, q) {
   await page.click('#sb [data-v71s="N"]'); await page.waitForTimeout(200);
   const before = await page.$$eval('#sb .v66r', l => l.length);
   await page.click('#sb [data-v71b="n"]'); await page.waitForTimeout(200);
-  const after = await page.$$eval('#sb .v66r .sx.no', l => l.length), rows = await page.$$eval('#sb .v66r', l => l.length);
+  const after = await page.$$eval('#sb .v66r .v71tg .tg.no', l => l.length), rows = await page.$$eval('#sb .v66r', l => l.length);
   ok(rows <= before && after === rows, `New ▸ Cần follow up: ${rows}/${before} dòng, đều "Chưa cập nhật"`);
   await page.click('#rvbar [data-v71seg="R"]'); await page.waitForTimeout(300);
   ok(await page.$eval('#sb .v71t.on .l', e => /Renew/.test(e.textContent)), 'bấm Renew ở khối bên trái ⇒ mở mục Renew ở bảng bên');
   /* v71c: hợp đồng hết hạn 12 tháng tới ở tab Tổng quan (3 tab) · mục phủ hết bệnh viện khi bấm 1 nhóm SP */
   await page.click('.stabs [data-tab="ov"]'); await page.waitForTimeout(500);
   const ex = await page.evaluate(() => ({ t: [...document.querySelectorAll('#v71exp [data-v71et] span')].map(e => e.textContent), c: document.querySelectorAll('#v71exp .v71ec .c').length, l: !document.querySelector('#rvbar .v71x') }));
-  ok(ex.t.length === 3 && ex.c === 12 && ex.l, 'Tổng quan: hợp đồng hết hạn 12 tháng tới, tab ' + ex.t.join(' | ') + ' (không còn ở khối bên trái)');
+  ok(ex.t.length === 3 && /Renew/.test(ex.t[0]) && /New/.test(ex.t[1]) && ex.c === 12 && ex.l, 'Tổng quan: hợp đồng hết hạn 12 tháng tới, tab ' + ex.t.join(' | ') + ' (không còn ở khối bên trái)');
   const n0 = await page.$$eval('#v71exp .v71er', l => l.length); await page.click('#v71exp [data-v71et="m"]'); await page.waitForTimeout(200);
   const n1 = await page.$$eval('#v71exp .v71er', l => l.length), allM = await page.$$eval('#v71exp .v71er', l => l.every(x => x.classList.contains('m')));
   ok(n1 <= n0 && allM, `tab MANI đang giữ: ${n1}/${n0} dòng, đều MANI`);
   await page.evaluate(() => WINMAP.select(WINMAP.provIx('Hồ Chí Minh'))); await page.waitForTimeout(500);
-  await page.click('[data-v43pt="oth"]'); await page.waitForTimeout(400);
-  const dr = await page.evaluate(() => ({ t: [...document.querySelectorAll('.v71seg button')].map(b => b.textContent.replace(/^\d+/, '')), on: (document.querySelector('.v71seg button.on') || {}).textContent || '', ex: !!document.querySelector('#v71exp') }));
-  ok(dr.t.join('|') === 'Tất cả|MANI đang cung cấp|Hãng khác đang cung cấp|Đang thầu lại|HĐ đã hết, chưa ra thầu' && /Hãng khác/.test(dr.on) && !dr.ex, 'bấm ô tỉnh ⇒ danh sách theo mục: ' + dr.t.join(' | '));
+  await page.click('[data-v43pt="N"]'); await page.waitForTimeout(400);
+  const dr = await page.evaluate(() => ({ t: [...document.querySelectorAll('.v71seg button')].map(b => b.textContent.replace(/^\d+/, '')), on: (document.querySelector('.v71seg button.on') || {}).textContent || '', ex: !!document.querySelector('#v71exp'), tg: [...document.querySelectorAll('.v43list .v71tg')].every(t => t.children.length === 3) && document.querySelectorAll('.v43list .v71tg').length > 0 }));
+  ok(dr.t.join('|') === 'Tất cả|Existing · đang cung cấp|Renew · thầu lại hàng MANI|New · hãng khác đang giữ' && /New/.test(dr.on) && !dr.ex && dr.tg, 'bấm ô tỉnh ⇒ Existing / Renew / New + 3 nhãn (Sales · hoạt động trong kỳ · hồ sơ thầu): ' + dr.t.join(' | '));
   await page.screenshot({ path: path.join(OUT, 'v71_d.png') });
   ok(!errs.length, 'không lỗi trang: ' + errs.join(' | '));
   await ctx.close();

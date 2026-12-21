@@ -31,6 +31,8 @@ Trang tĩnh (GitHub Pages): `https://manimedicalhanoi.github.io/Tender-Result/ma
 - Bỏ nút phóng to / thu nhỏ bản đồ. Nhúng trong Tender Result: 1 chế độ xem (bỏ Cơ hội Sales cập nhật · Hoạt động Sales), nhóm sản phẩm theo thanh của Tender Result (`TMG`), ẩn Thông báo / Đọc lại / tên người dùng (đã có ở Tender Result). Tender Map mở riêng cũng chỉ còn 1 chế độ xem (người dùng chốt 22/12/2026, v71b); link cũ `?v=fu|act|pk` mở bản đồ thị trường.
 - v71c (22/12/2026, người dùng): **Hợp đồng hết hạn 12 tháng tới** chuyển từ khối bên trái sang đầu tab **Tổng quan** (khối lớn, tab MANI đang giữ · Hãng khác đang giữ · Tất cả, biểu đồ đổi theo tab, bấm cột ⇒ danh sách tháng đó xếp theo tiềm năng).
   Ô tỉnh + danh sách khi bấm 1 nhóm SP: mỗi bệnh viện thuộc đúng 1 mục — **MANI đang cung cấp** · **Hãng khác đang cung cấp** (HĐ còn hiệu lực) · **Đang thầu lại** · **HĐ đã hết, chưa ra thầu** (thay "BV đang trúng · Đang dự thầu · HĐ sắp hết"), mặc định xếp theo tiềm năng (tiền / năm).
+- v71d (22/12/2026, người dùng): mọi chỗ dùng đúng 3 nhóm như khối bên trái — **Existing** (HĐ MANI còn > 12 tháng / chưa rõ hạn) · **Renew** (HĐ MANI hết ≤ 12 tháng / đã hết / đang thầu lại) · **New** (hãng khác đang giữ), không trùng nhau (`V43.segRow`).
+  Mỗi bệnh viện có 3 nhãn (`V43.tagsHtml`): Sales đã / chưa cập nhật · số hoạt động trong kỳ đang chọn (lượt gặp khách CRM + lần Sales cập nhật, đổi theo kỳ ở thanh trên) · hồ sơ thầu (chưa ra hồ sơ / có kế hoạch / đang mời thầu / đã đóng thầu / NPP đang dự). "Mọi dòng hàng" ⇒ "Tất cả hàng hóa".
 - Kiểm thử: `tools/map_test_v71.js` (map_test_v66 / v69 kiểm giao diện cũ, không còn dùng).
 
 ## Cập nhật 17/12/2026 — mục "Theo dõi KQ" + xem hồ sơ từng bước Chuyển đổi (v69)

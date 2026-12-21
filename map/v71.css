@@ -105,3 +105,15 @@ html.tm-embed .load{display:none!important}
 .v43seg.v71seg button{flex:1 1 0;min-width:120px}
 .v43list .v43r .q b,.v43list .v43r .q small{display:block;text-align:right;white-space:nowrap}
 .v71er{grid-template-columns:minmax(0,1fr) 9em 9.5em}
+/* v71d: 3 nhãn — Sales cập nhật · hoạt động trong kỳ · hồ sơ thầu */
+.v71tg{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.v71tg .tg{font-size:11px;line-height:1.3;padding:1px 7px;border-radius:9px;border:1px solid #D5DBE1;background:#F2F4F6;color:#55606B;white-space:nowrap}
+.v71tg .tg.ok{background:#E7F4EA;border-color:#A9D3B4;color:#1E6B3A}
+.v71tg .tg.no{background:#FBEAE8;border-color:#E9B8B2;color:#A8433F}
+.v71tg .tg.ac{background:#F0F7FF;border-color:#BCD4E6;color:#2C4A5E}
+.v71tg .tg.pb,.v71tg .tg.pc{background:#F1ECFA;border-color:#CDBFEA;color:#5B3FA0}
+.v71tg .tg.pm{background:#FDF0E6;border-color:#F0C9A6;color:#9A4A0B}
+.v71tg .tg.pk{background:#FBF3DC;border-color:#E8CF8A;color:#7A5A00}
+.v71tg .tg.pe{background:#EEF6F1;border-color:#BFDCC8;color:#1E6B3A}
+.v66r .mn1 .v71tg{margin-top:5px}
+.v71er .a .v71tg{margin-top:3px}

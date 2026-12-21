@@ -22,6 +22,15 @@ Trang tĩnh (GitHub Pages): `https://manimedicalhanoi.github.io/Tender-Result/ma
 - Lọc: FY (từ FY67) + quý, NPP, Dao / Chỉ khâu, Trúng thầu / mọi gói tham dự. `2d.html` = chuyển hướng về `index.html` (link cũ).
 - Bản 3D (deck.gl) thử ngày 03/11/2026 đã bỏ theo yêu cầu người dùng (xem lịch sử git nếu cần). Dòng ghi chú nguồn dữ liệu cuối trang đã bỏ (người dùng yêu cầu).
 
+## Cập nhật 22/12/2026 — Existing · Renew · New (v71, người dùng)
+- Mỗi dòng hàng (bệnh viện × loại SP, kho Thị trường thầu) thuộc vòng đời: **Existing** (MANI đang cung cấp) · **Renew** (hợp đồng MANI hết ≤ 12 tháng / đã hết / đang thầu lại) · **New** (hãng khác đang giữ);
+  Renew / New tách **Đang dự thầu** (hệ thống tự cập nhật từ muasamcong) · **Đã nhập kỳ vọng** (Sales đã cập nhật) · **Cần follow up** (chưa có thông tin). Mục thứ 4 **Đang dự thầu** chia: đang mời thầu · đã đóng / mở thầu · NPP của MMH đang dự.
+- Bảng bên (tab "Follow up", V66 ▸ `html`): 4 ô mục; Existing = theo miền, tỉnh (độ phủ: BV dùng MANI / BV có mua), tỉnh có mua chưa có MANI; Renew / New = lọc trạng thái + xếp theo tiềm năng (tiền / năm) hoặc hạn HĐ.
+- Khối doanh số bên trái (FA.split ▸ `sg`): Existing (gói MANI chạy trong FY, kể cả trúng từ năm trước) · Renew · New, mỗi nhóm Đang dự thầu · Kỳ vọng · Chưa cập nhật; dưới là **Hợp đồng hết hạn 12 tháng tới** (chuyển từ Thị trường sản phẩm; MANI đang giữ = Renew, hãng khác = New).
+- "Đang dự thầu" trước luôn trống: dòng NPP chưa có kết quả không có tháng bắt đầu ⇒ doanh số 0 — sửa ở mmh-backend `MMH_FcCore.gs` (tháng sau mở thầu / HĐ cũ hết / tháng hiện tại).
+- Bỏ nút phóng to / thu nhỏ bản đồ. Nhúng trong Tender Result: 1 chế độ xem (bỏ Cơ hội Sales cập nhật · Hoạt động Sales), nhóm sản phẩm theo thanh của Tender Result (`TMG`), ẩn Thông báo / Đọc lại / tên người dùng (đã có ở Tender Result). Tender Map riêng giữ đủ 3 chế độ.
+- Kiểm thử: `tools/map_test_v71.js` (map_test_v66 / v69 kiểm giao diện cũ, không còn dùng).
+
 ## Cập nhật 17/12/2026 — mục "Theo dõi KQ" + xem hồ sơ từng bước Chuyển đổi (v69)
 
 - Gói đã ra hồ sơ mời thầu (kho: Mã nhóm M, hoặc K có tín hiệu TBMT) hoặc NPP của MMH đang dự / đã mở thầu (B) ⇒ mức 6 **Theo dõi KQ**, không còn gắn Gấp / Sớm.

@@ -30,6 +30,7 @@ jobs:
         run: |
           python3 -m http.server 8771 >/dev/null 2>&1 &
           sleep 1
+          NODE_PATH=/tmp/pw/node_modules node tools/map_test_v71.js /tmp/shots
           NODE_PATH=/tmp/pw/node_modules XLSX_JS=/tmp/pw/node_modules/xlsx/dist/xlsx.full.min.js node tools/map_test.js /tmp/shots
       - name: Ảnh chụp màn hình
         if: always()

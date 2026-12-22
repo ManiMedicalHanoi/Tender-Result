@@ -4769,9 +4769,16 @@ var MSCX=(function(){
     b.innerHTML='<h3 class="v47h">Gói thầu đang diễn ra'+(d && d._old && busy[h.key]?' <span class="cap" style="text-transform:none;letter-spacing:0">· đang cập nhật</span>':'')+'</h3>'+(d ? body(d, h) : pipeHtml(null, h)+'<div class="empty">Đang đọc gói thầu của cơ sở trên muasamcong…</div>');
     if(typeof HSUM!=="undefined") HSUM.hist(h);   /* v53: link hồ sơ vào Lịch sử trúng thầu khi dữ liệu muasamcong về */
   }
+  /* 22/12/2026: 1 lệnh, chờ tới 75 giây (trước: 30 giây chưa xong thì huỷ rồi gọi lại từ đầu ⇒ máy chủ làm 2 lần, màn hình cứ "đang đọc gói thầu…").
+     Lỗi mạng ngay (không phải hết giờ) ⇒ thử lại 1 lần bằng JSONP như cũ. */
+  function getFac(u){
+    var ctl=window.AbortController ? new AbortController() : null, late=0, to=setTimeout(function(){ late=1; if(ctl) ctl.abort(); }, 75000);
+    return fetch(u,{redirect:"follow", credentials:"omit", signal: ctl?ctl.signal:undefined}).then(function(r){ if(!r.ok) throw new Error("HTTP "+r.status); return r.json(); })
+      .then(function(j){ clearTimeout(to); return j; }, function(e){ clearTimeout(to); if(late) throw new Error("hết giờ"); return jsonp(u, 60000); });
+  }
   function fetchH(h){
     if(busy[h.key]) return; busy[h.key]=1; AT[h.key]=Date.now();
-    getJSON(url("wFac", args(h))).then(function(r){ return r; },function(e){ return {ok:false, error:"Không kết nối được máy chủ Theo dõi gói thầu ("+e.message+")."}; }).then(function(r){
+    getFac(url("wFac", args(h))).then(function(r){ return r; },function(e){ return {ok:false, error:"Không kết nối được máy chủ Theo dõi gói thầu ("+e.message+")."}; }).then(function(r){
       delete busy[h.key]; r=r||{ok:false};
       if(r.ok || r.code==="AUTH" || !C[h.key] || !C[h.key].ok){ C[h.key]=r; if(r.ok) IDB.set("msc:"+TSUF+h.key, r); }
       paint(h);

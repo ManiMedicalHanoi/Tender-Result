@@ -26,6 +26,8 @@ Trang tĩnh (GitHub Pages): `https://manimedicalhanoi.github.io/Tender-Result/ma
 - Tổng quan ▸ **Tổng thị trường** chỉ còn 3 nhóm, cộng đủ 100%: **Existing Tender** (đã có kết quả, MANI đang cung cấp; 2 màu: từ FY trước · có kết quả trong FY này) · **Đã ra hồ sơ** (Pending Tender: đang mời thầu hoặc đang chấm) · **Chưa ra hồ sơ** (chưa có gói thầu mới).
   Khối doanh số bên trái và màn Hoạt động Sales dùng cùng 3 nhóm, cùng màu (`fl3`, `.z-* / .f-*` trong v71.css); Expected / Not Yet Updated nằm trong Chưa ra hồ sơ.
 - Cách chia 1 dòng bệnh viện × nhóm hàng (`dmCut`): đang có gói mở / chấm ⇒ cả dòng vào Đã ra hồ sơ; không thì phần MANI đang cung cấp vào Existing, phần còn lại (hãng khác) vào Chưa ra hồ sơ.
+- v86 (người dùng: "NPP tham dự chỉ là tập con của một bước, không tách riêng"): Đã ra hồ sơ chia theo BƯỚC **Đang mời thầu** · **Đang chấm thầu** (2 màu xanh dương); NPP của MMH dự, chưa rõ danh mục là dòng "trong đó" của bước (`pnRows`).
+  Bước = phần tử thứ 7 của `rev.cells` + mã `ty` (`bidm` NPP dự, còn đang mời · `pdc` chưa rõ danh mục, đang chấm); dữ liệu cũ ⇒ suy theo mã (`dmStep`).
 - NPP dự hay không, Renew / New, Sales đã cập nhật, đến hạn, hợp đồng đã hết… là **nhãn** (`dmTags`): hiện ở từng dòng và để lọc sau khi bấm 1 nhóm, không tạo nhóm mới.
 
 ## Cập nhật 22/12/2026 — Existing · Renew · New (v71, người dùng)

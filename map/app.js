@@ -3037,8 +3037,8 @@ var FA=(function(){
   var FLC=[["cf","Từ {p}","hợp đồng từ năm trước, còn hiệu lực"],["nc","{f} · New","chuyển từ hãng khác sang MANI"],["nr","{f} · Remaining","đã dùng MANI, trúng lại"],["nf","{f} · Chưa có lịch sử thầu","không rõ trước đó dùng hãng nào"],["nw","Trúng trong {f}",""],
     ["bid","Pending Tender","gói đang mở hoặc đang chấm, chờ kết quả"],["exp","Expected","Sales đã cập nhật"],["no","Not Yet Updated","hợp đồng hết hạn trong {f}, Sales chưa cập nhật"]];
   function flRows(o, po){ var f=fyLbl(), p=fyPrev(); return FLC.filter(function(c){ return po===/^(bid|exp|no)$/.test(c[0]) && !(/^(nf|nw)$/.test(c[0]) && !o[c[0]]) && !(/^(nc|nr)$/.test(c[0]) && !o.has); }).map(function(c){ return { k:c[0], n:c[1].replace("{p}",p).replace("{f}",f), t:c[2].replace("{f}",f), v:o[c[0]], h:o[c[0]] ? o.nh(c[0]==="bid"?"pend":c[0]) : 0, s:c[0]==="bid" ? pnSub(o.pn) : "" }; }); }
-  function pnSub(P){ if(!P) return ""; var a=[["npp","nhà phân phối của MMH đang dự"],["po","đang mời thầu"],["pu","đang chấm, chưa có danh sách nhà thầu"]].filter(function(c){ return P[c[0]]>0; }).map(function(c){ return '<em>'+c[1]+' '+vnd(P[c[0]])+'</em>'; });
-    if(P.px>0) a.push('<em class="x">không cộng: '+nfmt(P.npx)+' bệnh viện đang chấm, nhà phân phối của MMH không dự</em>'); return a.join(""); }
+  function pnSub(P){ if(!P) return ""; var a=[["npp","NPP của MMH đang dự"],["po","đang mời thầu"],["pu","đang chấm thầu"]].filter(function(c){ return P[c[0]]>0; }).map(function(c){ return '<em>'+c[1]+' '+vnd(P[c[0]])+'</em>'; });
+    if(P.px>0) a.push('<em class="x">không cộng: '+nfmt(P.npx)+' BV đang chấm, NPP của MMH không dự</em>'); return a.join(""); }
   function dX(pic, ni){
     var D=DR.d; if(!D) return null; var U=USD_RATE, g1=window.TMG&&TMG.on&&TMG.dk?TMG.g:"", z=function(){ return { E:0, Rb:0, Re:0, Rn:0, Nb:0, Ne:0, Nn:0 }; };
     var o={ won:0, nw:0, bid:0, exp:0, no:0, k:{}, nExp:0, nNo:0, q:{}, sg:z(), sk:{} };

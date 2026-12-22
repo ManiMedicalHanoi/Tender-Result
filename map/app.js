@@ -418,9 +418,9 @@ try{ var tv0=localStorage.getItem("tm_view"); /* v71b (22/12/2026, người dùn
 var DNI=NEW.map(function(x){ return x[0]; }).indexOf("Đà Nẵng");
 var TERR=(function(){   /* ni[i] = 1 (cả tỉnh) hoặc {tỉnh cũ: 1} (một phần tỉnh mới) — người dùng chốt 05/11/2026: chia theo tỉnh cũ */
   if(DENT){   /* Nha khoa (CLAUDE.md mmh-backend): Viet = Miền Bắc · Vinh = Miền Trung · Phuong = Miền Nam */
-    var DENT_X={ "Thanh Hóa":"B" };   /* tỉnh không theo miền: Thanh Hóa = Viet (người dùng 22/12/2026) — GIỐNG WTR.DENT_X ở mmh-backend */
+    var DENT_X={ "Thanh Hóa":"B", "Nghệ An":"B" };   /* tỉnh không theo miền: Thanh Hóa, Nghệ An = Viet (người dùng 22/12/2026) — GIỐNG WTR.DENT_X ở mmh-backend */
     var R=function(r){ var o={}; NEW.forEach(function(x,i){ if((DENT_X[x[0]]||x[1])===r) o[i]=1; }); return o; };
-    return [{ pic:"Viet", lbl:"Miền Bắc và Thanh Hóa", ni:R("B"), col:"#4F46E5" }, { pic:"Vinh", lbl:"Miền Trung", ni:R("T"), col:"#0E8C7E" }, { pic:"Phuong", lbl:"Miền Nam", ni:R("N"), col:"#D97706" }];
+    return [{ pic:"Viet", lbl:"Miền Bắc, Thanh Hóa, Nghệ An", ni:R("B"), col:"#4F46E5" }, { pic:"Vinh", lbl:"Miền Trung", ni:R("T"), col:"#0E8C7E" }, { pic:"Phuong", lbl:"Miền Nam", ni:R("N"), col:"#D97706" }];
   }
   var a={}, b={};
   NEW.forEach(function(x,i){ if(i<DNI) a[i]=1; else if(i>DNI) b[i]=1; });

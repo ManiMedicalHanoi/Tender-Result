@@ -491,3 +491,9 @@ Toàn quốc ⇒ bảng theo tỉnh (số cơ sở mỗi loại, tỉnh nhiều 
 ## Cập nhật 22/12/2026 — v76: Pending Tender (người dùng: "áp dụng khi có gói đang mở / chấm, không chỉ gói NPP của MMH dự")
 - "Đã nộp hồ sơ, chờ kết quả" ⇒ **Pending Tender** = nhà phân phối của MMH đang dự + đang mời thầu + đang chấm, chưa có danh sách nhà thầu (`pend()` trong app.js, `rev.cells` loại bid · po · pu).
   Bệnh viện đang chấm mà nhà phân phối của MMH không dự (`px`) chỉ ghi dưới dòng, không cộng. Phần đã chuyển khỏi Expected / Not Yet Updated (`me` / `mn`) được trừ ra để không đếm 2 lần.
+
+## Cập nhật 22/12/2026 — v77: Tổng quan mở sẵn · Tổng thị trường · Nhu cầu theo loại (người dùng)
+- Vào Tender Map là mở **Tổng quan** (tab đầu tiên; điện thoại: bảng tự kéo lên nửa màn hình).
+- **Tổng thị trường** = nhu cầu / năm của mọi hãng, phần MANI đang cung cấp, từng nhóm hàng; **Nhu cầu theo loại** = Existing Tender (từ FY trước · New · Remaining) · Potential (Pending Tender · Expected · Not Yet Updated) · Chưa vào Potential (hãng khác còn hạn, chưa rõ hạn, đang chấm mà NPP của MMH không dự, trượt / dừng),
+  xếp từ lớn đến nhỏ, bấm 1 loại ⇒ danh sách bệnh viện. Xem theo **Giá trị** hoặc **Số lượng** (số lượng luôn theo 1 nhóm hàng vì cái và sợi không cộng chung).
+- Loại của từng dòng = cột `ty` của `wMkFac` (mmh-backend ▸ tools/market/build.mjs mục 9), chưa có thì `tyOf()` tự xếp. `nx` trong `rev.cells` cộng vào Not Yet Updated.

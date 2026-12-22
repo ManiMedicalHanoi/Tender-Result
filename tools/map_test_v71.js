@@ -21,7 +21,9 @@ async function boot(b, vp, q) {
   await page.addInitScript(o => { try { localStorage.setItem('mmh_tk', JSON.stringify({ tk: o.tk, exp: Date.now() + 864e5, user: { pic: 'Giang', email: 'mmh.product@manimedicalhanoi.com' } })); } catch (e) {} }, { tk: m.db.tk });
   await page.goto(BASE + '/map/index.html' + (q || ''));
   await page.waitForFunction(() => window.WINMAP && WINMAP.pkgs().length > 0 && document.getElementById('load').style.display === 'none', null, { timeout: 20000 });
-  await page.waitForSelector('#sb .v71t', { timeout: 15000 });
+  await page.waitForSelector('#v77 .v77r', { timeout: 15000 });
+  ok(await page.$eval('.stabs .tab.on', e => e.dataset.tab === 'ov'), 'vào là mở Tổng quan');
+  await page.click('.stabs [data-tab="fl"]'); await page.waitForSelector('#sb .v71t', { timeout: 15000 });
   return { ctx, page, errs };
 }
 (async () => {
@@ -46,6 +48,11 @@ async function boot(b, vp, q) {
   ok(await page.$eval('#sb .v71t.on .l', e => /Potential/.test(e.textContent)), 'bấm Potential ở khối bên trái ⇒ mở mục Potential ở bảng bên');
   /* v71c: hợp đồng hết hạn 12 tháng tới ở tab Tổng quan (3 tab) · mục phủ hết bệnh viện khi bấm 1 nhóm SP */
   await page.click('.stabs [data-tab="ov"]'); await page.waitForTimeout(500);
+  { const v = await page.$eval('#v77', e => e.innerText.replace(/\s+/g, ' ')); ok(/tổng thị trường/i.test(v) && /nhu cầu theo loại/i.test(v) && /Pending Tender/.test(v) && /Not Yet Updated/.test(v), 'Tổng quan: tổng thị trường + nhu cầu theo loại');
+    const w = await page.$$eval('#v77 .v77r > button em i', x => x.map(y => parseFloat(y.style.width))); ok(w.length >= 3 && w.every((z, i) => !i || z <= w[i - 1]), 'các loại xếp từ lớn đến nhỏ: ' + w.join(' · '));
+    const pc = await page.$$eval('#v77 .v77s b', x => x.map(y => parseInt(y.textContent) || 0)); ok(Math.abs(pc.reduce((a, b) => a + b, 0) - 100) <= 2, '3 nhóm cộng đủ 100%: ' + pc.join(' + '));
+    await page.click('#v77 [data-v77q="1"]'); const sl = await page.$eval('#v77 .v77t b', e => e.textContent); ok(/cái|sợi/.test(sl), 'xem theo số lượng: ' + sl);
+    await page.click('#v77 [data-v77t]'); ok((await page.$$('#v77 .v77l .v71er')).length > 0, 'bấm 1 loại thì ra danh sách bệnh viện'); await page.click('#v77 [data-v77q="0"]'); }
   const ex = await page.evaluate(() => ({ t: [...document.querySelectorAll('#v71exp [data-v71et] span')].map(e => e.textContent), c: document.querySelectorAll('#v71exp .v71ec .c').length, l: !document.querySelector('#rvbar .v71x') }));
   ok(ex.t.length === 3 && /MANI đến hạn/.test(ex.t[0]) && /hãng khác/.test(ex.t[1]) && ex.c === 12 && ex.l, 'Tổng quan: hợp đồng hết hạn 12 tháng tới, tab ' + ex.t.join(' | ') + ' (không còn ở khối bên trái)');
   const n0 = await page.$$eval('#v71exp .v71er', l => l.length); await page.click('#v71exp [data-v71et="m"]'); await page.waitForTimeout(200);
@@ -56,7 +63,7 @@ async function boot(b, vp, q) {
   const w = await mon(); await page.click('#v71exp [data-v72vm="m"]'); await page.waitForTimeout(400); const mm = await mon();
   ok(w.b.every(x => /[$đ]|tr|tỷ/.test(x)) && w.t.length > 0 && w.t.every(x => /[$đ]|tr|tỷ/.test(x)) && w.b[0] !== mm.b[0], `hết hạn theo tiền: giá trúng thầu ${w.b[0]} · giá MMH ${mm.b[0]}`);
   await page.click('#v71exp [data-v72vm="w"]'); await page.waitForTimeout(300);
-  const tb = await page.$$eval('.stabs [data-tab]', l => l.map(x => x.textContent)); ok(tb.join('|') === 'Follow up|Sales cập nhật|Tổng quan|Hiệu quả NPP|Dự báo số lượng', 'tab con: ' + tb.join(' | '));
+  const tb = await page.$$eval('.stabs [data-tab]', l => l.map(x => x.textContent)); ok(tb.join('|') === 'Tổng quan|Follow up|Sales cập nhật|Hiệu quả NPP|Dự báo số lượng', 'tab con: ' + tb.join(' | '));
   /* v73: khối doanh số chỉ còn Kỳ vọng · Đang giao hồ sơ; trang Sales cập nhật (mọi gói đang theo dõi, thêm gói, cập nhật) */
   { const l = await page.$$eval('#rvbar .v75r > div > span:not(.v76s)', x => x.map(y => { const c = y.cloneNode(true); c.querySelectorAll('.v76s').forEach(z => z.remove()); return c.textContent.replace(/ \d+ BV/, ''); })); ok(l.join('|') === 'Từ FY67|FY68 · New|FY68 · Remaining|Pending Tender|Expected|Not Yet Updated', 'khối doanh số: ' + l.join(' · '));
     const sums = await page.evaluate(() => { const z = t => { const m = /\$([\d.,]+)(K?)/.exec(t || ''); return m ? parseFloat(m[1].replace(/,/g, '')) * (m[2] ? 1000 : 1) : 0; }; return [...document.querySelectorAll('#rvbar .v71g')].map(g => [z(g.querySelector('.v71h b').textContent), [...g.querySelectorAll('.v75r b')].reduce((a, b) => a + z(b.textContent), 0)]); }); ok(sums.every(x => Math.abs(x[0] - x[1]) <= Math.max(1500, x[0] * .03)), 'tổng mỗi khối = tổng các loại: ' + JSON.stringify(sums));

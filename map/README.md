@@ -482,3 +482,18 @@ Toàn quốc ⇒ bảng theo tỉnh (số cơ sở mỗi loại, tỉnh nhiều 
 ## Cập nhật 22/12/2026 — v74: doanh số nha khoa (người dùng: "Tender Map nha khoa đang rỗng")
 - Nhóm nha khoa không có sheet Follow up by Account ⇒ khối doanh số đọc `tender-info ▸ wSum line=dent&stages=0` (`FA.dLoad`, `FA.dX(pic, tỉnh)`): đã trúng = mọi hợp đồng hàng MANI nha khoa còn phát sinh trong FY × giá MMH bán NPP; kỳ vọng, đang giao hồ sơ theo Sales và NPP.
   Theo nhóm sản phẩm chọn ở Tender Result, theo PIC, theo tỉnh. Nha khoa không có nút Kênh thầu / Tư nhân.
+
+## Cập nhật 22/12/2026 — v75: Existing Tender · Potential (người dùng chốt cách chia, giống email từng Sales)
+- Khối doanh số + Tổng quan: **Existing Tender** = Từ FY trước · FY này New (chuyển từ hãng khác) · FY này Remaining (đã dùng MANI, trúng lại) · chưa có lịch sử thầu (chỉ hiện khi có);
+  **Potential** = Đã nộp hồ sơ, chờ kết quả · Expected · Not Yet Updated. `FA.fl(x, pic, tỉnh)`; phần Existing đọc `wSum ▸ rev.cells` (cùng nguồn email), phần Potential nhãn khoa tính trực tiếp từ Follow up by Account ⇒ Sales cập nhật là đổi ngay.
+- Bảng bên: Existing Tender còn trên 12 tháng · Potential MANI đến hạn thầu lại · Potential hãng khác đang giữ · Đang dự thầu; nhãn trạng thái Expected / Not Yet Updated (thay Renew / New / Đã nhập kỳ vọng / Cần follow up).
+
+## Cập nhật 22/12/2026 — v76: Pending Tender (người dùng: "áp dụng khi có gói đang mở / chấm, không chỉ gói NPP của MMH dự")
+- "Đã nộp hồ sơ, chờ kết quả" ⇒ **Pending Tender** = nhà phân phối của MMH đang dự + đang mời thầu + đang chấm, chưa có danh sách nhà thầu (`pend()` trong app.js, `rev.cells` loại bid · po · pu).
+  Bệnh viện đang chấm mà nhà phân phối của MMH không dự (`px`) chỉ ghi dưới dòng, không cộng. Phần đã chuyển khỏi Expected / Not Yet Updated (`me` / `mn`) được trừ ra để không đếm 2 lần.
+
+## Cập nhật 22/12/2026 — v77: Tổng quan mở sẵn · Tổng thị trường · Nhu cầu theo loại (người dùng)
+- Vào Tender Map là mở **Tổng quan** (tab đầu tiên; điện thoại: bảng tự kéo lên nửa màn hình).
+- **Tổng thị trường** = nhu cầu / năm của mọi hãng, phần MANI đang cung cấp, từng nhóm hàng; **Nhu cầu theo loại** = Existing Tender (từ FY trước · New · Remaining) · Potential (Pending Tender · Expected · Not Yet Updated) · Chưa vào Potential (hãng khác còn hạn, chưa rõ hạn, đang chấm mà NPP của MMH không dự, trượt / dừng),
+  xếp từ lớn đến nhỏ, bấm 1 loại ⇒ danh sách bệnh viện. Xem theo **Giá trị** hoặc **Số lượng** (số lượng luôn theo 1 nhóm hàng vì cái và sợi không cộng chung).
+- Loại của từng dòng = cột `ty` của `wMkFac` (mmh-backend ▸ tools/market/build.mjs mục 9), chưa có thì `tyOf()` tự xếp. `nx` trong `rev.cells` cộng vào Not Yet Updated.

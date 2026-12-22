@@ -119,7 +119,7 @@ async function pickPer(page, v) {
   if (!(await page.$('#rvbar .c64g'))) await page.click('#rvbar [data-c64g]');
   const fa1 = await page.evaluate(() => { const b = document.getElementById('rvbar'), E = b.querySelector('.v71g.E'); return { v: WINMAP.fa4().map(WINMAP.vnd).join('|') + '|', nw: ((b.querySelector('.v71g.E .v71c') || {}).textContent || '').replace(/ · trúng mới (FY\d+) /, ' · trúng mới $1: '), t: [...b.querySelectorAll('.c64g>div')].map(r => r.textContent).join(' / '), inMap: !b.closest('.mapcard') && !b.hidden && !!E && (E.querySelector('.v71h b') || {}).textContent === WINMAP.vnd(WINMAP.fa4()[0]), hd: b.textContent }; });
   console.log('   fabox Tất cả:', JSON.stringify(fa1));
-  ok(fa1.inMap && fa1.v.indexOf('212 tr|0 đ|' + EXP_ALL + '|') === 0 && /Kỳ vọng/.test(fa1.hd) && !/Chưa cập nhật/.test(fa1.hd) && /trúng mới FY68: 112 tr/.test(fa1.nw) && /Dao/.test(fa1.t) && /Chỉ khâu/.test(fa1.t) && /Ghim da/.test(fa1.t),
+  ok(fa1.inMap && fa1.v.indexOf('212 tr|264 tr|' + EXP_ALL + '|') === 0 && /Potential/.test(fa1.hd) && /Expected/.test(fa1.hd) && /Not Yet Updated/.test(fa1.hd) && /Existing Tender/.test(fa1.hd) && /Dao/.test(fa1.t) && /Chỉ khâu/.test(fa1.t) && /Ghim da/.test(fa1.t),
     `Doanh số ước tính (khung trên bản đồ, không đè): đã trúng · dự thầu · kỳ vọng ${fa1.v} · ${fa1.nw} · theo nhóm ${fa1.t}`);
   await page.click('#rvbar [data-rv-ch="tn"]');
   const fa2 = await fa3n();
@@ -128,7 +128,7 @@ async function pickPer(page, v) {
   await page.evaluate(() => WINMAP.select(WINMAP.provIx('Nghệ An'))); await page.waitForTimeout(500);
   const fa4 = (await page.$eval('#rvbar .c64l span', e => e.textContent)) + ' · ' + await fa3n();
   console.log('   fabox:', fa2, '·', fa3, '·', fa4);
-  ok(fa2.indexOf('0 đ|0 đ|55 tr|') === 0 && fa3.indexOf('212 tr|0 đ|' + EXP_THAU + '|') === 0 && /Nghệ An/.test(fa4) && /100 tr\|0 đ\|/.test(fa4), `kênh Tư nhân ${fa2} · Kênh thầu ${fa3} · chọn tỉnh ⇒ ${fa4}`);
+  ok(fa2.indexOf('0 đ|0 đ|55 tr|') === 0 && fa3.indexOf('212 tr|264 tr|' + EXP_THAU + '|') === 0 && /Nghệ An/.test(fa4) && /100 tr\|0 đ\|/.test(fa4), `kênh Tư nhân ${fa2} · Kênh thầu ${fa3} · chọn tỉnh ⇒ ${fa4}`);
   await page.evaluate(() => WINMAP.hosp('Mắt Nghệ An')); await page.waitForTimeout(500);
   const fr = await page.evaluate(() => ({ h: ([...document.querySelectorAll('#sb h3')].map(e => e.textContent).filter(t => /Doanh số ước tính/.test(t))[0] || '') + ' · ' + [...document.querySelectorAll('#sb .fa3 b')].map(e => e.textContent).join('|'), n: document.querySelectorAll('#sb .fat tr[data-fa-edit]').length, off: document.querySelectorAll('#sb .fat tr.off').length }));
   ok(/Doanh số ước tính FY68 .* · 100 tr\|0 đ\|0 đ$/.test(fr.h) && fr.n === 3 && fr.off === 1, `chi tiết cơ sở: mục "${fr.h.replace(/\s+/g, ' ')}" · ${fr.n} mã (${fr.off} chưa tính: ③ chưa có SL)`);

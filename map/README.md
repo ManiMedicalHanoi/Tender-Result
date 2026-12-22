@@ -478,3 +478,7 @@ Toàn quốc ⇒ bảng theo tỉnh (số cơ sở mỗi loại, tỉnh nhiều 
 - Khối doanh số: Renew / New chỉ còn **Kỳ vọng** và **Đang giao hồ sơ** (thay "Đang dự thầu"); bỏ "Chưa cập nhật" vì chưa cập nhật mà có số là không hợp lý. Tổng Renew / New = 2 mục này.
 - Tab **Sales cập nhật**: mọi gói / cơ hội Sales đang theo dõi (kể cả phòng khám tư nhân không có trong kho thầu), lọc trạng thái, tìm, nút **Cập nhật** từng gói và **+ Thêm gói theo dõi**. Bước Đang dự thầu, Đã trúng, Trượt do hệ thống ghi nên không có nút.
 - Follow up ▸ Renew / New: mỗi dòng có nút **Cập nhật** mở thẳng form của bệnh viện (có đúng 1 gói đang mở thì mở gói đó). Form cũ trong trang bệnh viện giữ nguyên.
+
+## Cập nhật 22/12/2026 — v74: doanh số nha khoa (người dùng: "Tender Map nha khoa đang rỗng")
+- Nhóm nha khoa không có sheet Follow up by Account ⇒ khối doanh số đọc `tender-info ▸ wSum line=dent&stages=0` (`FA.dLoad`, `FA.dX(pic, tỉnh)`): đã trúng = mọi hợp đồng hàng MANI nha khoa còn phát sinh trong FY × giá MMH bán NPP; kỳ vọng, đang giao hồ sơ theo Sales và NPP.
+  Theo nhóm sản phẩm chọn ở Tender Result, theo PIC, theo tỉnh. Nha khoa không có nút Kênh thầu / Tư nhân.

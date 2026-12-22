@@ -331,6 +331,10 @@ async function install(page, opt = {}) {
         }
         if (db.mkfHook) db.mkfHook(R);
         return reply(route, url, { ok: true, cols: C, rows: R, at: '2026-12-04 08:00:00', spec: p.spec || 'surg' }); }
+      if (a === 'wSum') { const z = () => ({ won: 0, bid: 0, exp: 0, no: 0, mkt: 0 });   /* 22/12/2026 (v74): doanh số nha khoa từ kho hợp đồng — số giả, USD */
+        const g = (tt, mk, cp) => ({ 'NK-TRAM-TAY': { ...z(), ...tt }, 'NK-MUI-KHOAN': { ...z(), ...mk }, 'NK-COMPOSITE': { ...z(), ...cp } });
+        return reply(route, url, { ok: true, line: 'dent', fy: 'FY68', rate: 26000, rev: { tot: { won: 60000, nw: 9000, bid: 4000, exp: 10000, no: 0, sg: { Rb: 4000, Re: 2500, Ne: 7500 }, g: g({ won: 40000, exp: 10000 }, { won: 15000, bid: 4000 }, { won: 5000 }) },
+          pics: { Viet: { won: 35000, nw: 5000, bid: 4000, exp: 0, g: g({ won: 25000 }, { won: 10000, bid: 4000 }, {}), sg: { Rb: 4000 } } }, provs: { 'Hà Nội': { won: 20000, nw: 1000, g: { 'NK-TRAM-TAY': 14000, 'NK-MUI-KHOAN': 6000 } }, 'Nghệ An': { won: 3000, nw: 0, g: { 'NK-COMPOSITE': 3000 } } } } }); }
       if (a === 'wDentMap') { db.dentMapCalls = (db.dentMapCalls || 0) + 1;
         const C = ['tbmt', 'buyer', 'prov', 'reg', 'pcode', 'pname', 'mfr', 'brand', 'country', 'unit', 'qty', 'price', 'ktype', 'win', 'lot', 'dec', 'month', 'mani', 'pkg'];
         const R = [['IB2600500001', 'Bệnh viện Răng Hàm Mặt Trung ương Hà Nội', 'Hà Nội', 'Miền Bắc', 'JIZAI', 'Trâm máy nội nha JIZAI', 'MANI', 'JIZAI', 'Nhật Bản', 'Hộp', 120, 1650000, 'NK-TRAM-MAY · Trâm máy và dụng cụ máy nội nha', 'Công ty Nam Dũng', 'PP01', '2026-10-15', 202610, 1, 'Mua vật tư nha khoa 2027'],

@@ -3,10 +3,10 @@
    Khung (tiêu đề, chọn sản phẩm, thời gian từ ngày đến ngày, dòng "Đang xem") dùng chung với app.js qua window.KQ_UI. */
 (function(){'use strict';
 let DRAW=null,BUSY=null;
-let PEND=null,OPENH=null;
-window.KQ_TS={openHosp(n,p){const UI=window.KQ_UI;if(OPENH)return OPENH(n,p);PEND=[n,p];if(UI.nav)UI.nav();UI.go('cd')},render(mode){if(DRAW)return DRAW(mode);const UI=window.KQ_UI,$=s=>document.querySelector(s),ttl=mode==='tc'?'Thông số kỹ thuật':'Địa bàn';
+let PEND=null,OPENH=null,PENDP=null,OPENP=null;
+window.KQ_TS={openProv(p){const UI=window.KQ_UI;if(OPENP)return OPENP(p);PENDP=p;if(UI.nav)UI.nav();UI.go('cd')},openHosp(n,p){const UI=window.KQ_UI;if(OPENH)return OPENH(n,p);PEND=[n,p];if(UI.nav)UI.nav();UI.go('cd')},render(mode){if(DRAW)return DRAW(mode);const UI=window.KQ_UI,$=s=>document.querySelector(s),ttl=mode==='tc'?'Thông số kỹ thuật':'Địa bàn';
   $('#bar').innerHTML=UI.TT(ttl);const fl=$('#flt');if(fl){fl.innerHTML='';fl.hidden=true}$('#main').className='main';$('#main').innerHTML='<div class="colx"><div class="note">Đang tải dữ liệu…</div></div>';$('#foot').innerHTML='';
-  if(!BUSY)BUSY=window.KQ_TS_DATA().then(D=>{DRAW=boot(D);if(PEND){const x=PEND;PEND=null;OPENH(x[0],x[1],1)}else UI.render()}).catch(e=>{BUSY=null;const m=$('#main');if(m&&(UI.mode()==='tc'||UI.mode()==='cd'))m.innerHTML='<div class="colx"><div class="note" title="'+KQ_ERRT(e)+'">Chưa tải được dữ liệu thông số kỹ thuật: '+KQ_ERR(e)+'. Bấm Làm mới để thử lại.</div></div>'})}};
+  if(!BUSY)BUSY=window.KQ_TS_DATA().then(D=>{DRAW=boot(D);if(PEND){const x=PEND;PEND=null;OPENH(x[0],x[1],1)}else if(PENDP){const x=PENDP;PENDP=null;OPENP(x,1)}else UI.render()}).catch(e=>{BUSY=null;const m=$('#main');if(m&&(UI.mode()==='tc'||UI.mode()==='cd'))m.innerHTML='<div class="colx"><div class="note" title="'+KQ_ERRT(e)+'">Chưa tải được dữ liệu thông số kỹ thuật: '+KQ_ERR(e)+'. Bấm Làm mới để thử lại.</div></div>'})}};
 function boot(D){
 const $=(s,r)=>(r||document).querySelector(s),$$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -74,10 +74,11 @@ function draw(mode){const g=UI.g();if(g!==ST.g){ST.g=g;ST.sel=new Set();ST.cf=ST
   if(ST.jump){ST.jump=0;const R=$('#R');if(innerWidth<1160&&R){if(UI.jump)UI.jump(R,sy);else R.scrollIntoView({block:'start'})}else{if(R)R.scrollTop=0;scrollTo(0,sy)}}else scrollTo(0,sy)}
 const goBrand=b=>{ST.view='sp';ST.sv='b';ST.bf=b;ST.q='';ST.jump=1;render()};
 const goHosp=h=>{ST.view='cdt';ST.hs=h;ST.q='';ST.reg=ST.prov=ST.grp=ST.opp='';ST.jump=1;render()};
-/* mở hồ sơ 1 bệnh viện từ tab khác (tên + tỉnh, gói kết quả thầu) — tên viết hoa khác nhau ⇒ so sau khi bỏ dấu; không có trong gói này ⇒ Tender Map */
+/* mở hồ sơ 1 bệnh viện từ tab khác (tên + tỉnh, gói kết quả thầu) — tên viết hoa khác nhau ⇒ so sau khi bỏ dấu; không có trong gói này ⇒ bảng mọi gói thầu của địa bàn */
 const hk=s=>fo(s).replace(/[^a-z0-9]+/g,' ').trim();
 OPENH=(n,p,pushed)=>{const g=UI.g();if(GI(g)>=0&&g!==ST.g){ST.g=g;ST.sel=new Set();ST.cf=ST.bf='';ST.opp='';ST.n=30}const gi=GI(ST.g),has=new Set(I.filter(r=>r[1]===gi).map(r=>r[7])),k=hk(n),pk=hk(p),c=D.hosps.map((h,i)=>[h,i]).filter(([h,i])=>hk(h[1])===k&&has.has(i)),x=c.find(([h])=>hk(D.provs[h[2]])===pk)||c[0];
-  if(!x){UI.tmOpen(p,n);return}if(!pushed&&UI.nav&&UI.mode()!=='cd')UI.nav();goHosp(x[1])};
+  if(!x){UI.hsOpen(n,p);return}if(!pushed&&UI.nav&&UI.mode()!=='cd')UI.nav();goHosp(x[1])};
+OPENP=(p,pushed)=>{const i=D.provs.findIndex(x=>hk(x)===hk(p));const g=UI.g();if(GI(g)>=0)ST.g=g;if(!pushed&&UI.nav&&UI.mode()!=='cd')UI.nav();ST.view='cdt';ST.hs=-1;ST.q='';ST.reg='';ST.prov=i>=0?String(i):'';ST.n=30;UI.mode()==='cd'?render():UI.go('cd')};
 const BK='<div><button class="tl bk2">‹ Danh sách</button></div>';
 const barL=(l,T,col,attr)=>{const mx=Math.max(1,...l.map(x=>x.v));return l.map(x=>{const at=attr?attr(x):'';return `<div class="ntr${at?' ck':''}"${at?' '+at:''}><span title="${esc(x.n)}">${esc(x.n)}</span><i><u style="width:${Math.max(2,pc(x.v,mx))}%;background:${col?col(x):'var(--b3)'}"></u></i><b>${P(x.v,T)}</b><em>${nf(x.v)}</em></div>`}).join('')||'<div class="note">Chưa có dữ liệu.</div>'};
 const yBars=(rows,g)=>{const col=colorOf(g),by=agg(rows,r=>yr(r[0])).sort((x,y)=>x.k-y.k),mx=Math.max(1,...by.map(x=>x.q));return by.map(x=>{const b=agg(x.a,r=>bn(r[3]));return `<div class="ntr yb"><span>${x.k}</span><i>${b.map(o=>`<u style="width:${(o.q/mx*100).toFixed(1)}%;background:${col(o.k)};border-radius:0" title="${esc(o.k)} ${nf(o.q)}"></u>`).join('')}</i><b>${nf(x.q)}</b><em title="${esc(b.slice(0,3).map(o=>o.k+' '+P(o.q,x.q)).join(' · '))}">${esc(b[0].k)} ${P(b[0].q,x.q)}</em></div>`}).join('')};
@@ -158,7 +159,7 @@ function cdt(){const g=ST.g,G=D.G[GI(g)],a0=gItems(g);$('#selb').classList.remov
   const la=Lst.flatMap(o=>o.S.a),tq=sumQ(la),tv=sumV(la),mq=Lst.reduce((s,o)=>s+o.mq,0);
   $('#foot').innerHTML=`<span>Đang xem: <b>${esc(G.name)}</b> · <b>${nf(Lst.length)}</b> địa bàn · <b>${nf(tq)}</b> ${G.unit} · giá trị <b>${fmtV(tv)}</b> ${CUR.unit()} · MANI <b>${P(mq,tq)}</b> · ${perTxt()}</span>${SRC()}`;
   if(sel)cdtOne(sel,Lst.length,g);else cdtAll(Lst,la,g)}
-/* gợi ý khi gõ: tỉnh · địa bàn của nhóm đang xem (xếp theo số lượng) · địa bàn chỉ có ở nhóm sản phẩm khác (mở Tender Map) */
+/* gợi ý khi gõ: tỉnh · địa bàn của nhóm đang xem (xếp theo số lượng) · địa bàn chỉ có ở nhóm sản phẩm khác (mở bảng mọi gói thầu của địa bàn) */
 function sgWire(all,Lst){const q=$('#q');if(!q)return;let box=$('#sgx');if(!box){box=document.createElement('div');box.id='sgx';box.className='sgx';box.setAttribute('role','listbox');box.hidden=true;document.body.appendChild(box)}
   const hide=()=>{box.hidden=true;box.textContent='';box._it=null;ST.sgi=-1};
   const pos=()=>{const r=q.getBoundingClientRect();box.style.left=Math.max(8,Math.min(r.left,innerWidth-8-Math.min(innerWidth-16,Math.max(r.width,440))))+'px';box.style.top=(r.bottom+4)+'px';box.style.width=Math.min(innerWidth-16,Math.max(r.width,440))+'px'};
@@ -170,13 +171,13 @@ function sgWire(all,Lst){const q=$('#q');if(!q)return;let box=$('#sgx');if(!box)
     const O=[];for(let i=0;i<D.hosps.length&&O.length<4;i++)if(!inG.has(i)&&D.hosps[i][1]&&M(hay(i)))O.push(i);
     const it=[...[...pv].sort((x,y)=>y[1].q-x[1].q).slice(0,3).map(([P,x])=>({k:'p',P,h:`<span class="sk">Tỉnh</span><b>${esc(D.provs[P])}</b><em>${nf(x.n)} địa bàn · ${nf(x.q)} ${U}</em>`})),
       ...H.map(o=>({k:'h',i:o.k,h:`<span class="sk${o.O.k==='m'?' m':''}">${o.O.k==='m'?'MANI giữ':'Địa bàn'}</span><b>${esc(D.hosps[o.k][1])}</b><em>${esc(D.provs[D.hosps[o.k][2]]||'')} · ${nf(o.q)} ${U}${rk.has(o.k)?' · hạng '+rk.get(o.k).rank:''}</em>`})),
-      ...O.map(i=>({k:'o',i,h:`<span class="sk o">Nhóm khác</span><b>${esc(D.hosps[i][1])}</b><em>${esc(D.provs[D.hosps[i][2]]||'')} · chưa có kết quả ${esc(GN)} · mở Tender Map</em>`}))];
+      ...O.map(i=>({k:'o',i,h:`<span class="sk o">Nhóm khác</span><b>${esc(D.hosps[i][1])}</b><em>${esc(D.provs[D.hosps[i][2]]||'')} · chưa có kết quả ${esc(GN)} · xem gói thầu</em>`}))];
     box._it=it;
     if(!it.length){box.innerHTML='<div class="sgn">Không có tỉnh hay địa bàn nào khớp “'+esc(v)+'”.</div>';box.hidden=false;pos();return}
     if(ST.sgi==null||ST.sgi>=it.length)ST.sgi=-1;
     box.innerHTML=it.map((x,i)=>`<button type="button" role="option" data-i="${i}" aria-selected="${i===ST.sgi}">${x.h}</button>`).join('')+'<div class="sgf">↑ ↓ chọn · Enter mở · Esc đóng</div>';box.hidden=false;pos();
     $$('button',box).forEach(b=>{b.onmousedown=e=>e.preventDefault();b.onclick=()=>pick(it[+b.dataset.i])})};
-  const pick=x=>{hide();if(x.k==='p'){ST.prov=String(x.P);ST.reg='';ST.hs=-1;ST.q='';ST.n=30;render()}else if(x.k==='h'){ST.q='';goHosp(x.i)}else{ST.q='';UI.tmOpen(D.provs[D.hosps[x.i][2]]||'',D.hosps[x.i][1])}};
+  const pick=x=>{hide();if(x.k==='p'){ST.prov=String(x.P);ST.reg='';ST.hs=-1;ST.q='';ST.n=30;render()}else if(x.k==='h'){ST.q='';goHosp(x.i)}else{ST.q='';render();UI.hsOpen(D.hosps[x.i][1],D.provs[D.hosps[x.i][2]]||'')}};
   q.onfocus=paint;q.onblur=()=>setTimeout(()=>{const n=$('#q');if(!n||document.activeElement!==n)hide()},150);q.addEventListener('input',()=>{ST.sgi=-1;paint()});
   q.onkeydown=e=>{const it=box._it||[];if(box.hidden||!it.length)return;
     if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const n=it.length+1;ST.sgi=(((ST.sgi==null?-1:ST.sgi)+1+(e.key==='ArrowDown'?1:-1))%n+n)%n-1;$$('button',box).forEach((b,i)=>b.setAttribute('aria-selected',i===ST.sgi));const s=$('button[aria-selected=true]',box);if(s)s.scrollIntoView({block:'nearest'})}

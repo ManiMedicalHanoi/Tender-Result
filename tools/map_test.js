@@ -119,7 +119,7 @@ async function pickPer(page, v) {
   if (!(await page.$('#rvbar .c64g'))) await page.click('#rvbar [data-c64g]');
   const fa1 = await page.evaluate(() => { const b = document.getElementById('rvbar'), E = b.querySelector('.v71g.E'); return { v: WINMAP.fa4().map(WINMAP.vnd).join('|') + '|', nw: ((b.querySelector('.v71g.E .v71c') || {}).textContent || '').replace(/ · trúng mới (FY\d+) /, ' · trúng mới $1: '), t: [...b.querySelectorAll('.c64g>div')].map(r => r.textContent).join(' / '), inMap: !b.closest('.mapcard') && !b.hidden && !!E && (E.querySelector('.v71h b') || {}).textContent === WINMAP.vnd(WINMAP.fa4()[0]), hd: b.textContent }; });
   console.log('   fabox Tất cả:', JSON.stringify(fa1));
-  ok(fa1.inMap && fa1.v.indexOf('212 tr|0 đ|' + EXP_ALL + '|') === 0 && /Kỳ vọng/.test(fa1.hd) && !/Chưa cập nhật/.test(fa1.hd) && /trúng mới FY68: 112 tr/.test(fa1.nw) && /Dao/.test(fa1.t) && /Chỉ khâu/.test(fa1.t) && /Ghim da/.test(fa1.t),
+  ok(fa1.inMap && fa1.v.indexOf('212 tr|0 đ|' + EXP_ALL + '|') === 0 && /Potential/.test(fa1.hd) && /Expected/.test(fa1.hd) && /Not Yet Updated/.test(fa1.hd) && /Existing Tender/.test(fa1.hd) && /Dao/.test(fa1.t) && /Chỉ khâu/.test(fa1.t) && /Ghim da/.test(fa1.t),
     `Doanh số ước tính (khung trên bản đồ, không đè): đã trúng · dự thầu · kỳ vọng ${fa1.v} · ${fa1.nw} · theo nhóm ${fa1.t}`);
   await page.click('#rvbar [data-rv-ch="tn"]');
   const fa2 = await fa3n();

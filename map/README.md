@@ -482,3 +482,8 @@ Toàn quốc ⇒ bảng theo tỉnh (số cơ sở mỗi loại, tỉnh nhiều 
 ## Cập nhật 22/12/2026 — v74: doanh số nha khoa (người dùng: "Tender Map nha khoa đang rỗng")
 - Nhóm nha khoa không có sheet Follow up by Account ⇒ khối doanh số đọc `tender-info ▸ wSum line=dent&stages=0` (`FA.dLoad`, `FA.dX(pic, tỉnh)`): đã trúng = mọi hợp đồng hàng MANI nha khoa còn phát sinh trong FY × giá MMH bán NPP; kỳ vọng, đang giao hồ sơ theo Sales và NPP.
   Theo nhóm sản phẩm chọn ở Tender Result, theo PIC, theo tỉnh. Nha khoa không có nút Kênh thầu / Tư nhân.
+
+## Cập nhật 22/12/2026 — v75: Existing Tender · Potential (người dùng chốt cách chia, giống email từng Sales)
+- Khối doanh số + Tổng quan: **Existing Tender** = Từ FY trước · FY này New (chuyển từ hãng khác) · FY này Remaining (đã dùng MANI, trúng lại) · chưa có lịch sử thầu (chỉ hiện khi có);
+  **Potential** = Đã nộp hồ sơ, chờ kết quả · Expected · Not Yet Updated. `FA.fl(x, pic, tỉnh)`; phần Existing đọc `wSum ▸ rev.cells` (cùng nguồn email), phần Potential nhãn khoa tính trực tiếp từ Follow up by Account ⇒ Sales cập nhật là đổi ngay.
+- Bảng bên: Existing Tender còn trên 12 tháng · Potential MANI đến hạn thầu lại · Potential hãng khác đang giữ · Đang dự thầu; nhãn trạng thái Expected / Not Yet Updated (thay Renew / New / Đã nhập kỳ vọng / Cần follow up).

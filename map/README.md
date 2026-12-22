@@ -28,6 +28,8 @@ Trang tĩnh (GitHub Pages): `https://manimedicalhanoi.github.io/Tender-Result/ma
 - Cách chia 1 dòng bệnh viện × nhóm hàng (`dmCut`): đang có gói mở / chấm ⇒ cả dòng vào Đã ra hồ sơ; không thì phần MANI đang cung cấp vào Existing, phần còn lại (hãng khác) vào Chưa ra hồ sơ.
 - v86 (người dùng: "NPP tham dự chỉ là tập con của một bước, không tách riêng"): Đã ra hồ sơ chia theo BƯỚC **Đang mời thầu** · **Đang chấm thầu** (2 màu xanh dương); NPP của MMH dự, chưa rõ danh mục là dòng "trong đó" của bước (`pnRows`).
   Bước = phần tử thứ 7 của `rev.cells` + mã `ty` (`bidm` NPP dự, còn đang mời · `pdc` chưa rõ danh mục, đang chấm); dữ liệu cũ ⇒ suy theo mã (`dmStep`).
+- v87 (rà độ phủ, 22/12/2026): Chưa ra hồ sơ tách **Đến kỳ thầu lại** (hợp đồng đã hết / hết trong FY này / chưa rõ hạn) · **Còn hạn sau FY này** (hãng khác đang giữ). Còn hiệu lực xét theo ngày hết hạn, không theo số tháng làm tròn;
+  hợp đồng MANI chưa rõ hạn ⇒ 12 tháng từ ngày có kết quả; gói đang mở mà hồ sơ chưa ghi số lượng vẫn có trong danh sách và số bệnh viện. Phạm vi = bệnh viện đã thấy có gói thầu nhóm hàng MMH (không gồm phòng khám, bệnh viện tư mua trực tiếp).
 - NPP dự hay không, Renew / New, Sales đã cập nhật, đến hạn, hợp đồng đã hết… là **nhãn** (`dmTags`): hiện ở từng dòng và để lọc sau khi bấm 1 nhóm, không tạo nhóm mới.
 
 ## Cập nhật 22/12/2026 — Existing · Renew · New (v71, người dùng)

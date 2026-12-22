@@ -180,3 +180,5 @@ html.tm-embed .load{display:none!important}
 .v77 .v71er{border-left-color:#C6CFD9}.v77 .v71er.q-c{border-left-color:#1B6B45}.v77 .v71er.q-w{border-left-color:#62B58C}.v77 .v71er.q-p{border-left-color:#3A5CAA}
 .v64t.v75t.w::before{background:#1B6B45}.v64t.v75t.b::before{background:#3A5CAA}.v64t.v75t.e::before{background:#8C9BAB}
 .v71h small{white-space:nowrap}
+/* v86: Đã ra hồ sơ = đang mời thầu (xanh nhạt) + đang chấm thầu (xanh đậm) */
+.z-pm,.f-pm{background:#9DB2DD!important}.v85b .z-pm{color:#1F3442}

@@ -118,11 +118,11 @@ var USD_RATE=26000, CUR="usd";
 function curLoad(){ try{ var o=JSON.parse(localStorage.getItem("mmh_cur")||"null"); if(o){ CUR=o.u==="vnd"?"vnd":"usd"; if(+o.r>=1000&&+o.r<=100000) USD_RATE=Math.round(+o.r); } else CUR=localStorage.getItem("tm_cur")==="vnd"?"vnd":"usd"; }catch(_){} }
 curLoad();
 window.addEventListener("storage",function(e){ if(e.key==="mmh_cur"){ curLoad(); try{ renderFilters(); refresh(); }catch(_){} } });
+/* 22/12/2026 (rà soát): cùng cách ghi số với Tender Result + email — dấu chấm phần nghìn, dấu phẩy thập phân, "triệu" (trước: $3,846 · $50.5K · $1.2M trong khi các trang khác ghi 3.846 · 50.500 · 1,2 triệu) */
 function usd(v){ var u=(+v||0)/USD_RATE, a=Math.abs(u);
-  if(a>=1e6) return "$"+(u/1e6).toFixed(a>=1e7?1:2).replace(/\.?0+$/,"")+"M";
-  if(a>=1e4) return "$"+(u/1e3).toFixed(a>=1e5?0:1).replace(/\.0$/,"")+"K";
-  if(a>=100) return "$"+Math.round(u).toLocaleString("en-US");
-  return "$"+u.toFixed(2); }
+  if(a>=1e6) return "$"+(u/1e6).toLocaleString("vi-VN",{maximumFractionDigits:a>=1e7?1:2})+" triệu";
+  if(a>=20) return "$"+Math.round(u).toLocaleString("vi-VN");
+  return "$"+u.toLocaleString("vi-VN",{minimumFractionDigits:u?2:0,maximumFractionDigits:2}); }
 function prc(v){ return CUR==="usd" ? usd(v) : nfmt(Math.round(+v||0))+" đ"; }     /* đơn giá có đơn vị */
 function prn(v){ return CUR==="usd" ? usd(v) : nfmt(Math.round(+v||0)); }          /* đơn giá trong bảng (tiêu đề cột ghi đơn vị) */
 function curU(){ return CUR==="usd" ? "USD" : "đ"; }

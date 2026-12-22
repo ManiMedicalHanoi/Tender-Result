@@ -9,8 +9,8 @@ const LS_TK = LIVE ? 'mmh_tk' : 'kq_demo_tk', LS_MAIL = 'mmh_last_email';
    Lưu localStorage mmh_cur {u:'usd'|'vnd', r} — dùng chung Tender Map (map/app.js đọc cùng khoá). */
 window.KQ_CUR = (() => { let u = 'usd', r = 26000; const L = [];
   try { const o = JSON.parse(localStorage.getItem('mmh_cur') || 'null'); if (o) { u = o.u === 'vnd' ? 'vnd' : 'usd'; if (+o.r >= 1000 && +o.r <= 100000) r = Math.round(+o.r); } else if (localStorage.getItem('tm_cur') === 'vnd') u = 'vnd'; } catch (e) {}
-  const n0 = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 0 }), n1 = new Intl.NumberFormat('vi-VN', { minimumFractionDigits: 1, maximumFractionDigits: 1 }), n2 = new Intl.NumberFormat('vi-VN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const N = v => n0.format(Math.round(v || 0)), t1 = v => n1.format(v).replace(/,0$/, '');
+  const n0 = new Intl.NumberFormat(window.MLC || 'vi-VN', { maximumFractionDigits: 0 }), n1 = new Intl.NumberFormat(window.MLC || 'vi-VN', { minimumFractionDigits: 1, maximumFractionDigits: 1 }), n2 = new Intl.NumberFormat(window.MLC || 'vi-VN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const N = v => n0.format(Math.round(v || 0)), t1 = v => n1.format(v).replace(/[.,]0$/, '');
   const M = { get u() { return u; }, get r() { return r; }, on(f) { L.push(f); },
     set(nu, nr) { u = nu === 'vnd' ? 'vnd' : 'usd'; if (+nr >= 1000 && +nr <= 100000) r = Math.round(+nr); try { localStorage.setItem('mmh_cur', JSON.stringify({ u, r })); localStorage.setItem('tm_cur', u); } catch (e) {} L.forEach(f => { try { f(); } catch (e) {} }); },
     unit: () => u === 'usd' ? 'USD' : 'đồng',                   /* đơn vị đầy đủ: "… đồng" / "… USD" */
@@ -118,7 +118,7 @@ function showInst() { document.querySelectorAll('.inst').forEach(b => b.hidden =
 function install() {
   if (BIP) { BIP.prompt(); BIP.userChoice.finally(() => { BIP = null; }); return; }
   const m = document.createElement('div'); m.className = 'modal'; const safari = /safari/i.test(navigator.userAgent) && !/chrome|crios|edg/i.test(navigator.userAgent);
-  m.innerHTML = `<div class="mcard" role="dialog" aria-modal="true" aria-label="Cài app"><h2>Cài Tender Result lên máy</h2>${isIOS() ? `<ol><li>Mở trang này bằng <b>Safari</b>.</li><li>Bấm nút <b>Chia sẻ</b> (ô vuông có mũi tên lên).</li><li>Chọn <b>Thêm vào MH chính</b> rồi bấm <b>Thêm</b>.</li></ol>`
+  m.innerHTML = `<div class="mcard" role="dialog" aria-modal="true" aria-label="Cài ứng dụng"><h2>Cài Tender Result lên máy</h2>${isIOS() ? `<ol><li>Mở trang này bằng <b>Safari</b>.</li><li>Bấm nút <b>Chia sẻ</b> (ô vuông có mũi tên lên).</li><li>Bấm <b>Thêm vào MH chính</b> rồi bấm <b>Thêm</b>.</li></ol>`
     : safari ? `<ol><li>Trên thanh menu Safari, chọn <b>Tệp ▸ Thêm vào Dock</b>.</li><li>Bấm <b>Thêm</b>.</li></ol>` : `<ol><li>Mở trang này bằng <b>Chrome</b> hoặc <b>Edge</b>.</li><li>Bấm biểu tượng cài đặt ở cuối thanh địa chỉ (màn hình có mũi tên), hoặc menu ⋮ ▸ <b>Cài đặt Tender Result</b>.</li><li>Điện thoại Android: menu ⋮ ▸ <b>Thêm vào màn hình chính</b>.</li></ol>`}
     ${LIVE ? '' : '<p class="muted sm">Bản xem trước chạy trong khung của Claude nên không cài được. Khi đưa lên trang GitHub, nút này mở hộp cài của trình duyệt.</p>'}<button class="btn" id="mX">Đóng</button></div>`;
   document.body.appendChild(m); const x = () => m.remove(); m.querySelector('#mX').onclick = x; m.onclick = e => { if (e.target === m) x(); }; m.querySelector('#mX').focus();
@@ -132,7 +132,7 @@ window.KQ_MC = { list: () => { const a = session(); return LIVE ? hub('mcList', 
   req: o => { const a = session(); if (LIVE) return hubPost('mcReq', Object.assign({ tk: a ? a.tk : '' }, o));
     const it = { id: 'MC' + Date.now(), g: o.g, gname: o.gname, sp: o.sp, brand: o.brand, st: 'Đang chạy', step: 'Đọc thông số trên trang của hãng', pct: 20, has: false, nsrc: 0, doneAt: '' }; MCD.items = MCD.items.filter(x => !(x.g === o.g && x.brand === o.brand)).concat(it);
     if (window.KQ_MC_DEMO) setTimeout(() => { it.st = 'Xong'; it.pct = 100; it.has = true; it.nsrc = 6; it.doneAt = '2026-12-11 21:40'; MCD.data[o.g + '|' + o.brand] = window.KQ_MC_DEMO; }, 1500); return Promise.resolve({ ok: true, item: it }); },
-  setup: o => { const a = session(); if (LIVE) return hubPost('mcSetup', Object.assign({ tk: a ? a.tk : '' }, o)); MCD.rt = o.rm !== 'rt'; return Promise.resolve({ ok: true, rt: MCD.rt, msg: o.rm === 'rt' ? 'Đã gỡ Routine.' : 'Đã lưu Routine nghiên cứu đối thủ.' }); },
+  setup: o => { const a = session(); if (LIVE) return hubPost('mcSetup', Object.assign({ tk: a ? a.tk : '' }, o)); MCD.rt = o.rm !== 'rt'; return Promise.resolve({ ok: true, rt: MCD.rt, msg: o.rm === 'rt' ? 'Đã gỡ Routine.' : 'Đã lưu Routine phân tích đối thủ.' }); },
   get: (g, brand) => { const a = session(); return LIVE ? hub('mcGet', { tk: a ? a.tk : '', g, brand }) : Promise.resolve({ ok: true, data: MCD.data[g + '|' + brand] || null }); } };
 /* 14/12/2026 — Thông báo + Làm mới (app.js ▸ khối NW): nhật ký KQTT theo từ khoá (tender-info wNews), kiểm dữ liệu mới không tải lại trang. */
 const TI = 'https://script.google.com/macros/s/AKfycbwv3R7EACqtt3pQZfMWRQFilC4E0W7td8Z8xWxQW6P7UckqFjWFJSFxcOWBZknHplhQuQ/exec';
@@ -190,13 +190,13 @@ document.addEventListener('DOMContentLoaded', () => { if (session()) boot(); els
   fetch('logo/index.json').then(r => r.ok ? r.json() : null).then(j => { if (!j) return; L = j; fix(document);
     new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) fix(n.parentNode || n); }).observe(document.body, { childList: true, subtree: true }); }).catch(() => {});
 /* nút đơn vị tiền trên thanh trên cùng */
-(function curUI() { const b = document.getElementById('curB'); if (!b) return; const C = window.KQ_CUR; const paint = () => { b.textContent = C.label(); b.title = 'Đơn vị tiền · tỷ giá 1 USD = ' + C.label().split(' · ')[1] + ' đồng'; };
+(function curUI() { const b = document.getElementById('curB'); if (!b) return; const C = window.KQ_CUR; const paint = () => { { const l = C.label().split(' · '); b.innerHTML = `${l[0]}<span class="rt"> · ${l[1]}</span>`; } b.title = 'Đơn vị tiền · 1 USD = '+C.label().split(' · ')[1]+' đồng'; };
   paint(); C.on(paint);
   b.onclick = e => { e.stopPropagation(); let p = document.getElementById('curP'); if (p) { p.remove(); return; }
     p = document.createElement('div'); p.id = 'curP'; p.className = 'curp'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'Đơn vị tiền');
-    p.innerHTML = `<div class="cl">Hiện số tiền theo</div><div class="seg" id="curU"><button data-u="usd" aria-pressed="${C.u === 'usd'}">USD</button><button data-u="vnd" aria-pressed="${C.u === 'vnd'}">VNĐ</button></div>
+    p.innerHTML = `<div class="cl">Hiển thị số tiền theo</div><div class="seg" id="curU"><button data-u="usd" aria-pressed="${C.u === 'usd'}">USD</button><button data-u="vnd" aria-pressed="${C.u === 'vnd'}">VNĐ</button></div>
       <label class="cl" for="curR">Tỷ giá (đồng / 1 USD)</label><input id="curR" type="number" min="1000" max="100000" step="100" value="${C.r}">
-      <div class="cb"><button class="tl" id="curD" type="button">Về 26.000</button><button class="tl pri" id="curOk" type="button">Áp dụng</button></div>`;
+      <div class="cb"><button class="tl" id="curD" type="button">Đặt lại 26.000</button><button class="tl pri" id="curOk" type="button">Áp dụng</button></div>`;
     document.body.appendChild(p); const rc = b.getBoundingClientRect(); p.style.top = (rc.bottom + 6 + scrollY) + 'px'; p.style.left = Math.max(8, Math.min(innerWidth - 268, rc.right - 260)) + 'px';
     let nu = C.u; p.querySelectorAll('#curU button').forEach(x => x.onclick = () => { nu = x.dataset.u; p.querySelectorAll('#curU button').forEach(y => y.setAttribute('aria-pressed', y === x)); });
     const ok = () => { const v = +p.querySelector('#curR').value; if (!(v >= 1000 && v <= 100000)) { p.querySelector('#curR').focus(); return; } C.set(nu, v); p.remove(); };

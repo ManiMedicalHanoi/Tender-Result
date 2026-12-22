@@ -1,0 +1,151 @@
+{
+ "all": [
+  "Chưa rõ hãng",
+  "Thấp",
+  "Giữa",
+  "ngày",
+  "tuần",
+  "Chưa có hồ sơ mời thầu.",
+  "Miền Bắc",
+  "Miền Trung",
+  "Miền Nam"
+ ],
+ "at": [
+  {
+   "f": "kqtt/app.js",
+   "v": "Nhà phân phối của MMH",
+   "before": "['npp', '",
+   "e": "MMH distributors"
+  },
+  {
+   "f": "map/app.js",
+   "v": "Hợp đồng MANI",
+   "before": "w.mani?\"",
+   "e": "MANI contract"
+  },
+  {
+   "f": "kqtt/app.js",
+   "v": "MANI đang cung cấp",
+   "before": "<div class=\"lab\">",
+   "e": "Held by MANI"
+  },
+  {
+   "f": "map/app.js",
+   "v": "MANI đang cung cấp",
+   "before": "OPP={m:['g','",
+   "e": "Held by MANI"
+  },
+  {
+   "f": "map/app.js",
+   "v": "Gặp khách",
+   "before": "[[\"visit\",\"",
+   "e": "Visits"
+  },
+  {
+   "f": "map/app.js",
+   "v": "Đã ra hồ sơ",
+   "before": "[\"m\",\"",
+   "e": "Documents issued"
+  },
+  {
+   "f": "map/app.js",
+   "v": "Móc mở vùng bè",
+   "before": "moc:\"",
+   "e": "Hook"
+  },
+  {
+   "f": "map/app.js",
+   "v": "Biên bản mở thầu",
+   "before": "/biên bản mở/,\"",
+   "e": "Opening record"
+  },
+  {
+   "f": "map/app.js",
+   "v": "giá MMH bán cho nhà phân phối",
+   "before": "V43.vm()===\"m\"?",
+   "e": "MMH price to distributors"
+  }
+ ],
+ "keep": [
+  "Hùng Vĩ",
+  "Nam Dũng",
+  "Việt Thái",
+  "Hà Nội",
+  "Bắc Ninh",
+  "Bắc Giang",
+  "Quảng Ninh",
+  "Hải Phòng",
+  "Hải Dương",
+  "Hưng Yên",
+  "Thái Bình",
+  "Ninh Bình",
+  "Nam Định",
+  "Hà Nam",
+  "Cao Bằng",
+  "Tuyên Quang",
+  "Hà Giang",
+  "Lào Cai",
+  "Yên Bái",
+  "Thái Nguyên",
+  "Bắc Kạn",
+  "Lạng Sơn",
+  "Phú Thọ",
+  "Vĩnh Phúc",
+  "Hòa Bình",
+  "Điện Biên",
+  "Lai Châu",
+  "Sơn La",
+  "Thanh Hóa",
+  "Nghệ An",
+  "Hà Tĩnh",
+  "Quảng Trị",
+  "Quảng Bình",
+  "Huế",
+  "Thừa Thiên Huế",
+  "Đà Nẵng",
+  "Quảng Nam",
+  "Quảng Ngãi",
+  "Khánh Hòa",
+  "Ninh Thuận",
+  "Bình Định",
+  "Đắk Lắk",
+  "Phú Yên",
+  "Lâm Đồng",
+  "Đắk Nông",
+  "Bình Thuận",
+  "Tây Ninh",
+  "Đồng Nai",
+  "Bình Phước",
+  "Hồ Chí Minh",
+  "Bình Dương",
+  "Bà Rịa - Vũng Tàu",
+  "Vĩnh Long",
+  "Bến Tre",
+  "Trà Vinh",
+  "Đồng Tháp",
+  "Tiền Giang",
+  "Kiên Giang",
+  "Cần Thơ",
+  "Hậu Giang",
+  "Sóc Trăng",
+  "Cà Mau",
+  "Bạc Liêu",
+  "(Đà Nẵng)",
+  "(Khánh Hòa)",
+  "TP. Hồ Chí Minh"
+ ],
+ "plain": [
+  "Dao",
+  "Dao Slit",
+  "Dao Stab",
+  "Dao Crescent",
+  "Ghim",
+  "Ghim da",
+  "Ghim da (Manipler)",
+  "Ghim da Manipler",
+  "Nha khoa",
+  "iCare · dao",
+  "Nhanh",
+  "SP"
+ ]
+}

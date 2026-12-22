@@ -508,3 +508,5 @@ Toàn quốc ⇒ bảng theo tỉnh (số cơ sở mỗi loại, tỉnh nhiều 
 - **Tổng thị trường** = nhu cầu / năm của mọi hãng, phần MANI đang cung cấp, từng nhóm hàng; **Nhu cầu theo loại** = Existing Tender (từ FY trước · New · Remaining) · Potential (Pending Tender · Expected · Not Yet Updated) · Chưa bán được trong FY này (hãng khác còn hạn, chưa rõ hạn, đang chấm mà NPP của MMH không dự, trượt / dừng),
   xếp từ lớn đến nhỏ, bấm 1 loại ⇒ danh sách bệnh viện. Xem theo **Giá trị** hoặc **Số lượng** (số lượng luôn theo 1 nhóm hàng vì cái và sợi không cộng chung).
 - Loại của từng dòng = cột `ty` của `wMkFac` (mmh-backend ▸ tools/market/build.mjs mục 9), chưa có thì `tyOf()` tự xếp. `nx` trong `rev.cells` cộng vào Not Yet Updated.
+
+- **22/12/2026 — 2 ngôn ngữ VI | EN + chữ i giải thích nhóm bệnh viện (Tender Map v90)**: câu chữ rà lại theo bản góp ý, đổi tên nhóm (Existing Tender ⇒ MANI đang cung cấp, Expected ⇒ Sales đã cập nhật…). Sửa file gốc tiếng Việt xong phải chạy `node tools/i18n/build.cjs`; cách làm + bảng tên gọi: `tools/i18n/README.md`.

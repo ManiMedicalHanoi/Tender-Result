@@ -332,8 +332,8 @@ async function install(page, opt = {}) {
         if (db.mkfHook) db.mkfHook(R);
         return reply(route, url, { ok: true, cols: C, rows: R, at: '2026-12-04 08:00:00', spec: p.spec || 'surg' }); }
       if (a === 'wSum' && /line=surg/.test(url)) return reply(route, url, { ok: true, line: 'surg', fy: 'FY68', rate: 26000, rev: { tot: { won: 100000, nw: 21000, bid: 0, exp: 0, no: 0, g: {} }, pics: {}, provs: {},   /* v75: Existing Tender — số giả, USD */
-        cells: [['Nghệ An', 'Viet Ha', 'MK-DAO', 'cf', 40000, 3], ['Nghệ An', 'Viet Ha', 'MK-DAO', 'nc', 6000, 1], ['Hà Nội', 'Viet Ha', 'MK-CHI', 'nr', 5000, 2], ['Hồ Chí Minh', 'Khang', 'MK-DAO', 'cf', 39000, 4], ['Hồ Chí Minh', 'Khang', 'MK-DAO', 'nc', 10000, 2]],
-        nh: { '*|ex': 11, '*|cf': 7, '*|nc': 3, '*|nr': 2, '*|po': 9, '*|bid': 2, '*|exp': 3, '*|no': 5 } } });
+        cells: [['Nghệ An', 'Viet Ha', 'MK-DAO', 'cf', 40000, 3], ['Nghệ An', 'Viet Ha', 'MK-DAO', 'nc', 6000, 1], ['Hà Nội', 'Viet Ha', 'MK-CHI', 'nr', 5000, 2], ['Hồ Chí Minh', 'Khang', 'MK-DAO', 'cf', 39000, 4], ['Hồ Chí Minh', 'Khang', 'MK-DAO', 'nc', 10000, 2], ['Hà Nội', 'Viet Ha', 'MK-CHI', 'po', 7000, 2], ['Hồ Chí Minh', 'Khang', 'MK-DAO', 'pu', 3000, 1], ['Hồ Chí Minh', 'Khang', 'MK-DAO', 'px', 5000, 1]],
+        nh: { '*|ex': 11, '*|cf': 7, '*|nc': 3, '*|nr': 2, '*|pot': 9, '*|pend': 5, '*|bid': 2, '*|po': 2, '*|pu': 1, '*|exp': 3, '*|no': 5 } } });
       if (a === 'wSum') { const z = () => ({ won: 0, bid: 0, exp: 0, no: 0, mkt: 0 });   /* 22/12/2026 (v74): doanh số nha khoa từ kho hợp đồng — số giả, USD */
         const g = (tt, mk, cp) => ({ 'NK-TRAM-TAY': { ...z(), ...tt }, 'NK-MUI-KHOAN': { ...z(), ...mk }, 'NK-COMPOSITE': { ...z(), ...cp } });
         return reply(route, url, { ok: true, line: 'dent', fy: 'FY68', rate: 26000, rev: { tot: { won: 60000, nw: 9000, bid: 4000, exp: 10000, no: 0, sg: { Rb: 4000, Re: 2500, Ne: 7500 }, g: g({ won: 40000, exp: 10000 }, { won: 15000, bid: 4000 }, { won: 5000 }) },

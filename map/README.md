@@ -487,3 +487,7 @@ Toàn quốc ⇒ bảng theo tỉnh (số cơ sở mỗi loại, tỉnh nhiều 
 - Khối doanh số + Tổng quan: **Existing Tender** = Từ FY trước · FY này New (chuyển từ hãng khác) · FY này Remaining (đã dùng MANI, trúng lại) · chưa có lịch sử thầu (chỉ hiện khi có);
   **Potential** = Đã nộp hồ sơ, chờ kết quả · Expected · Not Yet Updated. `FA.fl(x, pic, tỉnh)`; phần Existing đọc `wSum ▸ rev.cells` (cùng nguồn email), phần Potential nhãn khoa tính trực tiếp từ Follow up by Account ⇒ Sales cập nhật là đổi ngay.
 - Bảng bên: Existing Tender còn trên 12 tháng · Potential MANI đến hạn thầu lại · Potential hãng khác đang giữ · Đang dự thầu; nhãn trạng thái Expected / Not Yet Updated (thay Renew / New / Đã nhập kỳ vọng / Cần follow up).
+
+## Cập nhật 22/12/2026 — v76: Pending Tender (người dùng: "áp dụng khi có gói đang mở / chấm, không chỉ gói NPP của MMH dự")
+- "Đã nộp hồ sơ, chờ kết quả" ⇒ **Pending Tender** = nhà phân phối của MMH đang dự + đang mời thầu + đang chấm, chưa có danh sách nhà thầu (`pend()` trong app.js, `rev.cells` loại bid · po · pu).
+  Bệnh viện đang chấm mà nhà phân phối của MMH không dự (`px`) chỉ ghi dưới dòng, không cộng. Phần đã chuyển khỏi Expected / Not Yet Updated (`me` / `mn`) được trừ ra để không đếm 2 lần.

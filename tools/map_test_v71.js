@@ -30,7 +30,7 @@ async function boot(b, vp, q) {
   let { ctx, page, errs } = await boot(b, { width: 1500, height: 920 });
   ok(await page.$eval('#f-view', e => getComputedStyle(e).display === 'none') && await page.evaluate(() => WINMAP.F.view === 'win'), 'Tender Map riêng: 1 chế độ xem (bỏ Cơ hội Sales · Hoạt động Sales)');
   const T = await page.$$eval('#sb .v71t .l', l => l.map(x => x.textContent));
-  ok(T.join('|') === 'Existing Tender · còn trên 12 tháng|Potential · MANI đến hạn thầu lại|Potential · hãng khác đang giữ|Đang dự thầu', 'bảng bên 4 mục: ' + T.join(' | '));
+  ok(T.join('|') === 'Existing Tender · còn trên 12 tháng|Potential · MANI đến hạn thầu lại|Potential · hãng khác đang giữ|Pending Tender', 'bảng bên 4 mục: ' + T.join(' | '));
   ok(await page.$eval('.mapui', e => getComputedStyle(e).display === 'none'), 'bỏ nút phóng to / thu nhỏ');
   const L = await page.$eval('#rvbar', e => ({ g: [...e.querySelectorAll('.v71g .v71h>span')].map(x => x.textContent), x: !e.querySelector('.v71x') }));
   ok(L.g.length === 2 && /Existing Tender/.test(L.g[0]) && /Potential/.test(L.g[1]) && L.x, 'khối doanh số bên trái: ' + L.g.join(' · ') + (L.x ? ' (biểu đồ hết hạn đã chuyển sang Tổng quan)' : ' — biểu đồ hết hạn vẫn ở khối trái'));
@@ -58,7 +58,7 @@ async function boot(b, vp, q) {
   await page.click('#v71exp [data-v72vm="w"]'); await page.waitForTimeout(300);
   const tb = await page.$$eval('.stabs [data-tab]', l => l.map(x => x.textContent)); ok(tb.join('|') === 'Follow up|Sales cập nhật|Tổng quan|Hiệu quả NPP|Dự báo số lượng', 'tab con: ' + tb.join(' | '));
   /* v73: khối doanh số chỉ còn Kỳ vọng · Đang giao hồ sơ; trang Sales cập nhật (mọi gói đang theo dõi, thêm gói, cập nhật) */
-  { const l = await page.$$eval('#rvbar .v75r span', x => x.map(y => y.textContent.replace(/ \d+ BV/, ''))); ok(l.join('|') === 'Từ FY67|FY68 · New|FY68 · Remaining|Đã nộp hồ sơ, chờ kết quả|Expected|Not Yet Updated', 'khối doanh số: ' + l.join(' · '));
+  { const l = await page.$$eval('#rvbar .v75r > div > span:not(.v76s)', x => x.map(y => { const c = y.cloneNode(true); c.querySelectorAll('.v76s').forEach(z => z.remove()); return c.textContent.replace(/ \d+ BV/, ''); })); ok(l.join('|') === 'Từ FY67|FY68 · New|FY68 · Remaining|Pending Tender|Expected|Not Yet Updated', 'khối doanh số: ' + l.join(' · '));
     const sums = await page.evaluate(() => { const z = t => { const m = /\$([\d.,]+)(K?)/.exec(t || ''); return m ? parseFloat(m[1].replace(/,/g, '')) * (m[2] ? 1000 : 1) : 0; }; return [...document.querySelectorAll('#rvbar .v71g')].map(g => [z(g.querySelector('.v71h b').textContent), [...g.querySelectorAll('.v75r b')].reduce((a, b) => a + z(b.textContent), 0)]); }); ok(sums.every(x => Math.abs(x[0] - x[1]) <= Math.max(1500, x[0] * .03)), 'tổng mỗi khối = tổng các loại: ' + JSON.stringify(sums));
     await page.click('.stabs [data-tab="sc"]'); await page.waitForTimeout(400);
     await page.click('[data-v73f="all"]'); const n = await page.$$eval('.v73r', x => x.length), nu = await page.$$eval('.v73r [data-fu-up]', x => x.length);

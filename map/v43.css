@@ -612,7 +612,7 @@ body.pot-on .fabox{display:none}   /* Tiềm năng & hoạt động: số đã n
   .v57ph .lb small{display:none}
   .v57ph .lb>b{font-size:10px}
   .v57ph.e .lb>b{font-size:0}
-  .v57ph.e .lb>b::after{content:"Tiếp cận";font-size:10px}
+  .v57ph.e .lb>b::after{content:"Tiếp cận";font-size:10px}html[lang=en] .v57ph.e .lb>b::after{content:"Approach"}
   .v57ph .v56n em{display:none}
   .v57ph .v56n.c em{display:block;position:absolute;top:28px;white-space:nowrap;font-size:10px}
 }

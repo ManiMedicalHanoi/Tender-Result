@@ -8,6 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
+<script src="../i18n/lang.js?v=1"></script>
 <style>
 /* VOICE   bảng điều hành cho quản lý: số chính trước, câu ngắn, chữ trang trọng
    IDEA    trang báo cáo sáng: nền trắng, kẻ mảnh và khoảng trắng chia phần, ảnh sản phẩm thật, không ô hộp đổ bóng
@@ -679,7 +680,7 @@ details.cfg{margin-top:6px;font-size:12.5px;color:var(--muted)}details.cfg summa
  .hnm{font-size:19px}.sec>h2 small.lgd{margin-left:0}
 }
 .perb .pr{display:none}
-@media (max-width:720px){.dts>span,.dts>input{display:none}.perb .pr{display:inline}.dts::before{content:'Thời gian'}.tq{width:100%}.cl .hd span:last-child{visibility:hidden}}
+@media (max-width:720px){.dts>span,.dts>input{display:none}.perb .pr{display:inline}.dts::before{content:'Thời gian'}html[lang=en] .dts::before{content:'Period'}.tq{width:100%}.cl .hd span:last-child{visibility:hidden}}
 /* nhà thầu: tên đủ dòng, bản đồ ở cột phải */
 .ntmap{margin:4px 0 12px}.ntmap .map{height:360px;flex:none}
 #ntL button{align-items:start}#ntL .n{white-space:normal;align-items:flex-start}#ntL .n span{display:block;-webkit-line-clamp:unset;overflow:visible;white-space:normal;overflow-wrap:anywhere}#ntL .n i.dot{margin-top:5px}
@@ -759,8 +760,10 @@ tr[data-chg]{cursor:pointer}.shb{font:inherit;font-size:12px;color:#2F5B8A;backg
 }
 @media (max-width:720px){
   .tinfo{display:none}
-  .top{padding:0 10px;gap:5px}
-  #curB{padding:5px 6px;font-size:12px}
+  .top{padding:6px 10px 0;gap:5px;align-items:center}
+  #curB{padding:5px 6px;font-size:12px}#curB .rt{display:none}
+  .top .lgs button.on{display:none}.top .lgs{height:30px}.top .lgs button{padding:0 8px}
+  html[lang=en] .top .inst::after{content:'App'}
   .top .inst{font-size:0;padding:5px 7px}.top .inst::after{content:'Cài';font-size:12.5px}
   #whoB[data-i]:not([data-ok]){font-size:0;width:30px;height:30px;padding:0;border-radius:50%;display:grid;place-items:center}
   #whoB[data-i]:not([data-ok])::after{content:attr(data-i);font-size:13px;font-weight:700}
@@ -867,6 +870,9 @@ tr[data-chg]{cursor:pointer}.shb{font:inherit;font-size:12px;color:#2F5B8A;backg
 .pbr .a{display:flex;align-items:baseline;gap:8px;font-size:12.5px;color:var(--muted)}.pbr .a .dot{align-self:center;display:block;width:11px;height:11px;border-radius:3px;flex:none}.pbr .a b{font-size:14.5px;color:var(--ink);white-space:nowrap}.pbr .a span{margin-left:auto;text-align:right;font-variant-numeric:tabular-nums}
 .pbr .tr{display:flex;gap:2px;height:18px;margin:6px 0 4px}.pbr .tr i{display:block;min-width:3px;border-radius:4px}
 .pbr .c{font-size:12.5px;color:var(--muted)}.pbr .c b{color:var(--ink)}
+/* 22/12/2026: màn hình laptop 1160 đến 1380 px, cột giữa hẹp ⇒ vòng thị phần nằm trên, bảng hãng nằm dưới (trước đó tên hãng bị che) */
+@media (min-width:1160px) and (max-width:1380px){.shw:not(.p):not(.p2){grid-template-columns:1fr;gap:10px}.shw:not(.p):not(.p2) .shd{max-width:230px;margin:0 auto;width:100%}}
+html[lang=en] .rk .hd span{white-space:normal;line-height:1.2}
 @media (max-width:760px){.shw{grid-template-columns:1fr}.dnx{max-width:240px}.pbr .a{flex-wrap:wrap}.pbr .a span{margin-left:19px;flex-basis:100%;text-align:left}}
 </style>
 </head>
@@ -874,14 +880,14 @@ tr[data-chg]{cursor:pointer}.shb{font:inherit;font-size:12px;color:#2F5B8A;backg
 <div class="app" hidden>
   <div class="top">
     <div class="brand">Tender Result</div>
-    <div class="tkr" id="tkr" aria-label="Thông tin mới"><div class="tkr-in" id="tkrIn"></div></div>
+    <div class="tkr" id="tkr" aria-label="Thông tin mới" data-en-aria="News"><div class="tkr-in" id="tkrIn"></div></div>
     <div class="upd" id="upd"></div>
-    <button class="tl" id="curB" type="button" aria-label="Đơn vị tiền"></button>
-    <button class="tl ic" id="ntfB" type="button" title="Thông báo cập nhật" aria-label="Thông báo cập nhật"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><span class="nb" id="ntfN" hidden></span></button>
-    <button class="tl ic" id="rfB" type="button" title="Làm mới (bản app mới, dữ liệu mới)" aria-label="Làm mới"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.1-5M19 4v4h-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-    <button class="tl inst" type="button" hidden>Cài app</button><button class="tl" id="whoB" type="button" hidden></button>
+    <button class="tl" id="curB" type="button" aria-label="Đơn vị tiền" data-en-aria="Currency"></button>
+    <button class="tl ic" id="ntfB" type="button" title="Thông báo" data-en-title="Notifications" aria-label="Thông báo" data-en-aria="Notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><span class="nb" id="ntfN" hidden></span></button>
+    <button class="tl ic" id="rfB" type="button" title="Làm mới ứng dụng và dữ liệu" data-en-title="Refresh the app and the data" aria-label="Làm mới" data-en-aria="Refresh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.1-5M19 4v4h-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="tl inst" type="button" hidden data-en="Install app">Cài ứng dụng</button><button class="tl" id="whoB" type="button" hidden></button>
   </div>
-  <nav class="modes" id="modes" role="tablist" aria-label="Các trang"></nav>
+  <nav class="modes" id="modes" role="tablist" aria-label="Các trang" data-en-aria="Pages"></nav>
   <div class="tinfo" id="tinfo" aria-live="polite"></div>
   <div class="bar" id="bar"></div>
   <div class="flt" id="flt"></div>
@@ -892,12 +898,11 @@ tr[data-chg]{cursor:pointer}.shb{font:inherit;font-size:12px;color:#2F5B8A;backg
 <div class="pp" id="pp"><div class="sc" id="ppSc"></div><div class="pn" id="ppPn"></div></div>
 <div class="pop" id="pop"></div><div class="selb" id="selb"></div>
 <div class="scrim" id="scrim"></div>
-<aside class="dr" id="dr" aria-label="Chi tiết"><header><div><h3 id="drT"></h3><div class="sub" id="drSub"></div></div><button class="x" id="drX" aria-label="Đóng">×</button></header>
+<aside class="dr" id="dr" aria-label="Chi tiết" data-en-aria="Details"><header><div><h3 id="drT"></h3><div class="sub" id="drSub"></div></div><button class="x" id="drX" aria-label="Đóng" data-en-aria="Close">×</button></header>
   <div class="tools" id="drTools"></div><div class="sc" id="drSc"></div></aside>
 <div class="hc" id="hc"></div>
-<script src="vn-geo.js?v=1"></script>
-<script src="core.js?v=20"></script>
-<script src="app.js?v=42"></script>
-<script src="spec.js?v=17"></script>
+<script>/* 2 bản: tiếng Việt (app.js) · tiếng Anh (app.en.js, dựng bằng tools/i18n/build.cjs) */
+MLHTML(); (function(){ var b=document.getElementById('whoB'); if(b) b.parentNode.insertBefore(MLBTN(),b); })();
+['vn-geo.js?v=1'].concat(MLANG==='en'?['../i18n/data.en.js?v=1','core.en.js?v=21','app.en.js?v=43','spec.en.js?v=18']:['core.js?v=21','app.js?v=43','spec.js?v=18']).forEach(function(u){ document.write('<script src="'+u+'"><\/script>'); });</script>
 </body>
 </html>

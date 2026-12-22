@@ -2164,8 +2164,11 @@ var FU=(function(){
   /* ── KẾ HOẠCH FY68 (sheet Follow up by Account, 11/11/2026): dòng ② Duy trì · ③ Mở mới · Đang dự thầu · tư nhân gộp theo gói ⇒ "mục" giống gói theo dõi
         (cùng tô bản đồ / đếm theo giai đoạn). Bỏ dòng ① (hợp đồng đang chạy), dòng Sales S| (= gói Theo dõi thầu), dòng đã được thay.
         Mục chưa có giai đoạn (stage 0) chỉ hiện khi chọn nút "Chưa có giai đoạn" — không làm rối bản đồ. ── */
-  var STN=null, PLC=null;
-  function stNum(nm){ if(!STN){ STN={}; ST.forEach(function(x,i){ if(x) STN[x]=i; }); } return STN[String(nm||"").trim()]||0; }
+  var PLC=null;
+  /* tên bước do MÁY CHỦ ghi (tiếng Việt, tên cũ + tên mới) ⇒ số bước; không dựng từ ST vì ST là tên hiển thị (đổi câu chữ, bản tiếng Anh) */
+  var STNV={ "Chưa tiếp cận":1, "Đã giới thiệu tới chuyên môn":2, "Đã giới thiệu sản phẩm":2, "Đang xây cấu hình":3, "Đang xây dựng cấu hình":3, "Đã gửi báo giá":4, "Đang dự thầu":5, "Duy trì sau trúng thầu":6, "Đã trúng thầu":7, "Trượt thầu":8, "Tạm dừng theo dõi":9, "Không tham dự":10,
+    "Giới thiệu":11, "Demo":12, "Đề xuất từ chuyên môn":13, "Ký hợp đồng mua sắm":14, "Sử dụng hàng":15, "Không thành công":18, "Dừng":19 };
+  function stNum(nm){ return STNV[String(nm||"").trim()]||0; }
   function plans(){
     var fr=(typeof FA!=="undefined" && FA.rows) ? FA.rows() : [], key=S.ver+"|"+(FA.ver?FA.ver():0)+"|"+fr.length;
     if(PLC && PLC.k===key) return PLC.v;

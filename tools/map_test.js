@@ -87,7 +87,7 @@ async function pickPer(page, v) {
   await page.click('#va-per [data-ptab="m"]'); const pm = await page.$$eval('#va-per .pls button', l => l.length);
   await page.click('#va-per [data-ptab="fy"]'); await page.click('#va-per .pop [data-per="every"]');
   const fyNow = (() => { const d = new Date(); return (d.getMonth() >= 8 ? d.getFullYear() + 1 : d.getFullYear()) - 1959; })();
-  ok(pd.pk === 'fy' + fyNow && /^FY\d+ đến nay/.test(pd.lb) && pd.sel && ptw === 'Tuần|Tháng|Quý|Kỳ (FY)' && pm >= 2,
+  ok(pd.pk === 'fy' + fyNow && /^FY\d+ đến nay/.test(pd.lb) && pd.sel && ptw === 'Tuần|Tháng|Quý|Năm (FY)' && pm >= 2,
     `Kết quả thầu mặc định kỳ hiện tại (${pd.lb.trim()}), bộ chọn ${ptw}, chọn "Mọi năm" trong tab Kỳ`);
   const cv1 = await page.evaluate(() => ({ h: (document.querySelector('#fabox .cov .fah') || {}).textContent || '', n: document.querySelectorAll('#fabox .cov .cvx').length,
     t: [...document.querySelectorAll('#fabox .cov .cvx')].map(e => e.querySelector('.nm').textContent + ' ' + (e.querySelector('.q') || {}).textContent), ms: document.querySelectorAll('#fabox .cov .cvx .ms').length }));
@@ -98,7 +98,7 @@ async function pickPer(page, v) {
   const ep = await page.evaluate(n => { for (let i = 0; i < 34; i++) { if (WINMAP.stat(i).n === 0 && WINMAP.pkgs().some(p => p.ni === i && p.res === 'Win' && p.fy === n - 1)) return i; } return -1; }, fyNow);
   if (ep >= 0) {
     await page.evaluate(i => WINMAP.select(i), ep); await page.waitForTimeout(300);
-    ok(await page.$eval('#sb', e => { const n = e.querySelector('.note.empt'); return !!n && e.firstElementChild === n && !!n.querySelector('[data-setfy]') && !!n.querySelector('[data-every]'); }), 'kỳ hiện tại chưa có gói ở tỉnh ⇒ thông báo ngay đầu bảng + nút "Xem FY trước" · "Xem mọi năm"');
+    ok(await page.$eval('#sb', e => { const n = e.querySelector('.note.empt'); return !!n && [...e.children].slice(0, 3).includes(n) && !!n.querySelector('[data-setfy]') && !!n.querySelector('[data-every]'); }), 'kỳ hiện tại chưa có gói ở tỉnh ⇒ thông báo ngay đầu bảng + nút "Xem FY trước" · "Xem mọi năm"');
     await page.click('#sb .note.empt [data-setfy]');
     ok(await page.evaluate(n => WINMAP.F.pk === 'fy' + (n - 1) && !document.querySelector('#sb .note.empt'), fyNow), 'bấm "Xem FY trước" ⇒ chuyển kỳ, có số liệu');
   }
@@ -119,7 +119,7 @@ async function pickPer(page, v) {
   if (!(await page.$('#rvbar .c64g'))) await page.click('#rvbar [data-c64g]');
   const fa1 = await page.evaluate(() => { const b = document.getElementById('rvbar'), E = b.querySelector('.v71g.E'); return { v: WINMAP.fa4().map(WINMAP.vnd).join('|') + '|', nw: ((b.querySelector('.v71g.E .v71c') || {}).textContent || '').replace(/ · trúng mới (FY\d+) /, ' · trúng mới $1: '), t: [...b.querySelectorAll('.c64g>div')].map(r => r.textContent).join(' / '), inMap: !b.closest('.mapcard') && !b.hidden && !!E && (E.querySelector('.v71h b') || {}).textContent === WINMAP.vnd(WINMAP.fa4()[0]), hd: b.textContent }; });
   console.log('   fabox Tất cả:', JSON.stringify(fa1));
-  ok(fa1.inMap && fa1.v.indexOf('212 tr|264 tr|' + EXP_ALL + '|') === 0 && /Đã ra hồ sơ/.test(fa1.hd) && /Chưa ra hồ sơ/.test(fa1.hd) && /Expected/.test(fa1.hd) && /Not Yet Updated/.test(fa1.hd) && /Existing Tender/.test(fa1.hd) && /Dao/.test(fa1.t) && /Chỉ khâu/.test(fa1.t) && /Ghim da/.test(fa1.t),
+  ok(fa1.inMap && fa1.v.indexOf('212 tr|264 tr|' + EXP_ALL + '|') === 0 && /Đã ra hồ sơ/.test(fa1.hd) && /Chưa ra hồ sơ/.test(fa1.hd) && /Sales đã cập nhật/.test(fa1.hd) && /Sales chưa cập nhật/.test(fa1.hd) && /MANI đang cung cấp/.test(fa1.hd) && /Dao/.test(fa1.t) && /Chỉ khâu/.test(fa1.t) && /Ghim da/.test(fa1.t),
     `Doanh số ước tính (khung trên bản đồ, không đè): đã trúng · dự thầu · kỳ vọng ${fa1.v} · ${fa1.nw} · theo nhóm ${fa1.t}`);
   await page.click('#rvbar [data-rv-ch="tn"]');
   const fa2 = await fa3n();
@@ -147,7 +147,7 @@ async function pickPer(page, v) {
   }
   const sv = db.faSaves[db.faSaves.length - 1] || {};
   const fa5 = await fa3n();
-  ok(/SL \/ tháng 20/.test(est) && /8 tháng/.test(est) && sv.qty === '240' && sv.start === '2027-01' && sv.stage === 'Đã gửi báo giá' && fa5.indexOf('100 tr|0 đ|44 tr|') === 0,
+  ok(/Số lượng \/ tháng 20/.test(est) && /8 tháng/.test(est) && sv.qty === '240' && sv.start === '2027-01' && sv.stage === 'Đã gửi báo giá' && fa5.indexOf('100 tr|0 đ|44 tr|') === 0,
     `sửa dòng ③: SL 240, bắt đầu 01/2027 ⇒ ước tính "${est}" · lưu sheet (giai đoạn ${sv.stage}) · tỉnh ${fa5}`);
   await page.click('#sb [data-fa-add]'); await page.waitForSelector('#fa-dlg:not([hidden]) #fa-code');
   await page.fill('#fa-code', 'msl28sh'); await page.fill('#fa-qty', '120'); await page.fill('#fa-start', '2026-12'); await page.click('#fa-dlg [data-fd="save"]');
@@ -189,7 +189,7 @@ async function pickPer(page, v) {
   await page.screenshot({ path: path.join(OUT, 'd1b_boloc.png') });
   await page.click('#fdrw-ok');
   const chips = await page.$$eval('#fchips .fc:not(.sum)', e => e.map(x => x.textContent));
-  ok(chips.length === 2 && /KQTT/.test(chips[0]) && await page.$eval('#f-more .n', e => e.textContent) === '2', 'bộ lọc đang bật ⇒ 2 nhãn + số trên nút Bộ lọc: ' + chips.join(' | '));
+  ok(chips.length === 2 && /Kết quả thầu thị trường/.test(chips[0]) && await page.$eval('#f-more .n', e => e.textContent) === '2', 'bộ lọc đang bật ⇒ 2 nhãn + số trên nút Bộ lọc: ' + chips.join(' | '));
   await page.click('#fchips [data-fx="npp"]');
   ok(await page.evaluate(() => WINMAP.F.npp === 'all' && WINMAP.F.res === 'all'), 'bấm × ⇒ bỏ đúng 1 bộ lọc');
   await page.click('#fchips [data-fx="res"]');
@@ -206,7 +206,7 @@ async function pickPer(page, v) {
   const zi = await page.evaluate(() => ({ min: document.getElementById('legend').classList.contains('min'), fd: document.querySelectorAll('.fd').length, hm: document.querySelectorAll('.hm').length }));
   ok(zi.min && zi.fd > 0, `Nghệ An: chú giải thu gọn, ${zi.hm} bệnh viện có gói + ${zi.fd} chấm xám cơ sở công lập`);
   const ps = await page.$eval('.facts', e => e.innerText.replace(/\s+/g, ' '));
-  ok(/Cơ sở y tế \d+ BV công lập · \d+ TTYT/.test(ps) && /Thầu dao \d+ chủ đầu tư có kết quả · [\d.]+ cái trúng · MANI \d+%/.test(ps) && /Chủ đầu tư dẫn đầu .+ · [\d.]+ cái/.test(ps) && /Hãng dẫn đầu 1\. \S+ (<1|\d+)%/.test(ps),
+  ok(/Cơ sở y tế \d+ bệnh viện công lập · \d+ trung tâm y tế/.test(ps) && /Thầu dao \d+ chủ đầu tư có kết quả · [\d.]+ cái trúng · MANI \d+%/.test(ps) && /Chủ đầu tư dẫn đầu .+ · [\d.]+ cái/.test(ps) && /Hãng dẫn đầu 1\. \S+ (<1|\d+)%/.test(ps),
     'tóm tắt tỉnh (dòng điểm chính, không còn đoạn văn): ' + ps.slice(0, 260));
   ok(await page.evaluate(() => !document.querySelector('#sb .kpis') && !document.querySelector('.psum')), 'bảng bên tỉnh: không còn ô số gói của riêng file NPP');
   const bm = await page.$$eval('.hcard .bm', e => e.map(x => x.textContent));
@@ -224,8 +224,9 @@ async function pickPer(page, v) {
     const h = WINMAP.pkgs().map(p => p.h).filter(Boolean).find(h => h.pk.length && !h.pk.some(p => p.fy === 68));
     if (!h) return null; WINMAP.hospOf(h.f); return h.name;
   });
-  if (oop) { await page.evaluate(n => WINMAP.hosp(n), oop); await page.waitForSelector('[data-every]'); await page.click('[data-every]');
-    ok(await page.evaluate(() => WINMAP.F.fy === 'every'), 'cơ sở không có gói trong kỳ ⇒ gợi ý gói gần nhất + nút Xem Mọi năm'); }
+  /* từ v53 trang bệnh viện chia tab và luôn hiện lịch sử mọi năm ⇒ không còn nút Xem mọi năm: kiểm tab Lịch sử có gói cũ */
+  if (oop) { await page.evaluate(n => WINMAP.hosp(n), oop); await page.waitForSelector('#sb .v53tabs [data-dtab="ls"]'); await page.click('#sb .v53tabs [data-dtab="ls"]');
+    ok(await page.evaluate(() => /20\d\d/.test((document.querySelector('#sb .v53pane.on') || {}).innerText || '')), 'cơ sở không có gói trong kỳ ⇒ tab Lịch sử trúng thầu vẫn có gói các năm trước'); }
   await page.evaluate(() => WINMAP.setF({ period: 'all' }));
   await page.evaluate(() => WINMAP.select(-1));
   // tìm kiếm

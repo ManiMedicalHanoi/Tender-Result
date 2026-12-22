@@ -275,11 +275,14 @@ function START(DT) {
         hov(el, () => { const last = o.ar.slice().sort((x, y) => y.d - x.d)[0], end = last.dur ? miLb(mi(last.d) + last.dur) : ''; return `<h5>${esc(o.k)}</h5><div class="s">${esc(o.ar[0].prov)} · ${esc(o.ar[0].ht || '')}</div><div class="kv"><span>Dung lượng trong kỳ</span><b>${fmtX(o.x)} ${esc(unit())}</b><span>Số gói thầu</span><b>${N(o.ks.size)}</b><span>Kết quả gần nhất</span><b>${dmy(last.d)}</b>${end ? `<span>Hợp đồng gần nhất đến</span><b>${end}</b>` : ''}</div>${hcList('Hãng đang trúng', o.s.by.slice(0, 5), o.s.T, colB)}${hcList('Nhà thầu', agg(o.ar, r => r.w).slice(0, 3), o.s.T)}`; }); }); linkHover(cv); } }
   /* 22/12/2026 (người dùng): mục Thị phần = 2 cách xem trong kỳ đang chọn (năm / khoảng ngày ở trên áp cho mọi phần):
      Theo hãng (biểu đồ tròn + bảng, so cùng kỳ năm trước) · Theo khoảng giá (cùng tổng + cùng thị phần; giá cao / trung bình / thấp so với giá giữa của từng loại). */
-  function donut(parts, top, sub, hi, size) { const T = parts.reduce((s, o) => s + o.x, 0) || 1, R0 = 36, C = 2 * Math.PI * R0; let off = 0, s = `<svg viewBox="0 0 100 100" class="dn dnx${size ? ' ' + size : ''}" role="img" aria-label="Biểu đồ tròn">`;
-    for (const o of parts) { const f = o.x / T; if (f > .002) { const len = f * C, gp = len > 4 ? 1.1 : 0;
-        s += `<circle cx="50" cy="50" r="${R0}" fill="none" stroke="${o.c}" stroke-width="${o.k === hi ? 17 : 13}" stroke-dasharray="${(len - gp).toFixed(2)} ${(C - len + gp).toFixed(2)}" stroke-dashoffset="${(-off * C).toFixed(2)}" transform="rotate(-90 50 50)" data-k="${esc(o.k)}"/>`; }
-      off += f; }
-    return s + `<text x="50" y="50" text-anchor="middle" class="dnt">${top}</text><text x="50" y="61" text-anchor="middle" class="dns">${sub}</text></svg>`; }
+  /* v46 (22/12/2026, người dùng: "đưa dung lượng thị trường vào giữa, to lên; phần trăm nhỏ lại; khoảng giá nhìn không hiểu, tạo lại"): giữa vòng = dung lượng, dưới là thị phần hãng đang xem;
+     khoảng giá = khoảng tiền thật (dưới 100 nghìn, 100 đến 200 nghìn…), mỗi khoảng 1 thanh: MANI và hãng khác. */
+  function donut(parts, T0, f, c, lb) { const T = parts.reduce((s, o) => s + o.x, 0) || 1, R0 = 100, W = 25, C = 2 * Math.PI * R0; let off = 0, s = `<svg viewBox="0 0 240 240" class="dn dnx" role="img" aria-label="${esc(lb)}">`;
+    for (const o of parts) { const q = o.x / T; if (q > .002) { const len = q * C, gp = parts.length > 1 && len > 7 ? 2.5 : 0;
+        s += `<circle cx="120" cy="120" r="${R0}" fill="none" stroke="${o.c}" stroke-width="${W}" stroke-dasharray="${(len - gp).toFixed(2)} ${(C - len + gp).toFixed(2)}" stroke-dashoffset="${(-off * C - gp / 2).toFixed(2)}" transform="rotate(-90 120 120)" data-k="${esc(o.k)}"/>`; }
+      off += q; }
+    const t0 = short(T0), i0 = t0.search(/[^\d.,<]/), n0 = i0 < 0 ? t0 : t0.slice(0, i0).trim(), u = ((i0 < 0 ? '' : t0.slice(i0).trim() + ' ') + unit()).trim(), z = n0.length > 5 ? 40 : n0.length > 4 ? 46 : 56;
+    return s + `<text x="120" y="118" text-anchor="middle" class="dnt" style="font-size:${z}px">${n0}</text><text x="120" y="141" text-anchor="middle" class="dnu">${esc(u)}</text><text x="120" y="166" text-anchor="middle" class="dns" style="fill:${c}">${esc(f)}</text></svg>`; }
   function shBrand(cv, g, F, pr) { const a = rows('brand'), by = agg(a, r => r.b), T = by.reduce((s, o) => s + o.x, 0), aP = rows('brand', true), pB = agg(aP, r => r.b), pT = pB.reduce((s, o) => s + o.x, 0), pX = new Map(pB.map(o => [o.k, o.x]));
     if (!T) { cv.innerHTML = '<div class="note">Chưa có kết quả trúng thầu trong kỳ đang chọn.</div>'; return; }
     const keys = ['MANI', ...TOP3]; if (ST.brand && !keys.includes(ST.brand) && ST.brand !== 'Chưa rõ hãng') keys.push(ST.brand);
@@ -291,7 +294,7 @@ function START(DT) {
     const unk = by.find(o => o.k === 'Chưa rõ hãng'); if (unk) parts.push({ k: 'Chưa rõ hãng', x: unk.x, c: 'var(--unk)' });
     const fx = (by.find(o => o.k === F) || { x: 0 }).x;
     const cmp = (cur, prv) => { if (!pT || prv == null) return '<span class="pv">—</span>'; const d = cur - prv; return `<span class="pv">${P1(prv)}${Math.abs(d) >= .05 ? ` <small class="${d > 0 ? 'up' : 'dn'}">${d > 0 ? '▲' : '▼'} ${nf1.format(Math.abs(d))}</small>` : ''}</span>`; };
-    let h = `<div class="shw"><div class="shd">${donut(parts, P1(pct(fx, T)), esc(F), F)}<div class="shdc"><b>${short(T)}</b> ${esc(unit())}<br>dung lượng · ${esc(pr.name)}</div></div>
+    let h = `<div class="shw"><div class="shd">${donut(parts, T, F + ' ' + P1(pct(fx, T)), F === 'MANI' ? 'var(--maniT)' : 'var(--ink)', 'Dung lượng thị trường theo hãng')}<div class="shdc">Dung lượng thị trường<br>${esc(pr.name)}</div></div>
       <div class="shl"><div class="hd"><span>Hãng</span><span>${meaN()}</span><span>Thị phần</span><span>Cùng kỳ năm trước</span></div>` +
       parts.map(p => { const sh = pct(p.x, T), prv = p.k === '·oth' ? (pT ? pct(p.px, pT) : null) : (pX.has(p.k) ? pct(pX.get(p.k), pT) : (pT ? 0 : null));
         return `<button class="shr${p.k === F ? ' me' : ''}" data-k="${esc(p.k)}" aria-pressed="${ST.brand === p.k}"${p.k === '·oth' ? ' disabled' : ''}><span class="n"><i class="dot" style="background:${p.c}"></i><span>${esc(p.n || p.k)}</span></span><span class="v">${short(p.x)}</span><span class="p">${P1(sh)}</span>${cmp(sh, prv)}</button>`; }).join('') +
@@ -299,27 +302,29 @@ function START(DT) {
     cv.innerHTML = h;
     $$('.shr[data-k]:not([disabled])', cv).forEach(b => { const k = b.dataset.k; b.onclick = () => { ST.brand = ST.brand === k ? '' : k; render(); }; });
     $$('circle[data-k]', cv).forEach(el => { const k = el.dataset.k, p = parts.find(z => z.k === k); if (!p) return; hov(el, () => `<h5>${esc(p.n || k)}</h5><div class="kv"><span>${meaN()}</span><b>${fmtX(p.x)} ${esc(unit())}</b><span>Thị phần</span><b>${P1(pct(p.x, T))}</b></div>${k === '·oth' ? hcList('Gồm', oth.slice(0, 8), T, colB) : hcList('Địa bàn mua nhiều nhất', agg(a.filter(r => r.b === k), r => r.hn).slice(0, 4), p.x)}`); }); }
-  /* 22/12/2026 (người dùng: "hai biểu đồ tròn giá không khớp với thị phần tổng"): MỘT biểu đồ, cùng tổng dung lượng + cùng thị phần với "Theo hãng" —
-     vòng ngoài = khoảng giá của cả thị trường, vòng trong = phần của MANI (hãng đang chọn) nằm trong từng khoảng. Dòng chỉ có thành tiền ⇒ đơn giá = thành tiền ÷ số lượng;
-     dòng không có giá ⇒ khoảng "Chưa có giá" (trước đây bị bỏ, composite chỉ còn 13 / 29,5 nghìn tuýp). */
-  function donut2(parts, top, sub, fc) { const T = parts.reduce((s, o) => s + o.x, 0) || 1; let off = 0, s = `<svg viewBox="0 0 100 100" class="dn dnx" role="img" aria-label="Biểu đồ tròn khoảng giá">`;
-    const arc = (r, w, c, a, f, k) => { const C = 2 * Math.PI * r, len = f * C, gp = len > 4 ? 1 : 0; return f > .002 ? `<circle cx="50" cy="50" r="${r}" fill="none" stroke="${c}" stroke-width="${w}" stroke-dasharray="${(len - gp).toFixed(2)} ${(C - len + gp).toFixed(2)}" stroke-dashoffset="${(-a * C).toFixed(2)}" transform="rotate(-90 50 50)" data-k="${k}"/>` : ''; };
-    for (const o of parts) { s += arc(40, 10, o.c, off, o.x / T, o.k) + (o.m ? arc(30.5, 6, fc, off, o.m / T, o.k) : ''); off += o.x / T; }
-    return s + `<text x="50" y="50" text-anchor="middle" class="dnt">${top}</text><text x="50" y="60" text-anchor="middle" class="dns">${sub}</text></svg>`; }
-  function shPrice(cv, g, F, pr) { const base = rows('brand').filter(r => xOf(r) > 0), med = new Map(), byT = new Map(), pu = r => r.p > 0 ? r.p : r.v > 0 && r.q > 0 ? r.v / r.q : 0;
-    for (const r of base) { if (!pu(r)) continue; let l = byT.get(r.t); if (!l) byT.set(r.t, l = []); l.push(r); }
-    for (const [t, l] of byT) { l.sort((x, y) => pu(x) - pu(y)); const Tq = l.reduce((s, r) => s + r.q, 0); let c = 0; for (const r of l) { c += r.q; if (c >= Tq / 2) { med.set(t, pu(r)); break; } } }
-    if (!byT.size) { cv.innerHTML = '<div class="note">Chưa có hàng hóa trúng thầu có đơn giá trong kỳ đang chọn.</div>'; return; }
-    const SEG = [['hi', 'Giá cao', 'trên 1,25 lần giá giữa', 'var(--b5)'], ['mid', 'Giá trung bình', '0,8 đến 1,25 lần giá giữa', 'var(--b3)'], ['lo', 'Giá thấp', 'dưới 0,8 lần giá giữa', 'var(--b2)'], ['na', 'Chưa có giá', 'hồ sơ không ghi đơn giá', 'var(--unk)']];
-    const C = {}; for (const [k] of SEG) C[k] = { x: 0, m: 0, by: new Map(), pl: Infinity, ph: 0 }; let T = 0, TM = 0;
-    for (const r of base) { const u = pu(r), q = u ? u / med.get(r.t) : 0, k = !u ? 'na' : q > 1.25 ? 'hi' : q < .8 ? 'lo' : 'mid', c = C[k], x = xOf(r); c.x += x; T += x; if (r.b === F) { c.m += x; TM += x; } if (r.b !== 'Chưa rõ hãng') c.by.set(r.b, (c.by.get(r.b) || 0) + x); if (u) { c.pl = Math.min(c.pl, u); c.ph = Math.max(c.ph, u); } }
-    const one = byT.size === 1, m0 = one ? [...med.values()][0] : 0, SG = SEG.filter(([k]) => C[k].x > 0), top = SG.slice().sort((u, v) => C[v[0]].m - C[u[0]].m)[0];
-    cv.innerHTML = `<div class="shw p1"><div class="shd">${donut2(SG.map(([k, , , c]) => ({ k, x: C[k].x, m: C[k].m, c })), P1(pct(TM, T)), esc(F), colB(F))}<div class="shdc"><b>${short(T)}</b> ${esc(unit())}<br>dung lượng · ${esc(pr.name)}</div><div class="shlg"><span><i style="background:var(--b4)"></i>Vòng ngoài: khoảng giá</span><span><i style="background:${colB(F)}"></i>Vòng trong: phần của ${esc(F)}</span></div></div>
-      <div class="shl"><div class="hd"><span>Khoảng giá</span><span>${meaN()}</span><span>Tỷ trọng</span><span>Thị phần ${esc(F)}</span></div>` +
-      SG.map(([k, n, d, c]) => { const o = C[k], bs = [...o.by.entries()].sort((u, v) => v[1] - u[1]);
-        return `<div class="sgr2${top[0] === k && TM ? ' me' : ''}"><span class="n"><i class="dot" style="background:${c}"></i><span>${n}<small>${one && k !== 'na' ? PZ(o.pl) + ' – ' + PZ(o.ph) + ' / ' + esc(g.unit) : d}</small></span></span><span class="v">${short(o.x)}</span><span class="p">${P1(pct(o.x, T))}</span><span class="p">${P1(pct(o.m, o.x))}</span><span class="bn">${bs.length ? bs.slice(0, 5).map(([b, x]) => (b === F ? `<em>${esc(b)}</em>` : esc(b)) + ' ' + nf0.format(pct(x, o.x)) + '%').join(' · ') + (bs.length > 5 ? ' …' : '') : 'Chưa rõ hãng'}</span></div>`; }).join('') +
-      `<div class="sgr2 sumr"><span class="n"><span>Cả thị trường</span></span><span class="v">${short(T)}</span><span class="p">100%</span><span class="p">${P1(pct(TM, T))}</span></div>
-      <div class="shx">${one ? 'Giá giữa: <b>' + PZ(m0) + '</b> / ' + esc(g.unit) + '. ' : ''}Giá giữa tính riêng cho từng loại sản phẩm trong kỳ đang chọn.</div></div></div>`; }
+  /* Theo khoảng giá: cùng tổng dung lượng + cùng thị phần với Theo hãng. Mốc giá = số tròn gần các phân vị 25 · 50 · 75 % số lượng của nhóm / loại đang xem (mọi thời gian ⇒ đổi kỳ không đổi mốc);
+     dòng chỉ có thành tiền ⇒ đơn giá = thành tiền ÷ số lượng, không có cả hai ⇒ "Chưa có giá". */
+  const puOf = r => r.p > 0 ? r.p : r.v > 0 && r.q > 0 ? r.v / r.q : 0;
+  const PU = () => CUR.unit() === 'USD' ? CUR.r : 1, pF1 = v => PU() !== 1 ? [String(+v.toPrecision(2)).replace('.', ','), 'USD'] : v >= 1e6 ? [nf1.format(v / 1e6).replace(/,0$/, ''), 'triệu'] : [nf1.format(v / 1e3).replace(/,0$/, ''), 'nghìn'], PF = v => pF1(v).join(' ');
+  const PFR = (x, y) => { const a = pF1(x), b = pF1(y); return `${a[1] === b[1] ? a[0] : a.join(' ')} đến ${b.join(' ')}`; };
+  function pCuts(g) { const L = (RG.get(ST.g) || []).filter(r => (!ST.type || r.t === ST.type) && r.q > 0 && puOf(r) > 0).map(r => [puOf(r) / PU(), r.q]).sort((x, y) => x[0] - y[0]), Tq = L.reduce((s, x) => s + x[1], 0), out = [];
+    const nice = v => { const e = Math.pow(10, Math.floor(Math.log10(v))); let b = e; for (const k of [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]) if (Math.abs(Math.log(k * e / v)) < Math.abs(Math.log(b / v))) b = k * e; return b; };
+    for (const q of [.25, .5, .75]) { let c = 0; for (const [p, n] of L) { c += n; if (c >= Tq * q) { const v = nice(p); if (!out.length || v >= out[out.length - 1] * 1.4) out.push(v); break; } } }
+    return out; }
+  function shPrice(cv, g, F, pr) { const base = rows('brand').filter(r => xOf(r) > 0), T = base.reduce((s, r) => s + xOf(r), 0), cut = pCuts(g);
+    if (!T || !cut.length || !base.some(puOf)) { cv.innerHTML = '<div class="note">Chưa có hàng hóa trúng thầu có đơn giá trong kỳ đang chọn.</div>'; return; }
+    const RMP = { 2: ['var(--p1)', 'var(--p4)'], 3: ['var(--p1)', 'var(--p3)', 'var(--p4)'], 4: ['var(--p1)', 'var(--p2)', 'var(--p3)', 'var(--p4)'] }[cut.length + 1];
+    const B = cut.map((c, i) => ({ k: 'b' + i, n: i ? PFR(cut[i - 1], c) : `Dưới ${PF(c)}`, c: RMP[i] })).concat([{ k: 'b' + cut.length, n: `Từ ${PF(cut[cut.length - 1])} trở lên`, c: RMP[cut.length] }, { k: 'na', n: 'Chưa có giá', c: 'var(--unk)' }]);
+    B.forEach(o => { o.x = 0; o.m = 0; o.by = new Map(); });
+    for (const r of base) { const u = puOf(r) / PU(), o = u ? B[cut.filter(c => u >= c).length] : B[B.length - 1], x = xOf(r); o.x += x; if (r.b === F) o.m += x; o.by.set(r.b, (o.by.get(r.b) || 0) + x); }
+    const L = B.filter(o => o.x > 0), TM = L.reduce((s, o) => s + o.m, 0), mx = Math.max(...L.map(o => o.x));
+    cv.innerHTML = `<div class="shw p2"><div class="shd">${donut(L, T, F + ' ' + P1(pct(TM, T)), F === 'MANI' ? 'var(--maniT)' : 'var(--ink)', 'Dung lượng thị trường theo khoảng giá')}<div class="shdc">Dung lượng thị trường<br>${esc(pr.name)}</div></div>
+      <div class="pbs"><div class="pbl"><span>Đơn giá trúng thầu${PU() === 1 ? ' (đồng)' : ''} / ${esc(g.unit)}</span><span><i style="background:${colB(F)}"></i>${esc(F)}</span><span><i style="background:var(--oth)"></i>Hãng khác</span></div>` +
+      L.map(o => { const bs = [...o.by.entries()].filter(z => z[0] !== F && z[0] !== 'Chưa rõ hãng').sort((u, v) => v[1] - u[1]).slice(0, 3), s = pct(o.m, o.x);
+        return `<div class="pbr" data-k="${o.k}"><div class="a"><i class="dot" style="background:${o.c}"></i><b>${o.n}</b><span>${short(o.x)} ${esc(unit())} · ${P1(pct(o.x, T))} thị trường</span></div>
+          <div class="b"><span class="tr" style="width:${Math.max(2, pct(o.x, mx)).toFixed(1)}%">${o.m ? `<i style="flex:${o.m};background:${colB(F)}"></i>` : ''}${o.x > o.m ? `<i style="flex:${o.x - o.m};background:var(--oth)"></i>` : ''}</span></div>
+          <div class="c"><b>${esc(F)} ${P1(s)}</b>${bs.length ? ' · ' + bs.map(([b, x]) => esc(b) + ' ' + nf0.format(pct(x, o.x)) + '%').join(' · ') : ''}</div></div>`; }).join('') + `</div></div>`;
+    $$('circle[data-k]', cv).forEach(el => { const o = L.find(z => z.k === el.dataset.k); if (o) hov(el, () => `<h5>${o.n}</h5><div class="kv"><span>${meaN()}</span><b>${fmtX(o.x)} ${esc(unit())}</b><span>Tỷ trọng</span><b>${P1(pct(o.x, T))}</b><span>Thị phần ${esc(F)}</span><b>${P1(pct(o.m, o.x))}</b></div>`); }); }
   function tyK() { return g0().all ? r => GR[r.gi].short : r => r.t; }
   function mkTypes() { const F = FOC(), a = rows(['brand', 'type']), K = tyK(), GA = g0().all, all0 = agg(a, K, F), NT = all0.length > 6 ? 5 : 6, all = all0.slice(0, NT), max = Math.max(1, ...all.map(o => o.x));
     let h = `<div class="hd"><span>${GA ? 'Nhóm' : 'Loại'}</span><span></span><span>${meaN()}</span><span>Thị phần ${esc(F)}</span><span></span></div>`;

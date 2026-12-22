@@ -19,7 +19,7 @@
   --steel:light-dark(#5A84A6,#8fb1cd);--line:light-dark(#D9E3EC,#243544);--soft:light-dark(#f4f7fa,#14222e);--sel:light-dark(#FBE9B7,#4a3d14);--pick:light-dark(#E6EFF7,#1c3042);
   --mani:light-dark(#BE8200,#C48D1A);--c1:light-dark(#257de0,#338ced);--c2:light-dark(#00b894,#00a888);--c3:light-dark(#6a4ce2,#9887ef);--oth:light-dark(#b4c2ce,#3d5165);--unk:light-dark(#dde4ea,#2a3948);
   --pos:light-dark(#11733a,#63cf8b);--neg:light-dark(#b3361f,#f08a73);--warn:light-dark(#a15c00,#e9b060);
-  --b1:light-dark(#e3eef8,#16283a);--b2:light-dark(#b9d3ea,#1e3c58);--b3:light-dark(#7fb0da,#2d5f8a);--b4:light-dark(#3f86c2,#4a86bf);--b5:light-dark(#1b5f99,#7db5e6)}
+  --maniT:light-dark(#8A5C00,#E3B341);--p1:light-dark(#b9d3ea,#2b4f70);--p2:light-dark(#7fb0da,#3b76a8);--p3:light-dark(#3f86c2,#6aa9dc);--p4:light-dark(#1b4f82,#b5d7f3);--b1:light-dark(#e3eef8,#16283a);--b2:light-dark(#b9d3ea,#1e3c58);--b3:light-dark(#7fb0da,#2d5f8a);--b4:light-dark(#3f86c2,#4a86bf);--b5:light-dark(#1b5f99,#7db5e6)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -859,11 +859,15 @@ tr[data-chg]{cursor:pointer}.shb{font:inherit;font-size:12px;color:#2F5B8A;backg
 .mrow .msh{display:flex;flex-wrap:wrap;align-items:center;gap:3px 10px}.mrow .msh>span:first-child{min-width:0;white-space:nowrap}.mrow .msh .sbar{display:flex;flex:1 1 90px;width:auto;margin:0}.mrow .msh .mc{flex:1 0 100%}
 @media (max-width:720px){.chm{white-space:normal;overflow:visible}.ntr.op{grid-template-columns:minmax(0,1fr) 2.6em 5em}.ntr.op>span{grid-column:1/-1;overflow:visible}.ntr.op>i{grid-column:1}}
 .rk .n i.dot[style*="border-radius:50%"]{width:18px!important;height:18px!important;font-size:10px!important;flex:none}
-.shw.p1 .shl .hd,.shw.p1 .sgr2{grid-template-columns:minmax(0,1fr) 5em 4.6em 6.4em}
-.shw.p1 .sgr2 .bn{grid-column:1/-1;padding-left:16px}.shw.p1 .sgr2 .v{text-align:right}.shw.p1 .sgr2.sumr{border-top:1.5px solid var(--ink);border-bottom:0;border-radius:0}
-.shw.p1 .sgr2 .dot{display:block;width:9px;height:9px;border-radius:3px;flex:none}.shw.p1 .sgr2 .v{white-space:nowrap}
-.shlg{display:flex;flex-direction:column;gap:2px;margin-top:6px;font-size:12px;color:var(--muted)}.shlg i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px}
-@media (max-width:760px){.shw.p1 .shl .hd,.shw.p1 .sgr2{grid-template-columns:minmax(0,1fr) 4.4em 3.8em 5em}}
+/* v46: giữa vòng = dung lượng thị trường; khoảng giá = thanh theo khoảng tiền thật */
+.shw{grid-template-columns:minmax(230px,36%) minmax(0,1fr);gap:20px}
+.dnx{max-width:262px;transform:none}.dnx .dnt{font-weight:800;fill:var(--ink);letter-spacing:-.02em;transform:none;font-variant-numeric:tabular-nums}.dnx .dnu{font-size:17px;font-weight:600;fill:var(--txt)}.dnx .dns{display:block;font-size:16px;font-weight:700}
+.pbl{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--muted);padding-bottom:6px;border-bottom:1px solid var(--line)}.pbl span:first-child{margin-right:auto}.pbl i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.pbr{padding:10px 0 9px;border-bottom:1px solid var(--line)}.pbr:last-child{border-bottom:0}
+.pbr .a{display:flex;align-items:baseline;gap:8px;font-size:12.5px;color:var(--muted)}.pbr .a .dot{align-self:center;display:block;width:11px;height:11px;border-radius:3px;flex:none}.pbr .a b{font-size:14.5px;color:var(--ink);white-space:nowrap}.pbr .a span{margin-left:auto;text-align:right;font-variant-numeric:tabular-nums}
+.pbr .tr{display:flex;gap:2px;height:18px;margin:6px 0 4px}.pbr .tr i{display:block;min-width:3px;border-radius:4px}
+.pbr .c{font-size:12.5px;color:var(--muted)}.pbr .c b{color:var(--ink)}
+@media (max-width:760px){.shw{grid-template-columns:1fr}.dnx{max-width:240px}.pbr .a{flex-wrap:wrap}.pbr .a span{margin-left:19px;flex-basis:100%;text-align:left}}
 </style>
 </head>
 <body>
@@ -893,7 +897,7 @@ tr[data-chg]{cursor:pointer}.shb{font:inherit;font-size:12px;color:#2F5B8A;backg
 <div class="hc" id="hc"></div>
 <script src="vn-geo.js?v=1"></script>
 <script src="core.js?v=20"></script>
-<script src="app.js?v=41"></script>
+<script src="app.js?v=42"></script>
 <script src="spec.js?v=17"></script>
 </body>
 </html>

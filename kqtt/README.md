@@ -170,3 +170,8 @@ Tender Map (`map/app.js` v67) đọc cùng khoá + nhận `postMessage {tm:'cur'
 - Địa bàn · Thông số kỹ thuật lấy mặt hàng từ CÙNG gói dữ liệu `kind=kq` với các trang khác (`KQ_UI.data()`, trước đọc gói `ts` đứng ở ngày cũ ⇒ thị phần lệch).
 - Tiến độ thầu: kế hoạch đã ra TBMT không đếm lại ở bước Kế hoạch. Tender Map ghi tiền cùng kiểu Tender Result ($3.846 · $1,2 triệu).
 - Dung lượng, hãng: hàng lạc nhóm (mũi khoan sọ não, kim bơm xi măng cột sống, bồn rửa composite, hóa chất giặt là…) lọc ở kho (mmh-backend ▸ `wtqStrict_`), tên hãng viết khác kiểu gộp ở `build3.mjs`.
+
+### v46 (22/12/2026, người dùng: "đưa dung lượng thị trường vào giữa, to lên, phần trăm nhỏ lại; khoảng giá theo phân khúc nhìn không hiểu, tạo lại")
+- Biểu đồ tròn Thị phần: giữa vòng là dung lượng (số to + đơn vị), dưới là thị phần hãng đang xem (`donut`, vẽ trên khung 240, vành 25).
+- Theo khoảng giá: khoảng tiền thật theo đơn vị tiền đang chọn ("Dưới 3 USD", "80 đến 120 nghìn"), mốc = số tròn gần phân vị 25 · 50 · 75 % số lượng của nhóm / loại (`pCuts`, mọi thời gian ⇒ đổi kỳ không đổi mốc, 2 mốc cách nhau ≥ 1,4 lần).
+  Mỗi khoảng 1 thanh: MANI (vàng) và hãng khác (xám), dài theo dung lượng; dưới là thị phần MANI + 3 hãng lớn. Bỏ cách chia theo "giá giữa" và vòng tròn 2 lớp.

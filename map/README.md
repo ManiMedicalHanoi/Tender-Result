@@ -22,6 +22,12 @@ Trang tĩnh (GitHub Pages): `https://manimedicalhanoi.github.io/Tender-Result/ma
 - Lọc: FY (từ FY67) + quý, NPP, Dao / Chỉ khâu, Trúng thầu / mọi gói tham dự. `2d.html` = chuyển hướng về `index.html` (link cũ).
 - Bản 3D (deck.gl) thử ngày 03/11/2026 đã bỏ theo yêu cầu người dùng (xem lịch sử git nếu cần). Dòng ghi chú nguồn dữ liệu cuối trang đã bỏ (người dùng yêu cầu).
 
+## Cập nhật 22/12/2026 (2) — 3 nhóm phủ hết thị trường (v85, người dùng chốt)
+- Tổng quan ▸ **Tổng thị trường** chỉ còn 3 nhóm, cộng đủ 100%: **Existing Tender** (đã có kết quả, MANI đang cung cấp; 2 màu: từ FY trước · có kết quả trong FY này) · **Đã ra hồ sơ** (Pending Tender: đang mời thầu hoặc đang chấm) · **Chưa ra hồ sơ** (chưa có gói thầu mới).
+  Khối doanh số bên trái và màn Hoạt động Sales dùng cùng 3 nhóm, cùng màu (`fl3`, `.z-* / .f-*` trong v71.css); Expected / Not Yet Updated nằm trong Chưa ra hồ sơ.
+- Cách chia 1 dòng bệnh viện × nhóm hàng (`dmCut`): đang có gói mở / chấm ⇒ cả dòng vào Đã ra hồ sơ; không thì phần MANI đang cung cấp vào Existing, phần còn lại (hãng khác) vào Chưa ra hồ sơ.
+- NPP dự hay không, Renew / New, Sales đã cập nhật, đến hạn, hợp đồng đã hết… là **nhãn** (`dmTags`): hiện ở từng dòng và để lọc sau khi bấm 1 nhóm, không tạo nhóm mới.
+
 ## Cập nhật 22/12/2026 — Existing · Renew · New (v71, người dùng)
 - Mỗi dòng hàng (bệnh viện × loại SP, kho Thị trường thầu) thuộc vòng đời: **Existing** (MANI đang cung cấp) · **Renew** (hợp đồng MANI hết ≤ 12 tháng / đã hết / đang thầu lại) · **New** (hãng khác đang giữ);
   Renew / New tách **Đang dự thầu** (hệ thống tự cập nhật từ muasamcong) · **Đã nhập kỳ vọng** (Sales đã cập nhật) · **Cần follow up** (chưa có thông tin). Mục thứ 4 **Đang dự thầu** chia: đang mời thầu · đã đóng / mở thầu · NPP của MMH đang dự.

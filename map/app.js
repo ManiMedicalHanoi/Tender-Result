@@ -3009,8 +3009,11 @@ var FA=(function(){
   function cellsOf(pic, ni){ return ((DR.d||{}).cells||[]).filter(function(c){ return (!pic || c[1]===pic) && (ni==null || ni<0 || niOfP(c[0])===ni); }); }
   function flOf(x, pic, ni){
     var o={ cf:0, nc:0, nr:0, nf:0, nw:0, bid:x.bid||0, exp:x.exp||0, no:x.no||0 }, has=!!((DR.d||{}).cells), g1=window.TMG&&TMG.on ? (DENT ? (TMG.dk?TMG.g:"") : TMG.fa) : "";
-    if(has){ if(DENT || S.ch!=="tn") cellsOf(pic, ni).forEach(function(c){ if(o[c[3]]==null || /^(bid|exp|no)$/.test(c[3])) return; if(g1 && (DENT ? c[2] : G2FA[c[2]])!==g1) return; o[c[3]]+=c[4]*USD_RATE; }); }
-    else { o.nw=x.nw||0; o.cf=Math.max(0,(x.won||0)-o.nw); }
+    if(has){ cellsOf(pic, ni).forEach(function(c){ if(o[c[3]]==null || /^(bid|exp|no)$/.test(c[3])) return; if(g1 && (DENT ? c[2] : G2FA[c[2]])!==g1) return; o[c[3]]+=c[4]*USD_RATE; }); }
+    var cs=o.cf+o.nc+o.nr+o.nf;
+    /* tổng = hợp đồng đang tính trên bản đồ (Follow up by Account, đồng bộ mỗi giờ); kho dựng 6 lượt / ngày chỉ cho TỈ LỆ từng loại ⇒ mọi khối cùng một tổng */
+    if(cs>0){ var kf=(x.won||0)/cs; o.cf*=kf; o.nc*=kf; o.nr*=kf; o.nf*=kf; }
+    else { has=false; o.nw=x.nw||0; o.cf=Math.max(0,(x.won||0)-o.nw); }
     o.ex=o.cf+o.nc+o.nr+o.nf+o.nw; o.po=o.bid+o.exp+o.no; o.has=has;
     var nh=(DR.d||{}).nh, k=pic||"*"; o.nh=(has && nh && !g1 && !(ni>=0) && (DENT || S.ch==="all")) ? function(c){ return nh[k+"|"+c]||0; } : function(){ return 0; };
     return o;

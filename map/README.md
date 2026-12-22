@@ -30,6 +30,8 @@ Trang tĩnh (GitHub Pages): `https://manimedicalhanoi.github.io/Tender-Result/ma
   Bước = phần tử thứ 7 của `rev.cells` + mã `ty` (`bidm` NPP dự, còn đang mời · `pdc` chưa rõ danh mục, đang chấm); dữ liệu cũ ⇒ suy theo mã (`dmStep`).
 - v87 (rà độ phủ, 22/12/2026): Chưa ra hồ sơ tách **Đến kỳ thầu lại** (hợp đồng đã hết / hết trong FY này / chưa rõ hạn) · **Còn hạn sau FY này** (hãng khác đang giữ). Còn hiệu lực xét theo ngày hết hạn, không theo số tháng làm tròn;
   hợp đồng MANI chưa rõ hạn ⇒ 12 tháng từ ngày có kết quả; gói đang mở mà hồ sơ chưa ghi số lượng vẫn có trong danh sách và số bệnh viện. Phạm vi = bệnh viện đã thấy có gói thầu nhóm hàng MMH (không gồm phòng khám, bệnh viện tư mua trực tiếp).
+- v88 (người dùng: "trực quan hóa lại toàn bộ thị trường, các nhóm khách hàng vừa chia"): **Toàn cảnh thị trường** (`tmBox` / `tmDraw` / `tmLay`) thay thanh ngang: mỗi cột 1 phần của 3 nhóm (rộng theo tiền), mỗi ô 1 bệnh viện · tỉnh · Sales (`DM.lv`), to theo tiền. Bấm ô ⇒ mở bệnh viện / danh sách;
+  ô quá nhỏ gộp thành "n bệnh viện khác". **Phóng to** = toàn màn hình (`#v88z`, Esc đóng) để trình chiếu. Điện thoại: cột xếp thành hàng. Màu = `.v88c.z-*`, giữ khớp `.z-*`.
 - NPP dự hay không, Renew / New, Sales đã cập nhật, đến hạn, hợp đồng đã hết… là **nhãn** (`dmTags`): hiện ở từng dòng và để lọc sau khi bấm 1 nhóm, không tạo nhóm mới.
 
 ## Cập nhật 22/12/2026 — Existing · Renew · New (v71, người dùng)

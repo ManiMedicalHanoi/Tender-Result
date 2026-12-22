@@ -473,3 +473,8 @@ Toàn quốc ⇒ bảng theo tỉnh (số cơ sở mỗi loại, tỉnh nhiều 
 - Một định nghĩa tiền ở mọi nơi (`potOf`): Existing / Renew = phần MANI, New = phần hãng khác ⇒ Follow up, Tổng quan, ô tỉnh, danh sách khớp nhau. Ô của tỉnh đếm theo dòng hàng như danh sách khi bấm vào.
 - Khối "Giá trị hợp đồng hết hạn 12 tháng tới": cột = tiền / năm.
 - Bỏ tab Ưu tiên tiếp cận, Thầu lại, Giá trúng, Nhà thầu (nha khoa) và 8 mục lặp ở Tổng quan (`DROP` trong khối v71).
+
+## Cập nhật 22/12/2026 — v73: trang Sales cập nhật, khối doanh số 2 mục (người dùng yêu cầu)
+- Khối doanh số: Renew / New chỉ còn **Kỳ vọng** và **Đang giao hồ sơ** (thay "Đang dự thầu"); bỏ "Chưa cập nhật" vì chưa cập nhật mà có số là không hợp lý. Tổng Renew / New = 2 mục này.
+- Tab **Sales cập nhật**: mọi gói / cơ hội Sales đang theo dõi (kể cả phòng khám tư nhân không có trong kho thầu), lọc trạng thái, tìm, nút **Cập nhật** từng gói và **+ Thêm gói theo dõi**. Bước Đang dự thầu, Đã trúng, Trượt do hệ thống ghi nên không có nút.
+- Follow up ▸ Renew / New: mỗi dòng có nút **Cập nhật** mở thẳng form của bệnh viện (có đúng 1 gói đang mở thì mở gói đó). Form cũ trong trang bệnh viện giữ nguyên.

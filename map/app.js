@@ -3019,9 +3019,9 @@ var FA=(function(){
   function rvH(){ var h=RV && !RV.hidden ? RV.offsetHeight : 0; document.documentElement.style.setProperty("--rvh", h+"px"); }
   function c64split(t){ t=String(t); var i=t.lastIndexOf(" "); return i>0 ? '<b>'+t.slice(0,i)+'</b><small>'+t.slice(i+1)+'</small>' : '<b>'+t+'</b>'; }
   function c64(x, ks, place){
-    /* v71 (22/12/2026, người dùng): 3 nhóm Existing · Renew · New (Renew / New tách Đang dự thầu · Kỳ vọng · Chưa cập nhật) + hợp đồng hết hạn 12 tháng tới (chuyển từ Thị trường sản phẩm) */
-    var sg=x.sg||{ E:0, Rb:0, Re:0, Rn:0, Nb:0, Ne:0, Nn:0 }, Rt=sg.Rb+sg.Re+sg.Rn, Nt=sg.Nb+sg.Ne+sg.Nn, chs=[["thau","Kênh thầu"],["tn","Tư nhân"],["all","Tất cả"]], op=!!S.c64g;
-    var sub3=function(p, y){ y=y||sg; var a=[["b","Đang dự thầu",y[p+"b"]],["e","Kỳ vọng",y[p+"e"]],["n","Chưa cập nhật",y[p+"n"]]], t=a[0][2]+a[1][2]+a[2][2];
+    /* v71 (22/12/2026, người dùng): 3 nhóm Existing · Renew · New (Renew / New tách Kỳ vọng · Đang giao hồ sơ) + hợp đồng hết hạn 12 tháng tới (chuyển từ Thị trường sản phẩm) */
+    var sg=x.sg||{ E:0, Rb:0, Re:0, Rn:0, Nb:0, Ne:0, Nn:0 }, Rt=sg.Rb+sg.Re, Nt=sg.Nb+sg.Ne, chs=[["thau","Kênh thầu"],["tn","Tư nhân"],["all","Tất cả"]], op=!!S.c64g;
+    var sub3=function(p, y){ y=y||sg; var a=[["e","Kỳ vọng",y[p+"e"]],["b","Đang giao hồ sơ",y[p+"b"]]], t=a[0][2]+a[1][2];   /* v73 (22/12/2026, người dùng): bỏ "Chưa cập nhật" (chưa cập nhật mà có số là không hợp lý) */
       return (t?'<div class="c64k">'+a.map(function(c){ return c[2]?'<i class="'+c[0]+'" style="flex:'+c[2]+'"></i>':''; }).join("")+'</div>':'')+
         '<div class="c64r v71r">'+a.map(function(c){ return '<div><i class="'+c[0]+'"></i><span>'+c[1]+'</span><b>'+(c[2]?vnd(c[2]):'—')+'</b></div>'; }).join("")+'</div>'; };
     var h='<div class="c64s v71"><div class="c64l">Doanh số ước tính '+fyLbl()+'<span>'+esc(place)+'</span></div>'+
@@ -3031,7 +3031,7 @@ var FA=(function(){
       '<div class="seg c64ch">'+chs.map(function(c){ return '<button type="button" data-rv-ch="'+c[0]+'" class="'+(S.ch===c[0]?"on":"")+'">'+c[1]+'</button>'; }).join("")+'</div>'+
       (ks.length?'<button type="button" class="c64t" data-c64g="1">Theo nhóm sản phẩm '+(op?'▴':'▾')+'</button>':'')+
       (op?'<div class="c64g v71gp">'+ks.map(function(k){ var y=(x.sk||{})[k]||{ E:0, Rb:0, Re:0, Rn:0, Nb:0, Ne:0, Nn:0 };
-        return '<div><span>'+esc(KN[k][0])+'</span><b>'+vnd(y.E+y.Rb+y.Re+y.Rn+y.Nb+y.Ne+y.Nn)+'</b><p class="v71m">Existing '+(y.E?vnd(y.E):'—')+' · Renew '+((y.Rb+y.Re+y.Rn)?vnd(y.Rb+y.Re+y.Rn):'—')+' · New '+((y.Nb+y.Ne+y.Nn)?vnd(y.Nb+y.Ne+y.Nn):'—')+'</p></div>'; }).join("")+'</div>':'')+
+        return '<div><span>'+esc(KN[k][0])+'</span><b>'+vnd(y.E+y.Rb+y.Re+y.Nb+y.Ne)+'</b><p class="v71m">Existing '+(y.E?vnd(y.E):'—')+' · Renew '+((y.Rb+y.Re)?vnd(y.Rb+y.Re):'—')+' · New '+((y.Nb+y.Ne)?vnd(y.Nb+y.Ne):'—')+'</p></div>'; }).join("")+'</div>':'')+
       '</div>';
     var cv=(typeof COV!=="undefined") ? COV.get() : null;
     if(cv && cv.kind==="sh"){
@@ -3060,7 +3060,7 @@ var FA=(function(){
       '<div class="seg rvch" role="tablist">'+chs.map(function(c){ return '<button type="button" data-rv-ch="'+c[0]+'" class="'+(S.ch===c[0]?"on":"")+'">'+c[1]+'</button>'; }).join("")+'</div></div>';
     if(!S.loaded && !mob){ RV.classList.add("c64"); RV.classList.remove("rvmin"); RV.innerHTML='<div class="c64s"><div class="c64l">Doanh số ước tính '+fyLbl()+'<span>'+esc(place)+'</span></div><div class="c64c">'+(S.loading?'Đang đọc doanh số…':(S.err?esc(S.err):''))+'</div></div>'; rvH(); return; }
     if(!S.loaded){ RV.innerHTML=html+'<div class="rvf">'+(S.loading?'Đang đọc doanh số…':(S.err?'<span class="er">'+esc(S.err)+'</span>':''))+'</div>'; rvH(); return; }
-    var x=split(L), ks=Object.keys(KN).filter(function(k){ var y=x.k[k]; return y && (y.won||y.bid||y.exp||y.no); });
+    var x=split(L), ks=Object.keys(KN).filter(function(k){ var y=x.k[k]; return y && (y.won||y.bid||y.exp); });
     var cell=function(v){ return v ? vnd(v) : '<span class="z">—</span>'; };
     /* v64b (13/12/2026, người dùng: "giống các tab khác của Tender Result, không liệt kê ô hàng ngang, số rõ, bản đồ nhỏ lại"):
        máy tính ⇒ cột số chính bên trái (kiểu "Dung lượng thị trường / Thị phần MANI" của Tender Result) */
@@ -3074,7 +3074,7 @@ var FA=(function(){
       var cv0=(typeof COV!=="undefined") ? COV.get() : null, shs=(cv0 && cv0.kind==="sh") ? cv0.it.filter(function(y){ return !y.ex && y.b>0; }).slice(0,3) : [];
       document.body.classList.toggle("v64sh", shs.length>0 && !mob);
       RV.innerHTML='<div class="v64b"><button type="button" class="v64h" data-rv="min" title="Mở bảng doanh số theo nhóm sản phẩm"><b>Doanh số ước tính '+fyLbl()+'</b><span>'+esc(place)+'</span><span class="ar">Chi tiết ▾</span></button>'+
-        [["w","Chắc chắn",x.won,"đã trúng"],["b","Đang dự thầu",x.bid,"nếu trúng"],["e","Kỳ vọng",x.exp,"Sales cập nhật"],["n","Chưa cập nhật",x.no,"HĐ hết hạn trong FY"]].map(function(c){
+        [["w","Chắc chắn",x.won,"đã trúng"],["e","Kỳ vọng",x.exp,"Sales cập nhật"],["b","Đang giao hồ sơ",x.bid,"nếu trúng"]].map(function(c){
           return '<button type="button" class="v64t '+c[0]+'" data-rv="min"><span class="l">'+c[1]+'</span><b>'+(c[2]?vnd(c[2]):'—')+'</b><small>'+c[3]+'</small></button>'; }).join("")+
         shs.map(function(y){ var p=Math.round(y.a/y.b*100);
           return '<button type="button" class="v64t sh" data-v43g="'+y.g+'" title="'+esc(y.t)+'"><span class="l">Thị phần MANI · '+esc(y.nm.split(" ")[0])+'</span><b>'+p+'%</b><small>'+nfmt(y.a)+' / '+nfmt(y.b)+' '+esc(y.u)+'</small><i class="pb"><i style="width:'+p+'%"></i></i></button>'; }).join("")+'</div>';
@@ -3082,10 +3082,10 @@ var FA=(function(){
     }
     RV.classList.remove("rvmin"); document.body.classList.remove("v64sh");
     /* v43 (04/12/2026, người dùng duyệt ảnh mẫu): 4 tầng Chắc chắn · Đang dự thầu · Kỳ vọng · Chưa cập nhật, đủ 5 nhóm sản phẩm */
-    html+='<table class="rvt"><thead><tr><th>Nhóm sản phẩm</th><th class="r w">Chắc chắn<small>đã trúng</small></th><th class="r b">Đang dự thầu<small>nếu trúng</small></th><th class="r e">Kỳ vọng<small>Sales đã cập nhật</small></th><th class="r n">Chưa cập nhật<small>HĐ hết hạn trong FY</small></th></tr></thead><tbody>'+
-      (open ? ks.map(function(k){ var y=x.k[k]; return '<tr><td>'+esc(KN[k][0])+'</td><td class="r">'+cell(y.won)+'</td><td class="r">'+cell(y.bid)+'</td><td class="r">'+cell(y.exp)+'</td><td class="r nn">'+cell(y.no)+'</td></tr>'; }).join("") : '')+
-      '<tr class="tot"><td>'+(ks.length>1||!open ? 'Tổng'+(ks.length?' <button class="lnk" type="button" data-rv="t">'+(open?'thu gọn ▴':ks.length+' nhóm SP ▾')+'</button>':'') : 'Tổng')+'</td><td class="r">'+cell(x.won)+'</td><td class="r">'+cell(x.bid)+'</td><td class="r">'+cell(x.exp)+'</td><td class="r nn">'+cell(x.no)+'</td></tr></tbody></table>'+
-      '<div class="rvf">'+(x.nw?'Trong đó trúng mới '+fyLbl()+': <b>'+vnd(x.nw)+'</b> · ':'')+'Kỳ vọng / chưa cập nhật: từ khi hợp đồng hiện tại hết hạn đến hết '+fyLbl()+(S.cached||S.loading?' · đang cập nhật…':'')+(S.err?' · <span class="er">'+esc(S.err)+'</span>':'')+'</div>';
+    html+='<table class="rvt"><thead><tr><th>Nhóm sản phẩm</th><th class="r w">Chắc chắn<small>đã trúng</small></th><th class="r e">Kỳ vọng<small>Sales đã cập nhật</small></th><th class="r b">Đang giao hồ sơ<small>nếu trúng</small></th></tr></thead><tbody>'+
+      (open ? ks.map(function(k){ var y=x.k[k]; return '<tr><td>'+esc(KN[k][0])+'</td><td class="r">'+cell(y.won)+'</td><td class="r">'+cell(y.exp)+'</td><td class="r">'+cell(y.bid)+'</td></tr>'; }).join("") : '')+
+      '<tr class="tot"><td>'+(ks.length>1||!open ? 'Tổng'+(ks.length?' <button class="lnk" type="button" data-rv="t">'+(open?'thu gọn ▴':ks.length+' nhóm SP ▾')+'</button>':'') : 'Tổng')+'</td><td class="r">'+cell(x.won)+'</td><td class="r">'+cell(x.exp)+'</td><td class="r">'+cell(x.bid)+'</td></tr></tbody></table>'+
+      '<div class="rvf">'+(x.nw?'Trong đó trúng mới '+fyLbl()+': <b>'+vnd(x.nw)+'</b> · ':'')+'Kỳ vọng: từ khi hợp đồng hiện tại hết hạn đến hết '+fyLbl()+(S.cached||S.loading?' · đang cập nhật…':'')+(S.err?' · <span class="er">'+esc(S.err)+'</span>':'')+'</div>';
     RV.innerHTML=html; rvH();
   }
   document.addEventListener("click",function(e){
@@ -4865,7 +4865,7 @@ var TOUR=(function(){
       mob ? null : {el:"#f-pic", t:"Địa bàn", x: SCOPE.locked() ? "Bạn đang xem địa bàn phụ trách của mình ("+SCOPE.place()+"): bản đồ, gói thầu, theo dõi và hoạt động chỉ trong địa bàn này." : "Cả nhóm · Viet Ha (miền Bắc → Đà Nẵng cũ) · Khang (Quảng Nam cũ → miền Nam): chọn 1 PIC để chỉ xem địa bàn và hoạt động của PIC đó."},
       {el:".side", t:"Bảng chi tiết", x: mob ? "Kéo thanh trên cùng của bảng lên / xuống (hoặc bấm vào) để xem thêm: sản phẩm trúng, bệnh viện dẫn đầu, hợp đồng sắp hết hạn."
         : "Số liệu theo bộ lọc: sản phẩm trúng, bệnh viện dẫn đầu (▲▼ so với kỳ trước, + Theo dõi), hãng trúng, hợp đồng sắp hết hạn."+(FU.auth() && !SCOPE.locked() ? " Ở Theo dõi thầu / Hoạt động có mục So sánh theo Sales: lượt gặp khách, khách đã gặp, gói đang theo dõi, gói lâu chưa cập nhật, kết quả trúng và doanh số ước tính của từng Sales." : "")},
-      {el:".stabs", t:"Phân tích", x:"Follow up: Existing · Renew · New · Đang dự thầu, xếp theo tiền / năm. Tổng quan: giá trị hợp đồng hết hạn 12 tháng tới."+" Hiệu quả NPP: tỉ lệ trúng theo quý, tỉnh. Dự báo: lượng dao / chỉ khâu mỗi tháng từ hợp đồng còn hiệu lực."},
+      {el:".stabs", t:"Phân tích", x:"Follow up: Existing · Renew · New · Đang dự thầu, xếp theo tiền / năm. Sales cập nhật: mọi gói đang theo dõi, thêm gói mới, cập nhật bước làm việc. Tổng quan: giá trị hợp đồng hết hạn 12 tháng tới."+" Hiệu quả NPP: tỉ lệ trúng theo quý, tỉnh. Dự báo: lượng dao / chỉ khâu mỗi tháng từ hợp đồng còn hiệu lực."},
       mob ? null : {el:"#xbtn", t:"Xuất số liệu", x:"Tải file Excel (số liệu đúng bộ lọc đang chọn) hoặc ảnh bản đồ PNG để gửi / đưa vào báo cáo."},
       {el:mob?"#f-more":"#help", t:"Xem lại hướng dẫn", x: mob ? "Mở Bộ lọc ▸ nút ? để xem lại hướng dẫn này bất cứ lúc nào." : "Bấm ? để xem lại hướng dẫn này bất cứ lúc nào."}
     ].filter(function(x){ return x && vis(document.querySelector(x.el)); });
@@ -5639,15 +5639,15 @@ var V43=(function(){
   function revOf(pic){ if(!FA.loaded || !FA.loaded()) return null; return FA.split(FA.rows().filter(function(r){ return pic ? r.pic===pic : true; })); }
   function revHtml(x, small){
     if(!x) return '<div class="v43card"><div class="v43ct">Doanh số MMH '+esc(FA.fyLbl())+' · ước tính</div><div class="empty">'+(FU.tk()?'Đang đọc doanh số…':'Cần đăng nhập.')+'</div></div>';
-    var T=[["Chắc chắn",x.won,"w","Hợp đồng MANI / NPP đã trúng, phát sinh trong "+FA.fyLbl()],["Đang dự thầu",x.bid,"b","NPP đã nộp hồ sơ, chờ kết quả · tính nếu trúng"],["Kỳ vọng",x.exp,"e","Sales đã cập nhật, gói chưa ra hồ sơ mời thầu"],["Chưa cập nhật",x.no,"n","HĐ hết hạn trong FY · Sales chưa cập nhật"]];
-    var tot=x.won+x.bid+x.exp+x.no||1;
+    var T=[["Chắc chắn",x.won,"w","Hợp đồng MANI / NPP đã trúng, phát sinh trong "+FA.fyLbl()],["Kỳ vọng",x.exp,"e","Sales đã cập nhật, gói chưa ra hồ sơ mời thầu"],["Đang giao hồ sơ",x.bid,"b","NPP đã nộp hồ sơ, chờ kết quả · tính nếu trúng"]];
+    var tot=x.won+x.bid+x.exp||1;
     var KN=FA.KN, ks=Object.keys(KN).filter(function(k){ var y=x.k[k]; return y && (y.won||y.bid||y.exp||y.no); });
     return '<div class="v43card"><div class="v43ct">Doanh số MMH '+esc(FA.fyLbl())+' · ước tính</div>'+
       '<div class="v43rev">'+T.map(function(t){ return '<i class="'+t[2]+'" style="flex:'+(t[1]/tot*100).toFixed(2)+'"></i>'; }).join("")+'</div>'+
       '<div class="v43rt'+(small?' sm':'')+'">'+T.map(function(t){ return '<div><span><i class="'+t[2]+'"></i>'+t[0]+'</span><b'+(t[2]==="n"?' class="mut"':'')+'>'+vnd(t[1])+'</b>'+(small?'':'<small>'+t[3]+'</small>')+'</div>'; }).join("")+'</div>'+
-      (small ? '' : '<table class="rvt v43pt"><thead><tr><th>Sản phẩm</th><th class="r w">Chắc chắn</th><th class="r b">Đang dự thầu</th><th class="r e">Kỳ vọng</th><th class="r n">Chưa cập nhật</th></tr></thead><tbody>'+
-        ks.map(function(k){ var y=x.k[k], c=function(v){ return v?vnd(v):'<span class="z">—</span>'; }; return '<tr><td>'+esc(KN[k][0])+'</td><td class="r">'+c(y.won)+'</td><td class="r">'+c(y.bid)+'</td><td class="r">'+c(y.exp)+'</td><td class="r nn">'+c(y.no)+'</td></tr>'; }).join("")+'</tbody></table>')+
-      '<div class="v43cap">Chắc chắn + đang dự thầu = <b>'+vnd(x.won+x.bid)+'</b> · thêm kỳ vọng = <b>'+vnd(x.won+x.bid+x.exp)+'</b></div></div>';
+      (small ? '' : '<table class="rvt v43pt"><thead><tr><th>Sản phẩm</th><th class="r w">Chắc chắn</th><th class="r e">Kỳ vọng</th><th class="r b">Đang giao hồ sơ</th></tr></thead><tbody>'+
+        ks.map(function(k){ var y=x.k[k], c=function(v){ return v?vnd(v):'<span class="z">—</span>'; }; return '<tr><td>'+esc(KN[k][0])+'</td><td class="r">'+c(y.won)+'</td><td class="r">'+c(y.exp)+'</td><td class="r">'+c(y.bid)+'</td></tr>'; }).join("")+'</tbody></table>')+
+      '<div class="v43cap">Chắc chắn + đang giao hồ sơ = <b>'+vnd(x.won+x.bid)+'</b> · thêm kỳ vọng = <b>'+vnd(x.won+x.bid+x.exp)+'</b></div></div>';
   }
   function mbar(a,b,cls){ return '<div class="v43mb"><span><i class="'+cls+'" style="width:'+pct(a,b)+'%"></i></span><b>'+a+'/'+b+'</b></div>'; }
   function priHtml(H){
@@ -7188,12 +7188,14 @@ var V66=(function(){
     /* v70b (18/12/2026, người dùng: "mấy cái này là sales cập nhật à, tưởng luồng auto rồi?"): Đang mời thầu · Chờ kết quả = hệ thống tự cập nhật từ muasamcong
        (Sales không chuyển được bước dự thầu / trúng / trượt — MMH_TenderAuto) ⇒ không báo "Chưa cập nhật"; Có kế hoạch LCNT · Chưa ra hồ sơ vẫn cần Sales tiếp cận + ghi bước. */
     var sal = AUTO[it.st] ? '<span class="sx au">Hệ thống tự cập nhật</span>' : x.u ? '<span class="sx ok">Đã cập nhật · '+esc(x.u.st)+(x.u.at?' · '+dd(x.u.at):'')+'</span>' : '<span class="sx no">Chưa cập nhật</span>';
+    var up73='';
+    if(!AUTO[it.st] && FU.tk()) up73 = '<span class="v73up" role="button" tabindex="0" data-v73up="'+x.ni+'|'+esc(x.name)+'">Cập nhật</span>';   /* v73: Sales cập nhật ngay từ danh sách */
     var rch = x.r ? '<span class="sx '+(x.rc?'ok2':'')+'">Gặp khách '+(x.ra===0?'hôm nay':x.ra+' ngày trước')+(x.r.pic&&!SCOPE.pic()?' · '+esc(x.r.pic):'')+'</span>' : '<span class="sx mu">Chưa có lượt gặp khách</span>';
     var t2=it.rows.reduce(function(a,o){ var r=V43.val2(o, V43.partOf(o)); a.w+=r.w; a.m+=r.m; if(V43.partOf(o)==="r") a.o+=o.opp||0; return a; },{w:0,m:0,o:0}), z=V43.vmOther(t2);
     return '<button type="button" class="v66r '+B[1]+'" data-v66h="'+x.ni+'|'+esc(x.name)+'"><span class="bd">'+esc(B[0])+'</span>'+
       '<span class="mn1"><b class="nm">'+esc(x.name)+'</b><span class="pv">'+esc(NEW[x.ni]?NEW[x.ni][0]:"")+(x.pic&&!SCOPE.pic()?' · '+esc(x.pic):'')+'</span>'+
       '<span class="why w-'+why[0]+'">'+esc(why[1])+'</span><span class="lns">'+lines+oth+'</span>'+V43.tagsHtml(x.ni, x.name, it.rows)+'</span>'+
-      '<span class="mo"><b>'+money(it.val)+'</b><small>/ năm'+(z?' · '+z:'')+'</small>'+(t2.o>0?'<small>thêm '+money(t2.o)+' hãng khác đang giữ</small>':'')+'</span>'+
+      '<span class="mo"><b>'+money(it.val)+'</b><small>/ năm'+(z?' · '+z:'')+'</small>'+(t2.o>0?'<small>thêm '+money(t2.o)+' hãng khác đang giữ</small>':'')+up73+'</span>'+
       '</button>';
   }
   function html0(){
@@ -7454,6 +7456,51 @@ if(window.WINMAP){ WINMAP.v58=V58; WINMAP.goTab=function(t){ TAB=t; paintMap(); 
   var DROP={ pri:1, re:1, px:1, nt:1 };
   for(var ti=TABS.length-1;ti>=0;ti--){ if(DROP[TABS[ti][0]]) TABS.splice(ti,1); else if(TABS[ti][0]==="fc") TABS[ti][1]="Dự báo số lượng"; }
   if(DROP[TAB]) TAB="fl";
+  /* ═ v73 (22/12/2026, người dùng: "Sales có phần nào để cập nhật thông tin các gói thầu ở bệnh viện không, hay bị xoá mất — vẫn phải giữ"):
+     trang "Sales cập nhật" = MỌI gói / cơ hội Sales đang theo dõi (kể cả phòng khám tư nhân không có trong kho thầu) + nút "+ Thêm gói theo dõi" (trước ở chế độ Cơ hội Sales đã bỏ).
+     Form cập nhật dùng nguyên của FU.open; bước Đang dự thầu · Đã trúng · Trượt do hệ thống ghi (MMH_TenderAuto) ⇒ không có nút. */
+  var SC={ f:"op", q:"", n:40 }, AUTO5={ 5:1, 7:1, 8:1 };
+  function scDays(at){ var d=Date.parse(String(at||"").replace(" ","T")); return isNaN(d) ? null : Math.floor((Date.now()-d)/864e5); }
+  function scAll(){ return FU.cases().filter(function(c){ return c.f && (sel<0 ? SCOPE.inProv(c.f.ni, c.f.oi) : c.f.ni===sel); }); }
+  function scKind(c){ return FU.isOpen(c.stage) || c.stage===6 ? "op" : c.stage===7 || c.stage===15 ? "won" : "end"; }
+  function scList(){
+    var A=scAll(), K=[["op","Đang theo dõi"],["won","Đã trúng"],["end","Trượt, tạm dừng"],["all","Tất cả"]], T=nk(SC.q).split(" ").filter(Boolean);
+    var L=A.filter(function(c){ return SC.f==="all" || scKind(c)===SC.f; }).filter(function(c){ if(!T.length) return true; var h=nk([c.f.name, NEW[c.f.ni]&&NEW[c.f.ni][0], c.last.pkg, c.last.tbmt, c.pic, (c.last.it||[]).map(function(i){ return i.code; }).join(" ")].join(" ")); return T.every(function(t){ return h.indexOf(t)>=0; }); });
+    L.sort(function(a,b){ return String(b.at).localeCompare(String(a.at)); });
+    var h='<div class="v66f"><div class="seg sm" role="group" aria-label="Trạng thái">'+K.map(function(k){ return '<button type="button" data-v73f="'+k[0]+'" class="'+(SC.f===k[0]?"on":"")+'">'+k[1]+' <small>'+A.filter(function(c){ return k[0]==="all" || scKind(c)===k[0]; }).length+'</small></button>'; }).join("")+'</div></div>';
+    if(!L.length) return h+'<div class="empty">'+(SC.q?'Không có gói nào khớp “'+esc(SC.q)+'”.':'Chưa có gói nào ở mục này. Bấm "+ Thêm gói theo dõi" để bắt đầu.')+'</div>';
+    h+='<div class="v73l">'+L.slice(0,SC.n).map(function(c){ var l=c.last, dd0=scDays(c.at), old=dd0!=null && dd0>30 && scKind(c)==="op" && !AUTO5[c.stage], it=(l.it||[]).filter(function(i){ return i.code||i.kind; });
+      var kn=function(i){ var k=FU.KD().filter(function(x){ return x.k===i.kind; })[0]; return i.code || (k?k.n:""); };
+      return '<div class="v73r"><div class="a"><button type="button" class="nm" data-v66h="'+c.f.ni+'|'+esc(c.f.name)+'">'+esc(c.f.name)+'</button><small>'+esc([NEW[c.f.ni]?NEW[c.f.ni][0]:"", l.pkg, l.tbmt?"TBMT "+l.tbmt:""].filter(Boolean).join(" · "))+'</small>'+
+        (it.length?'<small>'+esc(it.slice(0,4).map(function(i){ return kn(i)+(i.qty?" × "+nfmt(i.qty):""); }).join(" · "))+(it.length>4?" …":"")+'</small>':'')+'</div>'+
+        '<div class="s"><b>'+esc(FU.SH[c.stage]||"Chưa có bước")+'</b><small'+(old?' class="old"':'')+'>'+esc(c.pic||"")+(dd0!=null?' · '+(dd0<=0?'hôm nay':dd0+' ngày trước'):'')+'</small></div>'+
+        '<div class="u">'+(AUTO5[c.stage]?'<span class="au">Hệ thống tự cập nhật</span>':'<button type="button" class="btn sm pri" data-fu-up="'+esc(c.id)+'">Cập nhật</button>')+'</div></div>'; }).join("")+'</div>'+
+      (L.length>SC.n?'<button type="button" class="lnk v66more" data-v73more="1">Xem thêm '+Math.min(40,L.length-SC.n)+' gói (còn '+(L.length-SC.n)+')</button>':'');
+    return h;
+  }
+  function scHtml(){
+    if(!FU.tk()) return '<div class="empty">Cần đăng nhập email công ty để xem và cập nhật gói theo dõi.</div>';
+    if(!FU._S.loaded){ FU.ensure(); return '<div class="empty">Đang đọc danh sách gói theo dõi…</div>'; }
+    return '<div class="v73hd"><input id="v73q" type="search" autocomplete="off" placeholder="Tìm bệnh viện, phòng khám, tên gói, số TBMT, mã sản phẩm" value="'+esc(SC.q)+'" aria-label="Tìm gói theo dõi"><button type="button" class="btn pri" data-fu-new="'+(sel>=0?'P|'+sel:'')+'">+ Thêm gói theo dõi</button></div><div id="v73b">'+scList()+'</div>';
+  }
+  function scPaint(){ var el=document.getElementById("v73b"); if(el) el.innerHTML=scList(); }
+  if(!TABS.some(function(t){ return t[0]==="sc"; })) TABS.splice(1, 0, ["sc","Sales cập nhật"]);
+  try{ if(sessionStorage.getItem("tm_v66tab")==="sc") TAB="sc"; }catch(_){}
+  var _ph73=panelHtml; panelHtml=function(){ return TAB==="sc" ? scHtml() : _ph73.apply(this, arguments); };
+  var _cm73=cmOn; cmOn=function(){ return TAB!=="sc" && _cm73(); };
+  document.addEventListener("input", function(e){ if(!e.target || e.target.id!=="v73q") return; SC.q=e.target.value; SC.n=40; clearTimeout(SC.t); SC.t=setTimeout(scPaint, 150); });
+  /* capture ở window: chạy trước bộ bắt [data-v66h] của dòng Follow up */
+  function up73(e){ var b=e.target.closest && e.target.closest("[data-v73up],[data-v73f],[data-v73more]"); if(!b) return; if(e.type==="keydown" && e.key!=="Enter" && e.key!==" ") return;
+    e.preventDefault(); e.stopPropagation(); var d=b.dataset;
+    if(d.v73f){ SC.f=d.v73f; SC.n=40; scPaint(); return; }
+    if(d.v73more){ SC.n+=40; scPaint(); return; }
+    var p=d.v73up.indexOf("|"), h=V43.hOf(+d.v73up.slice(0,p), d.v73up.slice(p+1)); if(!h || !h.f) return;
+    var op=FU.byFac(h.f).filter(function(c){ return FU.isOpen(c.stage) && !AUTO5[c.stage]; });
+    FU.open(op.length===1 ? {caseId:op[0].id} : {f:h.f});
+    setTimeout(function(){ var g=document.getElementById("fudlg"); if(g && !g.hidden && !g.contains(document.activeElement)){ var i=g.querySelector("button,select,input,textarea"); if(i) i.focus(); } }, 60); }
+  window.addEventListener("click", up73, true); window.addEventListener("keydown", function(e){ if(e.target && e.target.dataset && e.target.dataset.v73up) up73(e); }, true);
+  var SG73=""; setInterval(function(){ var s=(FU._S.loaded?1:0)+"|"+((FU._S.rows||[]).length)+"|"+(FU._S.ver||0); if(s===SG73) return; SG73=s;
+    if(F.view==="win" && TAB==="sc" && !selH){ var a=document.activeElement; if(a && a.id==="v73q") scPaint(); else renderSide(); } }, 1500);
   window.V71={ expPanel:expPanel, setG:setG };
   if(window.WINMAP){ WINMAP.vnd=vnd; WINMAP.fa4=function(){ var x=FA.split(FA.scoped()); return [x.won,x.bid,x.exp,x.no]; }; }
   /* khối doanh số bên trái: bấm Existing / Renew / New ⇒ mở đúng mục ở bảng bên */

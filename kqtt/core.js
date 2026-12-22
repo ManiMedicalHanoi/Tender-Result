@@ -157,6 +157,8 @@ window.KQ_SRCFIX = function (raw, ctx, brand) {
 };
 window.KQ_IDB = IDB;
 window.KQ_NEWS = () => { const a = session(); return LIVE ? getJSON(TI + '?' + new URLSearchParams({ action: 'wNews', tk: a ? a.tk : '', days: 60 }), 60000) : Promise.resolve(window.KQ_NEWS_DEMO || { ok: true, runs: [], items: [] }); };
+/* file Drive của 1 gói (tender-info wPkFiles) */
+window.KQ_PKFILES = no => { const a = session(); return LIVE ? getJSON(TI + '?' + new URLSearchParams({ action: 'wPkFiles', no, tk: a ? a.tk : '' }), 60000) : Promise.resolve(window.KQ_PKF_DEMO ? window.KQ_PKF_DEMO(no) : { ok: true, files: [] }); };
 /* Sales cập nhật thầu (fuList: Theo dõi thầu Surgical · cơ hội thầu Dental) + đi địa bàn (visitFeed) — đọc thẳng backend CRM bằng phiên email */
 const CRM = { surg: 'https://script.google.com/macros/s/AKfycbxxckrqwkfhE0fszm1XVdpYyEHU_PCKQWMKE_2wBnMTgoJCZ-1nRZ_fhOCPXXsVfEE/exec', dent: 'https://script.google.com/macros/s/AKfycbyzmhECZZfbOZUyXOK5O70ukwTgQ9DHp70MN-HUAL0wMpOptdTTbaGcvMEmcnCrCji6/exec' };
 window.KQ_CRM = (team, action, q) => { const a = session(); if (!LIVE) { const D = window.KQ_CRM_DEMO || {}; return Promise.resolve((D[team] || {})[action] || { ok: true, rows: [] }); }

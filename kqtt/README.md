@@ -153,3 +153,8 @@ Tender Map (`map/app.js` v67) đọc cùng khoá + nhận `postMessage {tm:'cur'
 - Tiến độ thầu: gói mời thầu thiếu ô "đóng thầu" dùng ngày mở thầu (trước bị bỏ hẳn ⇒ "Đang mời thầu 0"); chưa rõ cả hai ⇒ tính gói đăng trong 20 ngày. Chọn 1 nhóm sản phẩm ⇒ gói có nhóm đó trong danh mục đã đọc (`pkGs`); gói chưa đọc được danh mục có nút xem thêm.
 - v41: ô gộp nằm bên PHẢI hàng sản phẩm, tên Sản phẩm nhãn khoa · Sản phẩm nha khoa · Tất cả sản phẩm; đang xem Tất cả vẫn giữ hàng ảnh của chuyên khoa vừa xem (`ST.gl`).
 - v41: sửa `tot()` bỏ qua cách tính truyền vào ⇒ thị phần ở Đối thủ sai khi Thị trường sản phẩm đang xem theo tiền.
+
+### v43 (22/12/2026, người dùng: "bấm trong Tender Result phải ra luôn dữ liệu địa bàn hoặc file trên Google Drive, không sang Tender Map")
+- Không còn nút nào mở Tender Map: bệnh viện ⇒ `hdOpen` (tab Địa bàn; không có trong gói thông số ⇒ `hsDrawer` = mọi gói thầu của địa bàn), tỉnh ⇒ `KQ_TS.openProv`, "Xem từng bệnh viện" ⇒ `sdDrawer`.
+- Bảng gói thầu có mục **Hồ sơ trên Google Drive** (`docLoad` ⇒ `KQ_PKFILES` ⇒ tender-info `wPkFiles`), xếp theo Kết quả · Mở thầu · Mời thầu · Kế hoạch. Gói cũ chỉ có kết quả cũng mở được (`pkOpen`).
+- Link thẳng 1 gói: `kqtt/#pk=IB…`.

@@ -15,6 +15,9 @@ async function boot(b, vp, q) {
   const page = await ctx.newPage(), errs = [];
   page.on('pageerror', e => errs.push(e.message));
   const m = await mock.install(page, {});
+  /* v73: 3 gói Sales đang theo dõi (1 phòng khám tư nhân không có trong kho thầu, 1 gói hệ thống tự cập nhật) */
+  [['FU-1', 'Viet Ha', 'Bệnh viện Mắt Nghệ An', 'Nghệ An', 'Dao mổ 2027', '', 3], ['FU-2', 'Khang', 'Phòng khám Mắt Tư nhân Ví Dụ', 'Hồ Chí Minh', 'Mua dao Slit', '', 12], ['FU-3', 'Viet Ha', 'Bệnh viện Mắt Trung ương', 'Hà Nội', 'Vật tư 2026', 'IB2600599999', 5]].forEach((x, i) =>
+    m.db.fu.push(['2026-11-0' + (i + 1) + ' 09:00:00', x[0], 1, x[1], '', '', x[2], x[3], '', x[4], x[5], '', 'MSL28SH 500', 500, 0, x[6], '', '', '', JSON.stringify([{ kind: 'dao', code: 'MSL28SH', qty: 500 }]), 'seed' + i, 'test', '', '']));
   await page.addInitScript(o => { try { localStorage.setItem('mmh_tk', JSON.stringify({ tk: o.tk, exp: Date.now() + 864e5, user: { pic: 'Giang', email: 'mmh.product@manimedicalhanoi.com' } })); } catch (e) {} }, { tk: m.db.tk });
   await page.goto(BASE + '/map/index.html' + (q || ''));
   await page.waitForFunction(() => window.WINMAP && WINMAP.pkgs().length > 0 && document.getElementById('load').style.display === 'none', null, { timeout: 20000 });
@@ -53,7 +56,18 @@ async function boot(b, vp, q) {
   const w = await mon(); await page.click('#v71exp [data-v72vm="m"]'); await page.waitForTimeout(400); const mm = await mon();
   ok(w.b.every(x => /[$đ]|tr|tỷ/.test(x)) && w.t.length > 0 && w.t.every(x => /[$đ]|tr|tỷ/.test(x)) && w.b[0] !== mm.b[0], `hết hạn theo tiền: giá trúng thầu ${w.b[0]} · giá MMH ${mm.b[0]}`);
   await page.click('#v71exp [data-v72vm="w"]'); await page.waitForTimeout(300);
-  const tb = await page.$$eval('.stabs [data-tab]', l => l.map(x => x.textContent)); ok(tb.join('|') === 'Follow up|Tổng quan|Hiệu quả NPP|Dự báo số lượng', 'tab con: ' + tb.join(' | '));
+  const tb = await page.$$eval('.stabs [data-tab]', l => l.map(x => x.textContent)); ok(tb.join('|') === 'Follow up|Sales cập nhật|Tổng quan|Hiệu quả NPP|Dự báo số lượng', 'tab con: ' + tb.join(' | '));
+  /* v73: khối doanh số chỉ còn Kỳ vọng · Đang giao hồ sơ; trang Sales cập nhật (mọi gói đang theo dõi, thêm gói, cập nhật) */
+  { const l = await page.$$eval('#rvbar .v71g.R .v71r span', x => x.map(y => y.textContent)); ok(l.join('|') === 'Kỳ vọng|Đang giao hồ sơ' && !/Chưa cập nhật/.test(await page.textContent('#rvbar')), 'khối doanh số: ' + l.join(' · '));
+    await page.click('.stabs [data-tab="sc"]'); await page.waitForTimeout(400);
+    await page.click('[data-v73f="all"]'); const n = await page.$$eval('.v73r', x => x.length), nu = await page.$$eval('.v73r [data-fu-up]', x => x.length);
+    ok(n > 0 && !!(await page.$('.v73hd [data-fu-new]')), `Sales cập nhật: ${n} gói, ${nu} gói có nút Cập nhật`);
+    await page.screenshot({ path: path.join(OUT, 'v73_sales.png') });
+    await page.click('.v73hd [data-fu-new]'); await page.waitForTimeout(400); ok(await page.evaluate(() => !document.getElementById('fudlg').hidden), 'nút + Thêm gói theo dõi mở form'); await page.keyboard.press('Escape'); await page.waitForTimeout(200);
+    if (nu) { await page.click('.v73r [data-fu-up]'); await page.waitForTimeout(400); ok(await page.evaluate(() => !document.getElementById('fudlg').hidden), 'nút Cập nhật mở form đúng gói'); await page.keyboard.press('Escape'); await page.waitForTimeout(200); }
+    await page.click('.stabs [data-tab="fl"]'); await page.waitForTimeout(500); await page.click('[data-v71s="N"]'); await page.waitForTimeout(300); const up = await page.$('[data-v73up]'); ok(!!up, 'Follow up: dòng Renew / New có nút Cập nhật');
+    if (up) { await up.click(); await page.waitForTimeout(500); ok(await page.evaluate(() => !document.getElementById('fudlg').hidden), 'nút Cập nhật ở Follow up mở form'); await page.keyboard.press('Escape'); await page.waitForTimeout(200); }
+    await page.click('.stabs [data-tab="ov"]'); await page.waitForTimeout(300); }
   await page.evaluate(() => WINMAP.select(WINMAP.provIx('Hồ Chí Minh'))); await page.waitForTimeout(500);
   const tN = await page.$eval('[data-v43pt="N"] b', e => parseInt(e.textContent, 10));
   await page.click('[data-v43pt="N"]'); await page.waitForTimeout(400); ok(await page.$$eval('.v43list .v43r', l => l.length) === tN, 'số ở ô New của tỉnh = số dòng danh sách: ' + tN);

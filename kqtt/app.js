@@ -396,7 +396,7 @@ function START(DT) {
 </div>
       <div class="colx"><div class="sec"><h2>Theo nhóm sản phẩm<small>giá trị tính bằng ${CUR.unit()}</small></h2><div id="cTbl"></div></div>
         <div class="sec"><h2>Cơ cấu doanh số ${FYN}</h2><div class="mixs" id="cMix"></div></div>
-        ${SD.ok ? `<div class="sec"><h2>Cơ hội thêm ngoài hợp đồng<small>${esc(SD.scope)} · ${FYN} · theo giá MMH bán NPP</small></h2><div class="sdn">${['bid', 'exp', 'no'].filter(t => t !== 'no' || SD.T.no.v).map(t => `<div><span><i style="background:${SDT[t][1]}"></i>${SDT[t][0]}</span><b>${fmtU(SD.T[t].v)}</b><small>${N(SD.T[t].h.size)} cơ sở</small></div>`).join('')}</div><button class="tl" id="cTm">Xem từng bệnh viện ở Tender Map</button></div>` : ''}</div>
+        ${SD.ok ? `<div class="sec"><h2>Cơ hội thêm ngoài hợp đồng<small>${esc(SD.scope)} · ${FYN} · theo giá MMH bán NPP</small></h2><div class="sdn">${['exp', 'bid'].map(t => `<div><span><i style="background:${SDT[t][1]}"></i>${SDT[t][0]}</span><b>${fmtU(SD.T[t].v)}</b><small>${N(SD.T[t].h.size)} cơ sở</small></div>`).join('')}</div><button class="tl" id="cTm">Xem từng bệnh viện ở Tender Map</button></div>` : ''}</div>
       <div class="colx"><div class="sec"><h2>Theo nhà phân phối, đại lý<small id="cNn"></small></h2><div class="rk br" id="cNpp"></div></div>
         <div class="sec grow"><h2>Địa bàn mua nhiều nhất<small id="cHn"></small></h2><div class="rk br" id="cHos"></div></div></div>`;
     $('#cV0').textContent = CUR.short(vWin) + ' ' + CUR.unit(); cnt('cV1', vLive, fmtU); cnt('cV2', vFy, fmtU);
@@ -436,7 +436,7 @@ function START(DT) {
     $('#foot').innerHTML = `<span>Đang xem: <b>${N(live.length)}</b> mặt hàng đang hiệu lực trong <b>${N(new Set(live.map(c => c.r.ki)).size)}</b> gói thầu · ${perTxt()}</span><button class="open" id="open">Xem danh sách hợp đồng</button><span class="nt">Giá trị theo giá MMH bán cho nhà phân phối · ${FYN}</span>`;
     $('#open').onclick = () => ctDrawer(live, 'Hợp đồng đang hiệu lực'); }
   /* 14/12/2026: doanh số Sales cập nhật trên Tender Map — Ngoại & Nhãn khoa (Follow up by Account) + Nha khoa (cơ hội CRM Dental); theo bộ lọc chuyên khoa · nhóm SP */
-  const SDT = { exp: ['Kỳ vọng', 'var(--c3)'], bid: ['Đang dự thầu', 'var(--c1)'], no: ['Chưa cập nhật', 'var(--unk)'] };
+  const SDT = { exp: ['Kỳ vọng', 'var(--c3)'], bid: ['Đang giao hồ sơ', 'var(--c1)'], no: ['Chưa cập nhật', 'var(--unk)'] };
   function sdOf() { const L = (DT.sales && DT.sales.det) || [], T = { exp: { v: 0, h: new Set() }, bid: { v: 0, h: new Set() }, no: { v: 0, h: new Set() } }, rows = [];
     for (const x of L) { const gi = GIX.get(x[1]); if (gi == null) continue; const g = GR[gi]; if (CT.sp && g.sp !== CT.sp) continue; if (CT.g && x[1] !== CT.g) continue;
       const tier = x[8] === 'dent' && /dự thầu/i.test(x[6] || '') ? 'bid' : x[0]; if (!T[tier] || !(x[5] > 0)) continue;

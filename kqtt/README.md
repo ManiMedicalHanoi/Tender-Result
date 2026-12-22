@@ -151,3 +151,5 @@ Tender Map (`map/app.js` v67) đọc cùng khoá + nhận `postMessage {tm:'cur'
 - Thị trường sản phẩm: bỏ khối Cơ cấu theo hãng (trùng Thị phần ▸ Theo hãng, nay liệt kê 8 hãng) và nút đổi sang Địa bàn tiềm năng; bên phải = Phân bố theo tỉnh + Địa bàn mua nhiều nhất (`mkHosp`).
 - Hợp đồng đang cung cấp: giá trị theo giá trúng thầu VÀ giá MMH; bỏ danh sách hết hạn + bảng Sales cập nhật chi tiết (đã có ở Tender Map), còn 3 số + nút sang Tender Map.
 - Tiến độ thầu: gói mời thầu thiếu ô "đóng thầu" dùng ngày mở thầu (trước bị bỏ hẳn ⇒ "Đang mời thầu 0"); chưa rõ cả hai ⇒ tính gói đăng trong 20 ngày. Chọn 1 nhóm sản phẩm ⇒ gói có nhóm đó trong danh mục đã đọc (`pkGs`); gói chưa đọc được danh mục có nút xem thêm.
+- v41: ô gộp nằm bên PHẢI hàng sản phẩm, tên Sản phẩm nhãn khoa · Sản phẩm nha khoa · Tất cả sản phẩm; đang xem Tất cả vẫn giữ hàng ảnh của chuyên khoa vừa xem (`ST.gl`).
+- v41: sửa `tot()` bỏ qua cách tính truyền vào ⇒ thị phần ở Đối thủ sai khi Thị trường sản phẩm đang xem theo tiền.

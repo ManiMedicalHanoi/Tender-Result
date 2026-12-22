@@ -63,7 +63,7 @@ function START(DT) {
   const ANCHOR = Math.max(...R.map(r => r.d));
   const FY0 = (TODAY % 1e4 >= 901 ? Math.floor(TODAY / 1e4) : Math.floor(TODAY / 1e4) - 1), fyNo = y => y - 1958, fyOfD = d => (d % 1e4 >= 901 ? Math.floor(d / 1e4) : Math.floor(d / 1e4) - 1);
   const RG = new Map(); for (const r of R) { let l = RG.get(r.g); if (!l) RG.set(r.g, l = []); l.push(r); }
-  const ALLG = [['*rang', 'rang', 'Tất cả nha khoa'], ['*mat', 'mat', 'Tất cả nhãn khoa'], ['*', '', 'Tất cả sản phẩm']].map(([id, sp, name]) => ({ id, sp, name, short: name, unit: '', glyph: '', mmh: 1, all: 1 }));
+  const ALLG = [['*mat', 'mat', 'Sản phẩm nhãn khoa'], ['*rang', 'rang', 'Sản phẩm nha khoa'], ['*', '', 'Tất cả sản phẩm']].map(([id, sp, name]) => ({ id, sp, name, short: name, unit: '', glyph: '', mmh: 1, all: 1 }));
   for (const g of ALLG) RG.set(g.id, R.filter(r => GR[r.gi].mmh && (!g.sp || r.sp === g.sp)));
   const HASE = new Set(R.filter(r => r.ey > 0).map(r => r.g)); for (const g of ALLG) if (RG.get(g.id).some(r => r.ey > 0)) HASE.add(g.id);
   let MODE = 'mk';
@@ -73,7 +73,7 @@ function START(DT) {
   function seg(el, items, cur, on) { el.innerHTML = items.map(([k, n]) => `<button aria-pressed="${String(k) === String(cur)}" data-k="${esc(k)}">${esc(n)}</button>`).join(''); $$('button', el).forEach(b => b.onclick = () => on(b.dataset.k)); }
   function agg(a, key, foc, val) { foc = foc || 'MANI'; const m = new Map(); for (const r of a) { const k = key(r); let o = m.get(k); if (!o) m.set(k, o = { k, q: 0, v: 0, e: 0, mq: 0, mv: 0, me: 0, uq: 0, x: 0, mx: 0, n: 0, hs: new Set(), ks: new Set() });
     const x = val ? val(r) : xOf(r); o.q += r.qy; o.v += r.vy; o.e += r.ey; o.x += x; o.n++; o.hs.add(r.hi); o.ks.add(r.ki); if (r.eu) o.uq += r.qy; if (r.b === foc) { o.mq += r.qy; o.mv += r.vy; o.me += r.ey; o.mx += x; } } return [...m.values()].sort((x, y) => y.x - x.x); }
-  const tot = (a, foc) => agg(a, () => 1, foc)[0] || { q: 0, v: 0, e: 0, mq: 0, mv: 0, me: 0, uq: 0, x: 0, mx: 0, n: 0, hs: new Set(), ks: new Set() };
+  const tot = (a, foc, val) => agg(a, () => 1, foc, val)[0] || { q: 0, v: 0, e: 0, mq: 0, mv: 0, me: 0, uq: 0, x: 0, mx: 0, n: 0, hs: new Set(), ks: new Set() };
   function xOf(r) { return ST.mea === 'q' ? r.qy : ST.mea === 'm' ? r.ey : r.vy; }
   const meaN = () => ST.mea === 'q' ? 'Số lượng' : ST.mea === 'm' ? 'Giá trị' : 'Giá trị', meaL = () => ST.mea === 'q' ? 'số lượng' : ST.mea === 'm' ? 'giá MMH bán NPP' : 'giá trúng thầu';
   /* thẻ chi tiết khi rê chuột */
@@ -120,12 +120,13 @@ function START(DT) {
   /* v40 (22/12/2026, người dùng: "phần chọn tất cả vẫn chưa có hình sản phẩm, thay bằng ảnh được không"): mọi lựa chọn đều là ô ảnh — Tất cả · Nhãn khoa · Nha khoa là ô ghép 4 ảnh sản phẩm;
      CÙNG một thanh ở mọi trang, chọn 1 lần, đổi trang vẫn giữ (trước: 3 trang có nút Chuyên khoa riêng, không theo nhóm sản phẩm). */
   const ALLOK = m => ['mk', 'ct', 'tp', 'nt', 'map'].includes(m);
-  function prodBar() { const g = g0(), sp = g.sp === 'ngoai' ? 'mat' : g.sp || '', all = ALLOK(MODE);
-    const al = ALLG.filter(x => x.id !== '*' || (all && MODE !== 'map')).sort((a, b) => (a.id === '*' ? 0 : a.sp === 'mat' ? 1 : 2) - (b.id === '*' ? 0 : b.sp === 'mat' ? 1 : 2));
+  function prodBar() { const g = g0(), sp0 = g.id === '*' ? (GR[GIX.get(ST.gl)] || GR[0]).sp : g.sp, sp = sp0 === 'ngoai' ? 'mat' : sp0, all = ALLOK(MODE);   /* đang xem Tất cả ⇒ giữ hàng ảnh của chuyên khoa vừa xem để bấm tiếp */
+    const al = ALLG.filter(x => x.id !== '*' || (all && MODE !== 'map'));
     let sib = sp ? GR.filter(x => x.mmh && (x.sp === sp || (sp === 'mat' && x.sp === 'ngoai'))) : []; if (!g.all && !g.mmh) sib = [g, ...sib];
     const tl = (x, cl, nm, pr) => `<button class="pi${cl}" data-g="${x.id}" aria-pressed="${pr}" title="${esc(x.name)}"><span class="im" ${imgG(x)}>${icoG(x)}</span><span class="pn">${esc(nm)}</span></button>`;
-    return `<div class="pst" role="group" aria-label="Nhóm sản phẩm">` + al.map(x => tl(x, ' al' + (!x.sp || g.all || x.sp !== sp ? '' : ' in'), x.id === '*' ? 'Tất cả' : (all ? 'Tất cả n' : 'N') + (x.sp === 'mat' ? 'hãn khoa' : 'ha khoa'), x.id === g.id)).join('') + (sib.length ? '<span class="pv0" aria-hidden="true"></span>' : '') +
-      sib.map(x => tl(x, '', x.short || x.name, x.id === g.id)).join('') +
+    /* v41 (22/12/2026, người dùng): các ô gộp nằm bên phải hàng sản phẩm, tên Sản phẩm nhãn khoa · Sản phẩm nha khoa · Tất cả sản phẩm */
+    return `<div class="pst" role="group" aria-label="Nhóm sản phẩm">` + sib.map(x => tl(x, '', x.short || x.name, x.id === g.id)).join('') + (sib.length ? '<span class="pv0" aria-hidden="true"></span>' : '') +
+      al.map(x => tl(x, ' al' + (x.sp && x.sp === sp && x.id !== g.id ? ' in' : ''), x.name, x.id === g.id)).join('') +
       `<button class="pi more" id="pbtn" title="Nhóm hàng liên quan, tìm nhóm sản phẩm"><span class="im"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="18" cy="12" r="1.6" fill="currentColor"/></svg></span><span class="pn">Nhóm khác</span></button></div>`; }
   function prodBarWire() { $('#pbtn').onclick = openPP; $$('.pst button[data-g]').forEach(b => { b.onclick = () => { ST.g = b.dataset.g; ST.brand = ST.prov = ST.type = ST.hosp = ''; CP.b = ''; render(); }; const x = GR[GIX.get(b.dataset.g)] || ALLG.find(z => z.id === b.dataset.g), o = G12.get(x.id);
       if (o) hov(b, () => `<h5>${esc(x.name)}</h5><div class="kv"><span>Dung lượng 12 tháng</span><b>${x.all ? CUR.short(o.q * CUR.r) + ' ' + CUR.unit() + ' theo giá MMH' : kq(o.q) + ' ' + esc(x.unit)}</b><span>Thị phần MANI</span><b>${P1(o.sh)}</b></div>`); });

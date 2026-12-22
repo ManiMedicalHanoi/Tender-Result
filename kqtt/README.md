@@ -158,3 +158,9 @@ Tender Map (`map/app.js` v67) đọc cùng khoá + nhận `postMessage {tm:'cur'
 - Không còn nút nào mở Tender Map: bệnh viện ⇒ `hdOpen` (tab Địa bàn; không có trong gói thông số ⇒ `hsDrawer` = mọi gói thầu của địa bàn), tỉnh ⇒ `KQ_TS.openProv`, "Xem từng bệnh viện" ⇒ `sdDrawer`.
 - Bảng gói thầu có mục **Hồ sơ trên Google Drive** (`docLoad` ⇒ `KQ_PKFILES` ⇒ tender-info `wPkFiles`), xếp theo Kết quả · Mở thầu · Mời thầu · Kế hoạch. Gói cũ chỉ có kết quả cũng mở được (`pkOpen`).
 - Link thẳng 1 gói: `kqtt/#pk=IB…`.
+
+### v44 (22/12/2026, người dùng: "bấm vào xem dữ liệu phải có thống kê, phân tích số liệu, làm nổi con số, có ảnh sản phẩm; không nhất thiết đóng khung")
+- Khối phân tích đầu MỌI bảng mở ra (`AN`): con số lớn · Điểm chính (tự tính từ đúng các dòng đang xem, đổi theo ô tìm) · ảnh sản phẩm + số lượng, thị phần, giá bình quân · thị phần theo hãng · theo năm.
+  Danh sách hàng hóa, Hợp đồng MANI, Sales cập nhật, Địa bàn, Gói thầu (`pkAna`: đúng bước của gói).
+- Danh sách hàng hóa tính TRUNG BÌNH 1 NĂM hợp đồng (`yr: 1`) để khớp số ở trang; địa bàn (lịch sử nhiều năm) và 1 gói tính cả hợp đồng. So cùng kỳ / theo năm chỉ hiện khi dữ liệu đang xem phủ đủ năm.
+- Bảng mới ⇒ dùng `AN.full` / `AN.figs` / `AN.prods` / `AN.pts`, không liệt kê trần.

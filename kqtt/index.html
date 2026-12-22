@@ -494,6 +494,16 @@ body.dro .scrim{opacity:1;pointer-events:auto}body.dro .dr{transform:none}
 .dr tr.iam td{background:color-mix(in srgb,var(--mani) 16%,transparent)}.dr tr.iam td.w2>b,.dr tr.iam .s2 b{color:var(--ink)}
 .dr .s2.dn{color:var(--pos)}.dr .mn .s2{font-weight:400;color:var(--muted)}
 @media(max-width:700px){.dr table:has(tr.tko) th{white-space:normal}.dr table:has(tr.tko) td.r{white-space:normal}}.dr tr.tko{cursor:pointer}.dr tr.tko:hover td{background:var(--soft,#F3F7FA)}.dr .dcs{padding:8px 0;border-bottom:1px solid var(--line)}.dr .dcs>b{display:block;font-size:12.5px;color:var(--steel);margin-bottom:2px}.dr .dcs a{display:block;padding:5px 0;color:var(--ink);overflow-wrap:anywhere}
+/* v44: phân tích đầu bảng */
+.an{margin:6px 0 10px}.anf{display:flex;flex-wrap:wrap;gap:14px 34px;padding:8px 0 12px}.anf>div{min-width:0}.anf b{display:block;font-size:27px;line-height:1.1;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.01em}.anf .m b{color:var(--mani)}.anf span{display:block;font-size:13px;color:var(--ink);margin-top:3px}.anf small{display:block;font-size:12px;color:var(--muted)}
+.ank{margin:4px 0 8px}.ank>b{font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink)}.ank ul{margin:5px 0 0;padding:0;list-style:none}.ank li{position:relative;padding:3px 0 3px 15px;font-size:14px;line-height:1.45}.ank li::before{content:"";position:absolute;left:1px;top:11px;width:5px;height:5px;border-radius:50%;background:var(--mani)}
+.anp>div{display:grid;grid-template-columns:58px minmax(120px,1.2fr) minmax(78px,auto) minmax(150px,1.5fr) minmax(96px,auto);gap:4px 14px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.anp b{color:var(--ink)}.anp small{display:block;font-size:12px;color:var(--muted);line-height:1.35}.anp small b{color:var(--ink)}
+.anim{width:58px;height:44px;border-radius:7px;background:#fff center/contain no-repeat;display:grid;place-items:center;overflow:hidden}.anim svg{width:26px;height:26px;color:var(--steel)}
+.anp .t>b{font-size:14.5px}.anp .q{text-align:right}.anp .q>b,.anp .p>b{font-size:18px;font-variant-numeric:tabular-nums}.anp .p{text-align:right}.anp .pm{display:block}
+.anb{display:block;height:8px;border-radius:4px;background:var(--b1,#DCE7F0);overflow:hidden;margin-bottom:4px}.anb i{display:block;height:100%;background:var(--mani);border-radius:4px}.anb i.o{background:var(--oth);overflow:hidden}
+.ans{display:flex;gap:2px;height:14px;border-radius:4px;overflow:hidden;margin:6px 0 7px}.ans i{min-width:2px}.anl{display:flex;flex-wrap:wrap;gap:3px 16px;font-size:13px}.anl i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px}.anl b{color:var(--ink)}
+.any>div{display:grid;grid-template-columns:42px 1fr 92px 84px;gap:10px;align-items:center;padding:3px 0;font-size:13.5px}.any .anb{margin:0;height:12px;background:none}.any b{text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}.any small{font-size:12px;color:var(--muted)}
+@media(max-width:700px){.ovx{overflow-x:auto}.ovx table{min-width:620px}.anf{gap:12px 22px}.anf>div{flex:1 1 40%}.anf b{font-size:24px}.anp>div{grid-template-columns:58px 1fr auto;gap:3px 12px}.anp .q{grid-column:3;grid-row:1}.anp .t{grid-column:2;grid-row:1}.anim{grid-row:1/3}.anp .s{grid-column:2;grid-row:2}.anp .p{grid-column:3;grid-row:2}.anp .q>b,.anp .p>b{font-size:16px}.anp .p small{max-width:96px;margin-left:auto}.any>div{grid-template-columns:38px 1fr 74px 72px;gap:8px}}
 .dr h4.dh{margin:20px 0 4px;font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink);display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.dr h4.dh small{font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted)}
 #bkf{position:fixed;left:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:40;font:inherit;font-size:14px;font-weight:600;padding:10px 16px;border-radius:999px;border:1px solid var(--steel);background:var(--bg);color:var(--ink);box-shadow:0 4px 14px rgba(0,0,0,.14);cursor:pointer;opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .18s,transform .18s}
 #bkf.on{opacity:1;transform:none;pointer-events:auto}
@@ -874,7 +884,7 @@ tr[data-chg]{cursor:pointer}.shb{font:inherit;font-size:12px;color:#2F5B8A;backg
 <div class="hc" id="hc"></div>
 <script src="vn-geo.js?v=1"></script>
 <script src="core.js?v=20"></script>
-<script src="app.js?v=38"></script>
+<script src="app.js?v=39"></script>
 <script src="spec.js?v=16"></script>
 </body>
 </html>

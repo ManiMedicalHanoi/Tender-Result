@@ -855,6 +855,15 @@ tr[data-chg]{cursor:pointer}.shb{font:inherit;font-size:12px;color:#2F5B8A;backg
 .mrow .msh .mc{display:block;margin-top:2px}
 .shr .n img.lg,.shr img{width:18px!important;height:18px!important;object-fit:contain;flex:none;border-radius:4px}
 .shr .n .lg+span,.shr .n img+span{margin-left:0}
+/* 22/12/2026 (rà soát): chữ không dính thanh thị phần · nhãn cơ hội không đè thanh trên điện thoại · chữ cái đầu hãng cùng cỡ logo */
+.mrow .msh{display:flex;flex-wrap:wrap;align-items:center;gap:3px 10px}.mrow .msh>span:first-child{min-width:0;white-space:nowrap}.mrow .msh .sbar{display:flex;flex:1 1 90px;width:auto;margin:0}.mrow .msh .mc{flex:1 0 100%}
+@media (max-width:720px){.chm{white-space:normal;overflow:visible}.ntr.op{grid-template-columns:minmax(0,1fr) 2.6em 5em}.ntr.op>span{grid-column:1/-1;overflow:visible}.ntr.op>i{grid-column:1}}
+.rk .n i.dot[style*="border-radius:50%"]{width:18px!important;height:18px!important;font-size:10px!important;flex:none}
+.shw.p1 .shl .hd,.shw.p1 .sgr2{grid-template-columns:minmax(0,1fr) 5em 4.6em 6.4em}
+.shw.p1 .sgr2 .bn{grid-column:1/-1;padding-left:16px}.shw.p1 .sgr2 .v{text-align:right}.shw.p1 .sgr2.sumr{border-top:1.5px solid var(--ink);border-bottom:0;border-radius:0}
+.shw.p1 .sgr2 .dot{display:block;width:9px;height:9px;border-radius:3px;flex:none}.shw.p1 .sgr2 .v{white-space:nowrap}
+.shlg{display:flex;flex-direction:column;gap:2px;margin-top:6px;font-size:12px;color:var(--muted)}.shlg i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px}
+@media (max-width:760px){.shw.p1 .shl .hd,.shw.p1 .sgr2{grid-template-columns:minmax(0,1fr) 4.4em 3.8em 5em}}
 </style>
 </head>
 <body>
@@ -884,7 +893,7 @@ tr[data-chg]{cursor:pointer}.shb{font:inherit;font-size:12px;color:#2F5B8A;backg
 <div class="hc" id="hc"></div>
 <script src="vn-geo.js?v=1"></script>
 <script src="core.js?v=20"></script>
-<script src="app.js?v=40"></script>
-<script src="spec.js?v=16"></script>
+<script src="app.js?v=41"></script>
+<script src="spec.js?v=17"></script>
 </body>
 </html>

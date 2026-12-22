@@ -160,7 +160,7 @@ async function pickPer(page, v) {
   const vd = await page.$eval('#rvbar .v71g.E .v71h b', e => e.textContent);
   await page.click('#f-more'); await page.click('#f-cur [data-v="usd"]'); await page.click('#fdrw-ok');   /* v53: VND / USD nằm trong Bộ lọc */
   const ud = await page.evaluate(() => ({ v: document.querySelector('#rvbar .v71g.E .v71h b').textContent, kpi: [...document.querySelectorAll('#sb .kpi b')].map(e => e.textContent).filter(t => /\$/.test(t)).length, ls: localStorage.getItem('tm_cur') }));
-  ok(/^\$[\d.,]+K?$/.test(ud.v) && ud.ls === 'usd', `VND ⇄ USD: ${vd} ⇒ ${ud.v} (doanh số ước tính), nhớ lựa chọn`);
+  ok(/^\$[\d.,]+( triệu)?$/.test(ud.v) && ud.ls === 'usd', `VND ⇄ USD: ${vd} ⇒ ${ud.v} (doanh số ước tính), nhớ lựa chọn`);
   await page.click('#f-more'); await page.click('#f-cur [data-v="vnd"]'); await page.click('#fdrw-ok');
   ok(await page.$eval('#rvbar .v71g.E .v71h b', e => e.textContent) === vd, 'chuyển lại VND ⇒ số cũ');
   // ── Mới cập nhật (fuNews + gói theo dõi có kết quả + Sales 7 ngày) ──

@@ -164,3 +164,9 @@ Tender Map (`map/app.js` v67) đọc cùng khoá + nhận `postMessage {tm:'cur'
   Danh sách hàng hóa, Hợp đồng MANI, Sales cập nhật, Địa bàn, Gói thầu (`pkAna`: đúng bước của gói).
 - Danh sách hàng hóa tính TRUNG BÌNH 1 NĂM hợp đồng (`yr: 1`) để khớp số ở trang; địa bàn (lịch sử nhiều năm) và 1 gói tính cả hợp đồng. So cùng kỳ / theo năm chỉ hiện khi dữ liệu đang xem phủ đủ năm.
 - Bảng mới ⇒ dùng `AN.full` / `AN.figs` / `AN.prods` / `AN.pts`, không liệt kê trần.
+
+### v45 (22/12/2026, rà soát toàn bộ: "đã mượt, không mâu thuẫn, dữ liệu hợp lý chưa"; "2 biểu đồ khoảng giá không khớp thị phần chung")
+- Thị phần theo khoảng giá = 1 biểu đồ: vòng ngoài là cả thị trường chia theo khoảng giá, vòng trong là phần của MANI; dòng không có đơn giá nằm ở "Chưa có giá" ⇒ tổng và thị phần MANI luôn bằng "Theo hãng".
+- Địa bàn · Thông số kỹ thuật lấy mặt hàng từ CÙNG gói dữ liệu `kind=kq` với các trang khác (`KQ_UI.data()`, trước đọc gói `ts` đứng ở ngày cũ ⇒ thị phần lệch).
+- Tiến độ thầu: kế hoạch đã ra TBMT không đếm lại ở bước Kế hoạch. Tender Map ghi tiền cùng kiểu Tender Result ($3.846 · $1,2 triệu).
+- Dung lượng, hãng: hàng lạc nhóm (mũi khoan sọ não, kim bơm xi măng cột sống, bồn rửa composite, hóa chất giặt là…) lọc ở kho (mmh-backend ▸ `wtqStrict_`), tên hãng viết khác kiểu gộp ở `build3.mjs`.

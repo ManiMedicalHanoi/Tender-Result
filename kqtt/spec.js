@@ -22,6 +22,29 @@ const smHay=s=>' '+fo(s).replace(/[^a-z0-9]+/g,' ').trim()+' ';
 function smMatch(q){const T=smTok(q);if(!T.length)return null;const rhm=T.includes('ham');return h=>{if(!rhm)h=h.replace(/ ham mat /g,' hammat ');return T.every(t=>h.includes(' '+t))}}
 const cut=(s,n)=>{s=String(s||'');return s.length>n?s.slice(0,n-1).trimEnd()+'…':s};
 let PR={lo:0,hi:1e9};const UI=window.KQ_UI;
+/* 22/12/2026 (rà soát: "Dữ liệu đến 21/12" mà Địa bàn · Thông số kỹ thuật dừng ở 09/12, cùng 1 kỳ mà thị phần MANI 47% và 38%): kho thông số (kind=ts) dựng riêng, không chạy hằng ngày
+   ⇒ MẶT HÀNG TRÚNG THẦU lấy từ gói kết quả thầu (kind=kq) mà các trang khác đang dùng; kho thông số chỉ còn giữ phần nghiên cứu (thông số từng hãng, tiêu chí cấu hình, lý do trượt, mã đã trúng).
+   Đổi chỉ số địa bàn / loại / hãng của kho thông số sang chỉ số của gói kết quả thầu: loại + tên trùng tên, địa bàn theo số gói rồi tên, hãng theo dòng hàng trùng (gói · nhóm · loại · số lượng). */
+(function(){const K=UI.data&&UI.data();if(!K||!K.rows||!K.rows.length)return;
+  const bare=s=>{const m=/IB\d{8,}/i.exec(String(s||''));return m?m[0].toUpperCase():''},key=s=>fo(s).replace(/[^a-z0-9]+/g,' ').trim(),gT=new Map(D.G.map((g,i)=>[g.id,i])),kg=K.groups.map(g=>gT.has(g.id)?gT.get(g.id):-1);
+  const vote=(m,k,v)=>{let o=m.get(k);if(!o)m.set(k,o=new Map());o.set(v,(o.get(v)||0)+1)},top=o=>o?[...o].sort((a,b)=>b[1]-a[1])[0][0]:undefined;
+  const R=[],pkH=new Map(),J=new Map();
+  for(const a of K.rows){const g=kg[a[1]];if(g<0)continue;const b=bare(K.pkgs[a[9]]),r=[a[0],g,a[2],a[3],a[4],a[5],a[6],a[7],a[8],a[9],'',0,'',0];r[18]=1;R.push(r);if(b){vote(pkH,b,a[7]);const k=b+'|'+g+'|'+key(K.types[a[2]])+'|'+a[4];if(!J.has(k))J.set(k,[]);J.get(k).push(r)}}
+  if(R.length<D.items.length*.8)return;   /* gói kết quả thiếu bất thường ⇒ giữ số cũ */
+  const hV=new Map(),bV=new Map();
+  for(const r of D.items){const b=bare(D.pkgs[r[9]]);if(!b)continue;const h=top(pkH.get(b));if(h!=null)vote(hV,r[7],h);
+    const L=J.get(b+'|'+r[1]+'|'+key(D.types[r[2]])+'|'+r[4]);if(!L)continue;const bk=key(D.brands[r[3]]),x=L.find(y=>!y.u&&key(K.brands[y[3]])===bk)||L.find(y=>!y.u);if(!x)continue;x.u=1;x[10]=r[10]||'';x[12]=r[12]||'';vote(bV,D.brands[r[3]],K.brands[x[3]])}
+  const kn=new Map();K.hosps.forEach((h,i)=>{const k=key(h[0]);if(!kn.has(k))kn.set(k,i)});const hM=i=>{const v=top(hV.get(i));if(v!=null)return v;const n=kn.get(key(D.hosps[i][1]));return n==null?-1:n};
+  const tn=new Map(K.types.map((t,i)=>[key(t),i])),tM=i=>{const v=tn.get(key(D.types[i]));return v==null?-1:v},all=new Set(K.brands),bM=b=>all.has(b)?b:top(bV.get(b))||b;
+  for(const b of Object.keys(D.store)){const n=bM(b);if(n!==b&&!D.store[n])D.store[n]=D.store[b]}
+  const cf={};for(const k in D.cfgs){const[h,g,t]=k.split('|'),h2=hM(+h),t2=tM(+t);if(h2<0||t2<0)continue;const k2=h2+'|'+g+'|'+t2,c=D.cfgs[k];c.b=bM(c.b);if(!cf[k2]||cf[k2].d<c.d)cf[k2]=c}
+  for(const k in D.lots){const L=D.lots[k];L.h=hM(L.h);L.wb=(L.wb||[]).map(bM);for(const x of L.bids||[])for(const y of x.br||[])y[0]=bM(y[0])}
+  const sg={};for(const t in D.seg){const v=tM(+t);if(v>=0)sg[v]=D.seg[t]}
+  const nice=s=>{s=String(s||'');return s!==s.toUpperCase()?s:s.toLowerCase().replace(/(^|\s|\()(\p{L})/gu,(m,a,b)=>a+b.toUpperCase())};
+  D.items=R;D.cfgs=cf;D.seg=sg;D.types=K.types;D.brands=K.brands;D.wins=K.wins.concat(['Chưa rõ nhà thầu']);D.pkgs=K.pkgs;D.provs=K.provs;D.hosps=K.hosps.map(h=>['',nice(h[0]),h[1],h[2],h[3]]);
+  for(const r of R)if(r[8]<0)r[8]=K.wins.length;
+  D.to=K.rows.reduce((m,r)=>Math.max(m,r[0]),0);
+})();
 const ST={view:'sp',sv:'m',all:0,g:'MK-DAO',sel:new Set(),cf:'',bf:'',q:'',reg:'',prov:'',grp:'',by:'q',hs:-1,opp:'',n:30,jump:0,av:'y'};
 const GI=g=>D.G.findIndex(x=>x.id===g),I=D.items,bn=i=>D.brands[i],GS={'MK-DAO':'Dao','MK-CHI':'Chỉ khâu','NG-MANIPLER':'Ghim da','NK-TRAM-TAY':'Trâm tay','NK-TRAM-MAY':'Trâm máy','NK-TRAM-BIT':'Trám bít ống tủy','NK-MUI-KHOAN':'Mũi khoan','NK-COMPOSITE':'Composite','NK-KEO-DAN':'Keo dán','NK-TAY-TRANG':'Tẩy trắng'};
 const inP=d=>d>PR.lo&&d<=PR.hi;
@@ -66,7 +89,7 @@ function draw(mode){const g=UI.g();if(g!==ST.g){ST.g=g;ST.sel=new Set();ST.cf=ST
   const v=mode==='tc'?'sp':'cdt';if(v!==ST.view){ST.view=v;ST.q='';ST.n=30}
   PR=UI.perRange();
   if(GI(ST.g)<0){bar(mode==='tc'?'Thông số kỹ thuật':'Địa bàn','Tìm','');$('#main').className='main';$('#main').innerHTML=`<div class="colx"><div class="note">Chưa có dữ liệu tiêu chí kỹ thuật cho nhóm sản phẩm này. Hiện có: ${D.G.map(x=>`<button class="tl" data-g="${x.id}">${esc(x.name)}</button>`).join(' ')}</div></div>`;$$('#main [data-g]').forEach(b=>b.onclick=()=>UI.setG(b.dataset.g));$('#foot').innerHTML='';return}
-  AV=ST.view==='cdt'&&ST.av==='y'?1:0;
+  AV=ST.view==='sp'||ST.av==='y'?1:0;   /* Thông số kỹ thuật: số lượng trung bình 1 năm như Thị trường, Đối thủ (trước là cả hợp đồng ⇒ thị phần lệch giữa các trang) */
   const key=ST.view+ST.sv,L0=$('#L'),sl=L0&&L0.dataset.k===key?L0.scrollTop:0,sy=scrollY;
   (ST.view==='sp'?(ST.sv==='b'?spBrand:spMx):cdt)();
   const L=$('#L');if(L){L.dataset.k=key;L.scrollTop=sl}
@@ -234,13 +257,13 @@ function pkHtml(rows,max){const pk=agg(rows,r=>r[9]).map(p=>({p,d:Math.max(...p.
 /* chuỗi hãng đứng đầu theo năm (gộp năm liền nhau cùng hãng); byType ⇒ mỗi loại 1 chuỗi */
 function chainOf(a,byType){const m=new Map();for(const r of a){const k=byType?r[2]:-1;let l=m.get(k);if(!l)m.set(k,l=[]);l.push(r)}
   return[...m].map(([t,l])=>{const seg=[];for(const x of agg(l,r=>yr(r[0])).sort((p,q)=>p.k-q.k)){const top=agg(x.a,r=>bn(r[3])).filter(o=>o.k!==UNK)[0]||agg(x.a,r=>bn(r[3]))[0],p=seg[seg.length-1];
-      if(p&&p.b===top.k){p.y2=x.k;p.a=p.a.concat(x.a)}else seg.push({b:top.k,y1:x.k,y2:x.k,a:x.a.slice(),sh:pc(top.q,x.q)})}return{t,q:sumQ(l),seg}}).sort((x,y)=>y.q-x.q)}
+      if(p&&p.b===top.k){p.y2=x.k;p.a=p.a.concat(x.a)}else seg.push({b:top.k,y1:x.k,y2:x.k,a:x.a.slice(),sh:pc(top.q,x.q)})}const known=seg.some(s=>s.b!==UNK)?seg.filter(s=>s.b!==UNK):seg;return{t,q:sumQ(l),seg:known.reduce((a,s)=>{const p=a[a.length-1];if(p&&p.b===s.b){p.y2=s.y2;p.a=p.a.concat(s.a)}else a.push(s);return a},[])}}).sort((x,y)=>y.q-x.q)}
 const CK=[];const yLb=s=>s.y1===s.y2?String(s.y1):s.y1+'–'+String(s.y2).slice(2);
 function chainTags(c,title){return c.seg.map(s=>{if(CK.length>4000)CK.length=0;CK.push({t:title+' · '+(c.t<0?'mọi loại':D.types[c.t])+' · '+s.b+' '+yLb(s),rows:s.a});
   return `<button type="button" class="chs${s.b==='MANI'?' m':''}" data-ck="${CK.length-1}" title="Bấm để xem các gói">${esc(s.b)} <small>${yLb(s)}</small></button>`}).join('<i class="cha">→</i>')}
 function chainHtml(a,name){const L=chainOf(a,true);if(!L.length)return'';
   return `<div class="chb"><div class="chh">Hãng trúng qua các năm · bấm từng mốc để xem gói</div>${L.slice(0,8).map(c=>`<div class="chr"><span class="cht">${esc(D.types[c.t]||'Chưa rõ loại')}</span><span class="chl">${chainTags(c,name)}</span></div>`).join('')}</div>`}
-function chainMini(a){const c=chainOf(a,false)[0];if(!c||c.seg.length<2)return'';return `<small class="chm">${c.seg.slice(-3).map(s=>`<b class="${s.b==='MANI'?'m':''}">${esc(cut(s.b,14))}</b> ${String(s.y1).slice(2)}${s.y2!==s.y1?'–'+String(s.y2).slice(2):''}`).join(' → ')}</small>`}
+function chainMini(a){const c=chainOf(a,false)[0];if(!c||c.seg.length<2)return'';return `<small class="chm">${c.seg.slice(-2).map(s=>`<b class="${s.b==='MANI'?'m':''}">${esc(cut(s.b,14))}</b> ${String(s.y1).slice(2)}${s.y2!==s.y1?'–'+String(s.y2).slice(2):''}`).join(' → ')}</small>`}
 function chWire(el){$$('[data-ck]',el).forEach(b=>b.onclick=e=>{e.stopPropagation();const x=CK[+b.dataset.ck];if(!x)return;const P=pkHtml(x.rows,40);modal(x.t,`${P.n} gói · ${nf(sumQ(x.rows))} ${D.G[GI(ST.g)].unit}`,P.h)})}
 /* lý do đổi hãng: gói năm mới có danh sách nhà thầu ⇒ hãng cũ có chào không, trượt vì sao */
 function chgWhy(a,pb,nb,y){const la=a.filter(r=>yr(r[0])===y),lk=[...new Set(la.map(r=>r[10]).filter(Boolean))],out=[];let seen=0;

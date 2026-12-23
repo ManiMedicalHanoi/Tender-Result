@@ -712,7 +712,13 @@ function START(DT) {
     if (L.length) h += `<h4 class="dh">Kết quả trúng thầu<small>${N(L.length)} gói</small></h4><table><thead><tr><th>Ngày</th><th>Mặt hàng · nhà thầu trúng</th><th class="r">Giá trị (${CUR.unit()})</th></tr></thead><tbody>${L.slice(0, 80).map(o => { const a = o.a.slice().sort((x, y) => (y.mani - x.mani) || (y.v - x.v)), ws = [...new Set(a.map(r => r.w))];
       return `<tr class="tko" data-pko="${o.ki}"><td>${dmy(o.d)}<div class="s2">${esc(o.k || '')}</div></td><td class="w2">${a.slice(0, 3).map(r => `<div>${esc(cap(String(r.nm).slice(0, 70)))} <span class="s2">· <span class="${r.mani ? 'mn' : ''}">${esc(r.b)}</span> · ${N(r.q)} ${esc(GR[r.gi].unit)}</span></div>`).join('')}${a.length > 3 ? `<div class="s2">và ${N(a.length - 3)} mặt hàng khác</div>` : ''}<div class="s2">Trúng: ${ws.slice(0, 2).map(w => esc(w)).join(', ')}${ws.length > 2 ? '…' : ''}</div></td><td class="r">${fmtV(a.reduce((t, r) => t + r.v, 0))}</td></tr>`; }).join('')}</tbody></table>`;
     if (!L.length && !RL.length) h += '<p class="s2" style="margin:14px 0">Chưa có gói thầu nào của bệnh viện này.</p>';
-    drawer('Địa bàn', nm + ' · ' + pv, '', h); }
+    drawer('Địa bàn', nm + ' · ' + pv, `<button class="open" id="rpDr">Tải báo cáo PDF</button>`, h); $('#rpDr').onclick = e => repOpen(hi, e.currentTarget); }
+  /* 23/12/2026 (người dùng yêu cầu) — báo cáo địa bàn PDF của 1 bệnh viện bất kỳ: report.js tải khi bấm lần đầu */
+  let repB = 0;
+  async function repOpen(hi, btn) { if (repB) return; repB = 1; const t0 = btn && btn.textContent; if (btn) btn.textContent = 'Đang mở…';
+    try { if (!window.KQ_REP) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = window.MLANG === 'en' ? 'report.en.js?v=1' : 'report.js?v=1'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+      nPush({ k: 'rp' }); KQ_REP.open({ DT, R, PK, GR, GIX, stageOf, title, pkName, ymd: ymd2date, TODAY, ANCHOR }, hi, () => history.back()); if (btn) btn.textContent = t0; }
+    catch (e) { if (btn) { btn.textContent = 'Chưa mở được, bấm lại'; setTimeout(() => { btn.textContent = t0; }, 3000); } } finally { repB = 0; } }
   document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-pko],[data-hs]'); if (!t) return; e.preventDefault(); if (t.dataset.pko != null) pkOpen(+t.dataset.pko); else hsDrawer(+t.dataset.hs); });
   /* cơ hội Sales cập nhật: từng cơ sở */
   function sdDrawer(rows, scope) { const M = new Map(); for (const o of rows) { if (o.tier === 'no') continue; const k = [o.tier, nk(o.h), o.gn, o.pv].join('|'), x = M.get(k); if (x) { x.v += o.v; const a = String(x.st || ''), b = String(o.st || ''); if (b && a.indexOf(b) < 0) x.st = a ? a + ', ' + b : b; } else M.set(k, { ...o }); }
@@ -1081,14 +1087,14 @@ function START(DT) {
   function toList() { const t = NS[NS.length - 1]; if (t && t.k === 'prof' && !t.dead) { history.back(); return; } const L = LIST(); if (!L) return; const s = $('[aria-pressed="true"]', L); (s || L).scrollIntoView({ block: s ? 'center' : 'start' }); }
   addEventListener('popstate', e => { if (NSD) { NSD--; return; } const to = e.state && e.state.kq != null ? +e.state.kq : (e.state && e.state.rsf ? NS.length : 0); if (to >= NS.length) return;
     let live = 0; while (NS.length > to) { const o = NS.pop(); if (o.dead) continue; live++;
-      if (o.k === 'dr') drClose0(); else if (o.k === 'prof') { if (o.m === MODE) scrollTo(0, o.y); } else if (o.k === 'tab') { MODE = o.m; hc.classList.remove('on'); render(); scrollTo(0, o.y); } else if (o.k === 'g') { ST.g = o.g; ST.brand = ST.prov = ST.type = ST.hosp = ''; render(); scrollTo(0, o.y); } }
+      if (o.k === 'rp') { if (window.KQ_REP) KQ_REP.close(); } else if (o.k === 'dr') drClose0(); else if (o.k === 'prof') { if (o.m === MODE) scrollTo(0, o.y); } else if (o.k === 'tab') { MODE = o.m; hc.classList.remove('on'); render(); scrollTo(0, o.y); } else if (o.k === 'g') { ST.g = o.g; ST.brand = ST.prov = ST.type = ST.hosp = ''; render(); scrollTo(0, o.y); } }
     if (!live && NS.length) history.back(); bkPaint(); });
   const bkb = document.createElement('button'); bkb.id = 'bkf'; bkb.type = 'button'; bkb.textContent = '‹ Danh sách'; bkb.onclick = toList; document.body.appendChild(bkb);
   function bkPaint() { const P = innerWidth < 1160 && !document.body.classList.contains('dro') ? PROF() : null; bkb.classList.toggle('on', !!P && P.getBoundingClientRect().top < 70); }
   addEventListener('scroll', () => { if (!bkPaint.r) { bkPaint.r = 1; requestAnimationFrame(() => { bkPaint.r = 0; bkPaint(); }); } }, { passive: true });
   /* đổi đơn vị tiền / tỷ giá ⇒ vẽ lại trang đang xem + báo Tender Map (khung bên trong) */
   CUR.on(() => { render(); try { if (TMF) TMF.contentWindow.postMessage({ tm: 'cur' }, location.origin); } catch (e) { } });
-  window.KQ_UI = { data: () => DT, hsOpen: (hn, prov) => hsDrawer(hiOf(hn, prov), hn, prov), hdOpen, nav: () => nPush({ k: 'tab', m: MODE, y: scrollY }), TT, timeCtl, jump: (el, y) => jump(el, y), toList: () => toList(), timeWire, perRange, perTxt, prodBar, prodBarWire, render: () => render(), mode: () => MODE, go: k => { MODE = k; render(); }, g: () => ST.g, durOf: k => { const m = /IB\d{8,}/i.exec(String(k || '')); return m ? DURK.get(m[0].toUpperCase()) || 0 : 0; },
+  window.KQ_UI = { data: () => DT, hsOpen: (hn, prov) => hsDrawer(hiOf(hn, prov), hn, prov), report: (hn, prov, btn) => { const i = hiOf(hn, prov); if (i < 0) hsDrawer(i, hn, prov); else repOpen(i, btn); }, hdOpen, nav: () => nPush({ k: 'tab', m: MODE, y: scrollY }), TT, timeCtl, jump: (el, y) => jump(el, y), toList: () => toList(), timeWire, perRange, perTxt, prodBar, prodBarWire, render: () => render(), mode: () => MODE, go: k => { MODE = k; render(); }, g: () => ST.g, durOf: k => { const m = /IB\d{8,}/i.exec(String(k || '')); return m ? DURK.get(m[0].toUpperCase()) || 0 : 0; },
     setG: g => { ST.g = g; ST.brand = ST.prov = ST.type = ST.hosp = ''; CP.b = ''; render(); } };
   let HM0 = '';
   function render() { if ((MODE === 'ct' || MODE === 'map') && !g0().all && !g0().mmh) ST.g = '*' + g0().sp;   /* nhóm liên quan (IOL…): MMH không có hàng ⇒ xem cả chuyên khoa */

@@ -6,7 +6,7 @@ const R = path.join(__dirname, '../../'), T = JSON.parse(fs.readFileSync(path.jo
 const LOCK = { 'map/app.js': new Set(['KQTT', 'NPP', 'Pending', 'KQ', 'BV', 'TTYT']) };
 const KEEP = new Set(OV.keep || []);
 let miss = new Set(), used = new Set(), old = 0;
-for (const f of ['kqtt/core.js', 'kqtt/app.js', 'kqtt/spec.js', 'map/app.js']) {
+for (const f of ['kqtt/core.js', 'kqtt/app.js', 'kqtt/spec.js', 'kqtt/report.js', 'map/app.js']) {
   const s = fs.readFileSync(R + f, 'utf8'), { segs } = scan(s, { all: OV.all || [], plain: OV.plain || [] });
   const out = rewrite(s, segs, g => { const whole = g.items.length === 1 && g.a === 0 && g.b === g.S.length; if (whole && (/\/\*vi\*\/\s*$/.test(s.slice(Math.max(0, g.items[0].s - 14), g.items[0].s - 1)) || (LOCK[f] && LOCK[f].has(g.k)))) return null;
     for (const o of OV.at || []) if (o.f === f && o.v === g.k && s.slice(Math.max(0, g.pos - 90), g.pos).includes(o.before)) return o.e;

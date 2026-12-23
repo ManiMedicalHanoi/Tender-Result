@@ -177,3 +177,13 @@ Tender Map (`map/app.js` v67) đọc cùng khoá + nhận `postMessage {tm:'cur'
   Mỗi khoảng 1 thanh: MANI (vàng) và hãng khác (xám), dài theo dung lượng; dưới là thị phần MANI + 3 hãng lớn. Bỏ cách chia theo "giá giữa" và vòng tròn 2 lớp.
 
 - **22/12/2026 — 2 ngôn ngữ VI | EN + chữ i giải thích nhóm bệnh viện (Tender Result v43)**: câu chữ rà lại theo bản góp ý, đổi tên nhóm (Existing Tender ⇒ MANI đang cung cấp, Expected ⇒ Sales đã cập nhật…). Sửa file gốc tiếng Việt xong phải chạy `node tools/i18n/build.cjs`; cách làm + bảng tên gọi: `tools/i18n/README.md`.
+
+## Báo cáo địa bàn PDF (v47, 23/12/2026, người dùng yêu cầu)
+
+- Nút **Tải báo cáo PDF** ở hồ sơ 1 bệnh viện (tab Địa bàn, `spec.js ▸ cdtOne`) và bảng mọi gói thầu của địa bàn (`app.js ▸ hsDrawer`) ⇒ `repOpen` tải `report.js` (lần đầu) ⇒ khung `.rpv` xem các trang A4, **Tải PDF** · In (máy tính) · Đóng (Esc, nút Quay lại).
+- `report.js`: `extra` đọc thêm bằng phiên email (thiếu phần nào bỏ phần đó, tối đa 30 giây): tender-info `wPkgs` (dự phòng tên qua `wAcct`) · `wPipe` (nhà thầu từng phần) · crm-surgical `fuHospPrice` (giá tối thiểu MANI) · `winMap` Hùng Vĩ, I-Care (mốc tham dự);
+  `model` tính số ⇒ `build` dựng khối (khối không có dữ liệu thì không hiện) ⇒ `paginate` tự chia trang, bảng dài cắt theo dòng và lặp tiêu đề ⇒ `pdfOf` ghép ảnh từng trang (`vendor/html2canvas-pro.min.js`, MIT) thành PDF.
+- Câu chữ dựng theo quy tắc từ số liệu, không suy đoán lý do: "Không dự" chỉ ghi khi có danh sách nhà thầu; chưa có ⇒ "chưa có danh sách nhà thầu". Mã MANI đại diện để so giá: `SUT`, `codeOf` (chỉ mã, GIÁ không bao giờ ghi trong kho). Người phụ trách: `picOfH`, cùng luật `map/app.js`.
+- Lớp CSS của trang báo cáo tự thêm tiền tố `z-` lúc chạy (`zc`) để không dính CSS của app. Ảnh sản phẩm `rp/*.webp` lấy từ wiki MMH (đang công khai). Sửa `report.js` ⇒ dựng lại `report.en.js`, tăng `?v=` trong `app.js ▸ repOpen`.
+
+**23/12/2026 — dữ liệu mới tự báo**: app đang mở hỏi máy chủ 4 phút / lần và ngay khi quay lại app; có dữ liệu hoặc bản app mới ⇒ nút Làm mới chuyển xanh "Dữ liệu mới" (điện thoại: chấm xanh).

@@ -164,6 +164,9 @@ window.KQ_PKFILES = no => { const a = session(); return LIVE ? getJSON(TI + '?' 
 const CRM = { surg: 'https://script.google.com/macros/s/AKfycbxxckrqwkfhE0fszm1XVdpYyEHU_PCKQWMKE_2wBnMTgoJCZ-1nRZ_fhOCPXXsVfEE/exec', dent: 'https://script.google.com/macros/s/AKfycbyzmhECZZfbOZUyXOK5O70ukwTgQ9DHp70MN-HUAL0wMpOptdTTbaGcvMEmcnCrCji6/exec' };
 window.KQ_CRM = (team, action, q) => { const a = session(); if (!LIVE) { const D = window.KQ_CRM_DEMO || {}; return Promise.resolve((D[team] || {})[action] || { ok: true, rows: [] }); }
   return getJSON(CRM[team] + '?' + new URLSearchParams(Object.assign({ action, tk: a ? a.tk : '' }, q || {})), 90000); };
+/* báo cáo địa bàn PDF (report.js) — chỉ đọc, bằng phiên email: tender-info · crm-surgical · file thầu Hùng Vĩ, I-Care (winMap) */
+const NPPX = { hv: 'https://script.google.com/macros/s/AKfycbyL5FRVXl0Zr35ndE1PGJMGXzHOYzHjdsyQK7vHwIYhqe5owjSg3o1QtH-i8qGNBKJ-/exec', ic: 'https://script.google.com/macros/s/AKfycbx8xuGaBOVgLxb8JtaH25t1pcisacigDecTMLKOVaBucuDWZ7hw2W_W4IngA1nSODg4/exec' };
+window.KQ_REPAPI = LIVE ? { tender: (action, q) => getJSON(TI + '?' + new URLSearchParams(Object.assign({ action, tk: (session() || {}).tk || '' }, q)), 45000), crm: (action, q) => window.KQ_CRM('surg', action, q), npp: k => getJSON(NPPX[k] + '?action=winMap&from=202301', 45000) } : null;
 window.KQ_DATA_CHECK = async function () { if (!LIVE) return false; const a = session(), cache = await IDB.get('bundle');
   try { const d = await hub('hsData', { kind: 'kq', tk: a ? a.tk : '', since: cache ? cache.gen : '' }); if (d && d.gz) { const text = await gunzipB64(d.gz); await IDB.put('bundle', { gen: d.gen, text }); return true; } } catch (e) {} return false; };
 function boot() { document.querySelector('.app').hidden = false; tools(); renew(); setInterval(renew, 6 * 36e5); window.KQ_BOOT(); }

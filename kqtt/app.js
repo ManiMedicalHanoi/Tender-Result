@@ -1249,7 +1249,9 @@ function START(DT) {
     location.reload(); }
   { const b = $('#ntfB'), r = $('#rfB'); if (b) b.onclick = () => nwOpen(); if (r) r.onclick = nwRefresh; }
   nwSeed(); rsLoad(); setTimeout(crmLoad, 2500); setInterval(crmLoad, 10 * 60000); window.KQ_NEWS().then(d => { if (d && d.ok) { NW.kw = d; nwPaint(); if (NW.open) nwRender(); } }, () => { });
-  setTimeout(nwCheck, 60000); setInterval(nwCheck, 10 * 60000); setInterval(() => { rsLoad(true); }, 5 * 60000);
+  /* 23/12/2026: máy chủ đẩy dữ liệu nhiều lần mỗi ngày ⇒ hỏi 4 phút / lần khi đang mở + ngay khi quay lại app (tối thiểu cách 2 phút) */
+  let ckAt = Date.now(); const ckGo = () => { if (document.hidden || Date.now() - ckAt < 12e4) return; ckAt = Date.now(); nwCheck(); };
+  setTimeout(nwCheck, 60000); setInterval(ckGo, 4 * 60000); document.addEventListener('visibilitychange', ckGo); setInterval(() => { rsLoad(true); }, 5 * 60000);
   let rzT = 0; addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(render, 150); });
   render();
   { const m = /^#pk=([A-Z]{2}\d{8,})/i.exec(location.hash || ''); if (m) { const no = m[1].toUpperCase(), ki = DT.pkgs.findIndex(k => String(k || '').toUpperCase().replace(/-\d+$/, '') === no); if (ki >= 0) setTimeout(() => pkOpen(ki), 60); } }

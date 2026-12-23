@@ -185,3 +185,5 @@ Tender Map (`map/app.js` v67) đọc cùng khoá + nhận `postMessage {tm:'cur'
   `model` tính số ⇒ `build` dựng khối (khối không có dữ liệu thì không hiện) ⇒ `paginate` tự chia trang, bảng dài cắt theo dòng và lặp tiêu đề ⇒ `pdfOf` ghép ảnh từng trang (`vendor/html2canvas-pro.min.js`, MIT) thành PDF.
 - Câu chữ dựng theo quy tắc từ số liệu, không suy đoán lý do: "Không dự" chỉ ghi khi có danh sách nhà thầu; chưa có ⇒ "chưa có danh sách nhà thầu". Mã MANI đại diện để so giá: `SUT`, `codeOf` (chỉ mã, GIÁ không bao giờ ghi trong kho). Người phụ trách: `picOfH`, cùng luật `map/app.js`.
 - Lớp CSS của trang báo cáo tự thêm tiền tố `z-` lúc chạy (`zc`) để không dính CSS của app. Ảnh sản phẩm `rp/*.webp` lấy từ wiki MMH (đang công khai). Sửa `report.js` ⇒ dựng lại `report.en.js`, tăng `?v=` trong `app.js ▸ repOpen`.
+
+**23/12/2026 — dữ liệu mới tự báo**: app đang mở hỏi máy chủ 4 phút / lần và ngay khi quay lại app; có dữ liệu hoặc bản app mới ⇒ nút Làm mới chuyển xanh "Dữ liệu mới" (điện thoại: chấm xanh).

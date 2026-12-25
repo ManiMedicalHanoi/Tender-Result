@@ -34,5 +34,5 @@ NK-KEO-DAN,loai_tru,\blam\b|lamen|kính|\bda\b|\bmô\b|vết thương|mắc cài
 NK-TAY-TRANG,ten,tẩy trắng|làm trắng|whitening|bleach|bảo vệ (nướu|lợi)|che (nướu|lợi)|tái khoáng|ê buốt|giảm nhạy cảm,
 NK-TAY-TRANG,ngu_canh,răng|\bnha\b|\bmen\b|nướu|\blợi\b|tại phòng|tại nhà|peroxide|carbamide|hydro,
 NK-TAY-TRANG,loai_tru,đồ vải|quần áo|giặt|bột giặt|\bda\b|tẩy rửa dụng cụ|^máng|^đèn|^máy,Hóa chất giặt / tẩy rửa
-NG-MANIPLER,ten,đính da|ghim (khâu )?da|kìm (bấm|khâu|đính) da|kẹp bấm da|bấm (ghim )?da|(stapler|máy|dụng cụ) (khâu|bấm|dập ghim|đóng) da|skin stapler|tháo ghim|gỡ ghim|staple remover|manipler|khâu da (bằng )?ghim|dập ghim da,
+NG-MANIPLER,ten,đính da|ghim ((khâu|đóng|bấm|dập|đính|kẹp) )*(da\b|ngoài da|vết mổ|vết thương)|bấm ((ghim|khâu|đóng) )*da\b|(kìm|kềm|kẹp) ((bấm|khâu|đóng|đính|dập|ghim) )+da\b|(^|[|\d.)] ?)kẹp da\b(?! đầu)|(stapler|máy|dụng cụ)( \([^)]*\))? ((khâu|bấm|đóng|dập|ghim) )+da\b|skin stapler|tháo ghim|gỡ ghim|tháo kẹp ((bấm|khâu) )?da\b|staple remover|manipler|khâu da (bằng )?ghim,
 NG-MANIPLER,loai_tru,kim khâu|miếng dán|\bchỉ\b|băng dán|nội soi|tiêu hóa|cắt nối|\btrĩ\b|khâu nối,

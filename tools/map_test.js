@@ -56,8 +56,8 @@ async function pickPer(page, v) {
   await page.waitForSelector('#gate #lg-code'); await page.fill('#lg-code', '123456'); await page.keyboard.press('Enter');
   await page.waitForSelector('#gate', { state: 'hidden', timeout: 10000 });
   await page.waitForFunction(() => document.getElementById('uchip').textContent.indexOf('Giang') >= 0);
-  ok(await page.evaluate(() => !document.body.classList.contains('gated') && !WINMAP.scope.locked() && document.querySelectorAll('#f-pic button').length === 3),
-    'Email ⇒ mã 6 số (Enter) ⇒ vào app; Giang xem tất cả, chọn PIC: Cả nhóm · Viet Ha · Khang');
+  ok(await page.evaluate(() => !document.body.classList.contains('gated') && !WINMAP.scope.locked() && document.querySelectorAll('#f-pic button').length === 4),
+    'Email ⇒ mã 6 số (Enter) ⇒ vào app; Giang xem tất cả, chọn PIC: Cả nhóm · Viet Ha · Khang · Thang');
   await page.waitForTimeout(700);
   ok(!(await page.$('.pwdlg')) && !db.pwCalls && !db.pwSets, 'đăng nhập bằng mã ⇒ KHÔNG mời đặt mật khẩu, không gọi lệnh mật khẩu');
   await page.click('#uc-b');
@@ -344,7 +344,7 @@ async function pickPer(page, v) {
   const sp1 = await page.evaluate(() => ({ chip: +document.querySelector('#sb .stbar [data-stc="0"] b').textContent, kpi: +document.querySelector('#sb .kpis .kpi b').textContent, add: /Thêm gói theo dõi ở Nghệ An/.test(document.querySelector('#sb .fuaddw').textContent) }));
   ok(sp1.chip === sp1.kpi && sp1.add, `Theo dõi thầu · Nghệ An: nút "Tất cả" (${sp1.chip}) = số gói đang theo dõi của tỉnh (${sp1.kpi}) — hàng nút chỉ đếm tỉnh đang xem; nút "+ Thêm gói theo dõi ở Nghệ An"`);
   await page.evaluate(() => WINMAP.select(-1));
-  ok(await page.evaluate(() => { const t = document.querySelector('#sb .scb'); return !!t && /So sánh theo Sales/.test(document.getElementById('sb').textContent) && t.querySelectorAll('thead th[data-sc-pic]').length === 2 && /Gói đang theo dõi/.test(t.textContent); }), 'Theo dõi thầu (cả nhóm): bảng So sánh theo Sales (Viet Ha · Khang)');
+  ok(await page.evaluate(() => { const t = document.querySelector('#sb .scb'); return !!t && /So sánh theo Sales/.test(document.getElementById('sb').textContent) && t.querySelectorAll('thead th[data-sc-pic]').length === 3 && /Gói đang theo dõi/.test(t.textContent); }), 'Theo dõi thầu (cả nhóm): bảng So sánh theo Sales (Viet Ha · Khang)');
   await page.evaluate(() => WINMAP.hosp('Mắt Nghệ An'));
   await page.waitForFunction(() => /S-NA-001/.test((document.getElementById('crmx') || {}).textContent || ''), null, { timeout: 10000 });
   ok(await page.$eval('#crmx', e => /Lượt gặp 12 tháng/.test(e.textContent) && /Trưởng khoa/.test(e.textContent)), 'đã đăng nhập ⇒ khối CRM Surgical: mã địa bàn, lượt gặp, người liên hệ, đơn hàng');
@@ -436,7 +436,7 @@ async function pickPer(page, v) {
     `Hoạt động: chọn kỳ Tuần · Tháng · Quý · FY · Khoảng ngày (${pt.w.length} tuần gần nhất, Esc đóng)`);
   const av = await page.evaluate(() => ({ per: document.querySelectorAll('#va-per > button').length, pic: document.querySelectorAll('#f-pic button').length,
     na: document.querySelector('.prov[data-i="16"]').getAttribute('fill'), leg: /nhiều lượt viếng thăm hơn/.test(document.getElementById('legend').textContent) }));
-  ok(av.per === 3 && av.pic === 3 && av.na !== 'var(--land)' && av.leg, `Hoạt động: thanh kỳ [‹ kỳ ›], PIC (Cả nhóm · Viet Ha · Khang), tỉnh tô đậm nhạt theo lượt viếng thăm`);
+  ok(av.per === 3 && av.pic === 4 && av.na !== 'var(--land)' && av.leg, `Hoạt động: thanh kỳ [‹ kỳ ›], PIC (Cả nhóm · Viet Ha · Khang), tỉnh tô đậm nhạt theo lượt viếng thăm`);
   await pickPer(page, 'fy67');
   const ac = await page.evaluate(() => {
     const L = document.getElementById('legend').textContent, S = document.getElementById('sb').textContent;
@@ -745,6 +745,14 @@ async function pickPer(page, v) {
   ok(cnt('winMap') === 2 && cnt('kqttMap') === 1 && cnt('fuList') === 1 && cnt('fuVisits') === 1 && cnt('fuFcList') === 1 && await page.evaluate(() => Object.keys(window.__PRE || {}).length === 0),
     `tải sớm dữ liệu ngay khi mở trang (index.html) và app dùng lại — mỗi lệnh gọi máy chủ đúng 1 lần (winMap ${cnt('winMap')} · kqttMap ${cnt('kqttMap')} · fuList ${cnt('fuList')} · fuVisits ${cnt('fuVisits')} · fuFcList ${cnt('fuFcList')})`);
   ok(!errs.length, 'không lỗi JS (Viet Ha)' + (errs.length ? ': ' + errs.join(' | ') : ''));
+  /* 25/12/2026: Thang chung địa bàn với Viet Ha ⇒ cùng tỉnh, cùng doanh số; người đứng tên địa bàn vẫn là Viet Ha */
+  const g4 = () => page.evaluate(() => { const s = WINMAP.scope; return { fa: WINMAP.fa4().map(Math.round).join(), n: [0, 16, 20, 28].map(i => s.inProv(i)).join(), own: s.own(), o: s.ownerOf(16, ''), lock: s.locked(), chip: document.getElementById('f-pic').textContent, t: s.pic() }; });
+  await page.evaluate(() => WINMAP.view('win')); await page.waitForTimeout(600); const gV = await g4(); await ctx.close();
+  ({ ctx, page, errs, db } = await boot(b, { viewport: { width: 1440, height: 900 } }, { as: 'Thang', mail: 'mmh.hanoi3' }));
+  await page.waitForTimeout(1200); const gT = await g4();
+  ok(gT.lock && gT.t === 'Thang' && gT.own === 'Viet Ha' && gT.o === 'Viet Ha' && gT.n === gV.n && gT.fa === gV.fa && /Thang · Miền Bắc/.test(gT.chip), `Thang ⇒ cùng địa bàn + doanh số như Viet Ha (${gV.fa} ⇄ ${gT.fa})`);
+  await page.evaluate(() => WINMAP.view('act')); await page.waitForTimeout(1500);
+  ok((await page.$$eval('#sb .scb thead th[data-sc-pic]', l => l.map(x => x.textContent.trim()))).join() === 'Thang' && !errs.length, 'Thang ⇒ Hoạt động chỉ có lượt gặp của Thang' + (errs.length ? ': ' + errs.join(' | ') : ''));
   await ctx.close();
   ({ ctx, page, errs, db } = await boot(b, { viewport: { width: 1280, height: 800 } }, { as: 'Khang', mail: 'mmh.saigon1' }));
   await page.waitForTimeout(600);

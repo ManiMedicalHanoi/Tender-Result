@@ -202,3 +202,10 @@ Tender Map (`map/app.js` v67) đọc cùng khoá + nhận `postMessage {tm:'cur'
 - Khớp tên giữa kho thầu, Theo dõi thầu và danh mục ảnh: `khoa()` / `rut()` (bỏ "tỉnh, huyện, bệnh viện, đa khoa"; "TP. X" chỉ bỏ khi X là thành phố trực thuộc trung ương).
 - Bản lưu trên máy: IndexedDB `mmh_kqtt` khoá `td1` ⇒ mở lại hiện ngay, bản mới tải nền (15 phút / lần).
 - Tệp trong `td/` được máy người dùng lưu theo tên ⇒ đổi mô hình 3D hoặc ảnh thì tăng `V` trong `sw.js`.
+
+### Khối Nha khoa của trang Trọng điểm (27/12/2026, người dùng yêu cầu)
+- Nút chuyển **Nhãn khoa, ngoại khoa | Nha khoa** (`S.sp` mat | rang, nhớ ở `localStorage.td_sp`; lần đầu: Sales nha khoa Viet, Vinh, Phuong mở thẳng Nha khoa). Mỗi khối có dữ liệu (`DL`), sổ Sales, bộ lọc Sales và gói mô hình riêng; bản lưu IndexedDB `td2mat` · `td2rang` · `td2img`.
+- 8 sản phẩm: Composite · Mũi khoan · Trâm tay · Trâm máy · Chỉ khâu · Keo dán · Tẩy trắng · Trám bít. Mô hình 3D `td/hinh-nk.*` + ảnh phủ `td/nk-*.webp` (ống bơm, lọ, hộp MMG; cán trâm, mũi khoan, ống tẩy trắng dựng tròn xoay từ ảnh sản phẩm thật; lưỡi trâm và trâm đưa hồ dựng theo thông số).
+- **Chỉ khâu nha khoa chỉ tính chỉ không tiêu** (`tieu()` đọc tên mặt hàng của từng bệnh viện): MANI không có chỉ nha khoa tự tiêu.
+- Ưu tiên 1 của nha khoa có ít nhất 8 nơi, vì một, hai bệnh viện răng hàm mặt chiếm phần lớn nhu cầu.
+- **Lưu kỳ vọng**: sổ Cơ hội thầu của CRM Dental (`crm-dental ▸ MMH_DentMap.gs` v1.1), mỗi bệnh viện một gói chứa mọi sản phẩm ⇒ sản phẩm mới được thêm vào gói đang mở, giữ nguyên bước và ghi chú; mã không bắt buộc; gói đang dự thầu ⇒ mở Tender Map. Nhóm `obt` = dụng cụ trám bít.

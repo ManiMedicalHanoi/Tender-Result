@@ -3404,7 +3404,6 @@
 "Mạng chậm, chưa nhận được trả lời. Bấm Lưu để thử lại, hệ thống không ghi trùng.":"Slow network, no reply yet. Press Save to retry; nothing is saved twice.",
 "máy chủ bận":"server busy",
 "Chưa tải được danh sách: {1}.":"The list could not be loaded: {1}.",
-"Bệnh viện công lập có hợp đồng hết trong 12 tháng qua, sẽ hết trong 6 tháng tới hoặc đang có gói thầu. Gõ tên để tìm nơi khác. Doanh số ước tính = nhu cầu một năm × giá MMH bán cho nhà phân phối.":"Public hospitals whose contract ended in the last 12 months, ends in the next 6 months, or that have a tender running. Type a name to find others. Estimated sales = yearly demand × MMH price to distributors.",
 "Nguồn: muasamcong, kho thị trường thầu, CRM{1}":"Source: muasamcong, tender market store, CRM{1}",
 "Chọn sản phẩm":"Choose a product",
 "Sản phẩm trước":"Previous product",
@@ -3419,4 +3418,13 @@
 "Lý do và việc cần làm ở từng nơi":"Reason and next step for each",
 "Sales nhập kỳ vọng tại chỗ":"Sales enter expectations here",
 "bản chạy thử không có dữ liệu này":"not available in this preview",
-"Còn 1 ngày":"1 day left"}
+"Còn 1 ngày":"1 day left",
+"Dụng cụ trám bít":"Obturation instruments",
+"Trám bít":"Obturation",
+"Nhãn khoa, ngoại khoa":"Eye & surgical",
+"Bệnh viện đang có gói theo dõi: {1} ({2}, {3}, {4}).{5}":"This hospital already has a followed tender: {1} ({2}, {3}, {4}).{5}",
+"Số nhập ở đây được thêm vào gói này.":"What you enter here is added to it.",
+"Mã MANI, nếu có":"MANI code, if any",
+"Bệnh viện công lập có hợp đồng hết trong 12 tháng qua, sẽ hết trong 6 tháng tới hoặc đang có gói thầu. Gõ tên để tìm nơi khác. Doanh số ước tính = nhu cầu một năm × giá MMH bán cho nhà phân phối.{1}":"Public hospitals whose contract ended in the last 12 months, ends in the next 6 months, or that have a tender running. Type a name to find others. Estimated sales = yearly demand × MMH price to distributors.{1}",
+"Chỉ khâu nha khoa chỉ tính chỉ không tiêu, vì MANI không có chỉ nha khoa tự tiêu.":"Dental sutures count non-absorbable sutures only, as MANI has no absorbable dental suture.",
+"Chọn khối sản phẩm":"Choose a product field"}

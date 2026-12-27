@@ -53,6 +53,7 @@ button{font:inherit;color:inherit}
 .tmw{flex:1;display:flex;flex-direction:column;min-height:0}
 .tmw iframe{flex:1;width:100%;border:0;display:block;min-height:480px;background:var(--bg)}
 body.tmo .flt,body.tmo .main,body.tmo .foot{display:none!important}
+body.tdo .bar,body.tdo .flt,body.tdo .foot{display:none!important}.main.tdm{display:block;overflow:auto;overscroll-behavior:contain}
 .modes button:focus-visible,.seg button:focus-visible,.pbtn:focus-visible,.perb:focus-visible{outline:2px solid var(--b4);outline-offset:-2px}
 .top .sp{flex:1}
 .top .upd{align-self:center;font-size:12.5px;color:var(--muted)}
@@ -904,6 +905,6 @@ html[lang=en] .rk .hd span{white-space:normal;line-height:1.2}
 <div class="hc" id="hc"></div>
 <script>/* 2 bản: tiếng Việt (app.js) · tiếng Anh (app.en.js, dựng bằng tools/i18n/build.cjs) */
 MLHTML(); (function(){ var b=document.getElementById('whoB'); if(b) b.parentNode.insertBefore(MLBTN(),b); })();
-['vn-geo.js?v=1'].concat(MLANG==='en'?['../i18n/data.en.js?v=1','core.en.js?v=22','app.en.js?v=46','spec.en.js?v=19']:['core.js?v=22','app.js?v=46','spec.js?v=19']).forEach(function(u){ document.write('<script src="'+u+'"><\/script>'); });</script>
+['vn-geo.js?v=1'].concat(MLANG==='en'?['../i18n/data.en.js?v=1','core.en.js?v=23','app.en.js?v=47','spec.en.js?v=19','td.en.js?v=1']:['core.js?v=23','app.js?v=47','spec.js?v=19','td.js?v=1']).forEach(function(u){ document.write('<script src="'+u+'"><\/script>'); });</script>
 </body>
 </html>

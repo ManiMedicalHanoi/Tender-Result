@@ -1067,9 +1067,9 @@ function START(DT) {
     $('#open').onclick = () => mkDrawer(ar, B + ' · ' + pr.name); }
 
   /* ═════════ khung ═════════ */
-  const MODES = [['mk', 'Thị trường'], ['map', 'Tender Map'], ['ct', 'Hợp đồng MANI'], ['tp', 'Tiến độ thầu'], ['cd', 'Địa bàn'], ['nt', 'Nhà thầu'], ['cp', 'Đối thủ'], ['tc', 'Thông số kỹ thuật']];
+  const MODES = [['td', 'Trọng điểm'], ['mk', 'Thị trường'], ['map', 'Tender Map'], ['ct', 'Hợp đồng MANI'], ['tp', 'Tiến độ thầu'], ['cd', 'Địa bàn'], ['nt', 'Nhà thầu'], ['cp', 'Đối thủ'], ['tc', 'Thông số kỹ thuật']];
   /* đặc tính chính của từng trang (hiện dưới thanh trang khi bấm) + biểu tượng */
-  const MINFO = {
+  const MINFO = { td: ['Bệnh viện công lập xếp theo thứ tự ưu tiên', 'Lý do và việc cần làm ở từng nơi', 'Sales nhập kỳ vọng tại chỗ'],
     mk: ['Dung lượng thị trường và thị phần MANI theo số lượng, giá trúng thầu hoặc giá MMH', 'Thị phần theo hãng và khoảng giá', 'Cơ cấu sản phẩm và bệnh viện tiềm năng'],
     map: ['Bệnh viện MANI đang cung cấp và cơ hội thầu', 'Giá trị hợp đồng hết hạn trong 12 tháng tới', 'Gói đang dự thầu và cập nhật của Sales'],
     ct: ['Hợp đồng MANI còn hiệu lực, theo giá trúng thầu và giá MMH', 'Doanh số MMH ước tính trong năm tài chính', 'Theo nhà phân phối và bệnh viện'],
@@ -1078,7 +1078,7 @@ function START(DT) {
     nt: ['Xếp hạng nhà thầu theo giá trị trúng, số gói và hàng MANI', 'Địa bàn, gói thầu gần nhất và mặt hàng đã trúng', 'Nhà phân phối và đại lý của MMH được tô vàng'],
     cp: ['Hồ sơ từng hãng đối thủ', 'Thị phần, giá trúng và bệnh viện mua nhiều nhất', 'Phân tích chi tiết: báo cáo và Excel'],
     tc: ['So sánh thông số MANI với từng hãng trúng thầu', 'Đáp ứng, không đáp ứng hoặc không công bố', 'Chứng nhận và xuất xứ'] };
-  const MICO = { mk: '<path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/>', map: '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/>', ct: '<path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"/>',
+  const MICO = { td: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12h.01"/>', mk: '<path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/>', map: '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/>', ct: '<path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"/>',
     tp: '<path d="M4 6h4M4 12h9M4 18h14"/><circle cx="10" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="20" cy="18" r="2"/>', cd: '<path d="M4 21V8l8-5 8 5v13M9 21v-6h6v6M12 8v4M10 10h4"/>',
     nt: '<path d="M3 21v-2a5 5 0 0 1 5-5h4M9 10a4 4 0 1 0 0-8 4 4 0 0 0 0 8M16 15l2 2 4-4"/>', cp: '<path d="M12 3v18M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z"/>', tc: '<path d="M4 6h16M4 12h16M4 18h16M9 4v4M15 10v4M7 16v4"/>' };
   /* trang Tender Map nhúng (giữ nguyên khi đổi trang ⇒ không tải lại) */
@@ -1117,7 +1117,7 @@ function START(DT) {
   addEventListener('scroll', () => { if (!bkPaint.r) { bkPaint.r = 1; requestAnimationFrame(() => { bkPaint.r = 0; bkPaint(); }); } }, { passive: true });
   /* đổi đơn vị tiền / tỷ giá ⇒ vẽ lại trang đang xem + báo Tender Map (khung bên trong) */
   CUR.on(() => { render(); try { if (TMF) TMF.contentWindow.postMessage({ tm: 'cur' }, location.origin); } catch (e) { } });
-  window.KQ_UI = { data: () => DT, hsOpen: (hn, prov) => hsDrawer(hiOf(hn, prov), hn, prov), report: (hn, prov, btn) => { const i = hiOf(hn, prov); if (i < 0) hsDrawer(i, hn, prov); else repOpen(i, btn); }, hdOpen, nav: () => nPush({ k: 'tab', m: MODE, y: scrollY }), TT, timeCtl, jump: (el, y) => jump(el, y), toList: () => toList(), timeWire, perRange, perTxt, prodBar, prodBarWire, render: () => render(), mode: () => MODE, go: k => { MODE = k; render(); }, g: () => ST.g, durOf: k => { const m = /IB\d{8,}/i.exec(String(k || '')); return m ? DURK.get(m[0].toUpperCase()) || 0 : 0; },
+  window.KQ_UI = { data: () => DT, rows: () => R, pks: () => PK, hiOf, smOk, gset: g => { ST.g = g; ST.brand = ST.prov = ST.type = ST.hosp = ''; }, tmOpen: (p, h) => tmOpen(p, h), hsOpen: (hn, prov) => hsDrawer(hiOf(hn, prov), hn, prov), report: (hn, prov, btn) => { const i = hiOf(hn, prov); if (i < 0) hsDrawer(i, hn, prov); else repOpen(i, btn); }, hdOpen, nav: () => nPush({ k: 'tab', m: MODE, y: scrollY }), TT, timeCtl, jump: (el, y) => jump(el, y), toList: () => toList(), timeWire, perRange, perTxt, prodBar, prodBarWire, render: () => render(), mode: () => MODE, go: k => { MODE = k; render(); }, g: () => ST.g, durOf: k => { const m = /IB\d{8,}/i.exec(String(k || '')); return m ? DURK.get(m[0].toUpperCase()) || 0 : 0; },
     setG: g => { ST.g = g; ST.brand = ST.prov = ST.type = ST.hosp = ''; CP.b = ''; render(); } };
   let HM0 = '';
   function render() { if ((MODE === 'ct' || MODE === 'map') && !g0().all && !g0().mmh) ST.g = '*' + g0().sp;   /* nhóm liên quan (IOL…): MMH không có hàng ⇒ xem cả chuyên khoa */
@@ -1126,12 +1126,12 @@ function START(DT) {
     $('#modes').innerHTML = MODES.map(([k, n]) => `<button role="tab" aria-selected="${k === MODE}" data-k="${k}" title="${esc(MINFO[k].join(' · '))}"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${MICO[k]}</svg></span><span class="tn">${n}</span></button>`).join('');
     { const ti = $('#tinfo'), nm = (MODES.find(m => m[0] === MODE) || [])[1]; if (ti.dataset.k !== MODE) { ti.dataset.k = MODE; ti.classList.remove('in'); void ti.offsetWidth; ti.classList.add('in'); }
       ti.innerHTML = `<span class="tf">${MINFO[MODE].map((x, i) => `<span style="animation-delay:${i * 60}ms">${esc(x)}</span>`).join('')}</span>`; }
-    document.body.classList.toggle('tmo', MODE === 'map'); $('#tmw').hidden = MODE !== 'map'; $$('#modes button').forEach(b => b.onclick = () => { if (b.dataset.k === MODE) return; nPush({ k: 'tab', m: MODE, y: scrollY }); MODE = b.dataset.k; hc.classList.remove('on'); render(); scrollTo(0, 0); });
+    document.body.classList.toggle('tmo', MODE === 'map'); document.body.classList.toggle('tdo', MODE === 'td'); $('#tmw').hidden = MODE !== 'map'; $$('#modes button').forEach(b => b.onclick = () => { if (b.dataset.k === MODE) return; nPush({ k: 'tab', m: MODE, y: scrollY }); MODE = b.dataset.k; hc.classList.remove('on'); render(); scrollTo(0, 0); });
     { const nav = $('#modes'), ab = $('#modes button[aria-selected="true"]'); if (nav && ab && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = Math.max(0, ab.offsetLeft - nav.offsetLeft - (nav.clientWidth - ab.offsetWidth) / 2); }
     $('#upd').textContent = 'Dữ liệu đến ' + dmy(ANCHOR); hc.classList.remove('on'); nwPaint();
     document.body.classList.remove('hasselb'); const sb0 = $('#selb'); if (sb0) sb0.classList.remove('on');
     if (MODE === 'map') { $('#bar').innerHTML = prodBar(); prodBarWire(); tmFrame(); tmSync(); $('#upd').textContent = 'Dữ liệu đến ' + dmy(ANCHOR); bkPaint(); return; }
-    ({ mk: mkRender, ct: ctRender, tp: tpRender, cp: cpRender, nt: ntRender, tc: () => window.KQ_TS.render('tc'), cd: () => window.KQ_TS.render('cd') })[MODE](); timeWire(); bkPaint(); }
+    ({ mk: mkRender, ct: ctRender, tp: tpRender, cp: cpRender, nt: ntRender, td: () => window.KQ_TD.render(), tc: () => window.KQ_TS.render('tc'), cd: () => window.KQ_TS.render('cd') })[MODE](); timeWire(); bkPaint(); }
   /* 14/12/2026 — tab Nhà thầu: các thanh (chuyên khoa · nhóm SP · hãng · địa bàn) và "Gói gần đây" bấm được */
   const NBR = []; document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-nbi],[data-nbp]'); if (!t) return;
     if (t.dataset.nbi != null) { const x = NBR[+t.dataset.nbi]; if (x) mkDrawer(x.rows, x.t); } else { const p = PK[+t.dataset.nbp]; if (p) { p.stg = stageOf(p) || (p.st === 2 ? 'kq' : p.st === 0 ? 'kh' : p.close && p.close < TODAY ? 'mo' : 'tb'); pkDrawer(p); } } });

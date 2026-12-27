@@ -192,3 +192,13 @@ Tender Map (`map/app.js` v67) đọc cùng khoá + nhận `postMessage {tm:'cur'
 - Trang Nhà thầu: nút **Tải Excel lịch sử thầu** (mọi nhà thầu đang lọc: Tổng hợp · Hàng MANI theo năm · Hàng MANI đã trúng · Mọi mặt hàng) và **Tải Excel** ở hồ sơ từng nhà thầu; khung "Danh sách hàng hóa trúng thầu" có **Tải Excel** đúng các dòng đang tìm.
   Hàm `goodsXl` / `ntXl` / `listXl` trong app.js. CHỈ số liệu công bố trên muasamcong; không bao giờ đưa giá MMH bán nhà phân phối (`r.est`) vào file.
 - Đổi ô Nhóm hoặc Xếp theo thì hồ sơ bên phải chuyển sang nhà thầu đứng đầu danh sách.
+
+## Trang Trọng điểm (27/12/2026, người dùng duyệt bản xem trước 26/12) — `td.js` + `td/`
+- Bệnh viện công lập xếp hạng dọc cho 4 sản phẩm Dao · Chỉ khâu · Kìm đính da · Kìm vi phẫu (mô hình 3D `td/canh.js`, `td/hinh.*`, chỉ tải khi mở trang; máy không có WebGL dùng ảnh `td/tn-*.webp`). Vẽ trong shadow DOM, kiểu dáng nằm trong `td.js`.
+- **Bốn nhóm**: Ưu tiên 1 (đang mời thầu, có kế hoạch mới, hợp đồng hết trong 12 tháng qua hoặc 92 ngày tới; lấy theo doanh số tới khoảng 60%, tối đa 15 nơi; gói đóng thầu trong 14 ngày luôn đứng đầu trừ nơi dưới 0,5% nhóm) · Ưu tiên 2 · Chờ kết quả · Chưa tới kỳ. Đổi luật ở `xep()`, `viec`, `sat`.
+- Dữ liệu sau đăng nhập (`KQ_TDAPI` trong core.js): tender-info `wMkFac` (nhu cầu, tiền theo giá MMH do máy chủ tính — KHÔNG ghi giá vào kho này) · Training Hub `hsImgMap` (ảnh Drive, `mp` = ảnh mô phỏng, phải ghi rõ trên thẻ) · crm-surgical `fuList` / `fuSave` / `fuCrm`; hạn từng hãng tính từ gói dữ liệu của app (chưa rõ thời hạn ⇒ 12 tháng, ghi "ước").
+- **Lưu kỳ vọng** ghi vào sổ Theo dõi thầu chung với Tender Map (nguồn "Tender Result"): giữ mặt hàng khác, ghi chú, số TBMT của gói; gói có nhiều mã cùng loại hoặc đang dự thầu ⇒ nút mở Tender Map. Gửi lại cùng nội dung dùng lại mã yêu cầu ⇒ không ghi trùng.
+- Số Sales nhập gấp trên 5 lần nhu cầu và lệch trên 50.000 USD ⇒ hiện "kiểm tra lại", không cộng vào tổng.
+- Khớp tên giữa kho thầu, Theo dõi thầu và danh mục ảnh: `khoa()` / `rut()` (bỏ "tỉnh, huyện, bệnh viện, đa khoa"; "TP. X" chỉ bỏ khi X là thành phố trực thuộc trung ương).
+- Bản lưu trên máy: IndexedDB `mmh_kqtt` khoá `td1` ⇒ mở lại hiện ngay, bản mới tải nền (15 phút / lần).
+- Tệp trong `td/` được máy người dùng lưu theo tên ⇒ đổi mô hình 3D hoặc ảnh thì tăng `V` trong `sw.js`.

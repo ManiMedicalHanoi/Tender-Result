@@ -187,3 +187,8 @@ Tender Map (`map/app.js` v67) đọc cùng khoá + nhận `postMessage {tm:'cur'
 - Lớp CSS của trang báo cáo tự thêm tiền tố `z-` lúc chạy (`zc`) để không dính CSS của app. Ảnh sản phẩm `rp/*.webp` lấy từ wiki MMH (đang công khai). Sửa `report.js` ⇒ dựng lại `report.en.js`, tăng `?v=` trong `app.js ▸ repOpen`.
 
 **23/12/2026 — dữ liệu mới tự báo**: app đang mở hỏi máy chủ 4 phút / lần và ngay khi quay lại app; có dữ liệu hoặc bản app mới ⇒ nút Làm mới chuyển xanh "Dữ liệu mới" (điện thoại: chấm xanh).
+
+## Tải Excel lịch sử thầu của nhà thầu (27/12/2026, người dùng yêu cầu)
+- Trang Nhà thầu: nút **Tải Excel lịch sử thầu** (mọi nhà thầu đang lọc: Tổng hợp · Hàng MANI theo năm · Hàng MANI đã trúng · Mọi mặt hàng) và **Tải Excel** ở hồ sơ từng nhà thầu; khung "Danh sách hàng hóa trúng thầu" có **Tải Excel** đúng các dòng đang tìm.
+  Hàm `goodsXl` / `ntXl` / `listXl` trong app.js. CHỈ số liệu công bố trên muasamcong; không bao giờ đưa giá MMH bán nhà phân phối (`r.est`) vào file.
+- Đổi ô Nhóm hoặc Xếp theo thì hồ sơ bên phải chuyển sang nhà thầu đứng đầu danh sách.

@@ -410,8 +410,8 @@ function START(DT) {
     const full0 = (a, o) => a.length ? `<div class="an">${head(a, o)}${notes(a, o)}<h4 class="dh">Theo sản phẩm</h4>${prods(a, (o || {}).lim)}${share(a)}${(o || {}).trend ? years(a) : ''}</div>` : '';
     return { figs, prods, share, years, notes, pts, head, full, pic, sm, top, uq, avgP };
   })();
-  function mkDrawer(a, ttl) { let by = 'time', q = '';
-    const paint = () => { const f = fo(q), l = a.filter(r => !f || smOk(q, r.hn + ' ' + r.nm + ' ' + r.b + ' ' + r.w + ' ' + r.k + ' ' + r.prov));
+  function mkDrawer(a, ttl) { let by = 'time', q = '', cur = a;
+    const paint = () => { const f = fo(q), l = a.filter(r => !f || smOk(q, r.hn + ' ' + r.nm + ' ' + r.b + ' ' + r.w + ' ' + r.k + ' ' + r.prov)); cur = l;
       const key = by === 'time' ? r => 'Tháng ' + (r.ym % 100) + '/' + Math.floor(r.ym / 100) : by === 'hosp' ? r => r.hn : r => r.b;
       const gs = new Map(); for (const r of l.slice().sort((x, y) => y.d - x.d)) { const k = key(r); if (!gs.has(k)) gs.set(k, []); gs.get(k).push(r); }
       let grp = [...gs.entries()]; if (by !== 'time') grp.sort((x, y) => y[1].reduce((s, r) => s + r.qy, 0) - x[1].reduce((s, r) => s + r.qy, 0));
@@ -419,8 +419,8 @@ function START(DT) {
       for (const [k, rs] of grp) { if (n > 160) break; h += `<tr class="g"><td colspan="5">${esc(k)}<small>${N(rs.length)} mặt hàng · ${N(rs.reduce((s, r) => s + r.q, 0))} ${esc(GR[rs[0].gi].unit)} · ${fmtV(rs.reduce((s, r) => s + r.v, 0))} ${CUR.unit()}</small></td></tr>`;
         for (const r of rs) { if (++n > 160) break; h += `<tr><td class="w2">${esc(r.hn)}<div class="s2">${dmy(r.d)} · ${esc(r.prov)}</div></td><td class="w2">${esc(cap(r.nm))}<div class="s2"><span class="${r.mani ? 'mn' : ''}">${esc(r.b)}</span> · ${esc(r.t)} · ${esc(r.k)}</div></td>${itCells(r)}</tr>`; } }
       $('#drSc').innerHTML = (l.length ? AN.full(l, { yr: 1, trend: 1, hosp: AN.uq(l, r => r.hi) === 1 }) + '<h4 class="dh">Từng mặt hàng<small>' + N(l.length) + '</small></h4>' + h + '</tbody></table>' + (l.length > 160 ? `<p class="s2" style="margin:10px 0">Đang hiện 160 trong ${N(l.length)} mặt hàng. Nhập từ khóa vào ô tìm để thu hẹp danh sách.</p>` : '') : '<p class="s2" style="margin:14px 0">Không có mặt hàng nào khớp.</p>'); $('#drSub').textContent = N(l.length) + ' mặt hàng · ' + ttl; };
-    drawer('Danh sách hàng hóa trúng thầu', '', `<input id="drQ" type="search" placeholder="Tìm bệnh viện, tên hàng, hãng, nhà thầu, số TBMT" aria-label="Tìm"><span class="ctl">Xem theo <span class="seg" id="drBy"></span></span>`, '');
-    const wire = () => seg($('#drBy'), [['time', 'Thời gian'], ['hosp', 'Địa bàn'], ['brand', 'Hãng']], by, k => { by = k; wire(); paint(); }); wire(); $('#drQ').oninput = e => { q = e.target.value; paint(); }; paint(); }
+    drawer('Danh sách hàng hóa trúng thầu', '', `<input id="drQ" type="search" placeholder="Tìm bệnh viện, tên hàng, hãng, nhà thầu, số TBMT" aria-label="Tìm"><span class="ctl">Xem theo <span class="seg" id="drBy"></span></span><button class="open" id="drXl">Tải Excel</button>`, '');
+    const wire = () => seg($('#drBy'), [['time', 'Thời gian'], ['hosp', 'Địa bàn'], ['brand', 'Hãng']], by, k => { by = k; wire(); paint(); }); wire(); $('#drQ').oninput = e => { q = e.target.value; paint(); }; $('#drXl').onclick = e => listXl(cur, ttl, e.currentTarget); paint(); }
 
   /* ═════════ 2. HỢP ĐỒNG MANI ĐANG CUNG CẤP ═════════ */
   const CT = { sp: '', npp: '', g: '', asm: 1 };
@@ -788,8 +788,8 @@ function START(DT) {
     $('#bar').innerHTML = prodBar() + `<input class="tq" id="nQ" type="search" placeholder="Tìm nhà thầu" aria-label="Tìm nhà thầu" value="${esc(NT.q)}"><div class="sp"></div><div class="ctl">Nhóm <div class="seg" id="nKd"></div></div><div class="ctl">Xếp theo <div class="seg" id="nBy"></div></div><div class="ctl">Tính theo <div class="seg" id="nAv"></div></div>` + timeCtl();
     seg($('#nAv'), [['', 'Cả hợp đồng'], ['y', 'Bình quân mỗi năm']], NT.av, k => { NT.av = k; render(); });
     prodBarWire();
-    seg($('#nKd'), [['', 'Tất cả'], ['npp', 'Nhà phân phối của MMH'], ['mani', 'Có hàng MANI'], ['oth', 'Chỉ hãng khác']], NT.kind, k => { NT.kind = k; NT.n = 30; render(); });
-    seg($('#nBy'), [['v', NT.av ? 'Giá trị mỗi năm' : 'Giá trị trúng'], ['m', 'Hàng MANI'], ['k', 'Số gói']], NT.by, k => { NT.by = k; render(); });
+    seg($('#nKd'), [['', 'Tất cả'], ['npp', 'Nhà phân phối của MMH'], ['mani', 'Có hàng MANI'], ['oth', 'Chỉ hãng khác']], NT.kind, k => { NT.kind = k; NT.n = 30; NT.sel = ''; render(); });
+    seg($('#nBy'), [['v', NT.av ? 'Giá trị mỗi năm' : 'Giá trị trúng'], ['m', 'Hàng MANI'], ['k', 'Số gói']], NT.by, k => { NT.by = k; NT.sel = ''; render(); });
     let qT = 0; $('#nQ').oninput = e => { clearTimeout(qT); qT = setTimeout(() => { NT.q = e.target.value; NT.n = 30; render(); const q = $('#nQ'); q.focus(); q.setSelectionRange(q.value.length, q.value.length); }, 220); };
     fltBar([], () => { });
     const pr = perRange(), f = fo(NT.q), inP = r => r.d > pr.lo && r.d <= pr.hi && (NT.g ? r.g === NT.g : !NT.sp || r.sp === NT.sp), L0 = ntAll().map(o => { const a = o.rows.filter(inP), va = o.via.filter(inP); let v = 0, md = 0, vv = 0, vm = 0; const ks = new Set(); for (const r of a) { v += nv(r); if (r.mani) md += nv(r); ks.add(r.ki); } for (const r of va) { vv += nv(r); if (r.mani) vm += nv(r); }
@@ -799,12 +799,13 @@ function START(DT) {
     L0.forEach((o, i) => o.rank = i + 1); const L = f ? L0.filter(o => smOk(NT.q, o.k)) : L0; if (!L.some(o => o.k === NT.sel)) NT.sel = L[0] ? L[0].k : '';
     const mx = Math.max(1, ...L.map(o => NT.by === 'k' ? o.kn : NT.by === 'm' ? o.m : o.v)), top = L.slice(0, NT.n), sel = L.find(o => o.k === NT.sel); if (sel && !top.includes(sel)) top.push(sel);
     $('#main').className = 'main g3 ntx';
-    $('#main').innerHTML = `<div class="colx"><div class="sec"><h2>Xếp hạng nhà thầu<small>${N(L.length)} nhà thầu</small></h2><div class="rk br" id="ntL"></div></div></div><div class="colx" id="ntR"></div><div class="colx" id="ntG"></div>`;
+    $('#main').innerHTML = `<div class="colx"><div class="sec"><h2>Xếp hạng nhà thầu<small>${N(L.length)} nhà thầu</small></h2>${L.length ? `<button class="open" id="ntXl" style="margin:0 0 10px;text-align:center">Tải Excel lịch sử thầu</button>` : ''}<div class="rk br" id="ntL"></div></div></div><div class="colx" id="ntR"></div><div class="colx" id="ntG"></div>`;
     const GT = 'grid-template-columns:1.6em minmax(0,1fr) 5em 4em';
     $('#ntL').innerHTML = `<div class="hd" style="${GT}"><span>#</span><span>Nhà thầu</span><span>${NT.by === 'k' ? 'Số gói' : NT.by === 'm' ? 'Hàng MANI' : NT.av ? 'Giá trị mỗi năm' : 'Giá trị trúng'}</span><span>MANI</span></div>` + top.map(o => { const x = NT.by === 'k' ? o.kn : NT.by === 'm' ? o.m : o.v, w = pct(x, mx), wm = NT.by === 'k' ? 0 : pct(NT.by === 'm' ? o.m : o.m, x || 1);
       return `<button style="${GT}" class="${o.wn ? 'npp' : ''}" aria-pressed="${o.k === NT.sel}" data-k="${esc(o.k)}"><span class="p" style="text-align:left">${o.rank}</span><span class="n ntn"><i class="dot" style="background:${o.wn ? 'var(--mani)' : 'transparent'}"></i><span>${esc(o.k)}</span></span><span class="v">${NT.by === 'k' ? N(o.kn) : fmtV(x)}</span><span class="p">${o.v ? P1(pct(o.m, o.v + o.vv)) : ''}</span></button>`; }).join('')
       + (L.length > NT.n ? `<button id="ntMore" style="grid-template-columns:1fr;justify-items:center;color:var(--steel)">Xem thêm ${N(Math.min(30, L.length - NT.n))} nhà thầu</button>` : '') + (L.length ? `<div class="note"><i style="display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--sel);border:1px solid var(--mani);margin-right:5px;vertical-align:-2px"></i>Nhà phân phối, đại lý của MMH</div>` : '<div class="note">Không có nhà thầu nào khớp.</div>');
     $$('#ntL button[data-k]').forEach(b => b.onclick = () => { const y = scrollY; NT.sel = b.dataset.k; render(); jump($('#ntR'), y); });
+    { const x = $('#ntXl'); if (x) x.onclick = () => ntXl(L, x); }
     const mo = $('#ntMore'); if (mo) mo.onclick = () => { NT.n += 30; render(); };
     $('#foot').innerHTML = `<span>Đang xem: <b>${N(L.length)}</b> nhà thầu · ${NT.av ? 'giá trị bình quân mỗi năm' : 'giá trị trúng'} <b>${fmtV(L.reduce((t, o) => t + o.v, 0))}</b> ${CUR.unit()} · hàng MANI <b>${P1(pct(L.reduce((t, o) => t + o.md, 0), L.reduce((t, o) => t + o.v, 0)))}</b> · ${perTxt()}</span><span class="nt">Nguồn: muasamcong, đến ${dmy(ANCHOR)}</span>`;
     if (sel) ntProfile(sel, L0.length, L0); else { $('#ntR').innerHTML = ''; $('#ntG').innerHTML = ''; NTM.cur = ''; } }
@@ -836,7 +837,7 @@ function START(DT) {
     if (comp.length) L.push(`${mV ? 'Đồng thời bán' : 'Đang bán'} các hãng khác: <b>${comp.map(esc).join(', ').replace(/\.$/, '')}</b>.`);
     if (byH[0]) L.push(`Bệnh viện mua nhiều nhất: <b>${esc(byH[0].n)}</b> (${P1(pct(byH[0].v, V))}).`);
     if (byY.length > 1) { const y1 = byY[byY.length - 1], y0 = byY[byY.length - 2]; L.push(`Năm ${esc(y1.k)} đạt <b>${fmtV(y1.v + y1.via)}</b> ${CUR.unit()}, năm ${esc(y0.k)} là ${fmtV(y0.v + y0.via)} ${CUR.unit()}${o.vv ? ', kể cả qua đại lý ủy quyền' : ''}.`); }
-    $('#ntR').innerHTML = `<div class="sec"><div class="nth"><div><div style="font-size:22px;font-weight:700;color:var(--ink);line-height:1.15">${esc(name)}</div><div class="s2">${o.wn ? '<b style="color:var(--mani)">Nhà phân phối, đại lý của MMH</b> · ' : ''}Xếp hạng ${o.rank} trên ${N(total)}${yrs ? ' · trúng thầu ' + esc(yrs) : ''}${NT.av ? ' · ' + N(kDur.size) + ' trên ' + N(kAll.size) + ' gói đã rõ thời hạn hợp đồng' : ''}</div></div></div>
+    $('#ntR').innerHTML = `<div class="sec"><div class="nth"><div><div style="font-size:22px;font-weight:700;color:var(--ink);line-height:1.15">${esc(name)}</div><div class="s2">${o.wn ? '<b style="color:var(--mani)">Nhà phân phối, đại lý của MMH</b> · ' : ''}Xếp hạng ${o.rank} trên ${N(total)}${yrs ? ' · trúng thầu ' + esc(yrs) : ''}${NT.av ? ' · ' + N(kDur.size) + ' trên ' + N(kAll.size) + ' gói đã rõ thời hạn hợp đồng' : ''}</div></div><button class="open" id="ntX1">Tải Excel</button></div>
         <div class="ntk"><div><span>${NT.av ? 'Giá trị bình quân mỗi năm' : 'Giá trị trúng thầu'}</span><b>${fmtV(V)} ${CUR.unit()}</b>${rkT('v')}</div>${o.vv ? `<div><span>Qua đại lý ủy quyền</span><b>${fmtV(o.vv)} ${CUR.unit()}</b>${rkT('vv')}</div>` : ''}<div><span>Gói thầu</span><b>${N(o.kn)}</b>${rkT('k')}</div><div><span>Địa bàn</span><b>${N(cH(o))}</b>${rkT('h')}</div><div><span>Tỉnh, thành</span><b>${N(cP(o))}</b>${rkT('p')}</div><div><span>Mặt hàng</span><b>${N(a.length)}</b>${rkT('n')}</div><div><span>Tỷ trọng hàng MANI</span><b>${P1(pct(mV, VT))}</b>${mV ? rkT('m') : ''}</div></div>
         <ol class="pts">${L.map(x => `<li><span>${x}</span></li>`).join('')}</ol></div>
       <div class="sec" id="ntPk"></div>
@@ -863,7 +864,7 @@ function START(DT) {
       $('#ntMlg').innerHTML = ['Thấp', '', '', '', 'Cao'].map((t, i) => `<i style="background:var(--b${i + 1})"></i>${t ? `<span>${t}</span>` : ''}`).join('');
       $$('#ntMap path[data-i]').forEach(pa => { const n = DT.geo[+pa.dataset.i][0], x = by.get(n), ar = a.filter(r => r.prov === n); if (x) pa.onclick = () => mkDrawer(ar, name + ' · ' + n); else pa.style.cursor = 'default';
         hov(pa, () => x ? `<h5>${esc(n)}</h5><div class="kv"><span>Giá trị trúng</span><b>${fmtV(x.v)} ${CUR.unit()}</b><span>Tỷ trọng</span><b>${P1(pct(x.v, V))}</b><span>Gói thầu</span><b>${N(new Set(ar.map(r => r.ki)).size)}</b><span>Địa bàn</span><b>${N(new Set(ar.map(r => r.hi)).size)}</b><span>Hàng MANI</span><b>${P1(pct(x.mani, x.v))}</b></div>${hcList('Bệnh viện mua nhiều nhất', ag(ar, r => r.hi, r => r.hn).slice(0, 4).map(y => ({ k: y.n, x: y.v })), x.v)}<div class="ft">Bấm để xem danh sách hàng hóa</div>` : `<h5>${esc(n)}</h5><div class="s">Chưa trúng thầu tại đây</div>`); }); }
-    const b1 = $('#ntMn'), b2 = $('#ntAllB'), b3 = $('#ntVia'); if (b1) b1.onclick = () => mkDrawer(man, name + ' · hàng MANI'); if (b2) b2.onclick = () => mkDrawer(a, name); if (b3) b3.onclick = () => mkDrawer(va, name + ' · qua đại lý ủy quyền');
+    $('#ntX1').onclick = e => ntXl([o], e.currentTarget); const b1 = $('#ntMn'), b2 = $('#ntAllB'), b3 = $('#ntVia'); if (b1) b1.onclick = () => mkDrawer(man, name + ' · hàng MANI'); if (b2) b2.onclick = () => mkDrawer(a, name); if (b3) b3.onclick = () => mkDrawer(va, name + ' · qua đại lý ủy quyền');
     $('#ntGo').onclick = async () => { const go = $('#ntGo'), st = $('#ntSt'); go.disabled = true; go.style.opacity = .45; st.textContent = 'Đang gửi yêu cầu';
       try { const r = await window.KQ_MC.req({ g: NTG.id, gname: NTG.nameVi || NTG.name, sp: NTG.sp, brand: name }); if (!r || !r.ok) st.textContent = (r && r.error) || 'Chưa gửi được yêu cầu'; } catch (e) { st.textContent = 'Chưa gửi được yêu cầu'; } await rsLoad(true); ntRs(); };
     ntRs(); rsLoad(); }
@@ -969,6 +970,28 @@ function START(DT) {
         let nm = String(s.name).replace(/[\\/?*\[\]:]/g, ' ').slice(0, 31) || 'Bảng'; while (used.has(nm)) nm = nm.slice(0, 28) + ' ' + (used.size + 1); used.add(nm); X.utils.book_append_sheet(wb, ws, nm); });
       X.writeFile(wb, rsName(d, B, nt) + '.xlsx'); } catch (e) { if (btn) { btn.textContent = 'Chưa tạo được file'; setTimeout(() => { btn.textContent = t0; btn.disabled = false; }, 2500); return; } }
     if (btn) { btn.textContent = t0; btn.disabled = false; } }
+  /* 27/12/2026 (người dùng: xem và tải lịch sử thầu hàng MANI của từng nhà thầu) — tải Excel danh sách mặt hàng trúng thầu. Chỉ số liệu công bố trên muasamcong, KHÔNG có giá MMH bán nhà phân phối (r.est). */
+  const xlD = d => { const s = String(d); return s.length === 8 ? new Date(Date.UTC(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8))) : ''; };
+  const XLG = ['Nhà thầu trúng', 'Phân loại', 'Ngày có kết quả', 'Số TBMT', 'Bệnh viện', 'Tỉnh, thành', 'Nhóm sản phẩm', 'Loại', 'Tên mặt hàng', 'Hãng', 'Số lượng', 'Đơn vị', 'Đơn giá trúng (VND)', 'Thành tiền (VND)', 'Thành tiền (USD)', 'Thời hạn hợp đồng (tháng)', 'Hàng của nhà phân phối'];
+  const xlRow = r => [r.w, r.wn ? 'Nhà phân phối, đại lý của MMH' : '', xlD(r.d), r.k, r.hn, r.prov, GR[r.gi].short || GR[r.gi].name, r.t, cap(String(r.nm || '')), r.b, r.q, GR[r.gi].unit, r.p || '', r.v || '', r.v ? Math.round(r.v / CUR.r) : '', r.dur || '', r.via || ''];
+  function xlSheet(X, wb, name, title, note, head, rows) { const ws = X.utils.aoa_to_sheet([[title.toUpperCase()], [note], [], head].concat(rows), { UTC: true });
+    ws['!cols'] = head.map((t, j) => ({ wch: Math.min(58, Math.max(11, Math.min(26, t.length + 2), ...rows.slice(0, 300).map(o => o[j] instanceof Date ? 12 : typeof o[j] === 'number' ? N(o[j]).length + 3 : Math.min(58, String(o[j] == null ? '' : o[j]).length + 2)))) }));
+    if (rows.length) ws['!autofilter'] = { ref: X.utils.encode_range({ s: { r: 3, c: 0 }, e: { r: 3 + rows.length, c: head.length - 1 } }) };
+    rows.forEach((o, i) => o.forEach((v, j) => { const c = ws[X.utils.encode_cell({ r: i + 4, c: j })]; if (!c) return; if (v instanceof Date) c.z = 'dd/mm/yyyy'; else if (typeof v === 'number') c.z = '#,##0'; })); X.utils.book_append_sheet(wb, ws, name); }
+  async function goodsXl(file, make, btn) { const t0 = btn.textContent; btn.disabled = true; btn.textContent = 'Đang tạo file…';
+    try { const X = await xlLib(), wb = X.utils.book_new(); make((...a) => xlSheet(X, wb, ...a)); X.writeFile(wb, fo(file).replace(/[^a-z0-9 .-]+/gi, ' ').replace(/\s+/g, ' ').trim().slice(0, 90).replace(/^./, c => c.toUpperCase()) + ' ' + ANCHOR + '.xlsx'); btn.textContent = t0; btn.disabled = false; }
+    catch (e) { btn.textContent = 'Chưa tạo được file'; setTimeout(() => { btn.textContent = t0; btn.disabled = false; }, 2500); } }
+  const xlNote = () => 'Nguồn: muasamcong, dữ liệu đến ' + dmy(ANCHOR) + ' · ' + String(perTxt()).replace(/<[^>]*>/g, '');
+  /* nhiều nhà thầu cùng lúc: tổng hợp · hàng MANI theo năm · từng mặt hàng */
+  function ntXl(L, btn) { const sp = NT.g ? (GR[GIX.get(NT.g)] || {}).name : NT.sp ? (DT.spec.find(x => x.id === NT.sp) || {}).name : 'mọi nhóm sản phẩm', nt = xlNote() + ' · ' + sp, by = (x, y) => y.d - x.d || (x.k < y.k ? -1 : 1);
+    goodsXl('Lich su thau ' + (L.length === 1 ? L[0].k + ' ' : 'nha thau ') + (NT.kind === 'mani' ? 'co hang MANI ' : '') + sp, add => { const A = L.map(o => ({ o, m: o.a.filter(r => r.mani) })), ys = [...new Set(A.flatMap(x => x.m.map(r => Math.floor(r.d / 1e4))))].sort(), sum = (l, f) => l.reduce((t, r) => t + f(r), 0), uq = (l, f) => new Set(l.map(f)).size;
+      add('Tổng hợp', 'Nhà thầu đã trúng thầu', nt, ['Thứ hạng', 'Nhà thầu', 'Phân loại', 'Số gói', 'Số bệnh viện', 'Giá trị trúng (VND)', 'Hàng MANI: số gói', 'Hàng MANI: số bệnh viện', 'Hàng MANI: giá trị (VND)', 'Hàng MANI: giá trị (USD)', 'Hàng MANI qua đại lý ủy quyền (VND)', 'Lần trúng hàng MANI gần nhất'],
+        A.map(({ o, m }) => [o.rank, o.k, o.wn ? 'Nhà phân phối, đại lý của MMH' : '', uq(o.a, r => r.ki), uq(o.a, r => r.hi), sum(o.a, r => r.v), uq(m, r => r.ki), uq(m, r => r.hi), sum(m, r => r.v), Math.round(sum(m, r => r.v) / CUR.r), sum((o.va || []).filter(r => r.mani), r => r.v) || '', m.length ? xlD(Math.max(...m.map(r => r.d))) : '']));
+      if (ys.length) add('Hàng MANI theo năm', 'Giá trị hàng MANI trúng thầu theo năm (VND)', nt, ['Nhà thầu', ...ys.map(String), 'Tổng'], A.filter(x => x.m.length).map(({ o, m }) => [o.k, ...ys.map(y => sum(m.filter(r => Math.floor(r.d / 1e4) === y), r => r.v) || ''), sum(m, r => r.v)]));
+      const M = A.flatMap(x => x.m.slice().sort(by)); if (M.length) add('Hàng MANI đã trúng', 'Từng mặt hàng MANI đã trúng thầu', nt, XLG, M.map(xlRow));
+      add('Mọi mặt hàng', 'Từng mặt hàng đã trúng thầu', nt, XLG, A.flatMap(x => x.o.a.slice().sort(by)).map(xlRow)); }, btn); }
+  /* một danh sách mặt hàng bất kỳ */
+  const listXl = (rows, ttl, btn) => goodsXl('Hang hoa trung thau ' + ttl, add => add('Mặt hàng trúng thầu', 'Mặt hàng trúng thầu: ' + ttl, xlNote(), XLG, rows.slice().sort((x, y) => y.d - x.d).map(xlRow)), btn);
   /* thanh nút trên đầu kết quả nghiên cứu (màn Đối thủ và hồ sơ Nhà thầu) */
   function rsBar(bd, d, B, nt) { if (!bd || !d) return; const f = rsFileOf(d), n = rsSheetsOf(d, B, nt).length;
     const w = document.createElement('div'); w.className = 'rstl'; w.innerHTML = `<button class="pri" data-a="full">Xem toàn trang</button><button data-a="xl">${f ? 'Tải file Excel' : 'Tải Excel'}</button>${f && okUrl(f.view) ? `<a href="${esc(f.view)}" target="_blank" rel="noopener">Mở trên Google Drive</a>` : ''}<span>${f ? 'File Excel đầy đủ của phiên phân tích'+(f.tabs ? ' · ' + N(f.tabs) + ' tab' : '') : N(n) + ' bảng chi tiết'}</span>`;

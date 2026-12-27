@@ -45,7 +45,7 @@ async function boot(b, o) {
   await page.click('[data-fu-new]');
   await page.waitForSelector('#fudlg:not([hidden]) .kd button');
   const kinds = await page.evaluate(() => [...document.querySelectorAll('#fudlg .kd button')].map(x => x.textContent));
-  ok(kinds.length === 9 && kinds[0] === 'DIA-BURS' && kinds.includes('Composite'), 'form Thêm gói nhóm Nha khoa: 9 nhóm sản phẩm (DIA-BURS … Tẩy trắng) — ' + kinds.join(', '));
+  ok(kinds.length === 10 && kinds[0] === 'DIA-BURS' && kinds.includes('Composite') && kinds.includes('Dụng cụ trám bít'), 'form Thêm gói nhóm Nha khoa: 10 nhóm sản phẩm (DIA-BURS … Tẩy trắng) — ' + kinds.join(', '));
   await page.fill('#fm-fq', 'bach mai'); await page.waitForSelector('#fm-fr:not([hidden]) [data-i]', { timeout: 5000 }).catch(() => {});
   const hasR = await page.$('#fm-fr [data-i]'); if (hasR) await hasR.click();
   await page.fill('[data-ln="qty"]', '30');

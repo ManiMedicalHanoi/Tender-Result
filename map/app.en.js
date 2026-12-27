@@ -2631,9 +2631,9 @@ var FU=(function(){
           {k:"forcep", n:"Micro forceps", add:"Forceps code", ph:"Forceps code, e.g. MSQ25A28", u:"pcs", pt:"Micro Forceps", re:/forcep|kẹp vi phẫu/i, c:"#7C3AED"}];
   /* Nha khoa (30/11/2026): nhóm sản phẩm = Working Map (tên trùng DM.KN của crm-dental MMH_DentMap.gs), mã không bắt buộc — nhập SL theo nhóm */
   if(DENT) KD=[["diaburs","DIA-BURS","#2563EB",/dia|kim cương|khoan/i],["handfile","Hand files","#0EA5E9",/trâm tay|file/i],["jizai","JIZAI","#6366F1",/jizai/i],
-    ["rotary","Other rotary files","#A855F7",/trâm máy|rotary/i],["carbide","Carbide & Surgical burs","#0891B2",/carbide|surgical/i],["suture","Dental sutures","#F59E0B",/chỉ|suture/i],
+    ["rotary","Other rotary files","#A855F7",/trâm máy|rotary/i],["obt","Obturation instruments","#06B6D4",/trám bít|lentulo|paste carrier/i],["carbide","Carbide & Surgical burs","#0891B2",/carbide|surgical/i],["suture","Dental sutures","#F59E0B",/chỉ|suture/i],
     ["composite","Composite","#10B981",/composite/i],["bond","Bond","#EC4899",/bond/i],["bleach","Whitening","#F97316",/tẩy trắng|bleach/i]].map(function(x){
-      return {k:x[0], n:x[1], add:x[1], ph:"Code (if any), e.g. "+({diaburs:"TR-13",handfile:"K-File 25",jizai:"JIZAI #1",composite:"Flow V A2"}[x[0]]||"leave blank = whole group"), u:"items", pt:({handfile:/*vi*/"Trâm tay",rotary:/*vi*/"Trâm máy khác",suture:/*vi*/"Chỉ khâu nha khoa",bleach:/*vi*/"Tẩy trắng"})[x[0]]||x[1], re:x[3], c:x[2]}; });
+      return {k:x[0], n:x[1], add:x[1], ph:"Code (if any), e.g. "+({diaburs:"TR-13",handfile:"K-File 25",jizai:"JIZAI #1",composite:"Flow V A2"}[x[0]]||"leave blank = whole group"), u:"items", pt:({handfile:/*vi*/"Trâm tay",rotary:/*vi*/"Trâm máy khác",obt:/*vi*/"Dụng cụ trám bít",suture:/*vi*/"Chỉ khâu nha khoa",bleach:/*vi*/"Tẩy trắng"})[x[0]]||x[1], re:x[3], c:x[2]}; });
   var KDK={}; KD.forEach(function(x){ KDK[x.k]=x; CODES[x.k]=CODES[x.k]||[]; CODES[x.k].forEach(function(r){ CDESC[r[0]]=r[1]; }); });
   function kdOf(k){ return KDK[k]||KD[0]; }
   /* mô tả dưới ô mã: theo danh mục; loại chưa có danh mục mã (Hook) ⇒ để trống */

@@ -158,6 +158,8 @@ function visitsFromList(txt) {
     cols: ['d', 'pic', 'acc', 'act', 'st', 'lat', 'lng', 'photo', 'task'], rows };
 }
 async function install(page, opt = {}) {
+  /* bài kiểm thử không phụ thuộc ngày chạy: mốc chia địa bàn Viet Ha / Thang (terr.js ▸ FROM) — opt.terr = true ⇒ đã có hiệu lực, mặc định chưa */
+  await page.route(/\/terr\.js/, async r => { const t = fs.readFileSync(require('path').join(__dirname, '../map/terr.js'), 'utf8'); r.fulfill({ contentType: 'application/javascript', body: t.replace(/FROM: '[\d-]+'/, "FROM: '" + (opt.terr ? '2000-01-01' : '2999-01-01') + "'") }); });
   seed = 7;
   const db = { fu: [], locs: [], vis: addLast(visitsFake()), saves: 0, failSave: opt.failSave || 0, hv: nppRows('HUNGVI'), ic: nppRows('ICARE'), tk: 'mock.tk.' + 'x'.repeat(20), calls: [], fa: faSeedRows(), faSaves: [], pw: Object.assign({}, opt.pw || {}), me: opt.me || 'mmh.product',
     /* 29/11/2026 — hộp RH_Notify (thông báo thầu) + tender-info wFac / wWatch / wName */

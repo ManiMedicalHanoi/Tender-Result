@@ -36,11 +36,10 @@ function typeN(g, t) { t = String(t || ''); const UK = /chưa rõ|unknown/i; if 
   if (/-CHI$/.test(g.id)) { const [m, z] = t.split(' · '); return UK.test(m) ? (z && !UK.test(z) ? `Chỉ khâu ${z}` : g.name) : `Chỉ ${m}${z && !UK.test(z) ? ' ' + z : ''}`; }
   if (g.id === 'MK-KEP') return `${g.short || g.name} ${t}`; if (g.id === 'NK-MUI-KHOAN') return `Mũi khoan ${low(t)}`; if (g.id === 'NK-COMPOSITE' && !/composite/i.test(t)) return `Composite ${low(t)}`; return cap(t); }
 
-/* người phụ trách — cùng luật Tender Map (map/app.js ▸ TERR, QNAM_RE) */
-const QN = /\b(quang nam|tam ky|hoi an|dien ban|duy xuyen|que son|thang binh|nui thanh|phu ninh|dai loc|nong son|hiep duc|tien phuoc|tra my|phuoc son|nam giang|dong giang|tay giang|chu lai)\b/;
+/* người phụ trách: Surgical = map/terr.js (chung với Tender Map + máy chủ; Hà Nội chia theo tên bệnh viện, Viet Ha / Thang từ 04/01/2027) */
 function picOfH(line, prov, reg, hn) { const p = fo(prov), r = fo(reg); if (!p) return '';
   if (line === 'dent') return /^(thanh hoa|nghe an)$/.test(p) || /bac|north/.test(r) ? 'Viet' : /trung|central/.test(r) ? 'Vinh' : /nam|south/.test(r) ? 'Phuong' : '';
-  if (p === 'da nang') return QN.test(fo(hn)) ? 'Khang' : 'Viet Ha'; return /bac|north/.test(r) || /^(thanh hoa|nghe an|ha tinh|quang tri|quang binh|hue|thua thien hue)$/.test(p) ? 'Viet Ha' : 'Khang'; }
+  return window.terrWho_ ? window.terrWho_({ prov, name: hn }).pic : ''; }
 
 /* ═════════ đọc thêm từ máy chủ ═════════ */
 const late = (p, ms) => Promise.race([Promise.resolve().then(p).catch(() => null), new Promise(r => setTimeout(() => r(null), ms))]);

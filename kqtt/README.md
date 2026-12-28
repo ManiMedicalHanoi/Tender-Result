@@ -209,6 +209,7 @@ Tender Map (`map/app.js` v67) đọc cùng khoá + nhận `postMessage {tm:'cur'
 - `kqtt/#tg=<số KHLCNT / TBMT>&p=<tỉnh>&h=<chủ đầu tư>&g=<mã nhóm hàng, cách dấu phẩy>&c=<ngày đóng thầu>&n=<tên gói>` (`tmJoin`) mở trang Tender Map đúng chuyên khoa, tới bệnh viện đó và hộp **Cập nhật tham dự** (`map/app.js` ▸ `FU.join`):
   Có thể tham dự / Không tham dự, nguyên nhân bấm chọn (nhiều), ghi chú ngắn, nhóm sản phẩm; không cần mã sản phẩm. Mở xong thì bỏ phần sau `#` khỏi địa chỉ để tải lại không hiện lại hộp.
 - Lưu qua `fuSave` có `join` · `why` · `jno` · `jk` (mmh-backend: crm-surgical `MMH_TenderFU.gs` v1.16, crm-dental `MMH_DentMap.gs` v1.2). Chữ lưu luôn là tiếng Việt (`/*vi*/`), hiện bằng `MTR`. Nút này cũng có ở từng gói đang ra trong trang bệnh viện.
+- Tin thầu hay để trống tỉnh ⇒ `facAny()` tìm theo tên trên cả nước hoặc tên tỉnh có trong tên chủ đầu tư (tên chung chung như Bệnh viện Phục hồi chức năng thì không đoán); không ra ⇒ `jAsk()` hỏi tỉnh ngay trong hộp.
 - Email dựng link bằng mmh-backend ▸ `tools/notify/joinlink.py`; đổi tên tham số thì sửa cả hai nơi. Thử: `node tools/map_test_join.js`.
 
 ### Khối Nha khoa của trang Trọng điểm (27/12/2026, người dùng yêu cầu)

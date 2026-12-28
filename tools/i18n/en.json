@@ -3446,4 +3446,6 @@
 "Đánh giá tham dự":"Participation",
 "Chuẩn bị cho gói sau":"Prepare for the next tender",
 "{1}, {2} cập nhật {3}.{4}{5}":"{1}, updated by {2} on {3}.{4}{5}",
-"Tin thầu không ghi tỉnh, chưa xác định được bệnh viện. Tìm bệnh viện ở ô tìm kiếm, mở tab Gói thầu rồi bấm Cập nhật tham dự.":"The tender notice does not state a province, so the hospital could not be identified. Find the hospital in the search box, open the Tenders tab, then click Update participation."}
+"Bệnh viện thuộc tỉnh nào?":"Which province is this hospital in?",
+"Tin thầu không ghi tỉnh":"The tender notice does not state one",
+"Chọn tỉnh, thành phố":"Select a province or city"}

@@ -3438,7 +3438,6 @@
 "Ghi ngắn gọn nguyên nhân khác vào ô ghi chú.":"Enter the other reason briefly in the note field.",
 "Chọn nhóm sản phẩm trong gói.":"Select the product groups in this tender.",
 "Đã ghi: {1}. {2}":"Saved: {1}. {2}",
-"Chưa tìm thấy bệnh viện \"{1}\" trên bản đồ.":"Hospital \"{1}\" was not found on the map.",
 "Sales chưa cập nhật tham dự":"Participation not updated by Sales yet",
 "Cập nhật tham dự":"Update participation",
 "Có thể tham dự":"Can participate",
@@ -3446,4 +3445,5 @@
 "vd. chờ nhà phân phối báo giá":"e.g. waiting for the distributor's quotation",
 "Đánh giá tham dự":"Participation",
 "Chuẩn bị cho gói sau":"Prepare for the next tender",
-"{1}, {2} cập nhật {3}.{4}{5}":"{1}, updated by {2} on {3}.{4}{5}"}
+"{1}, {2} cập nhật {3}.{4}{5}":"{1}, updated by {2} on {3}.{4}{5}",
+"Tin thầu không ghi tỉnh, chưa xác định được bệnh viện. Tìm bệnh viện ở ô tìm kiếm, mở tab Gói thầu rồi bấm Cập nhật tham dự.":"The tender notice does not state a province, so the hospital could not be identified. Find the hospital in the search box, open the Tenders tab, then click Update participation."}

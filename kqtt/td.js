@@ -89,7 +89,7 @@
     const extra = new Map(); SL.forEach((z, k) => { if (!used.has(z) && (z.k === 'lam' || z.k === 'du')) extra.set(z.row[z.C.id] + k.split('|')[0], [k.split('|')[0], z]); });
     extra.forEach(([g, z]) => { const im = IMG(z.hosp, z.prov); A.push({ g, n: ten(z.hosp), nm: z.hosp, p: z.prov, s: z.own, q: z.q, v: z.q * pu[g], u: pu[g], b: [], e: '', est: 0, c: { k: '', t: '' }, z, w: MOG.get(khoa(z.hosp, z.prov)[1]) || null, f: [], run: [], o: 0, a: im ? im[0] : '', mp: im ? im[1] : 0, by: [0, 0, 0], x: 1 }); });
     R = A; ME = RAW.fu && RAW.fu.me || ME;
-    if (!picSet && ME) { picSet = 1; const L = [...new Set(R.map(r => r.s))], w = ME.pic === 'Thang' ? 'Viet Ha' : ME.pic; if (L.includes(w)) S.pic = w; } }   /* Thang đi cùng địa bàn Viet Ha (25/12/2026) */
+    if (!picSet && ME) { picSet = 1; const L = [...new Set(R.map(r => r.s))], w = ME.pic === 'Thang' && !L.includes('Thang') ? 'Viet Ha' : ME.pic; if (L.includes(w)) S.pic = w; } }   /* tới 03/01/2027 Thang đi cùng địa bàn Viet Ha; từ 04/01/2027 có địa bàn riêng */
 
   /* ── thứ tự ưu tiên ── */
   const val = r => r.v, base = g => R.filter(r => r.g === g && (!S.pic || r.s === S.pic)), core = a => a.filter(r => !r.x && r.in);

@@ -510,3 +510,11 @@ Toàn quốc ⇒ bảng theo tỉnh (số cơ sở mỗi loại, tỉnh nhiều 
 - Loại của từng dòng = cột `ty` của `wMkFac` (mmh-backend ▸ tools/market/build.mjs mục 9), chưa có thì `tyOf()` tự xếp. `nx` trong `rev.cells` cộng vào Not Yet Updated.
 
 - **22/12/2026 — 2 ngôn ngữ VI | EN + chữ i giải thích nhóm bệnh viện (Tender Map v90)**: câu chữ rà lại theo bản góp ý, đổi tên nhóm (Existing Tender ⇒ MANI đang cung cấp, Expected ⇒ Sales đã cập nhật…). Sửa file gốc tiếng Việt xong phải chạy `node tools/i18n/build.cjs`; cách làm + bảng tên gọi: `tools/i18n/README.md`.
+
+## Địa bàn Surgical (v96, 28/12/2026)
+
+- Luật người phụ trách ở `terr.js`, GIỐNG HỆT `mmh-backend ▸ MMH_Terr.gs` (sửa ở mmh-backend rồi chép sang, tăng `terr.js?v=` trong `map/index.html`, `kqtt/index.html`, 2 file `sw.js`). Chia Viet Ha / Thang có hiệu lực từ 04/01/2027.
+- Hà Nội chia theo TÊN BỆNH VIỆN ⇒ mọi chỗ gọi `SCOPE.inProv(ni, oi, tên)` và `SCOPE.ownerOf(ni, oi, loại hàng, tên)` phải truyền tên cơ sở. Không có tên ⇒ cả hai cùng thấy Hà Nội.
+- Số lượng trúng thầu theo tỉnh dùng `COV.msRows()` (không dùng thẳng `ms().rows`): phần Hà Nội được tính theo bệnh viện của người đang xem.
+- Kìm đính da Manipler ở Đà Nẵng cũ = Khang, qua An Tâm.
+- Thử: `node tools/map_test_terr.js`. Bài khác mặc định chạy với mốc chưa tới (`map_mock.js ▸ opt.terr`).

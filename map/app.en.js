@@ -2843,7 +2843,7 @@ var FU=(function(){
   function jChip(at, v, on, tx){ return '<button type="button" '+at+'="'+esc(v)+'" class="'+(on?"on":"")+'" aria-pressed="'+!!on+'">'+esc(tx)+'</button>'; }
   function jDraw(){
     var o=J.o, f=J.f, c=J.c, ib=/^IB/.test(J.no), done=c && c.stage>=6 && c.stage<=8, cp=c&&(c.last.join||c.stage===10) ? c : null, pc=J.v && !J.wait ? jCase(f, J.no, J.ks, J.v==="yes") : null;
-    var h='<div class="fm jn"><div class="fsel"><div><b>'+esc(f.name)+'</b><br><span>'+esc([ib?"Open for bids":"Procurement plan", J.no, o.close?"closing "+d2(o.close):""].filter(Boolean).join(" · "))+'</span>'+(o.pkg?'<br><span class="jnk">'+esc(o.pkg)+'</span>':'')+'</div></div>';
+    var h='<div class="fm jn"><div class="fsel"><div><b>'+esc(f.name)+'</b><br><span>'+esc([(NEW[f.ni]||[])[0], ib?"Open for bids":"Procurement plan", J.no, o.close?"closing "+d2(o.close):""].filter(Boolean).join(" · "))+'</span>'+(o.pkg?'<br><span class="jnk">'+esc(o.pkg)+'</span>':'')+'</div></div>';
     if(cp) h+='<div class="hint jnl">Last update: <b>'+esc(cp.stage===10?JL.no:JL.yes)+'</b>'+(cp.last.why?', '+esc(jWhy(cp.last.why)):'')+' ('+esc(MTR(cp.pic||""))+', '+when(cp.at).slice(0,10)+')</div>';
     if(done) h+='<div class="jnw">This tender already has a result: '+esc(ST[c.stage])+'. Participation can no longer be updated.</div>';
     else {
@@ -2888,8 +2888,15 @@ var FU=(function(){
     var lab=JL[J.v]; jClose(); inval(); computeStats(); selectHosp(hospOf(f)); toast("Saved: "+lab+". "+f.name); obRun();
   }
   /* mở từ link email (Tender Result ▸ postMessage {tm:'join'}) hoặc nút ở thẻ gói thầu */
-  function joinByName(q){ var f=q.f||facOfRow({ hosp:q.hosp, prov:q.prov, addr:"", fid:"", own:"", ll:"" });
-    if(!f){ toast("Hospital \""+(q.hosp||"")+"\" was not found on the map."); return; }
+  /* tin thầu để trống tỉnh ⇒ tỉnh ghi trong tên chủ đầu tư, không có ⇒ tìm tên trên cả nước, chỉ nhận khi đúng 1 cơ sở */
+  function facAny(hosp){ var h=hkey(hosp), a=nk(hosp), w=" "+nw(hosp)+" ", L=[], p=-1, t=null;
+    Object.keys(FBYP).forEach(function(i){ (FBYP[i]||[]).forEach(function(x){ if(hkey(x.name)===h || nk(x.name)===a || (x.alias||[]).some(function(y){ return nk(y)===a; })) L.push(x); }); });
+    /* tên không có địa danh (Bệnh viện Mắt, Bệnh viện Phục hồi chức năng…) ở tỉnh nào cũng có ⇒ không đoán */
+    if(L.length===1 && nw(hosp).replace(/\b(benh vien|trung tam|vien|y te|da khoa|chuyen khoa|mat|rang ham mat|da lieu|noi tiet|ung buou|tam than|lao|phoi|benh|va|san|nhi|phu san|tim mach|truyen nhiem|nhiet doi|y hoc co truyen|y duoc|phuc hoi chuc nang|lao khoa|tinh|khu vuc|huyen|thanh pho|so)\b/g,"").trim()) return L[0];
+    NEW.forEach(function(x){ [x[0]].concat(x[2]).forEach(function(n){ var k=nw(n), j=w.lastIndexOf(" "+k+" "); if(j>p){ p=j; t=n; } }); });
+    return t ? facOfRow({ hosp:hosp, prov:t, addr:"", fid:"", own:"", ll:"" }) : null; }
+  function joinByName(q){ var f=q.f||facOfRow({ hosp:q.hosp, prov:q.prov, addr:"", fid:"", own:"", ll:"" })||facAny(q.hosp);
+    if(!f){ toast("The tender notice does not state a province, so the hospital could not be identified. Find the hospital in the search box, open the Tenders tab, then click Update participation."); tmOpenName("", q.hosp||""); return; }
     selectHosp(hospOf(f)); join(Object.assign({}, q, { f:f })); }
   /* dòng trạng thái ở thẻ gói thầu (kế hoạch, đang mời thầu) */
   var JE={};

@@ -1942,7 +1942,7 @@ var FU=(function(){
     setHasPw(how==="pw" ? true : d.hasPw);
     lg={step:"pw", email:lg.email, busy:false, err:"", wait:0, open:false, pwTmp:""}; user(); load(); obRun();
     if(PEND){ var o2=PEND; PEND=null; setTimeout(function(){ open(o2); }, 60); }
-    if(JPEND){ var j2=JPEND; JPEND=null; setTimeout(function(){ join(j2); }, 60); }
+    if(JPEND){ var j2=JPEND; JPEND=null; setTimeout(function(){ if(j2.f) join(j2); else joinByName(j2); }, 60); }
     ONL.forEach(function(fn){ try{ fn(); }catch(_){} });
   }
   function lgPw(){
@@ -2864,7 +2864,7 @@ var FU=(function(){
   }
   JD.addEventListener("click", function(e){
     if(e.target===JD){ return; }
-    var b=e.target.closest("button"); if(!b || !J) return; e.stopPropagation(); var D=b.dataset, n=document.getElementById("jn-note"); if(n) J.note=n.value; J.err="";
+    var b=e.target.closest("button"); if(!b) return; if(!J){ if(b.dataset.jf==="x"){ e.stopPropagation(); jClose(); } return; } e.stopPropagation(); var D=b.dataset, n=document.getElementById("jn-note"); if(n) J.note=n.value; J.err="";
     if(D.jf==="x"){ jClose(); return; } if(D.jf==="save"){ jSave(); return; }
     J.touched=1;
     if(D.jv){ if(J.v!==D.jv) J.why={}; J.v=D.jv; } else if(D.jw){ if(J.why[D.jw]) delete J.why[D.jw]; else J.why[D.jw]=1; }
@@ -2898,8 +2898,16 @@ var FU=(function(){
     if(L.length===1 && nw(hosp).replace(/\b(benh vien|trung tam|vien|y te|da khoa|chuyen khoa|mat|rang ham mat|da lieu|noi tiet|ung buou|tam than|lao|phoi|benh|va|san|nhi|phu san|tim mach|truyen nhiem|nhiet doi|y hoc co truyen|y duoc|phuc hoi chuc nang|lao khoa|tinh|khu vuc|huyen|thanh pho|so)\b/g,"").trim()) return L[0];
     NEW.forEach(function(x){ [x[0]].concat(x[2]).forEach(function(n){ var k=nw(n), j=w.lastIndexOf(" "+k+" "); if(j>p){ p=j; t=n; } }); });
     return t ? facOfRow({ hosp:hosp, prov:t, addr:"", fid:"", own:"", ll:"" }) : null; }
+  /* không xác định được nơi (tin để trống tỉnh) ⇒ hỏi tỉnh ngay trong hộp */
+  function jAsk(q){ if(!auth()){ JPEND=q; F.view="fu"; renderFilters(); refresh(); return; } J=null;
+    JB.innerHTML='<div class="fm jn"><div class="fsel"><div><b>'+esc(q.hosp||"")+'</b><br><span>'+esc(jNo(q.no))+'</span>'+(q.pkg?'<br><span class="jnk">'+esc(q.pkg)+'</span>':'')+'</div></div>'+
+      '<div><label class="l" for="jn-pv">Bệnh viện thuộc tỉnh nào? <span class="opt">Tin thầu không ghi tỉnh</span></label><select class="inp" id="jn-pv"><option value="">Chọn tỉnh, thành phố</option>'+
+      NEW.map(function(x){ return x[0]; }).sort(function(a,b){ return a.localeCompare(b,"vi"); }).map(function(n){ return '<option value="'+esc(n)+'">'+esc(n)+'</option>'; }).join("")+'</select></div></div>'+
+      '<div class="ft2"><span class="er"></span><button class="btn" type="button" data-jf="x">Hủy</button></div>';
+    JD.hidden=false; var s=document.getElementById("jn-pv"); setTimeout(function(){ s.focus(); }, 30);
+    s.addEventListener("change", function(){ var f=s.value && facOfRow({ hosp:q.hosp, prov:s.value, addr:"", fid:"", own:"", ll:"" }); if(!f) return; jClose(); joinByName(Object.assign({}, q, { f:f, prov:s.value })); }); }
   function joinByName(q){ var f=q.f||facOfRow({ hosp:q.hosp, prov:q.prov, addr:"", fid:"", own:"", ll:"" })||facAny(q.hosp);
-    if(!f){ toast("Tin thầu không ghi tỉnh, chưa xác định được bệnh viện. Tìm bệnh viện ở ô tìm kiếm, mở tab Gói thầu rồi bấm Cập nhật tham dự."); tmOpenName("", q.hosp||""); return; }
+    if(!f){ jAsk(q); return; }
     selectHosp(hospOf(f)); join(Object.assign({}, q, { f:f })); }
   /* dòng trạng thái ở thẻ gói thầu (kế hoạch, đang mời thầu) */
   var JE={};

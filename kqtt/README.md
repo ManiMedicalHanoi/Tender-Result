@@ -203,6 +203,14 @@ Tender Map (`map/app.js` v67) đọc cùng khoá + nhận `postMessage {tm:'cur'
 - Bản lưu trên máy: IndexedDB `mmh_kqtt` khoá `td1` ⇒ mở lại hiện ngay, bản mới tải nền (15 phút / lần).
 - Tệp trong `td/` được máy người dùng lưu theo tên ⇒ đổi mô hình 3D hoặc ảnh thì tăng `V` trong `sw.js`.
 
+- **Tham dự gói thầu** (28/12/2026): Sales ghi ở Tender Map (hộp "Cập nhật tham dự") ⇒ trang này hiện nguyên nhân; "Không tham dự" gói đang ra ⇒ bệnh viện không còn ở nhóm cần làm ngay (`thoi()`), có gói mới hơn thì xếp lại như thường.
+
+### Link từ email thầu ⇒ Tender Map (28/12/2026, người dùng yêu cầu)
+- `kqtt/#tg=<số KHLCNT / TBMT>&p=<tỉnh>&h=<chủ đầu tư>&g=<mã nhóm hàng, cách dấu phẩy>&c=<ngày đóng thầu>&n=<tên gói>` (`tmJoin`) mở trang Tender Map đúng chuyên khoa, tới bệnh viện đó và hộp **Cập nhật tham dự** (`map/app.js` ▸ `FU.join`):
+  Có thể tham dự / Không tham dự, nguyên nhân bấm chọn (nhiều), ghi chú ngắn, nhóm sản phẩm; không cần mã sản phẩm. Mở xong thì bỏ phần sau `#` khỏi địa chỉ để tải lại không hiện lại hộp.
+- Lưu qua `fuSave` có `join` · `why` · `jno` · `jk` (mmh-backend: crm-surgical `MMH_TenderFU.gs` v1.16, crm-dental `MMH_DentMap.gs` v1.2). Chữ lưu luôn là tiếng Việt (`/*vi*/`), hiện bằng `MTR`. Nút này cũng có ở từng gói đang ra trong trang bệnh viện.
+- Email dựng link bằng mmh-backend ▸ `tools/notify/joinlink.py`; đổi tên tham số thì sửa cả hai nơi. Thử: `node tools/map_test_join.js`.
+
 ### Khối Nha khoa của trang Trọng điểm (27/12/2026, người dùng yêu cầu)
 - Nút chuyển **Nhãn khoa, ngoại khoa | Nha khoa** (`S.sp` mat | rang, nhớ ở `localStorage.td_sp`; lần đầu: Sales nha khoa Viet, Vinh, Phuong mở thẳng Nha khoa). Mỗi khối có dữ liệu (`DL`), sổ Sales, bộ lọc Sales và gói mô hình riêng; bản lưu IndexedDB `td2mat` · `td2rang` · `td2img`.
 - 8 sản phẩm: Composite · Mũi khoan · Trâm tay · Trâm máy · Chỉ khâu · Keo dán · Tẩy trắng · Trám bít. Mô hình 3D `td/hinh-nk.*` + ảnh phủ `td/nk-*.webp` (ống bơm, lọ, hộp MMG; cán trâm, mũi khoan, ống tẩy trắng dựng tròn xoay từ ảnh sản phẩm thật; lưỡi trâm và trâm đưa hồ dựng theo thông số).

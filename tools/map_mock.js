@@ -38,7 +38,15 @@ function faSeedRows() {
     { id: 'S|261109-AB12|MSL28SH', caseId: '261109-AB12', kenh: 'Tư nhân', grp: 'Tư nhân', pic: 'Khang', npp: '', hosp: 'Phòng khám Mắt Sài Gòn', prov: 'Hồ Chí Minh', tbmt: '', kind: 'dao', type: 'MSL', code: 'MSL28SH', qty: 600, dur: 12, start: '10/2026', stage: 'Demo', src: 'Sales (Tender Map)' }
   ].map(faCalc);
 }
-const COLS = ['at','id','rev','pic','mail','fid','hosp','prov','addr','pkg','tbmt','ptype','itemsTxt','qty','value','stage','stageName','due','note','items','rid','src','ll','own'];
+const COLS = ['at','id','rev','pic','mail','fid','hosp','prov','addr','pkg','tbmt','ptype','itemsTxt','qty','value','stage','stageName','due','note','items','rid','src','ll','own','fcStart','fcDur','join','why','jno','jk'];
+/* 28/12/2026 — fuSave có join (Có thể / Không tham dự): như backend — cùng số gói ⇒ ghi tiếp, giữ sản phẩm cũ, no ⇒ bước 10 */
+function joinRec(rows, p, pic, pre) {
+  const no = String(p.jno || ''), last = {}; rows.forEach(r => { if (!last[r[1]] || r[2] >= last[r[1]][2]) last[r[1]] = r; });
+  const L = last[p.case] || Object.values(last).find(r => r[28] === no || r[10] === no), d = new Date(Date.now() + 7 * 3600e3).toISOString().replace('T', ' ').slice(0, 19);
+  const o = L ? L.slice() : ['', pre + String(1000 + rows.length), 0, pic, '', p.fid || '', p.hosp, p.prov, p.addr || '', p.pkg || '', '', p.ptype || '', '', 0, 0, 0, '', '', '', '[]', '', '', p.ll || '', p.own || '', '', 0, '', '', '', '']; while (o.length < 30) o.push('');
+  const st = p.join === 'no' ? 10 : +p.stage || o[15] || 1; o[0] = d; o[2]++; o[3] = pic; if (/^IB/.test(p.tbmt || '')) o[10] = p.tbmt; o[15] = st; o[16] = ST[st]; o[18] = [p.note, o[18]].filter(Boolean).join(' | '); o[20] = p.rid; o[21] = p.src;
+  o[26] = p.join === 'no' ? 'Không tham dự' : 'Có thể tham dự'; o[27] = p.why || ''; o[28] = no; o[29] = p.jk || ''; rows.push(o); return o;
+}
 let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const pick = a => a[Math.floor(rnd() * a.length)];
 
@@ -358,12 +366,13 @@ async function install(page, opt = {}) {
       db.dentCalls = (db.dentCalls || []).concat([a]);
       if (/^fu/.test(a) && p.tk !== db.tk) return reply(route, url, { ok: false, code: 'AUTH', error: 'Cần đăng nhập bằng email công ty.' });
       db.dfu = db.dfu || [['2026-11-20 09:00:00', 'OP261120-AAA111', 1, 'Viet', '', '', 'Bệnh viện Răng Hàm Mặt Trung ương Hà Nội', 'Hà Nội', '', 'Vật tư nha khoa 2027', '', '', 'JIZAI 40; DIA-BURS 100', 140, 0, 3, ST[3], '2026-12-15', 'Đã gặp trưởng khoa nội nha', JSON.stringify([{ code: 'JIZAI', qty: 40, kind: 'jizai', name: 'JIZAI' }, { code: 'DIA-BURS', qty: 100, kind: 'diaburs', name: 'DIA-BURS' }]), 'r0', 'Working Map / CRM', '', 'Viet', '', 0]];
-      if (a === 'fuList') return reply(route, url, { ok: true, v: '1.0', team: 'dental', me: { pic: 'Giang', local: 'mmh.product', level: 'admin', admin: true }, stages: ST, cols: COLS.concat(['fcStart', 'fcDur']).slice(0, 26), rows: db.dfu });
+      if (a === 'fuList') return reply(route, url, { ok: true, v: '1.0', team: 'dental', me: { pic: 'Giang', local: 'mmh.product', level: 'admin', admin: true }, stages: ST, cols: COLS, rows: db.dfu });
       if (a === 'fuSave') { db.dentSaves = (db.dentSaves || []).concat([p]);
+        if (p.join) return reply(route, url, { ok: true, rec: joinRec(db.dfu, p, 'Viet', 'OP261130-'), cols: COLS });
         const items = typeof p.items === 'string' ? JSON.parse(p.items) : (p.items || []);
         const id = p.case || 'OP261130-' + String(100 + db.dfu.length), rev = db.dfu.filter(r => r[1] === id).length + 1;
         const rec = ['2026-11-30 10:00:00', id, rev, 'Giang', '', p.fid || '', p.hosp, p.prov, p.addr || '', p.pkg || '', p.tbmt || '', p.ptype || '', items.map(x => x.code + ' ' + x.qty).join('; '), items.reduce((s, x) => s + (+x.qty || 0), 0), 0, +p.stage, ST[+p.stage], p.due || '', p.note || '', JSON.stringify(items), p.rid, 'Tender Map', '', p.own || '', '', 0];
-        db.dfu.push(rec); return reply(route, url, { ok: true, rec, cols: COLS.concat(['fcStart', 'fcDur']).slice(0, 26) }); }
+        db.dfu.push(rec); return reply(route, url, { ok: true, rec, cols: COLS }); }
       if (a === 'fuVisits') return reply(route, url, db.vis);
       if (a === 'fuCrm') return reply(route, url, { ok: true, v: '1.0', acc: null });
       if (a === 'fuFcList') return reply(route, url, { ok: true, v: '1.0', team: 'dental', cols: [], rows: [], stages: [], prices: {}, priv: [], lists: {}, sync: {} });
@@ -414,8 +423,9 @@ async function install(page, opt = {}) {
       if (a === 'fuList') return reply(route, url, { ok: true, v: '1.0', me: { pic: 'Viet Ha', local: 'vietha', level: 'pic', admin: false }, stages: ST, cols: COLS, rows: db.fu });
       if (a === 'fuSave') {
         if (db.failSave > 0) { db.failSave--; return route.abort('failed'); }
-        db.saves++;
+        db.saves++; db.joins = (db.joins || []).concat(p.join ? [p] : []);
         const dup = db.fu.find(r => r[20] === p.rid); if (dup) return reply(route, url, { ok: true, dup: true, rec: dup, cols: COLS });
+        if (p.join) return reply(route, url, { ok: true, rec: joinRec(db.fu, p, 'Viet Ha', 'FU261228-'), cols: COLS });
         let id = p.case, rev = 1;
         if (id) { const ex = db.fu.filter(r => r[1] === id); if (!ex.length) return reply(route, url, { ok: false, error: 'Không tìm thấy gói ' + id }); rev = ex.length + 1; }
         else id = 'FU261104-' + String(1000 + db.fu.length);

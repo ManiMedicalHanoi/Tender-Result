@@ -4029,7 +4029,7 @@ var ACT=(function(){
     var own=function(x){ return x.src!=="crm"; }, same=function(x){ return !a.kind || a.kind==="npp" || (a.kind==="tn")===!!x.pv0; }, how="";
     if(L && L[0] && L[1]){ ll=[+L[1], +L[0]]; src="ghim"; }
     else if(f && f.ll){ ll=f.ll; src="danhmuc"; }
-    var NM=[a.disp, a.name].filter(function(x,i,arr){ return x && arr.indexOf(x)===i; });
+    var NM=[a.disp, a.name].concat(a.alt||[]).filter(function(x,i,arr){ return x && arr.indexOf(x)===i; });
     if(!f) NM.some(function(nm){ var k=fkey(nm), P=FBYP[a.ni]||[], fx=P.filter(function(x){ return own(x) && fkey(x.name)===k; })[0], h2="ten";
       if(!fx){ fx=P.filter(function(x){ return own(x) && same(x) && x.alias.some(function(al){ return fkey(al)===k; }); })[0]; h2="tenphu"; }
       if(fx){ f=fx; how=h2; if(!ll && fx.ll){ ll=fx.ll; src="danhmuc"; } } return !!fx; });
@@ -4051,7 +4051,7 @@ var ACT=(function(){
     Object.keys(FBYP).forEach(function(k){ FBYP[k]=FBYP[k].filter(function(f){ return f.src!=="crm"; }); });
     d.acc.forEach(function(r,i){
       var a={ i:i, code:r[ix.code]||"", name:r[ix.name]||"", type:r[ix.type]||"", prov:r[ix.province]||"", area:r[ix.area]||"", pic:r[ix.pic]||"", addr:r[ix.address]||"", gps:r[ix.gps]||null, loc:r[ix.loc]||null, std:(ix.std!=null&&r[ix.std])||"", kind:(ix.kind!=null&&r[ix.kind])||"", last:"", lastAll:"",
-        lv:((ix.last!=null&&r[ix.last])||[]).filter(function(v){ return !TESTP.test(v[1]||"") && isSales(v[1]); }), ph:(ix.ph!=null&&r[ix.ph])||null };      /* v1.1: ≤ 3 lượt gần nhất + ảnh gần nhất (hiện ngay, không chờ fuVisitLog) */
+        lv:((ix.last!=null&&r[ix.last])||[]).filter(function(v){ return !TESTP.test(v[1]||"") && isSales(v[1]); }), ph:(ix.ph!=null&&r[ix.ph])||null, alt:(ix.alt!=null&&r[ix.alt])||[] };      /* v1.1: ≤ 3 lượt gần nhất + ảnh gần nhất (hiện ngay, không chờ fuVisitLog) */
       a.disp=nameOf(a); locate(a); A.push(a);
       if(TESTP.test(a.pic) || TESTP.test(a.name)){ a.ni=null; return; }
       /* cơ sở tư nhân từ CRM (chưa có trong danh mục công lập) ⇒ thêm vào danh mục: tìm được ở ô tìm, theo dõi mua sắm (Giới thiệu → Demo → Đề xuất → Ký HĐ → Sử dụng hàng) */

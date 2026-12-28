@@ -1101,6 +1101,17 @@ function START(DT) {
     const h = [prov || '', hosp || ''].filter(Boolean).join('/'); if (!TMF) TMQ.h = h; render(); scrollTo(0, 0);
     if (TMF && h) { const send = () => { try { TMF.contentWindow.postMessage({ tm: 'open', prov: prov || '', hosp: hosp || '' }, location.origin); } catch (e) { } };
       if (TMF.dataset.ok) send(); else TMF.addEventListener('load', send, { once: true }); } }
+  /* 28/12/2026 (người dùng: link trong email thầu dẫn vào Tender Map của app Tender Result): kqtt/#tg=<số KHLCNT / TBMT>&p=<tỉnh>&h=<chủ đầu tư>&g=<mã nhóm hàng, cách dấu phẩy>&c=<ngày đóng thầu>&n=<tên gói>
+     ⇒ mở trang Tender Map đúng chuyên khoa, tới bệnh viện đó và hộp "Cập nhật tham dự" (map/app.js ▸ FU.joinByName) */
+  function tmJoin(hash) { const q = new URLSearchParams(String(hash || '').replace(/^#/, '')), no = String(q.get('tg') || '').toUpperCase(), h = q.get('h') || ''; if (!/^[A-Z]{2}\d{8,}$/.test(no) || !h) return false;
+    const gs = String(q.get('g') || '').split(',').filter(x => /^[A-Z]{2}-[A-Z-]+$/.test(x)), nk = gs.length && gs.every(x => /^NK/.test(x)), sp = nk ? 'rang' : 'mat';
+    const g = gs.find(x => GIX.has(x) && GR[GIX.get(x)].sp === sp) || (GR.find(x => x.sp === sp) || {}).id; if (g) { ST.g = g; ST.brand = ST.prov = ST.type = ST.hosp = ''; }
+    if (MODE !== 'map') { nPush({ k: 'tab', m: MODE, y: scrollY }); MODE = 'map'; } render(); scrollTo(0, 0);
+    const msg = { tm: 'join', no, hosp: h, prov: q.get('p') || '', kinds: gs, pkg: q.get('n') || '', close: /^\d{4}-\d\d-\d\d$/.test(q.get('c') || '') ? q.get('c') : '' };
+    const send = () => { try { TMF.contentWindow.postMessage(msg, location.origin); } catch (e) { } };
+    if (TMF) { if (TMF.dataset.ok) send(); else TMF.addEventListener('load', send, { once: true }); }
+    try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) { }   /* tải lại trang không mở lại hộp */
+    return true; }
   /* tên bệnh viện bấm được (Đối thủ, Nhà thầu…): mở hồ sơ ở tab Địa bàn (gói thông số); bệnh viện không có ở tab đó ⇒ bảng mọi gói thầu của địa bàn (không sang Tender Map) */
   function hdOpen(hn, prov) { if (document.body.classList.contains('dro')) drClose(true); if (window.KQ_TS && KQ_TS.openHosp) KQ_TS.openHosp(hn, prov); else hsDrawer(hiOf(hn, prov), hn, prov); }
   document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('[data-hd]'); if (!a) return; e.preventDefault(); e.stopPropagation(); const [h, p] = a.dataset.hd.split('|'); hdOpen(h, p); }, true);
@@ -1279,6 +1290,7 @@ function START(DT) {
   let rzT = 0; addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(render, 150); });
   render();
   { const m = /^#pk=([A-Z]{2}\d{8,})/i.exec(location.hash || ''); if (m) { const no = m[1].toUpperCase(), ki = DT.pkgs.findIndex(k => String(k || '').toUpperCase().replace(/-\d+$/, '') === no); if (ki >= 0) setTimeout(() => pkOpen(ki), 60); } }
+  if (/^#tg=/.test(location.hash || '')) tmJoin(location.hash); addEventListener('hashchange', () => { if (/^#tg=/.test(location.hash || '')) tmJoin(location.hash); });
   const hs = /^#nt=(.+)$/.exec(location.hash || ''); if (hs) { try { ntOpen(decodeURIComponent(hs[1])); } catch (e) { } }
 
 }

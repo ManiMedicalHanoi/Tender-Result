@@ -196,15 +196,20 @@ Tender Map (`map/app.js` v67) đọc cùng khoá + nhận `postMessage {tm:'cur'
 ## Giao diện 1 (`moi/`, 29/12/2026, người dùng: "đơn giản hơn nhưng trực quan hơn, nổi bật số liệu quan trọng")
 - Lớp phủ toàn màn hình trong Shadow DOM (`moi/moi.js` ▸ `window.MOI`, `moi/moi.css`), 5 mục: **Tổng quan · Tender Map · Gói thầu · Đối thủ · Theo dõi** + Thêm (mọi trang trước đây, vẫn chạy). Trên màn hình gọi là Giao diện 1 | Giao diện 2;
   chọn Giao diện 2 ⇒ `localStorage.mmh_moi = '0'`, nút nổi `#moiB` đưa về. **Chỉ là màn hình đọc**: nhập kỳ vọng, tham dự vẫn dùng form của Tender Map; link email `#tg=` / `#nt=` vẫn mở trang cũ, `#pk=` mở thẻ gói ở giao diện mới.
-- Không dùng chữ "trọng điểm" (người dùng yêu cầu) ⇒ **Khách hàng cần follow**, nằm trong Tender Map: Đang mời thầu · Giữ khách MANI · Hãng khác sắp hết hạn (vừa hết ≤ 12 tháng hoặc hết ≤ 3 tháng) · Chờ kết quả (`VC`, `thong()`).
-- **Một cách chia dung lượng cho mọi mục** (`ST`, `thong()`, cùng luật `map/app.js ▸ dmCut`): mỗi bệnh viện × sản phẩm có nhu cầu một năm, chia đủ 100% thành 5 phần cùng 5 màu:
-  `ma` MANI đang cung cấp · `du` đã ra hồ sơ, nhà phân phối đang dự · `ho` đã ra hồ sơ, chưa thấy nhà phân phối · `ky` chưa ra hồ sơ, đến kỳ thầu lại · `xa` hãng khác còn hạn sau năm tài chính.
+- Không dùng chữ "trọng điểm" (người dùng yêu cầu) ⇒ **Khách hàng cần follow**, nằm trong Tender Map: Đang mời thầu · Hợp đồng MANI · Hợp đồng hãng khác (đã hết ≤ 12 tháng hoặc còn dưới 3 tháng) · Chờ kết quả (`VC`, `thong()`).
+- **Một cách chia dung lượng cho mọi mục** (`ST`, `thong()`): mỗi nhu cầu (bệnh viện × sản phẩm) thuộc ĐÚNG 1 trong 3 tình trạng, cộng đủ 100%, cùng 5 màu ở mọi nơi (người dùng 29/12/2026: "đến kỳ thầu lại" khó hiểu, có sót demand không):
+  **Hợp đồng còn hiệu lực** (`ma` MANI · `xa` hãng khác, dòng nhỏ "hết hạn trong FY68") · **Đang đấu thầu** (`du` NPP đang dự · `ho` chưa thấy NPP dự) · **Hợp đồng đã hết hạn** (`ky` chưa có gói thầu mới, dòng nhỏ "từng dùng MANI").
+  Nhóm cũ "Đến kỳ thầu lại" trộn hợp đồng đã hết với hợp đồng hãng khác còn hạn nhưng hết trong FY ⇒ đã bỏ; `xa` + `ky` = "Chưa ra hồ sơ" của Tender Map (cách chia bên trong khác nhau).
+  **Con số tổng KHÔNG phải toàn bộ nhu cầu**: chỉ gồm bệnh viện đã có kết quả thầu. Dòng "Chưa tính vào tổng" (`ngoai()`) ghi số cơ sở công lập chưa có kết quả thầu (danh mục `map/csyt.js` trừ số bệnh viện có dữ liệu, làm tròn chục), bệnh viện tư nhân trong danh mục, bệnh viện có mặt hàng thiếu số lượng, đơn giá.
   Thị phần hãng (`chiaHang`, `hangCua`) dùng đúng mẫu số đó, chỉ tính hợp đồng còn hiệu lực ⇒ % của MANI luôn bằng nhau ở Tổng quan, thẻ sản phẩm, Đối thủ (có bài thử). Phần đang ra hồ sơ hoặc đã hết hợp đồng ghi "chưa thuộc hãng nào".
 - Dữ liệu: kho thị trường `wMkFac` (nhu cầu, tiền theo giá MMH do máy chủ tính); chưa tải được ⇒ tạm tính từ kết quả trúng thầu của gói dữ liệu, dưới số tổng ghi rõ "theo giá trúng thầu" hay "theo giá MMH bán".
   Đơn giá vượt trần (`TRAN`, như `WTQS.PCMAX`) ⇒ ô thành tiền ghi cả gói, không tính vào dung lượng. Tên bệnh viện của kho khác tên của gói dữ liệu ⇒ nối qua số TBMT gần nhất (`noi()`).
 - Địa bàn: đăng nhập là Sales ⇒ mở đúng chuyên khoa và địa bàn của mình (`map/terr.js`; nha khoa: Viet miền Bắc + Thanh Hóa, Nghệ An · Vinh · Phuong).
 - **Theo dõi** (`FO`): bệnh viện, tỉnh ⇒ `wWatch`; gói có số IB ⇒ `wFollow` (theo người đăng nhập, có email sáng); hãng và kế hoạch PL chỉ nhớ trên máy (`mmh_tr_fol_<PIC>`), máy chủ chưa có chỗ lưu.
 - Logo hãng: `logo/` trước, thiếu thì `moi/br/` (chung với Trang Sales của CRM). Biểu tượng nét đậm, không emoji, không hình hoạt hình.
+- **Câu chữ (29/12/2026, người dùng yêu cầu, ChatGPT viết qua skill `gpt-soat-chu` của kho mmh-backend)**: tiêu đề = một cụm từ khẳng định ngắn, chi tiết ở dòng nhỏ bên dưới; tiền viết $585K, $1,2M, 350 tr, 1,2 tỷ (`T()`), đơn giá $5,77 (`gia()`);
+  thứ hạng "Top 1"; thời hạn chỉ có 3 kiểu "Còn hạn 16 tháng" · "Quá hạn 41 ngày" · "Đóng thầu sau 9 ngày"; "/năm" đứng sau số. Không dùng "giữ khách", "nơi", "đang dẫn đầu", "ai đang giữ".
+  Đổi nhiều câu một lúc: `node tools/i18n/reword.cjs kqtt/moi/moi.js bang.json [en.json]` (bảng câu cũ ⇒ câu mới, tự giữ {1} {2}).
 - Sửa `moi.js` ⇒ dựng lại tiếng Anh (`tools/i18n/build.cjs`), tăng `?v=` trong index.html, `VER` trong moi.js (cho moi.css) và `V` trong sw.js. Thử: `node tools/moi_test.js` (dữ liệu bịa: tổng 5 phần, % MANI khớp giữa các mục, địa bàn, theo dõi, qua lại hai giao diện, 390 / 900 / 1440 px, tiếng Anh).
 
 ## Trang Trọng điểm (27/12/2026, người dùng duyệt bản xem trước 26/12) — `td.js` + `td/`

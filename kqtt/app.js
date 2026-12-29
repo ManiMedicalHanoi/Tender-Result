@@ -1129,7 +1129,7 @@ function START(DT) {
   /* đổi đơn vị tiền / tỷ giá ⇒ vẽ lại trang đang xem + báo Tender Map (khung bên trong) */
   CUR.on(() => { render(); try { if (TMF) TMF.contentWindow.postMessage({ tm: 'cur' }, location.origin); } catch (e) { } });
   /* X: hàm dùng chung cho giao diện mới (moi/moi.js) — cùng một luật bước thầu, danh mục, nhà thầu với các trang này */
-  window.KQ_UI = { X: { today: TODAY, stageOf, sigOf, bids: k => BID.get(k) || [], pkGs, pkSib, pkOpen, pkName, iaRows: p => iaRows(iaOf(p)), dl: k => DL[k] || [], rowsOf: k => ROWK.get(k) || [], fo, smH, smT, smOkT, title, goodsOf: (rows, t) => mkDrawer(rows, t) }, data: () => DT, rows: () => R, pks: () => PK, hiOf, smOk, gset: g => { ST.g = g; ST.brand = ST.prov = ST.type = ST.hosp = ''; }, tmOpen: (p, h) => tmOpen(p, h), hsOpen: (hn, prov) => hsDrawer(hiOf(hn, prov), hn, prov), report: (hn, prov, btn) => { const i = hiOf(hn, prov); if (i < 0) hsDrawer(i, hn, prov); else repOpen(i, btn); }, hdOpen, nav: () => nPush({ k: 'tab', m: MODE, y: scrollY }), TT, timeCtl, jump: (el, y) => jump(el, y), toList: () => toList(), timeWire, perRange, perTxt, prodBar, prodBarWire, render: () => render(), mode: () => MODE, go: k => { MODE = k; render(); }, g: () => ST.g, durOf: k => { const m = /IB\d{8,}/i.exec(String(k || '')); return m ? DURK.get(m[0].toUpperCase()) || 0 : 0; },
+  window.KQ_UI = { tin: (g, n) => nwItems(g, shiftDays(TODAY, -n), TODAY).map(x => ({ ...x, seen: NW.seen.has(x.id) })), tinXem: ids => { nwMark(ids); nwPaint(); }, X: { today: TODAY, stageOf, sigOf, bids: k => BID.get(k) || [], pkGs, pkSib, pkOpen, pkName, iaRows: p => iaRows(iaOf(p)), dl: k => DL[k] || [], rowsOf: k => ROWK.get(k) || [], fo, smH, smT, smOkT, title, goodsOf: (rows, t) => mkDrawer(rows, t) }, data: () => DT, rows: () => R, pks: () => PK, hiOf, smOk, gset: g => { ST.g = g; ST.brand = ST.prov = ST.type = ST.hosp = ''; }, tmOpen: (p, h) => tmOpen(p, h), hsOpen: (hn, prov) => hsDrawer(hiOf(hn, prov), hn, prov), report: (hn, prov, btn) => { const i = hiOf(hn, prov); if (i < 0) hsDrawer(i, hn, prov); else repOpen(i, btn); }, hdOpen, nav: () => nPush({ k: 'tab', m: MODE, y: scrollY }), TT, timeCtl, jump: (el, y) => jump(el, y), toList: () => toList(), timeWire, perRange, perTxt, prodBar, prodBarWire, render: () => render(), mode: () => MODE, go: k => { MODE = k; render(); }, g: () => ST.g, durOf: k => { const m = /IB\d{8,}/i.exec(String(k || '')); return m ? DURK.get(m[0].toUpperCase()) || 0 : 0; },
     setG: g => { ST.g = g; ST.brand = ST.prov = ST.type = ST.hosp = ''; CP.b = ''; render(); } };
   let HM0 = '';
   function render() { if ((MODE === 'ct' || MODE === 'map') && !g0().all && !g0().mmh) ST.g = '*' + g0().sp;   /* nhóm liên quan (IOL…): MMH không có hàng ⇒ xem cả chuyên khoa */
@@ -1239,7 +1239,7 @@ function START(DT) {
       el.innerHTML = `<div class="tkr-r">${one}<em>·</em></div><div class="tkr-r" aria-hidden="true">${one}<em>·</em></div>`;
       $$('.tki', el).forEach(b => b.onclick = () => { const x = NW.tk[+b.dataset.i]; if (x && x.go) x.go(); else nwOpen(); });
       requestAnimationFrame(() => { const w = el.firstElementChild ? el.firstElementChild.offsetWidth : 0; el.style.setProperty('--tkd', Math.max(30, Math.round(w / 32)) + 's'); }); }
-    const nb = $('#ntfN'); if (nb) { const n = nwItems(ST.g, shiftDays(TODAY, -14), TODAY).filter(x => x.k && !NW.seen.has(x.id)).length; nb.textContent = n > 99 ? '99+' : n; nb.hidden = !n; } }
+    const nb = $('#ntfN'); if (nb) { const n = nwItems(ST.g, shiftDays(TODAY, -14), TODAY).filter(x => x.k && !NW.seen.has(x.id)).length; nb.textContent = n > 99 ? '99+' : n; nb.hidden = !n; } if (window.MOI && MOI.tin) MOI.tin(); }
   /* trang Thông báo: từ ngày … đến ngày …, nhóm đang xem / mọi nhóm, lọc theo loại */
   function nwOpen(kind) { NW.kind = kind || ''; if (!NW.lo) { const last = +(localStorage.getItem('kq_nw_at') || 0); NW.lo = last && last >= shiftDays(TODAY, -60) ? shiftDays(last, -1) : shiftDays(TODAY, -14); NW.hi = TODAY; }
     let m = $('#nwM'); if (!m) { m = document.createElement('div'); m.id = 'nwM'; m.className = 'nwm'; document.body.appendChild(m); m.onclick = e => { if (e.target === m) nwClose(); }; }
@@ -1277,7 +1277,7 @@ function START(DT) {
   async function nwCheck() { const b = $('#rfB'); if (!b) return; let app = false, data = false;
     try { const t = await (await fetch('index.html', { cache: 'no-store' })).text(), m = /app(?:\.en)?\.js\?v=([\w.]+)/.exec(t); app = !!(m && curV && m[1] !== curV); } catch (e) { }
     try { data = await window.KQ_DATA_CHECK(); } catch (e) { }
-    if (app || data) { b.classList.add('new'); b.title = app ? 'Có phiên bản ứng dụng mới. Bấm để làm mới.' : 'Có dữ liệu mới. Bấm để làm mới.'; } }
+    if (app || data) { b.classList.add('new'); b.title = app ? 'Có phiên bản ứng dụng mới. Bấm để làm mới.' : 'Có dữ liệu mới. Bấm để làm mới.'; if (window.MOI && MOI.tin) MOI.tin(); } }
   async function nwRefresh() { const b = $('#rfB'); if (b.classList.contains('spin')) return; b.classList.add('spin'); b.title = 'Đang làm mới…';
     const tm = new Promise(r => setTimeout(r, 9000));
     await Promise.race([tm, (async () => { try { const g = await navigator.serviceWorker.getRegistration(); if (g) await g.update(); } catch (e) { } try { await window.KQ_DATA_CHECK(); } catch (e) { } })()]);

@@ -54,7 +54,7 @@ function START(DT) {
   const GR = DT.groups, GIX = new Map(GR.map((g, i) => [g.id, i])), SPN = Object.fromEntries(DT.spec.map(s => [s.id, s.name]));
   const mi = d => Math.floor(d / 1e4) * 12 + Math.floor(d / 100) % 100 - 1, miLb = i => MLM(i % 12 + 1, String(Math.floor(i / 12)).slice(2));
   const ymd2date = d => new Date(Math.floor(d / 1e4), Math.floor(d / 100) % 100 - 1, d % 100), days = (a, b) => Math.round((ymd2date(b) - ymd2date(a)) / 864e5);
-  const TODAY = (() => { const d = new Date(); return d.getFullYear() * 1e4 + (d.getMonth() + 1) * 100 + d.getDate(); })();
+  const TODAY = window.KQ_TODAY || (() => { const d = new Date(); return d.getFullYear() * 1e4 + (d.getMonth() + 1) * 100 + d.getDate(); })();
   const shiftDays = (d, n) => { const t = ymd2date(d); t.setDate(t.getDate() + n); return t.getFullYear() * 1e4 + (t.getMonth() + 1) * 100 + t.getDate(); };
   const R = DT.rows.map(a => { const h = DT.hosps[a[7]], dur = a[10], kq = dur > 12 ? 12 / dur : 1, g = GR[a[1]], b = DT.brands[a[3]];
     return { d: a[0], ym: Math.floor(a[0] / 100), gi: a[1], g: g.id, sp: g.sp, t: DT.types[a[2]], b, mani: b === 'MANI', q: a[4], p: a[5], v: a[6], qy: a[4] * kq, vy: a[6] * kq, ey: a[12] > 0 ? a[12] * kq : 0, eu: a[12] < 0,
@@ -1067,7 +1067,7 @@ function START(DT) {
     $('#open').onclick = () => mkDrawer(ar, B + ' · ' + pr.name); }
 
   /* ═════════ khung ═════════ */
-  const MODES = [['td', 'Trọng điểm'], ['mk', 'Thị trường'], ['map', 'Tender Map'], ['ct', 'Hợp đồng MANI'], ['tp', 'Tiến độ thầu'], ['cd', 'Địa bàn'], ['nt', 'Nhà thầu'], ['cp', 'Đối thủ'], ['tc', 'Thông số kỹ thuật']];
+  const MODES = [['td', 'Cần follow'], ['mk', 'Thị trường'], ['map', 'Tender Map'], ['ct', 'Hợp đồng MANI'], ['tp', 'Tiến độ thầu'], ['cd', 'Địa bàn'], ['nt', 'Nhà thầu'], ['cp', 'Đối thủ'], ['tc', 'Thông số kỹ thuật']];
   /* đặc tính chính của từng trang (hiện dưới thanh trang khi bấm) + biểu tượng */
   const MINFO = { td: ['Bệnh viện công lập xếp theo thứ tự ưu tiên', 'Lý do và việc cần làm ở từng nơi', 'Sales nhập kỳ vọng tại chỗ'],
     mk: ['Dung lượng thị trường và thị phần MANI theo số lượng, giá trúng thầu hoặc giá MMH', 'Thị phần theo hãng và khoảng giá', 'Cơ cấu sản phẩm và bệnh viện tiềm năng'],
@@ -1128,7 +1128,8 @@ function START(DT) {
   addEventListener('scroll', () => { if (!bkPaint.r) { bkPaint.r = 1; requestAnimationFrame(() => { bkPaint.r = 0; bkPaint(); }); } }, { passive: true });
   /* đổi đơn vị tiền / tỷ giá ⇒ vẽ lại trang đang xem + báo Tender Map (khung bên trong) */
   CUR.on(() => { render(); try { if (TMF) TMF.contentWindow.postMessage({ tm: 'cur' }, location.origin); } catch (e) { } });
-  window.KQ_UI = { data: () => DT, rows: () => R, pks: () => PK, hiOf, smOk, gset: g => { ST.g = g; ST.brand = ST.prov = ST.type = ST.hosp = ''; }, tmOpen: (p, h) => tmOpen(p, h), hsOpen: (hn, prov) => hsDrawer(hiOf(hn, prov), hn, prov), report: (hn, prov, btn) => { const i = hiOf(hn, prov); if (i < 0) hsDrawer(i, hn, prov); else repOpen(i, btn); }, hdOpen, nav: () => nPush({ k: 'tab', m: MODE, y: scrollY }), TT, timeCtl, jump: (el, y) => jump(el, y), toList: () => toList(), timeWire, perRange, perTxt, prodBar, prodBarWire, render: () => render(), mode: () => MODE, go: k => { MODE = k; render(); }, g: () => ST.g, durOf: k => { const m = /IB\d{8,}/i.exec(String(k || '')); return m ? DURK.get(m[0].toUpperCase()) || 0 : 0; },
+  /* X: hàm dùng chung cho giao diện mới (moi/moi.js) — cùng một luật bước thầu, danh mục, nhà thầu với các trang này */
+  window.KQ_UI = { X: { today: TODAY, stageOf, sigOf, bids: k => BID.get(k) || [], pkGs, pkSib, pkOpen, pkName, iaRows: p => iaRows(iaOf(p)), dl: k => DL[k] || [], rowsOf: k => ROWK.get(k) || [], fo, smH, smT, smOkT, title, goodsOf: (rows, t) => mkDrawer(rows, t) }, data: () => DT, rows: () => R, pks: () => PK, hiOf, smOk, gset: g => { ST.g = g; ST.brand = ST.prov = ST.type = ST.hosp = ''; }, tmOpen: (p, h) => tmOpen(p, h), hsOpen: (hn, prov) => hsDrawer(hiOf(hn, prov), hn, prov), report: (hn, prov, btn) => { const i = hiOf(hn, prov); if (i < 0) hsDrawer(i, hn, prov); else repOpen(i, btn); }, hdOpen, nav: () => nPush({ k: 'tab', m: MODE, y: scrollY }), TT, timeCtl, jump: (el, y) => jump(el, y), toList: () => toList(), timeWire, perRange, perTxt, prodBar, prodBarWire, render: () => render(), mode: () => MODE, go: k => { MODE = k; render(); }, g: () => ST.g, durOf: k => { const m = /IB\d{8,}/i.exec(String(k || '')); return m ? DURK.get(m[0].toUpperCase()) || 0 : 0; },
     setG: g => { ST.g = g; ST.brand = ST.prov = ST.type = ST.hosp = ''; CP.b = ''; render(); } };
   let HM0 = '';
   function render() { if ((MODE === 'ct' || MODE === 'map') && !g0().all && !g0().mmh) ST.g = '*' + g0().sp;   /* nhóm liên quan (IOL…): MMH không có hàng ⇒ xem cả chuyên khoa */
@@ -1288,7 +1289,8 @@ function START(DT) {
   setTimeout(nwCheck, 60000); setInterval(ckGo, 4 * 60000); document.addEventListener('visibilitychange', ckGo); setInterval(() => { rsLoad(true); }, 5 * 60000);
   let rzT = 0; addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(render, 150); });
   render();
-  { const m = /^#pk=([A-Z]{2}\d{8,})/i.exec(location.hash || ''); if (m) { const no = m[1].toUpperCase(), ki = DT.pkgs.findIndex(k => String(k || '').toUpperCase().replace(/-\d+$/, '') === no); if (ki >= 0) setTimeout(() => pkOpen(ki), 60); } }
+  if (window.MOI) MOI.start();   /* giao diện 1 (moi/moi.js) phủ lên các trang này */
+  { const m = /^#pk=([A-Z]{2}\d{8,})/i.exec(location.hash || ''); if (m && !(window.MOI && localStorage.getItem('mmh_moi') !== '0')) { const no = m[1].toUpperCase(), ki = DT.pkgs.findIndex(k => String(k || '').toUpperCase().replace(/-\d+$/, '') === no); if (ki >= 0) setTimeout(() => pkOpen(ki), 60); } }
   if (/^#tg=/.test(location.hash || '')) tmJoin(location.hash); addEventListener('hashchange', () => { if (/^#tg=/.test(location.hash || '')) tmJoin(location.hash); });
   const hs = /^#nt=(.+)$/.exec(location.hash || ''); if (hs) { try { ntOpen(decodeURIComponent(hs[1])); } catch (e) { } }
 

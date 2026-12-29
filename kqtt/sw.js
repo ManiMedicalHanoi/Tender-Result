@@ -2,15 +2,15 @@
    Dữ liệu Apps Script (khác tên miền) KHÔNG qua đây — app tự nhớ bản đọc gần nhất (IndexedDB mmh_kqtt).
    Phát hành bản mới: tăng ?v= trong index.html + V dưới đây. Gỡ khẩn cấp: thay cả file bằng
    self.addEventListener('install',()=>self.skipWaiting());self.addEventListener('activate',e=>e.waitUntil(self.registration.unregister())); */
-const V = 'tr-kqtt-v55';
-const CORE = ['./', './index.html', '../i18n/lang.js?v=1', '../map/terr.js?v=1', './core.js?v=24', './app.js?v=49', './spec.js?v=19', './td.js?v=4', './vn-geo.js?v=1', './manifest.webmanifest', './icons/icon-192.png'];
+const V = 'tr-kqtt-v56';
+const CORE = ['./', './index.html', '../i18n/lang.js?v=1', '../map/terr.js?v=1', './core.js?v=24', './app.js?v=50', './spec.js?v=19', './td.js?v=4', './moi/moi.js?v=1', './moi/moi.css?v=1', './moi/mani.png', './vn-geo.js?v=1', './manifest.webmanifest', './icons/icon-192.png'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).catch(() => {})); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 const put = (req, r) => { if (r && r.ok) { const cp = r.clone(); caches.open(V).then(c => c.put(req, cp)); } return r; };
 self.addEventListener('fetch', e => {
   const req = e.request, u = new URL(req.url);
   if (req.method !== 'GET' || u.origin !== location.origin) return;
-  if (u.search.includes('v=') || /\.(png|svg|webmanifest)$/.test(u.pathname) || /\/kqtt\/td\//.test(u.pathname)) { e.respondWith(caches.match(req).then(c => c || fetch(req).then(r => put(req, r)))); return; }
+  if (u.search.includes('v=') || /\.(png|svg|webmanifest)$/.test(u.pathname) || /\/kqtt\/(td|moi)\//.test(u.pathname)) { e.respondWith(caches.match(req).then(c => c || fetch(req).then(r => put(req, r)))); return; }
   e.respondWith(new Promise(ok => { let done = false; const t = setTimeout(() => caches.match(req).then(c => { if (c && !done) { done = true; ok(c); } }), 3000);
     fetch(req).then(r => { clearTimeout(t); put(req, r); if (!done) { done = true; ok(r); } }, () => caches.match(req).then(c => { if (!done) { done = true; ok(c || Response.error()); } })); }));
 });

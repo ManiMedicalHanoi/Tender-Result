@@ -193,6 +193,20 @@ Tender Map (`map/app.js` v67) đọc cùng khoá + nhận `postMessage {tm:'cur'
   Hàm `goodsXl` / `ntXl` / `listXl` trong app.js. CHỈ số liệu công bố trên muasamcong; không bao giờ đưa giá MMH bán nhà phân phối (`r.est`) vào file.
 - Đổi ô Nhóm hoặc Xếp theo thì hồ sơ bên phải chuyển sang nhà thầu đứng đầu danh sách.
 
+## Giao diện 1 (`moi/`, 29/12/2026, người dùng: "đơn giản hơn nhưng trực quan hơn, nổi bật số liệu quan trọng")
+- Lớp phủ toàn màn hình trong Shadow DOM (`moi/moi.js` ▸ `window.MOI`, `moi/moi.css`), 5 mục: **Tổng quan · Tender Map · Gói thầu · Đối thủ · Theo dõi** + Thêm (mọi trang trước đây, vẫn chạy). Trên màn hình gọi là Giao diện 1 | Giao diện 2;
+  chọn Giao diện 2 ⇒ `localStorage.mmh_moi = '0'`, nút nổi `#moiB` đưa về. **Chỉ là màn hình đọc**: nhập kỳ vọng, tham dự vẫn dùng form của Tender Map; link email `#tg=` / `#nt=` vẫn mở trang cũ, `#pk=` mở thẻ gói ở giao diện mới.
+- Không dùng chữ "trọng điểm" (người dùng yêu cầu) ⇒ **Khách hàng cần follow**, nằm trong Tender Map: Đang mời thầu · Giữ khách MANI · Hãng khác sắp hết hạn (vừa hết ≤ 12 tháng hoặc hết ≤ 3 tháng) · Chờ kết quả (`VC`, `thong()`).
+- **Một cách chia dung lượng cho mọi mục** (`ST`, `thong()`, cùng luật `map/app.js ▸ dmCut`): mỗi bệnh viện × sản phẩm có nhu cầu một năm, chia đủ 100% thành 5 phần cùng 5 màu:
+  `ma` MANI đang cung cấp · `du` đã ra hồ sơ, nhà phân phối đang dự · `ho` đã ra hồ sơ, chưa thấy nhà phân phối · `ky` chưa ra hồ sơ, đến kỳ thầu lại · `xa` hãng khác còn hạn sau năm tài chính.
+  Thị phần hãng (`chiaHang`, `hangCua`) dùng đúng mẫu số đó, chỉ tính hợp đồng còn hiệu lực ⇒ % của MANI luôn bằng nhau ở Tổng quan, thẻ sản phẩm, Đối thủ (có bài thử). Phần đang ra hồ sơ hoặc đã hết hợp đồng ghi "chưa thuộc hãng nào".
+- Dữ liệu: kho thị trường `wMkFac` (nhu cầu, tiền theo giá MMH do máy chủ tính); chưa tải được ⇒ tạm tính từ kết quả trúng thầu của gói dữ liệu, dưới số tổng ghi rõ "theo giá trúng thầu" hay "theo giá MMH bán".
+  Đơn giá vượt trần (`TRAN`, như `WTQS.PCMAX`) ⇒ ô thành tiền ghi cả gói, không tính vào dung lượng. Tên bệnh viện của kho khác tên của gói dữ liệu ⇒ nối qua số TBMT gần nhất (`noi()`).
+- Địa bàn: đăng nhập là Sales ⇒ mở đúng chuyên khoa và địa bàn của mình (`map/terr.js`; nha khoa: Viet miền Bắc + Thanh Hóa, Nghệ An · Vinh · Phuong).
+- **Theo dõi** (`FO`): bệnh viện, tỉnh ⇒ `wWatch`; gói có số IB ⇒ `wFollow` (theo người đăng nhập, có email sáng); hãng và kế hoạch PL chỉ nhớ trên máy (`mmh_tr_fol_<PIC>`), máy chủ chưa có chỗ lưu.
+- Logo hãng: `logo/` trước, thiếu thì `moi/br/` (chung với Trang Sales của CRM). Biểu tượng nét đậm, không emoji, không hình hoạt hình.
+- Sửa `moi.js` ⇒ dựng lại tiếng Anh (`tools/i18n/build.cjs`), tăng `?v=` trong index.html, `VER` trong moi.js (cho moi.css) và `V` trong sw.js. Thử: `node tools/moi_test.js` (dữ liệu bịa: tổng 5 phần, % MANI khớp giữa các mục, địa bàn, theo dõi, qua lại hai giao diện, 390 / 900 / 1440 px, tiếng Anh).
+
 ## Trang Trọng điểm (27/12/2026, người dùng duyệt bản xem trước 26/12) — `td.js` + `td/`
 - Bệnh viện công lập xếp hạng dọc cho 4 sản phẩm Dao · Chỉ khâu · Kìm đính da · Kìm vi phẫu (mô hình 3D `td/canh.js`, `td/hinh.*`, chỉ tải khi mở trang; máy không có WebGL dùng ảnh `td/tn-*.webp`). Vẽ trong shadow DOM, kiểu dáng nằm trong `td.js`.
 - **Bốn nhóm**: Ưu tiên 1 (đang mời thầu, có kế hoạch mới, hợp đồng hết trong 12 tháng qua hoặc 92 ngày tới; lấy theo doanh số tới khoảng 60%, tối đa 15 nơi; gói đóng thầu trong 14 ngày luôn đứng đầu trừ nơi dưới 0,5% nhóm) · Ưu tiên 2 · Chờ kết quả · Chưa tới kỳ. Đổi luật ở `xep()`, `viec`, `sat`.

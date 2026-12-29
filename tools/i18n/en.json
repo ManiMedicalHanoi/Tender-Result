@@ -171,7 +171,7 @@
 ", trong đó MANI trúng {1}":", of which MANI won {1}",
 ", MANI không trúng":", MANI did not win",
 "{1} là <b>{2}</b>, chiếm <b>{3}</b> dung lượng{4}{5}.":"{1} is <b>{2}</b> with <b>{3}</b> of market size{4}{5}.",
-"Đối thủ lớn nhất":"Top rival",
+"Đối thủ lớn nhất":"The largest competitor",
 "Hãng lớn nhất":"The largest brand",
 ", tiếp theo là {1} ({2})":", followed by {1} ({2})",
 "và {1} ({2})":"and {1} ({2})",
@@ -1030,7 +1030,7 @@
 "Hãng cùng phân khúc đang cung cấp":"Held by same-segment brand",
 "Hãng giá cao hơn MANI đang cung cấp":"Held by higher-priced brand",
 "Tìm bệnh viện, tỉnh · ví dụ: bv mắt hcm":"Search hospital, province · e.g. bv mắt hcm",
-"Hãng khác đang cung cấp":"Supplied by other brands",
+"Hãng khác đang cung cấp":"Held by other brands",
 "Tất cả bệnh viện":"All hospitals",
 "Xem thêm {1} bệnh viện":"Show {1} more hospitals",
 "</i>MANI đang cung cấp · cột MANI là thị phần theo số lượng{1}":"</i>Held by MANI · MANI column is market share by quantity{1}",
@@ -3371,7 +3371,7 @@
 ", hết {1}":", ends {1}",
 "Hồ sơ không ghi thời hạn hợp đồng, tạm tính 12 tháng.":"The documents do not state the contract term; 12 months assumed.",
 "Nhà phân phối của MMH đã dự {1} lần, trúng {2}, trượt {3}.":"MMH distributor bids: {1}, won {2}, lost {3}.",
-"Chưa có gói thầu mới":"No new package yet",
+"Chưa có gói thầu mới":"No new tender",
 "<b>Số lượng {1} {2} cao bất thường so với nhu cầu {3} {4}. Cần kiểm tra lại, tạm không cộng vào tổng.</b>":"<b>{1} {2} is unusually high against a demand of {3} {4}. Please check; it is left out of the total for now.</b>",
 "Cập nhật trên Tender Map":"Update on Tender Map",
 "Số lượng một năm":"Quantity per year",
@@ -3781,4 +3781,5 @@
 "Đang đấu thầu":"In tender",
 "Hợp đồng đã hết hạn":"Contract expired",
 "đang đấu thầu hoặc hợp đồng đã hết hạn":"in tender or contract expired",
-"bệnh viện có mặt hàng thiếu số lượng, đơn giá":"hospitals with items missing quantity or price"}
+"bệnh viện có mặt hàng thiếu số lượng, đơn giá":"hospitals with items missing quantity or price",
+"Trọng điểm":"Priorities"}

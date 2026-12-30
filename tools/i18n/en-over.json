@@ -142,6 +142,18 @@
    "v": "Địa bàn {1}",
    "before": "n: ",
    "e": "{1} territory"
+  },
+  {
+   "f": "kqtt/moi/moi.js",
+   "v": "đóng thầu",
+   "before": "'xanh', '",
+   "e": "closed"
+  },
+  {
+   "f": "kqtt/moi/them.js",
+   "v": "đóng thầu",
+   "before": "'xanh', '",
+   "e": "closed"
   }
  ],
  "keep": [

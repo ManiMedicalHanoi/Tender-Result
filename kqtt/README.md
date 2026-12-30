@@ -227,7 +227,17 @@ Tender Map (`map/app.js` v67) đọc cùng khoá + nhận `postMessage {tm:'cur'
   Một sản phẩm ⇒ theo số lượng một năm (đổi được sang giá trị trúng), nhiều sản phẩm ⇒ theo giá trị một năm. Khác "MANI đang cung cấp" (hợp đồng còn hạn hôm nay) ⇒ không ghi hai số này cùng một nhãn.
 - **Khối Theo dõi (`kTd`, 30/12/2026)**: hai công tắc riêng, mỗi công tắc ghi sẵn được gửi gì. Gói thầu (`wFollow`, chỉ số IB…) ⇒ email riêng cho người bấm khi mở thầu và khi có kết quả rồi dừng; bệnh viện, địa bàn (`wWatch`) ⇒ chuông + email mỗi sáng khi có tin; hãng ⇒ chỉ lưu trên máy, không email.
   Đổi cách gửi ở máy chủ ⇒ sửa `tdDong` (them.js) và `GUI` (moi.js) cho khớp.
-- **Tender Map trên điện thoại (30/12/2026, người dùng: "cái bản đồ thu gọn lại thành một góc thôi, ưu tiên phần danh sách")**: danh sách bệnh viện hiện ngay, bản đồ là ô nhỏ `#goc`; bấm ⇒ bản đồ toàn màn hình (`bdMo` / `bdDong`), chọn tỉnh xong tự về danh sách. Máy tính giữ bản đồ và danh sách cạnh nhau.
+- **Tender Map trên điện thoại (30/12/2026, người dùng: "cái bản đồ thu gọn lại thành một góc thôi, ưu tiên phần danh sách")**: danh sách bệnh viện hiện ngay, bản đồ là ô nhỏ `#goc`; bấm ⇒ bản đồ toàn màn hình (`bdMo` / `bdDong`), chọn tỉnh xong tự về danh sách.
+- **Phần 3 (30/12/2026, người dùng góp ý trên màn Gói thầu + Tender Map máy tính)**:
+  *Gói thầu*: ô **Thời gian** (30 ngày · 3 tháng · 6 tháng · từ đầu FY · 12 tháng · chọn ngày) + **Sắp xếp** (mặc định **Giá trị MMH**, rồi đóng thầu gần nhất · mới nhất · giá gói), nhớ ở `localStorage.mmh_moi_goi` (`TG`, `goiLoc`, `goiXep`).
+  **Giá trị MMH** (`peOf` trong app.js ⇒ `giaTri`) = số lượng hàng nhóm MMH trong hồ sơ × giá bán bình quân, máy chủ tính sẵn (`pe` trong gói dữ liệu, chỉ có con số đã nhân); gói có kết quả ⇒ cộng các dòng trúng thầu; hồ sơ không ghi số lượng ⇒ "Chưa rõ số lượng", xếp cuối.
+  Chỉ hiện gói có hàng nhóm MMH (`rel` = 2). Gói vật tư chưa đọc được hồ sơ ⇒ gập lại ở cuối "Chưa đọc được danh mục (n)"; gói đã đọc mà không có hàng nhóm MMH (`rd`, `daDoc`) ⇒ không hiện. **Không đoán hàng theo tên gói.**
+  `pkSib` (nối kế hoạch ⇄ mời thầu ⇄ kết quả của cùng gói) phải trùng chữ riêng của tên gói hoặc trùng giá ⇒ gói tim mạch không còn mượn hàng của gói mắt cùng bệnh viện.
+  *Bước của gói theo NGÀY ĐÓNG THẦU THẬT* (`buocOf`): quá giờ đóng ⇒ "Chờ kết quả", không còn "đóng sau -21 ngày". Dòng "NPP đang dự" mở đúng gói NPP dự.
+  *Thẻ gói*: 4 bước ⇒ 3 ô số ⇒ Nhà thầu tham dự (chưa có thì nói vì sao) ⇒ Hàng nhóm MMH ⇒ sản phẩm đang dùng ⇒ hồ sơ ⇒ Theo dõi. *Thẻ bệnh viện*: gói đang diễn ra lên đầu.
+  *Tender Map máy tính* 3 cột: số liệu trên cùng (`#cgi`) · danh sách · thẻ chi tiết · bản đồ nhỏ + bảng tỉnh (`#ban`, `#xht`). Ô **Hết hạn trong** (`HH`, mặc định 3 tháng tới) áp cho mọi con số "cần follow"; mục Kết quả trúng thầu có ô thời gian riêng (`S.kk`).
+  *Quay lại*: mọi chuyển màn đi qua `chay()`, màn trước chụp vào `LV` (cả chỗ cuộn, bộ lọc, thẻ đang mở) ⇒ nút `#veb` ghi tên màn trước; phím quay lại của điện thoại cũng lùi từng màn. Thêm lệnh chuyển màn mới ⇒ gọi qua `act()`, không đổi `S.v` trực tiếp.
+  *USD | VNĐ* `#tien` trên thanh trên cùng, dùng chung `KQ_CUR` với các trang cũ.
 - Chữ giữ nguyên tiếng Việt trong bản tiếng Anh: đánh dấu `/*vi*/` ngay trước chuỗi (từ 30/12/2026 nhận cả chuỗi có dấu cách ở đầu, cuối).
 - Sửa `moi.js` ⇒ dựng lại tiếng Anh (`tools/i18n/build.cjs`), tăng `?v=` trong index.html, `VER` trong moi.js (cho moi.css, xl.js, xuat.js) và `V` trong sw.js. Thử: `node tools/moi_test.js` (dữ liệu bịa: tổng 5 phần, % MANI khớp giữa các mục, địa bàn, theo dõi, qua lại hai giao diện, 390 / 900 / 1440 px, tiếng Anh).
 

@@ -2,8 +2,8 @@
    Dữ liệu Apps Script (khác tên miền) KHÔNG qua đây — app tự nhớ bản đọc gần nhất (IndexedDB mmh_kqtt).
    Phát hành bản mới: tăng ?v= trong index.html + V dưới đây. Gỡ khẩn cấp: thay cả file bằng
    self.addEventListener('install',()=>self.skipWaiting());self.addEventListener('activate',e=>e.waitUntil(self.registration.unregister())); */
-const V = 'tr-kqtt-v64';
-const CORE = ['./', './index.html', '../i18n/lang.js?v=1', '../map/terr.js?v=1', './core.js?v=25', './app.js?v=54', './spec.js?v=19', './td.js?v=5', './moi/moi.js?v=9', './moi/them.js?v=9', './moi/moi.css?v=9', './moi/xl.js?v=9', './moi/xuat.js?v=9', './moi/mani.png', './vn-geo.js?v=1', './manifest.webmanifest', './icons/icon-192.png'];
+const V = 'tr-kqtt-v65';
+const CORE = ['./', './index.html', '../i18n/lang.js?v=1', '../map/terr.js?v=1', './core.js?v=25', './app.js?v=55', './spec.js?v=19', './td.js?v=5', './moi/moi.js?v=10', './moi/them.js?v=10', './moi/moi.css?v=10', './moi/xl.js?v=10', './moi/xuat.js?v=10', './moi/mani.png', './vn-geo.js?v=1', './manifest.webmanifest', './icons/icon-192.png'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).catch(() => {})); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 const put = (req, r) => { if (r && r.ok) { const cp = r.clone(); caches.open(V).then(c => c.put(req, cp)); } return r; };

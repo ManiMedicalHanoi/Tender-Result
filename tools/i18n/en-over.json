@@ -154,6 +154,12 @@
    "v": "đóng thầu",
    "before": "'xanh', '",
    "e": "closed"
+  },
+  {
+   "f": "kqtt/moi/xuat.js",
+   "v": "ngày",
+   "before": "ngay: '",
+   "e": "days"
   }
  ],
  "keep": [

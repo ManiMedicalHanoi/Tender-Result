@@ -236,6 +236,9 @@ Tender Map (`map/app.js` v67) đọc cùng khoá + nhận `postMessage {tm:'cur'
   *Bước của gói theo NGÀY ĐÓNG THẦU THẬT* (`buocOf`): quá giờ đóng ⇒ "Chờ kết quả", không còn "đóng sau -21 ngày". Dòng "NPP đang dự" mở đúng gói NPP dự.
   *Thẻ gói*: 4 bước ⇒ 3 ô số ⇒ Nhà thầu tham dự (chưa có thì nói vì sao) ⇒ Hàng nhóm MMH ⇒ sản phẩm đang dùng ⇒ hồ sơ ⇒ Theo dõi. *Thẻ bệnh viện*: gói đang diễn ra lên đầu.
   *Tender Map máy tính* 3 cột: số liệu trên cùng (`#cgi`) · danh sách · thẻ chi tiết · bản đồ nhỏ + bảng tỉnh (`#ban`, `#xht`). Ô **Hết hạn trong** (`HH`, mặc định 3 tháng tới) áp cho mọi con số "cần follow"; mục Kết quả trúng thầu có ô thời gian riêng (`S.kk`).
+  *Bấm dòng nào ra thẻ dòng đó* (v7, người dùng: "bấm vào các gói thầu bên trái là phải ra thông tin gói đấy", "khu vực nào show thông tin liên quan thôi"): trên Tender Map, dòng Đang mời thầu / Chờ kết quả = MỘT GÓI THẦU (`theoGoi`) ⇒ thẻ gói `k`;
+  dòng hợp đồng (hoặc một tình trạng đang lọc) ⇒ thẻ `v` (`thV`, id = JSON [bệnh viện, nhóm, sản phẩm, số gói]) chỉ có hợp đồng của đúng dòng đó; bệnh viện khác, kết quả tìm ⇒ thẻ bệnh viện `h`. Chọn thẻ ở `dich(o)`, danh sách lấy từ `dsVien()` {st, muc, con}, số ở Tổng quan phải khớp `dsMuc`.
+  Bấm dòng thì bản đồ đứng yên, chỉ đánh dấu (`danhDau`). Thẻ bệnh viện, thẻ gói không còn công tắc theo dõi cả tỉnh (nằm ở thẻ tỉnh). Thêm loại dòng mới ⇒ thêm vào `dich`, không gắn thẳng `data-a="h"`.
   *Quay lại*: mọi chuyển màn đi qua `chay()`, màn trước chụp vào `LV` (cả chỗ cuộn, bộ lọc, thẻ đang mở) ⇒ nút `#veb` ghi tên màn trước; phím quay lại của điện thoại cũng lùi từng màn. Thêm lệnh chuyển màn mới ⇒ gọi qua `act()`, không đổi `S.v` trực tiếp.
   *USD | VNĐ* `#tien` trên thanh trên cùng, dùng chung `KQ_CUR` với các trang cũ.
 - Chữ giữ nguyên tiếng Việt trong bản tiếng Anh: đánh dấu `/*vi*/` ngay trước chuỗi (từ 30/12/2026 nhận cả chuỗi có dấu cách ở đầu, cuối).

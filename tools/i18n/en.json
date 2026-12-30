@@ -4085,5 +4085,10 @@
 "Chưa đọc được danh mục hàng.":"Item list not readable yet.",
 "Gói thầu {1} không có trong dữ liệu 12 tháng qua.":"Tender {1} is not in the last 12 months of data.",
 "Giá trị hàng nhóm MMH (VNĐ)":"Value of MMH product groups (VND)",
-"Giá trị hàng nhóm MMH ({1})":"Value of MMH product groups ({1})"
+"Giá trị hàng nhóm MMH ({1})":"Value of MMH product groups ({1})",
+"Bệnh viện khác":"Other hospitals",
+"Hãng gần nhất":"Last brand",
+"{1} gói thầu":"{1} tenders",
+"Chưa tải được hồ sơ.":"Documents not downloaded yet.",
+"Chưa có số thông báo mời thầu.":"No tender notice number yet."
 }

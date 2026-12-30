@@ -729,7 +729,7 @@ function START(DT) {
   /* 23/12/2026 (người dùng yêu cầu) — báo cáo địa bàn PDF của 1 bệnh viện bất kỳ: report.js tải khi bấm lần đầu */
   let repB = 0;
   async function repOpen(hi, btn) { if (repB) return; repB = 1; const t0 = btn && btn.textContent; if (btn) btn.textContent = 'Opening…';
-    try { if (!window.KQ_REP) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = window.MLANG === 'en' ? 'report.en.js?v=2' : 'report.js?v=2'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+    try { if (!window.KQ_REP) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = window.MLANG === 'en' ? 'report.en.js?v=3' : 'report.js?v=3'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
       nPush({ k: 'rp' }); KQ_REP.open({ DT, R, PK, GR, GIX, stageOf, title, pkName, ymd: ymd2date, TODAY, ANCHOR }, hi, () => history.back()); if (btn) btn.textContent = t0; }
     catch (e) { if (btn) { btn.textContent = 'Could not open, tap again'; setTimeout(() => { btn.textContent = t0; }, 3000); } } finally { repB = 0; } }
   document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-pko],[data-hs]'); if (!t) return; e.preventDefault(); if (t.dataset.pko != null) pkOpen(+t.dataset.pko); else hsDrawer(+t.dataset.hs); });

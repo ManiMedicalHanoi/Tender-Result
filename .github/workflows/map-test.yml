@@ -3,10 +3,10 @@
 name: Kiểm thử Tender Map
 on:
   pull_request:
-    paths: ['map/**', 'kqtt/**', 'i18n/**', 'tools/i18n/**', 'tools/map_*.js', 'tools/i18n_test.js', '.github/workflows/map-test.yml']
+    paths: ['map/**', 'kqtt/**', 'i18n/**', 'tools/i18n/**', 'tools/map_*.js', 'tools/i18n_test.js', 'tools/moi_test.js', '.github/workflows/map-test.yml']
   push:
     branches: [main]
-    paths: ['map/**', 'kqtt/**', 'i18n/**', 'tools/i18n/**', 'tools/map_*.js', 'tools/i18n_test.js']
+    paths: ['map/**', 'kqtt/**', 'i18n/**', 'tools/i18n/**', 'tools/map_*.js', 'tools/i18n_test.js', 'tools/moi_test.js']
   workflow_dispatch:
 permissions: { contents: read }
 concurrency:
@@ -35,6 +35,7 @@ jobs:
           python3 -m http.server 8771 >/dev/null 2>&1 &
           sleep 1
           NODE_PATH=/tmp/pw/node_modules node tools/i18n_test.js
+          NODE_PATH=/tmp/pw/node_modules node tools/moi_test.js
           NODE_PATH=/tmp/pw/node_modules node tools/map_test_dent.js
           NODE_PATH=/tmp/pw/node_modules node tools/map_test_terr.js
           NODE_PATH=/tmp/pw/node_modules node tools/map_test_join.js /tmp/shots 1440

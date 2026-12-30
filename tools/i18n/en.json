@@ -4096,5 +4096,14 @@
 "Chưa có tệp trên Google Drive.":"No files on Google Drive yet.",
 "Hồ sơ trên Google Drive{1}":"Documents on Google Drive{1}",
 "{1} tệp chưa tải được.":"{1} files not downloaded yet.",
-"Trang gói thầu trên muasamcong":"Tender page on muasamcong"
+"Trang gói thầu trên muasamcong":"Tender page on muasamcong",
+"Hãng trúng thầu":"Winning brands",
+"Giá trị sản phẩm":"Product value",
+"theo giá MMH bán":"at MMH selling price",
+"theo giá MMH":"at MMH price",
+"Chưa rõ hãng trúng":"Winning brand not stated",
+"Nhà thầu trúng: ":"Winning bidder: ",
+"<u>Chưa rõ hãng trúng</u>":"<u>Winning brand not stated</u>",
+"{1}{2}<i>trúng</i></u>":"{1}{2}<i>won</i></u>",
+"<em>và {1} hãng khác</em>":"<em>and {1} other brands</em>"
 }

@@ -1222,7 +1222,7 @@ function START(DT) {
     for (const r of rows) { let l = byK.get(r.ki); if (!l) byK.set(r.ki, l = []); l.push(r); }
     for (const [ki, l] of byK) { const f = NW.first.get(nwH(DT.pkgs[ki])), d0 = Math.max(...l.map(r => r.d)), d = f || d0; if (d < lo || d > hi) continue;
       const r = l[0], mani = l.some(x => x.mani), gs = [...new Set(l.map(x => GR[x.gi].short))].slice(0, 2).join(', '), w = [...new Set(l.map(x => x.w))];
-      out.push({ k: 'kq', id: 'kq' + ki, d, txt: `${r.hn} · ${N(l.length)} mặt hàng ${gs}`, sub: (mani ? 'MANI trúng' : 'Trúng: ' + w.slice(0, 2).join(', ')) + (f ? ' · mới vào dữ liệu' : ' · phê duyệt ' + dmy(d0)), hot: mani, go: () => mkDrawer(l, r.hn + ' · ' + (r.k || '')) }); }
+      out.push({ k: 'kq', id: 'kq' + ki, d, txt: `${r.hn} · ${N(l.length)} mặt hàng ${gs}`, sub: (w.length ? 'Nhà thầu trúng: ' + w.slice(0, 2).join(', ') : mani ? 'MANI trúng' : '') + (f ? ' · mới vào dữ liệu' : ' · phê duyệt ' + dmy(d0)), hot: mani, go: () => mkDrawer(l, r.hn + ' · ' + (r.k || '')) }); }
     for (const p of PK) { if (p.st === 2 || !p.d || p.d < lo || p.d > hi || p.cat !== 0) continue; if (sp && !(p.sp & SPBIT[sp])) continue;
       const L = DL[p.ki], hit = L && !g.all ? L.filter(x => x[0] === gid) : null; if (L && hit && !hit.length) continue;   // HSMT đã đọc mà không có dòng của nhóm ⇒ bỏ
       const io = iaOf(p), iaG = io ? iaGroups(io) : null;   // 14/12/2026: danh mục đầy đủ đã dựng ⇒ chỉ giữ gói có dòng thuộc nhóm đang xem

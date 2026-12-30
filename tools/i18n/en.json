@@ -4090,5 +4090,11 @@
 "Hãng gần nhất":"Last brand",
 "{1} gói thầu":"{1} tenders",
 "Chưa tải được hồ sơ.":"Documents not downloaded yet.",
-"Chưa có số thông báo mời thầu.":"No tender notice number yet."
+"Chưa có số thông báo mời thầu.":"No tender notice number yet.",
+"Đang tải danh sách tệp…":"Loading file list…",
+"Chưa tải được danh sách tệp.":"File list could not be loaded.",
+"Chưa có tệp trên Google Drive.":"No files on Google Drive yet.",
+"Hồ sơ trên Google Drive{1}":"Documents on Google Drive{1}",
+"{1} tệp chưa tải được.":"{1} files not downloaded yet.",
+"Trang gói thầu trên muasamcong":"Tender page on muasamcong"
 }

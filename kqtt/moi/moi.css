@@ -187,3 +187,8 @@ section.kd{overflow:hidden;padding-bottom:8px}section.kd .dg{margin:0 -18px;bord
 .ng small:has(+b),.ng b+small{white-space:nowrap}
 @media (min-width:1080px){.mp.ba .trai .chip{display:grid;grid-template-columns:repeat(4,auto);gap:6px;overflow:visible}.mp.ba .trai .chip button{padding:9px 5px;text-align:center;justify-content:center;font-size:12.5px;min-width:0;white-space:nowrap}}
 @media (max-width:759px){.dg .m:has(.ng){grid-template-columns:60px minmax(0,1fr) auto}.ng small{font-size:11.5px}}
+/* thanh trên cùng: thiếu chỗ thì tên màn rút gọn, các nút không bao giờ tràn ra ngoài */
+@media (min-width:760px){.dau>*{flex-shrink:0}.dau>h1,.dau>.veb:not([hidden]){flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}.dau>.veb span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dau>.chp{flex:0 1 auto;min-width:74px}.dau>.chp select{width:100%}}
+@media (min-width:1080px){.dau>.tk{flex:1 1 120px;min-width:60px}}
+@media (min-width:900px) and (max-width:1079px){.dau .chp select{max-width:136px}}
+@media (min-width:760px) and (max-width:899px){.dau{gap:7px;padding:0 10px}.dau>h1,.dau>.lgm{display:none}.dau .chp select{max-width:128px}.mp:not(.ba) .ban .dv{left:8px}.mp:not(.ba) .ban .dv button{padding:8px 7px;font-size:12px}.dau>.veb:not([hidden]){flex:0 0 40px;padding:0;justify-content:center}.dau>.veb span{display:none}.dau .seg button{padding:8px 6px;font-size:12.5px}}

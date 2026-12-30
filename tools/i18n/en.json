@@ -4402,4 +4402,10 @@
 "Mặt hàng dự được":"Items MANI can bid",
 "NPP đã dự":"Distributor bidding",
 "MANI dự được":"MANI can bid",
-"Gói thầu NPP chưa dự":"Tenders without our distributor"}
+"Gói thầu NPP chưa dự":"Tenders without our distributor",
+"Chưa có dữ liệu thầu của bệnh viện này.":"No tender data for this hospital yet.",
+"Về CRM":"Back to CRM",
+"Đóng Tender Map":"Close Tender Map",
+"Giá kế hoạch chưa khớp đơn vị tính.":"Planned price unit does not match.",
+"MANI có mã khớp cho {1}/{2} mặt hàng.":"MANI has matching codes for {1}/{2} items.",
+"Mặt hàng có mã khớp":"Items with a matching code"}

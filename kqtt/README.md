@@ -189,6 +189,9 @@ Tender Map (`map/app.js` v67) đọc cùng khoá + nhận `postMessage {tm:'cur'
 - `extra` đọc thêm bằng phiên email (thiếu phần nào bỏ phần đó): tender-info `wPipe` (nhà thầu từng phần) · crm-surgical `fuHospPrice` (giá tối thiểu MANI) · `winMap` Hùng Vĩ, I-Care. Mức đáp ứng lấy từ `MOIX.FW.hgOf` (cùng số với thẻ gói).
 - Chia trang (`paginate`): các khối nối tiếp nhau, còn dưới một phần ba trang thì sang trang mới; bảng dài chia theo dòng, lặp tiêu đề cột, không để lẻ một dòng.
 - Lớp CSS của trang báo cáo tự thêm tiền tố `z-` lúc chạy (`zc`). Sửa `report.js` ⇒ dựng lại `report.en.js`, tăng `?v=` trong `app.js ▸ repOpen`. Thử: `node tools/moi_test.js <thư mục ảnh> bcao`.
+- Mã MANI đại diện để so giá: `SUT`, `codeOf` (chỉ mã, GIÁ không bao giờ ghi trong kho). Người phụ trách: `picOfH`, cùng luật `map/app.js`. "Không tham dự" chỉ ghi khi đã có danh sách nhà thầu. Tên, logo hãng lấy từ `MOIX.hang`. Ảnh sản phẩm `rp/*.webp` lấy từ wiki MMH (đang công khai).
+
+**23/12/2026 — dữ liệu mới tự báo**: app đang mở hỏi máy chủ 4 phút / lần và ngay khi quay lại app; có dữ liệu hoặc bản app mới ⇒ nút Làm mới chuyển xanh "Dữ liệu mới" (điện thoại: chấm xanh).
 
 ## Tải Excel lịch sử thầu của nhà thầu (27/12/2026, người dùng yêu cầu)
 - Trang Nhà thầu: nút **Tải Excel lịch sử thầu** (mọi nhà thầu đang lọc: Tổng hợp · Hàng MANI theo năm · Hàng MANI đã trúng · Mọi mặt hàng) và **Tải Excel** ở hồ sơ từng nhà thầu; khung "Danh sách hàng hóa trúng thầu" có **Tải Excel** đúng các dòng đang tìm.

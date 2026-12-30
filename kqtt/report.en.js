@@ -17,7 +17,7 @@ const bare = s => { const m = /(IB|PL|DC|CI)\d{8,}/i.exec(String(s || '')); retu
 const tr = s => window.MTR ? MTR(s) : s, sBrand = b => String(b || '').replace(/ (Pvt|Co\.?|Ltd|S\.r\.l|GmbH|Inc)\b.*$/i, '').replace(/ \([^)]*\)$/, '').replace(/\s+S\.?\s?De\s.*$/i, '').replace(/®/g, '').replace(/[\s,&]+$/, '').trim();
 const shortH = h => (x => x.length < 4 ? /*vi*/'BV ' + x : x)(String(h || '').replace(/^(bệnh viện đa khoa khu vực|bệnh viện đa khoa|bệnh viện|trung tâm y tế khu vực|trung tâm y tế)\s+(?=\S)/i, m => /trung tâm/i.test(m) ? /*vi*/'TTYT ' : /khu vực/i.test(m) ? /*vi*/'KV ' : '').replace(/^tỉnh\s+/i, ''));
 let TT = s => s; const UKB = /chưa rõ|không rõ|unknown/i;
-const winS = w => cut(TT(String(w || '').trim()).replace(/^công ty (tnhh|cổ phần|cp)( một thành viên| mtv)?\s*/i, '').replace(/^liên danh (nhà thầu )?/i, /*vi*/'JV ').replace(/^(liên danh|jv) công ty (tnhh|cổ phần|cp)( một thành viên| mtv)?\s*/i, '$1 '), 58);
+const winS = w => cut(TT(String(w || '').trim()).replace(/^công ty (tnhh|cổ phần|cp)( một thành viên| mtv)?\s*/i, '').replace(/^liên danh (nhà thầu )?/i, /*vi*/'Liên danh ').replace(/^(liên danh|jv) công ty (tnhh|cổ phần|cp)( một thành viên| mtv)?\s*/i, '$1 '), 58);
 const money = v => v >= 1e9 ? `VND ${v1(v / 1e9)} billion` : `VND ${v1(v / 1e6)} million`;
 
 /* mã MANI đại diện + ảnh theo loại (mã công khai trong catalogue; GIÁ chỉ đọc từ máy chủ sau đăng nhập) */

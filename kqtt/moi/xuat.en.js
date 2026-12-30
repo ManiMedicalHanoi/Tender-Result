@@ -63,8 +63,19 @@ window.MOIXUAT = function (K) { 'use strict';
     if (S.v === 'map') { if (S.p || S.tab === 'kq') return lichSu((H, g, c) => (!S.p || H.p === S.p) && theoG(g) && picOk(H, g) && q(H.full, H.n, H.p, c.k, c.b, c.w, c.nm), { ten: `${LS} ${S.p || dia()} ${S.g ? spDang() : ''}`, tieu: `${LS}: ${S.p || dia()}`, phu: pham([spDang(), S.p && S.pic ? dia() : '', S.q.trim() ? 'Search: '+S.q.trim() : '']) });
       const its = dsVien().flatMap(o => S.st || S.q.trim() ? o.its : o.its.filter(i => S.vc ? i.vc === S.vc : i.vc)); return S.st || S.q.trim() && !its.every(i => i.vc) ? nhuCau(its, { ten: `Demand ${dia()} ${S.g ? spDang() : ''}`, tieu: S.st ? ST[S.st][0] : 'Demand by hospital', phu: pham([spDang(), dia(), S.q.trim() ? 'Search: '+S.q.trim() : '']) }) : nhuCau(its, { viec: 1, ten: `Customers to follow ${dia()} ${S.g ? spDang() : ''}`, tieu: 'Customers to follow', phu: pham([spDang(), dia(), S.vc ? VC[S.vc][0] : '', S.q.trim() ? 'Search: '+S.q.trim() : '']) }); }
     if (S.v === 'goi') return goi(goiLoc(), { ten: `Tenders ${dia()} ${S.g ? spDang() : ''}`, tieu: 'Tenders', phu: pham([spDang(), dia(), S.q.trim() ? 'Search: '+S.q.trim() : '']) });
-    if (S.v === 'dt') return thiPhan({ ten: `Brand share ${dia()} ${S.g ? spDang() : ''}`, tieu: 'Share by brand', phu: pham([spDang(), dia()]) });
+    if (S.v === 'dt') return trongKy({ ten: `Brand share ${dia()} ${S.g ? spDang() : ''}`, tieu: 'Share by brand', phu: pham([spDang(), dia(), K.kyN()]), xem: ['b', 'bv', 'p', 'w', 'sp', 'sale'] });
+    if (S.v === 'nt') return trongKy({ ten: `Contractors ${dia()} ${S.g ? spDang() : ''}`, tieu: 'Awards by contractor', phu: pham([spDang(), dia(), K.kyN()]), xem: ['w', 'b', 'bv', 'p', 'sp', 'sale'] });
+    if (S.v === 'ct') return danhSach({ st: 'ma', g: S.g });
+    if (S.v === 'cd' || S.v === 'tc') return nhuCau(base({ p: '' }), { ten: `Demand by territory ${dia()} ${S.g ? spDang() : ''}`, tieu: 'Demand by territory', phu: pham([spDang(), dia()]) });
     if (S.v === 'td') return dangTheo() || nhuCau(base({ g: '', p: '' }).filter(i => i.vc), { viec: 1, ten: `Customers to follow ${dia()}`, tieu: 'Customers to follow', phu: pham([SPN[S.sp], dia()]) });
     return nhuCau(base({ g: '', p: '' }), { ten: `Market overview ${dia()}`, tieu: 'Market overview', phu: pham([SPN[S.sp], dia()]) }); }
-  return { manHinh, vien, theoHang, theoSp };
+  /* kết quả trúng thầu trong kỳ đang chọn */
+  const trongKy = o => { const [a, b] = K.kyR(); return lichSu((H, g, c) => c.d >= a && c.d <= b && theoG(g) && picOk(H, g), o); };
+  /* nhà thầu, tỉnh, danh sách của một con số: đúng những dòng đang hiện trên màn hình */
+  const theoNt = w => lichSu((H, g, c) => c.w === w || c.via === w, { ten: `${LS} ${w}`, tieu: `${LS}: ${w}`, phu: pham([SPN[S.sp], 'MMH product groups']), xem: ['b', 'bv', 'sp', 'p', 'y'] });
+  const theoTinh = p => lichSu((H, g) => H.p === p && theoG(g), { ten: `${LS} ${p} ${S.g ? spDang() : ''}`, tieu: `${LS}: ${p}`, phu: spDang(), xem: ['bv', 'b', 'w', 'sp', 'y'] });
+  function danhSach(Q) { const g = Q.g ? GM.get(Q.g).n : SPN[S.sp], ph = pham([g, Q.p || '', Q.b && Q.st === 'hh' ? tenHang(Q.b) : '', Q.w || '', dia()]), n = { ma: 'Active MANI contracts', xa: 'Active contracts of other brands', ky: 'Contract expired', du: 'Tenders with distributor bidding', ho: 'Tenders with no distributor yet', hh: 'Tender results' }[Q.st], o = { ten: `${n} ${g}`, tieu: n, phu: Q.st === 'hh' ? pham([ph, K.kyN()]) : ph }, R = K.muc(Q);
+    if (Q.st === 'du' || Q.st === 'ho') { const L = [...new Set(R.map(r => r.pk).filter(Boolean))]; L.forEach(p => { if (!p.gs) p.gs = [...X().pkGs(p)].filter(x => GM.has(x)); }); if (L.length) return goi(L, o); return nhuCau([...new Set(R.flatMap(r => base({ g: Q.g || '', p: Q.p || '' }).filter(i => i.h === r.h && i.seg.some(s => s[0] === Q.st))))], o); }
+    const kh = new Set(R.filter(r => r.ki != null).map(r => r.h.k + '#' + r.g + '#' + r.ki + '#' + r.b + '#' + r.w)); if (!kh.size) return nhuCau(base({ g: Q.g || '', p: Q.p || '' }).filter(i => i.seg.some(s => s[0] === Q.st)), o); return lichSu((H, gg, c) => kh.has(H.k + '#' + gg + '#' + c.ki + '#' + c.b + '#' + c.w), Object.assign(o, { xem: ['bv', 'b', 'w', 'p', 'sp', 'sale'] })); }
+  return { manHinh, vien, theoHang, theoSp, theoNt, theoTinh, danhSach };
 };

@@ -32,7 +32,7 @@
   /* ───────── phần của dung lượng ───────── */
 /* mỗi nhu cầu (bệnh viện × sản phẩm) thuộc đúng 1 tình trạng, cộng đủ 100%: hợp đồng còn hiệu lực (ma MANI · xa hãng khác) · đang đấu thầu (du NPP đang dự · ho chưa thấy NPP) · ky hợp đồng đã hết hạn, chưa có gói thầu mới */
   const ST = { ma: ['MANI đang cung cấp', 'MANI đang cung cấp', 'Chuẩn bị thầu lại'], xa: ['Hãng khác đang cung cấp', 'Hãng khác cung cấp', 'Theo dõi ngày hết hạn'], du: ['Đang đấu thầu, NPP đang dự', 'NPP đang dự', 'Chờ kết quả'], ho: ['Đang đấu thầu, NPP chưa dự', 'NPP chưa dự', 'Hỏi NPP ngay'],
-    ky: ['Hợp đồng đã hết hạn, chưa có gói thầu mới', 'Hợp đồng đã hết', 'Đưa mã MANI vào gói thầu tới'] }, SK = Object.keys(ST);
+    ky: ['Hợp đồng đã hết hạn, chưa có gói thầu mới', 'Hợp đồng đã hết hạn', 'Đưa mã MANI vào gói thầu tới'] }, SK = Object.keys(ST);
   const VC = { mt: ['Đang mời thầu', 'còn hạn nộp hồ sơ'], giu: ['Hợp đồng MANI', ''], den: ['Hợp đồng hãng khác', ''], cho: ['Chờ kết quả', 'đã đóng thầu'] }, VK = Object.keys(VC);
 
   /* ───────── ngày ───────── */

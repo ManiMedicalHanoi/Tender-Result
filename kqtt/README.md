@@ -178,19 +178,17 @@ Tender Map (`map/app.js` v67) đọc cùng khoá + nhận `postMessage {tm:'cur'
 
 - **22/12/2026 — 2 ngôn ngữ VI | EN + chữ i giải thích nhóm bệnh viện (Tender Result v43)**: câu chữ rà lại theo bản góp ý, đổi tên nhóm (Existing Tender ⇒ MANI đang cung cấp, Expected ⇒ Sales đã cập nhật…). Sửa file gốc tiếng Việt xong phải chạy `node tools/i18n/build.cjs`; cách làm + bảng tên gọi: `tools/i18n/README.md`.
 
-## Báo cáo địa bàn PDF (v47, 23/12/2026, người dùng yêu cầu)
-
-- Nút **Tải báo cáo PDF** ở hồ sơ 1 bệnh viện (tab Địa bàn, `spec.js ▸ cdtOne`) và bảng mọi gói thầu của địa bàn (`app.js ▸ hsDrawer`) ⇒ `repOpen` tải `report.js` (lần đầu) ⇒ khung `.rpv` xem các trang A4, **Tải PDF** · In (máy tính) · Đóng (Esc, nút Quay lại).
-- `report.js`: `extra` đọc thêm bằng phiên email (thiếu phần nào bỏ phần đó, tối đa 30 giây): tender-info `wPkgs` (dự phòng tên qua `wAcct`) · `wPipe` (nhà thầu từng phần) · crm-surgical `fuHospPrice` (giá tối thiểu MANI) · `winMap` Hùng Vĩ, I-Care (mốc tham dự);
-  `model` tính số ⇒ `build` dựng khối (khối không có dữ liệu thì không hiện) ⇒ `paginate` tự chia trang, bảng dài cắt theo dòng và lặp tiêu đề ⇒ `pdfOf` ghép ảnh từng trang (`vendor/html2canvas-pro.min.js`, MIT) thành PDF.
-- Câu chữ dựng theo quy tắc từ số liệu, không suy đoán lý do: "Không dự" chỉ ghi khi có danh sách nhà thầu; chưa có ⇒ "chưa có danh sách nhà thầu". Mã MANI đại diện để so giá: `SUT`, `codeOf` (chỉ mã, GIÁ không bao giờ ghi trong kho). Người phụ trách: `picOfH`, cùng luật `map/app.js`.
-- **Bố cục mới (30/12/2026, người dùng: "phần nào nó theo phần đó, phân tích sâu, dễ hiểu hẳn, trực quan hơn")**: trang 1 = kết luận một câu, 4 số, thanh thị phần có logo hãng, Việc cần làm (việc, lý do, người phụ trách, hạn). Sau đó từng phần đánh số, mỗi phần chỉ nói một chuyện, dưới tên phần có một câu kết luận:
-  Gói thầu đang diễn ra (mốc thời gian, hàng nhóm MMH, nhà thầu từng phần) · Thời hạn hợp đồng (thanh thời gian, vạch hôm nay, thanh nhạt = tạm tính 12 tháng) · Đơn giá (dải giá trong tỉnh, lần trước, giá tối thiểu của MANI) · Trúng thầu theo năm · Thị phần tại tỉnh · Bệnh viện dùng MANI · Mua sắm toàn viện.
-  `build` trả danh sách phần `{t, say, bl}` (thiếu số liệu ⇒ bỏ cả phần), `paginate` không cắt đôi một phần nếu phần đó vừa một trang. Phần mới ⇒ thêm bằng `part(tên, câu kết luận, [khối])`, không nhét thêm ý khác vào phần đang có. Tên, logo hãng lấy từ `MOIX.hang` (một cách viết ở mọi nơi).
-  Bài thử `bcao` trong `tools/moi_test.js`: phần đánh số liên tục, không lặp, không trang nào tràn, ảnh đủ.
-- Lớp CSS của trang báo cáo tự thêm tiền tố `z-` lúc chạy (`zc`) để không dính CSS của app. Ảnh sản phẩm `rp/*.webp` lấy từ wiki MMH (đang công khai). Sửa `report.js` ⇒ dựng lại `report.en.js`, tăng `?v=` trong `app.js ▸ repOpen`.
-
-**23/12/2026 — dữ liệu mới tự báo**: app đang mở hỏi máy chủ 4 phút / lần và ngay khi quay lại app; có dữ liệu hoặc bản app mới ⇒ nút Làm mới chuyển xanh "Dữ liệu mới" (điện thoại: chấm xanh).
+## Báo cáo địa bàn PDF (v47, 23/12/2026; viết lại 30/12/2026)
+- Người dùng 30/12/2026: "PDF quá rườm rà, khoanh vùng theo nhóm sản phẩm theo chuyên khoa, phân tích sâu đối thủ, dung lượng thị trường ở địa bàn, vùng, cả nước". Bố cục do ChatGPT đề xuất.
+- Nút **Tải báo cáo PDF** ở hồ sơ 1 bệnh viện (Giao diện 1 và các trang cũ) ⇒ `repOpen` tải `report.js` (lần đầu) ⇒ khung `.rpv` xem các trang A4, **Tải PDF** · In (máy tính) · Đóng (Esc, nút Quay lại).
+  Bệnh viện mua cả hai mảng ⇒ có nút chọn Tất cả | Nhãn khoa, ngoại khoa | Nha khoa, mở sẵn đúng chuyên khoa đang xem (`me.loc`), tệp tải về chỉ có phần đang chọn.
+- **Trang đầu**: mỗi chuyên khoa một bảng, mỗi nhóm hàng một dòng (số lượng, giá trị một năm, thị phần MANI, Top 1, gói đang mở). KHÔNG cộng số giữa các chuyên khoa.
+  **Mỗi nhóm hàng một khối**: dung lượng + thị phần từng hãng ở 4 phạm vi (bệnh viện, tỉnh, miền, cả nước) · Đối thủ cạnh tranh (thị phần từng phạm vi, loại hàng trúng nhiều nhất, khoảng đơn giá, nhà thầu chính) · bệnh viện khác trong tỉnh đang dùng MANI
+  · Hợp đồng tại bệnh viện (đơn giá, lần trước, trung vị BV khác, giá tối thiểu MANI) · gói đang mở (mặt hàng, thông số, giá kế hoạch, mức đáp ứng MANI, nhà thầu). **Cuối**: việc cần làm theo chuyên khoa.
+- Nhu cầu một năm (`NC`, dùng chung cho 4 phạm vi): từng bệnh viện × loại hàng ⇒ hợp đồng còn hạn; hết hạn chưa quá 12 tháng ⇒ gói gần nhất. Giá trị theo giá MMH bán cho NPP (`r.ey`), thị phần theo số lượng, chỉ tính dòng có ghi hãng.
+- `extra` đọc thêm bằng phiên email (thiếu phần nào bỏ phần đó): tender-info `wPipe` (nhà thầu từng phần) · crm-surgical `fuHospPrice` (giá tối thiểu MANI) · `winMap` Hùng Vĩ, I-Care. Mức đáp ứng lấy từ `MOIX.FW.hgOf` (cùng số với thẻ gói).
+- Chia trang (`paginate`): các khối nối tiếp nhau, còn dưới một phần ba trang thì sang trang mới; bảng dài chia theo dòng, lặp tiêu đề cột, không để lẻ một dòng.
+- Lớp CSS của trang báo cáo tự thêm tiền tố `z-` lúc chạy (`zc`). Sửa `report.js` ⇒ dựng lại `report.en.js`, tăng `?v=` trong `app.js ▸ repOpen`. Thử: `node tools/moi_test.js <thư mục ảnh> bcao`.
 
 ## Tải Excel lịch sử thầu của nhà thầu (27/12/2026, người dùng yêu cầu)
 - Trang Nhà thầu: nút **Tải Excel lịch sử thầu** (mọi nhà thầu đang lọc: Tổng hợp · Hàng MANI theo năm · Hàng MANI đã trúng · Mọi mặt hàng) và **Tải Excel** ở hồ sơ từng nhà thầu; khung "Danh sách hàng hóa trúng thầu" có **Tải Excel** đúng các dòng đang tìm.
@@ -199,7 +197,7 @@ Tender Map (`map/app.js` v67) đọc cùng khoá + nhận `postMessage {tm:'cur'
 
 ## Giao diện 1 (`moi/`, 29/12/2026, người dùng: "đơn giản hơn nhưng trực quan hơn, nổi bật số liệu quan trọng")
 - Lớp phủ toàn màn hình trong Shadow DOM (`moi/moi.js` ▸ `window.MOI`, `moi/moi.css`), 5 mục: **Tổng quan · Tender Map · Gói thầu · Đối thủ · Theo dõi** + Thêm (mọi trang trước đây, vẫn chạy). Trên màn hình gọi là Giao diện 1 | Giao diện 2;
-  chọn Giao diện 2 ⇒ `localStorage.mmh_moi = '0'`, nút nổi `#moiB` đưa về. **Chỉ là màn hình đọc**: nhập kỳ vọng, tham dự vẫn dùng form của Tender Map; link email `#tg=` / `#nt=` vẫn mở trang cũ, `#pk=` mở thẻ gói ở giao diện mới.
+  chọn Giao diện 2 ⇒ `localStorage.mmh_moi = '0'`, nút nổi `#moiB` đưa về. Nhập kỳ vọng, tham dự: khối Follow up thầu (`follow.js`, xem dưới); link email `#tg=` / `#nt=` vẫn mở trang cũ, `#pk=` mở thẻ gói ở giao diện mới.
 - Không dùng chữ "trọng điểm" (người dùng yêu cầu) ⇒ **Khách hàng cần follow**, nằm trong Tender Map: Đang mời thầu · Hợp đồng MANI · Hợp đồng hãng khác (đã hết ≤ 12 tháng hoặc còn dưới 3 tháng) · Chờ kết quả (`VC`, `thong()`).
 - **Một cách chia dung lượng cho mọi mục** (`ST`, `thong()`): mỗi nhu cầu (bệnh viện × sản phẩm) thuộc ĐÚNG 1 trong 3 tình trạng, cộng đủ 100%, cùng 5 màu ở mọi nơi (người dùng 29/12/2026: "đến kỳ thầu lại" khó hiểu, có sót demand không):
   **Hợp đồng còn hiệu lực** (`ma` MANI · `xa` hãng khác, dòng nhỏ "hết hạn trong FY68") · **Đang đấu thầu** (`du` NPP đang dự · `ho` chưa thấy NPP dự) · **Hợp đồng đã hết hạn** (`ky` chưa có gói thầu mới, dòng nhỏ "từng dùng MANI").
@@ -254,6 +252,13 @@ Tender Map (`map/app.js` v67) đọc cùng khoá + nhận `postMessage {tm:'cur'
   *USD | VNĐ* `#tien` trên thanh trên cùng, dùng chung `KQ_CUR` với các trang cũ.
 - Chữ giữ nguyên tiếng Việt trong bản tiếng Anh: đánh dấu `/*vi*/` ngay trước chuỗi (từ 30/12/2026 nhận cả chuỗi có dấu cách ở đầu, cuối).
 - Sửa `moi.js` ⇒ dựng lại tiếng Anh (`tools/i18n/build.cjs`), tăng `?v=` trong index.html, `VER` trong moi.js (cho moi.css, xl.js, xuat.js) và `V` trong sw.js. Thử: `node tools/moi_test.js` (dữ liệu bịa: tổng 5 phần, % MANI khớp giữa các mục, địa bàn, theo dõi, qua lại hai giao diện, 390 / 900 / 1440 px, tiếng Anh).
+
+## Follow up thầu (`moi/follow.js`, 30/12/2026, người dùng yêu cầu)
+- Sales cập nhật kỳ vọng ngay trên Tender Map: sản phẩm, số lượng/năm, tháng gói thầu tới có hiệu lực, kế hoạch, hoặc Không tham dự kèm lý do. Đủ ba thông tin mới tính **Đã cập nhật**; quá 6 tháng ⇒ Cần cập nhật lại.
+  Áp dụng cho hợp đồng còn từ 6 tháng trở xuống (kể cả MANI), đã hết hạn, đang có gói thầu. Máy chủ crm-surgical / crm-dental ▸ `MMH_FollowList.gs` (`fuFlwList`, `fuFlwSave`), cùng dữ liệu với Google Sheet **Follow up thầu MMH** và CRM.
+- Doanh số kỳ vọng = phần Sales đã cập nhật (xanh nhạt) + phần hệ thống ước tính (xám), theo giá MMH bán; app không nhận bảng giá.
+- **Mức đáp ứng MANI** (`DT.hg`, dựng ở mmh-backend `tools/kqtt/hang.mjs`): thông số từng mặt hàng so với mọi mã MANI + giá kế hoạch so với giá trúng thầu trung bình của MANI ⇒ Dự được · Cần xem lại · Khó dự (biểu tượng `matH`). Nhãn NPP: Đã dự · Chưa tham dự · Chưa có thông tin (nha khoa: Chưa xác định).
+- **Mở trong CRM** `?crm=1&sp=mat|rang[&bv=&tinh=]` (`K.CRMF`): ẩn chuyển giao diện, nút CRM thay logo, nói chuyện với CRM bằng postMessage (`crmGoi`). Thử: `node tools/moi_test.js <thư mục ảnh> flw` · `crm`; cả bộ chạy từng nửa: `node tools/moi_test.js "" 1/2` · `2/2`.
 
 ## Trang Trọng điểm (27/12/2026, người dùng duyệt bản xem trước 26/12) — `td.js` + `td/`
 - Bệnh viện công lập xếp hạng dọc cho 4 sản phẩm Dao · Chỉ khâu · Kìm đính da · Kìm vi phẫu (mô hình 3D `td/canh.js`, `td/hinh.*`, chỉ tải khi mở trang; máy không có WebGL dùng ảnh `td/tn-*.webp`). Vẽ trong shadow DOM, kiểu dáng nằm trong `td.js`.

@@ -23,7 +23,7 @@
   K.tatHang = (p, sg, da) => { const R = sg === 'kq' ? X().rowsOf(p.ki).map(r => [r.nm, r.b, r.q, r.p, r.mani]) : X().iaRows(p).map(r => [r[0], '', r[3], r[4], 0]); if (R.length <= da) return ''; return `<details class="doi tat"><summary><b>${N(R.length)}</b> mặt hàng của gói thầu${ic('xuong')}</summary><table><tbody>${R.slice(0, 400).map(r => `<tr><td><b>${esc(cat(r[0], 140))}</b>${r[1] && !UNK.test(r[1]) ? `<small class="${r[4] ? 'co' : ''}">${esc(hang(r[1]).n)}</small>` : ''}</td><td class="r">${r[2] ? N(r[2]) : ''}</td><td class="r">${r[3] ? gia(r[3]) : ''}</td></tr>`).join('')}</tbody></table></details>`; };
 
   /* ═════════ DANH SÁCH CỦA MỘT CON SỐ (thẻ l) ═════════ */
-  const LTT = { ma: 'MANI đang cung cấp', xa: 'Hãng khác đang cung cấp', du: 'NPP đang dự', ho: 'NPP chưa dự', ky: 'Hợp đồng đã hết', hh: 'Kết quả trúng thầu' }, LGOI = { du: 1, ho: 1 };
+  const LTT = { ma: 'MANI đang cung cấp', xa: 'Hãng khác đang cung cấp', du: 'NPP đang dự', ho: 'NPP chưa dự', ky: 'Hợp đồng đã hết hạn', hh: 'Kết quả trúng thầu' }, LGOI = { du: 1, ho: 1 };
   const giaTheo = () => SRC[S.sp] === 'kho' ? 'theo giá bán của MMH' : 'theo giá trúng';
   const mucId = q => JSON.stringify(q), LS = { id: '', x: '', loc: '', n: 24, q: '' };
   /* gom hợp đồng của một nhu cầu theo gói × hãng × nhà thầu */

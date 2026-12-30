@@ -192,3 +192,6 @@ section.kd{overflow:hidden;padding-bottom:8px}section.kd .dg{margin:0 -18px;bord
 @media (min-width:1080px){.dau>.tk{flex:1 1 120px;min-width:60px}}
 @media (min-width:900px) and (max-width:1079px){.dau .chp select{max-width:136px}}
 @media (min-width:760px) and (max-width:899px){.dau{gap:7px;padding:0 10px}.dau>h1,.dau>.lgm{display:none}.dau .chp select{max-width:128px}.mp:not(.ba) .ban .dv{left:8px}.mp:not(.ba) .ban .dv button{padding:8px 7px;font-size:12px}.dau>.veb:not([hidden]){flex:0 0 40px;padding:0;justify-content:center}.dau>.veb span{display:none}.dau .seg button{padding:8px 6px;font-size:12.5px}}
+/* 30/12/2026: thẻ chỉ nói về dòng vừa bấm; ảnh bệnh viện thấp lại, bản đồ giữ nguyên khung và viền tỉnh đang chọn */
+.bia{height:128px}.o3s strong.ten{font-size:17px;white-space:normal;letter-spacing:-.01em;line-height:1.2;overflow-wrap:anywhere}#vn path.cs{stroke:var(--ink);stroke-width:2px;vector-effect:non-scaling-stroke}
+@media (max-width:759px){.bia{height:112px}.o3s strong.ten{font-size:15px}}

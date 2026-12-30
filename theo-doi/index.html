@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Theo dõi gói thầu · MMH</title>
+<script>
+/* 30/12/2026 (người dùng: bấm thông báo "Đã tải hồ sơ" phải ra file đã tải và đúng trang gói thầu trên app Result): mọi link #g=<loại>:<số gói> (thông báo, email, chuông của Report Hub, CRM) ⇒ thẻ gói của Tender Result, hồ sơ nằm đầu thẻ */
+window.WT_GOI = function(){ var m = /^#g=(.+)$/.exec(location.hash || ""), k = "", n; if (!m) return false; try { k = decodeURIComponent(m[1]); } catch (_) { k = m[1]; } n = /[A-Z]{2}\d{8,}/i.exec(k); if (!n) return false; location.replace("../kqtt/#pk=" + n[0].toUpperCase() + "&hs=1"); return true; };
+WT_GOI();
+</script>
 <link rel="icon" href="../map/app/favicon-32.png">
 <link rel="apple-touch-icon" href="../map/app/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -912,6 +917,7 @@ function nbDone(view){
   if (view) { S.tab = "watch"; S.sel = ""; S.type = ""; S.q = ""; S.st = S._nbSoon ? "soon" : "fresh"; render(); scrollTo(0, 0); }
 }
 function jump(){
+  if (WT_GOI()) return;
   if (/^#moi$/.test(location.hash)) { S.tab = "watch"; S.sel = ""; S.type = ""; S.st = "new"; S.q = ""; render(); return; }
   var mi = location.hash.match(/#inv=(.+)$/);   /* v2.6: Working Map / email ⇒ mở đúng chủ đầu tư */
   if (mi) { var inv0 = decodeURIComponent(mi[1]); S.tab = "map"; try { history.replaceState(null, "", location.pathname + location.search); } catch (_) {} openPkgs(inv0); setTimeout(function(){ if (S.pk && S.pk.inv === inv0) focusInv(inv0); }, 1800); return; }

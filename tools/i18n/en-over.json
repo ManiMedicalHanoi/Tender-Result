@@ -70,6 +70,78 @@
    "v": "Không tham dự",
    "before": "JL={ yes:",
    "e": "Will not participate"
+  },
+  {
+   "f": "kqtt/moi/moi.js",
+   "v": "ngày",
+   "before": "[o.d, '",
+   "e": "days"
+  },
+  {
+   "f": "kqtt/moi/moi.js",
+   "v": "ngày",
+   "before": "[A0, '",
+   "e": "days"
+  },
+  {
+   "f": "kqtt/moi/moi.js",
+   "v": "ngày",
+   "before": "[d, '",
+   "e": "days"
+  },
+  {
+   "f": "kqtt/moi/moi.js",
+   "v": "tháng",
+   "before": "30.4), '",
+   "e": "months"
+  },
+  {
+   "f": "kqtt/moi/them.js",
+   "v": "ngày",
+   "before": "[a, '",
+   "e": "days"
+  },
+  {
+   "f": "kqtt/moi/them.js",
+   "v": "ngày",
+   "before": "[d, '",
+   "e": "days"
+  },
+  {
+   "f": "kqtt/moi/them.js",
+   "v": "tháng",
+   "before": "30.4), '",
+   "e": "months"
+  },
+  {
+   "f": "kqtt/moi/moi.js",
+   "v": "Địa bàn",
+   "before": "cd: '",
+   "e": "Territories"
+  },
+  {
+   "f": "kqtt/moi/them.js",
+   "v": "Địa bàn",
+   "before": "'cd', '",
+   "e": "Territories"
+  },
+  {
+   "f": "kqtt/moi/them.js",
+   "v": "Đang cung cấp",
+   "before": "o('",
+   "e": "Supplying"
+  },
+  {
+   "f": "kqtt/moi/moi.js",
+   "v": "NPP",
+   "before": "o('",
+   "e": "Distributor"
+  },
+  {
+   "f": "kqtt/moi/them.js",
+   "v": "Địa bàn {1}",
+   "before": "n: ",
+   "e": "{1} territory"
   }
  ],
  "keep": [
